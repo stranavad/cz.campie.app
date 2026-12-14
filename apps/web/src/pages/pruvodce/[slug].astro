@@ -24,12 +24,12 @@ const page = guidePage(slug);
 
 <Base page={guideKey(slug)} wide>
   <div data-kit-filter class="bg-paper text-ink">
-    <header class="wrap flex flex-col gap-4 pt-4 pb-[clamp(24px,3cqw,40px)]">
+    <header class="wrap flex flex-col gap-3 pt-3 pb-[clamp(24px,2.8cqw,36px)]">
       <Verification verification={page.verification} />
-      <h1 class="h-card max-w-[22ch] text-[clamp(34px,4.4cqw,60px)] leading-[1.04] text-balance">{page.title}</h1>
-      <p class="lead max-w-[60ch] text-muted [&_a]:text-ink [&_a]:underline" set:html={page.lead} />
+      <h1 class="h-card max-w-[24ch] text-[clamp(30px,3.8cqw,48px)] leading-[1.06] text-balance">{page.title}</h1>
+      <p class="lead max-w-[62ch] text-muted [&_a]:text-ink [&_a]:underline" set:html={page.lead} />
       <p class="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-[13px] text-muted">
-        <strong class="text-[15px] font-semibold text-ink">{page.counts.total}</strong>
+        <strong class="text-[14.5px] font-semibold text-ink">{page.counts.total}</strong>
         {page.counts.small && (
           <>
             <span aria-hidden="true">·</span>
@@ -39,25 +39,25 @@ const page = guidePage(slug);
       </p>
     </header>
 
-    <div class="wrap grid gap-x-14 gap-y-6 border-t border-line pt-[clamp(20px,2.6cqw,36px)] pb-[clamp(48px,5cqw,72px)] lg:grid-cols-[250px_minmax(0,1fr)]">
-      <ContentsList title={page.contentsTitle} items={page.contents} />
+    <div class="wrap grid gap-x-12 gap-y-6 border-t border-line pt-[clamp(20px,2.4cqw,32px)] pb-[clamp(48px,5cqw,72px)] lg:grid-cols-[260px_minmax(0,1fr)]">
+      <ContentsList title={page.contentsTitle} items={page.contents} allGuides={page.allGuides} />
 
-      <div class="flex min-w-0 flex-col gap-[clamp(44px,4.4cqw,64px)]">
+      <div class="flex min-w-0 flex-col gap-[clamp(36px,4cqw,52px)]">
         <div class="flex flex-col gap-3">
-          <Legend />
           {page.filter && (
-            <label class="inline-flex min-h-11 cursor-pointer items-center gap-3 self-start">
+            <label class="card inline-flex min-h-12 cursor-pointer items-center gap-3 self-start rounded-2xl px-4 py-2.5">
               <input type="checkbox" data-small-filter class="peer sr-only" />
               <span
                 aria-hidden="true"
-                class="relative h-6 w-10 flex-none rounded-full bg-toggle transition-colors peer-checked:bg-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-fire after:absolute after:top-[3px] after:left-[3px] after:size-[18px] after:rounded-full after:bg-card after:transition-transform peer-checked:after:translate-x-4"
+                class="relative h-6 w-10 flex-none rounded-full bg-toggle transition-colors peer-checked:bg-forest peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-fire after:absolute after:top-[3px] after:left-[3px] after:size-[18px] after:rounded-full after:bg-card after:transition-transform peer-checked:after:translate-x-4"
               ></span>
               <span class="flex flex-col">
-                <span class="text-[15.5px] font-semibold">{page.filter.label}</span>
-                <span class="text-[13.5px] leading-snug text-muted">{page.filter.hint}</span>
+                <span class="text-[15px] font-semibold">{page.filter.label}</span>
+                <span class="text-[13px] leading-snug text-muted">{page.filter.hint}</span>
               </span>
             </label>
           )}
+          <Legend />
         </div>
 
         {page.sections.map((section) => (
@@ -65,18 +65,18 @@ const page = guidePage(slug);
             aria-labelledby={section.id}
             data-rule-group
             data-small={section.hasSmall ? '' : undefined}
-            class="flex flex-col gap-4"
+            class="flex flex-col gap-3.5"
           >
-            <div class="flex flex-col gap-2">
-              <span class="font-mono text-[12.5px] font-semibold tracking-[0.06em] text-muted uppercase">
+            <div class="flex flex-col gap-1.5">
+              <span class="font-mono text-[12px] font-semibold tracking-[0.06em] text-muted uppercase">
                 {section.number} · {section.count}
               </span>
-              <h2 id={section.id} class="h-card text-[clamp(26px,2.6cqw,36px)] leading-[1.06] text-balance">
+              <h2 id={section.id} class="h-card text-[clamp(24px,2.4cqw,32px)] leading-[1.1] text-balance">
                 {section.title}
               </h2>
               {section.intro && (
                 <p
-                  class="m-0 max-w-[68ch] text-[17px] text-muted [&_a]:text-ink [&_a]:underline"
+                  class="m-0 max-w-[68ch] text-[16px] leading-relaxed text-muted [&_a]:text-ink [&_a]:underline"
                   set:html={section.intro}
                 />
               )}

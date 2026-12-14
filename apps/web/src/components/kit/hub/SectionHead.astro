@@ -11,13 +11,10 @@ interface Props {
 const { id, eyebrow, title, lead = null, class: className } = Astro.props;
 ---
 
-<div class:list={['flex flex-col gap-2.5', className]}>
-  <span class="font-mono text-[12.5px] font-semibold tracking-[0.06em] text-muted uppercase">{eyebrow}</span>
-  <h2
-    id={`${id}-nadpis`}
-    class="h-card text-[40px] leading-[1.05] tracking-[-0.03em] text-balance @max-[900px]:text-[30px]"
-  >
+<div class:list={['flex flex-col gap-2', className]}>
+  <span class="font-mono text-[12px] font-semibold tracking-[0.06em] text-muted uppercase">{eyebrow}</span>
+  <h2 id={`${id}-nadpis`} class="h-card text-[clamp(26px,2.8cqw,36px)] leading-[1.08] tracking-[-0.025em] text-balance">
     {title}
   </h2>
-  {lead && <p class="m-0 max-w-[60ch] text-muted">{lead}</p>}
+  {lead && <p class="m-0 max-w-[60ch] text-[16.5px] leading-relaxed text-muted">{lead}</p>}
 </div>

@@ -1,12 +1,13 @@
 import { faq } from '../content/faq.ts';
 import { features } from '../content/features.ts';
+import { documentList } from '../content/kit/document-list.ts';
 import { guideBySlug } from '../content/kit/guides/index.ts';
-import { isDocumentKey, isGuideKey, pages, type IndexedPageKey } from '../content/seo.ts';
+import { documentSlug, isDocumentKey, isGuideKey, pages, type IndexedPageKey } from '../content/seo.ts';
 import { site } from '../content/site.ts';
 import { ogImageUrl, pageUrl } from './href.ts';
 import { toPlain } from './inline.ts';
 import { webyGraph } from './jsonld-weby.ts';
-import { guideEntries, guideHref } from './kit/links.ts';
+import { documentHref, documentPdfHref, guideEntries, guideHref } from './kit/links.ts';
 import { breadcrumbTrail } from './nav.ts';
 
 const ORGANIZATION_ID = `${site.url}/#organization`;
@@ -106,6 +107,30 @@ function graph(key: IndexedPageKey) {
       },
     ];
   }
+  if (key === 'documents') {
+    return [
+      ...common,
+      breadcrumb,
+      {
+        '@type': 'CollectionPage',
+        name: page.og.title,
+        description: page.description,
+        url: pageUrl(page.path),
+        inLanguage: site.language,
+        dateModified: page.lastModified,
+        publisher: { '@id': ORGANIZATION_ID },
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: documentList.map((item, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: item.nav,
+            url: pageUrl(documentHref(item.slug)),
+          })),
+        },
+      },
+    ];
+  }
   if (!isGuideKey(key) && !isDocumentKey(key)) {
     return [...common, breadcrumb];
   }
@@ -125,6 +150,15 @@ function graph(key: IndexedPageKey) {
       dateModified: page.lastModified,
       author: { '@id': ORGANIZATION_ID },
       publisher: { '@id': ORGANIZATION_ID },
+      ...(isDocumentKey(key)
+        ? {
+            associatedMedia: {
+              '@type': 'DigitalDocument',
+              encodingFormat: 'application/pdf',
+              contentUrl: pageUrl(documentPdfHref(documentSlug(key))),
+            },
+          }
+        : {}),
     },
   ];
 }

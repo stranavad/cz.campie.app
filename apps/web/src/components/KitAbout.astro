@@ -1,26 +1,51 @@
 ---
-// "Kdo za Průvodcem stojí": the block above the footer of every kit page, rendered by Base.astro in
-// place of the closing band the product pages have.
+// "Kdo za Průvodcem stojí": the block above the footer of every kit page, connecting organic visitors
+// from guides and templates to both Campie and Weby pro tábory.
 import { kitAbout } from '../content/site.ts';
+import { linkEvent } from '../lib/analytics.ts';
+import { href } from '../lib/href.ts';
+import ArrowLink from './ArrowLink.astro';
 import Icon from './Icon.astro';
 ---
 
-<aside aria-label={kitAbout.label} class="bg-paper pt-[clamp(16px,2cqw,24px)] pb-[clamp(36px,4cqw,56px)] text-ink">
-  <div class="wrap">
-    <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 rounded-[18px] border border-line bg-card px-[clamp(16px,2cqw,24px)] py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-      <span class="flex size-10 flex-none items-center justify-center rounded-full bg-fire text-ink-fixed">
-        <Icon name="tent" stroke={2.5} />
-      </span>
-      <p class="m-0 text-[15px] leading-snug text-muted">
-        <b class="block text-[17px] text-ink">{kitAbout.title}</b>
-        {kitAbout.text}
-      </p>
-      <a
-        href={kitAbout.action.href}
-        class="btn btn-ghost col-span-2 h-11 justify-self-start px-4 text-[15px] sm:col-span-1"
-      >
-        {kitAbout.action.label}
-      </a>
+<aside aria-label={kitAbout.label} class="border-t border-line bg-paper py-[clamp(44px,5cqw,68px)] text-ink">
+  <div class="wrap flex flex-col gap-5">
+    <span class="font-mono text-[12px] font-semibold tracking-[0.06em] text-muted uppercase">{kitAbout.eyebrow}</span>
+    <div class="grid gap-5 md:grid-cols-2">
+      <div class="card flex flex-col items-start gap-3.5 p-6 sm:p-7">
+        <span class="flex size-10 items-center justify-center rounded-xl bg-fire text-ink-fixed">
+          <Icon name="tent" size={20} stroke={2.4} />
+        </span>
+        <div class="flex flex-col gap-1.5">
+          <h2 class="h-card text-[21px] leading-[1.15]">{kitAbout.campie.title}</h2>
+          <p class="m-0 text-[15px] leading-relaxed text-muted">{kitAbout.campie.text}</p>
+        </div>
+        <div class="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-2">
+          <a
+            href={href(kitAbout.campie.primary.href)}
+            class="btn h-10 px-5 text-[14.5px]"
+            {...linkEvent(kitAbout.campie.primary.href, 'kit-about')}
+          >
+            {kitAbout.campie.primary.label}
+          </a>
+          <ArrowLink cta={kitAbout.campie.secondary} class="text-[14.5px] text-ink" />
+        </div>
+      </div>
+
+      <div class="card flex flex-col items-start gap-3.5 p-6 sm:p-7">
+        <span class="flex size-10 items-center justify-center rounded-xl bg-forest-soft text-forest-ink">
+          <Icon name="browser" size={20} stroke={2.1} />
+        </span>
+        <div class="flex flex-col gap-1.5">
+          <h2 class="h-card text-[21px] leading-[1.15]">{kitAbout.weby.title}</h2>
+          <p class="m-0 text-[15px] leading-relaxed text-muted">{kitAbout.weby.text}</p>
+        </div>
+        <div class="mt-auto pt-2">
+          <a href={kitAbout.weby.action.href} class="btn btn-ghost h-10 px-5 text-[14.5px]">
+            {kitAbout.weby.action.label}
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 </aside>

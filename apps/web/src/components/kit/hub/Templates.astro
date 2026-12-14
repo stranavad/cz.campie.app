@@ -12,16 +12,20 @@ interface Props {
 const { documents } = Astro.props;
 ---
 
-<section id="vzory" aria-labelledby="vzory-nadpis" class="py-[72px] @max-[900px]:py-12">
+<section
+  id="vzory"
+  aria-labelledby="vzory-nadpis"
+  class="scroll-mt-32 border-t border-line bg-card py-20 lg:py-24 @max-[900px]:py-14"
+>
   <div class="wrap">
-    <div class="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+    <div class="mb-9 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
       <SectionHead id="vzory" eyebrow={documents.eyebrow} title={documents.title} />
       <ArrowLink cta={documents.all} class="text-ink" />
     </div>
-    <ul class="m-0 grid list-none grid-cols-4 gap-3.5 p-0 @max-[900px]:grid-cols-1">
+    <ul class="m-0 grid list-none grid-cols-4 gap-5 p-0 max-lg:grid-cols-2 @max-[600px]:grid-cols-1">
       {documents.cards.map((card) => (
         <li>
-          <TemplateCard card={card} heading="h3" />
+          <TemplateCard card={card} heading="h3" surface="paper" />
         </li>
       ))}
     </ul>

@@ -6,17 +6,18 @@ import Fact from './Fact.astro';
 
 interface Props {
   facts: readonly FactView[];
+  surface?: 'card' | 'plain';
 }
 
-const { facts } = Astro.props;
+const { facts, surface = 'card' } = Astro.props;
 ---
 
-<ul class="m-0 flex list-none flex-col p-0">
+<ul class:list={['m-0 flex list-none flex-col p-0', surface === 'card' && 'card rounded-2xl px-5 py-1 sm:px-6']}>
   {facts.map((fact) => (
     <li
       data-rule
       data-small={fact.smallToo ? '' : undefined}
-      class="border-t border-line py-4 first:border-t-0 first:pt-1 @min-[640px]:py-[18px]"
+      class="border-t border-line py-4 first:border-t-0 @min-[640px]:py-[18px]"
     >
       <Fact fact={fact} />
     </li>

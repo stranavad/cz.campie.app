@@ -5,13 +5,13 @@ const { pains } = home;
 ---
 
 <section class="section-air bg-paper text-ink">
-  <div class="wrap flex flex-col gap-[clamp(32px,4.2cqw,60px)]">
+  <div class="wrap flex flex-col gap-[clamp(40px,5cqw,68px)]">
     <h2 class="h-section">{pains.title}</h2>
-    <ul class="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(230px,100%),1fr))] gap-6 p-0 [&>:nth-child(1)]:-rotate-[1.5deg] [&>:nth-child(2)]:rotate-1 [&>:nth-child(3)]:-rotate-[0.8deg] [&>:nth-child(4)]:rotate-[1.6deg]">
+    <ul class="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(230px,100%),1fr))] gap-6 p-0">
       {pains.items.map((item) => (
-        <li class="card flex flex-col gap-3 px-5 pt-5 pb-[22px]">
-          <span class="size-3.5 self-center rounded-full bg-fire" />
-          <p class="m-0 text-lg leading-[1.35] font-semibold">{item}</p>
+        <li class="card flex flex-col gap-3.5 px-6 py-6">
+          <span class="size-2.5 rounded-full bg-fire" />
+          <p class="m-0 text-[17px] leading-[1.4] font-semibold">{item}</p>
         </li>
       ))}
     </ul>

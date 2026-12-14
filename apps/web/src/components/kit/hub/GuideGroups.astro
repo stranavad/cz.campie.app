@@ -15,24 +15,24 @@ const { guides } = Astro.props;
 <section
   id="pruvodci"
   aria-labelledby="pruvodci-nadpis"
-  class="border-y border-line bg-card py-[72px] @max-[900px]:py-12"
+  class="scroll-mt-32 bg-paper py-20 lg:py-24 @max-[900px]:py-14"
 >
   <div class="wrap">
-    <SectionHead id="pruvodci" eyebrow={guides.eyebrow} title={guides.title} class="mb-8" />
-    <div class="flex flex-col gap-9">
+    <SectionHead id="pruvodci" eyebrow={guides.eyebrow} title={guides.title} class="mb-10" />
+    <div class="flex flex-col gap-12">
       {guides.groups.map((group) => (
-        <div class="grid grid-cols-[220px_minmax(0,1fr)] gap-7 border-t border-line2 pt-6 @max-[900px]:grid-cols-1 @max-[900px]:gap-3.5">
-          <div class="flex flex-col gap-1.5">
-            <span class="font-mono text-[13px] font-semibold text-muted">{group.number}</span>
-            <h3 class="h-card text-[26px] leading-[1.05] tracking-[-0.03em] @max-[900px]:text-[22px]">{group.title}</h3>
+        <div class="flex flex-col gap-5 border-t border-line pt-8 first:border-t-0 first:pt-0">
+          <div class="flex items-baseline gap-2.5">
+            <span class="font-mono text-[12.5px] font-semibold text-muted">{group.number}</span>
+            <h3 class="h-card text-[22px] leading-[1.1] tracking-[-0.02em] @max-[900px]:text-[20px]">{group.title}</h3>
           </div>
           <ul
             data-columns={group.columns}
-            class="m-0 grid list-none grid-cols-3 gap-3.5 p-0 data-[columns=2]:grid-cols-2 @max-[900px]:grid-cols-1 @max-[900px]:data-[columns=2]:grid-cols-1"
+            class="m-0 grid list-none grid-cols-3 gap-4 p-0 data-[columns=2]:grid-cols-2 @max-[900px]:grid-cols-1 @max-[900px]:data-[columns=2]:grid-cols-1"
           >
             {group.cards.map((card) => (
               <li>
-                <GuideCard card={card} heading="h4" surface="paper" summary={false} />
+                <GuideCard card={card} heading="h4" surface="card" summary={false} />
               </li>
             ))}
           </ul>

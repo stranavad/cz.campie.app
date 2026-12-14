@@ -5,24 +5,24 @@ import YearStep from '../illustrations/YearStep.astro';
 const { year } = home;
 ---
 
-<section class="on-forest section-air bg-forest text-cream">
-  <div class="wrap flex flex-col gap-[clamp(32px,4.2cqw,60px)]">
+<section class="section-air border-y border-line bg-card text-ink">
+  <div class="wrap flex flex-col gap-[clamp(40px,5cqw,68px)]">
     <div class="flex flex-col gap-3.5">
       <span class="eyebrow">{year.eyebrow}</span>
       <h2 class="h-section max-w-[24ch]">{year.title}</h2>
     </div>
-    <ol class="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-x-[18px] gap-y-5 p-0">
+    <ol class="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-6 p-0">
       {year.steps.map((step, index) => (
-        <li class="card flex min-h-[212px] min-w-0 items-center gap-[18px] p-6">
+        <li class="flex min-h-[220px] min-w-0 items-center gap-5 rounded-2xl border border-line bg-paper p-7">
           <div class="flex min-w-0 flex-1 flex-col gap-2 self-start">
-            <span class="flex items-center gap-2 font-mono text-[13px] font-semibold uppercase">
+            <span class="flex items-center gap-2 font-mono text-[12.5px] font-semibold text-muted uppercase">
               <span class="flex size-7 flex-none items-center justify-center rounded-full bg-fire text-ink-fixed">
                 {index + 1}
               </span>
               {step.season}
             </span>
-            <h3 class="h-card mt-1 text-[26px] leading-[1.06]">{step.title}</h3>
-            <p class="m-0 text-base leading-[1.45] text-muted">{step.text}</p>
+            <h3 class="h-card mt-1 text-[24px] leading-[1.1]">{step.title}</h3>
+            <p class="m-0 text-[15.5px] leading-[1.5] text-muted">{step.text}</p>
             {'chips' in step && (
               <span class="flex flex-wrap gap-1.5 pt-1">
                 {step.chips.map((chip) => (

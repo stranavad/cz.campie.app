@@ -13,13 +13,13 @@ interface Props {
 
 const { nav } = Astro.props;
 const itemClass =
-  'flex h-11 items-center whitespace-nowrap px-2 xl:px-3 text-[15px] font-semibold text-cream no-underline decoration-fire decoration-2 underline-offset-8 hover:underline aria-[current=page]:underline';
+  'flex h-9 items-center whitespace-nowrap rounded-full px-2.5 xl:px-3 text-[15px] font-semibold text-muted no-underline transition-colors hover:bg-chip/70 hover:text-ink aria-[current=page]:bg-chip aria-[current=page]:text-ink';
 ---
 
-<header class="on-forest relative z-20 bg-forest text-cream">
-  <div class="wrap flex min-h-15 items-center gap-1 lg:min-h-18">
+<header class="sticky top-0 z-30 border-b border-line bg-card/90 text-ink backdrop-blur-md">
+  <div class="wrap flex min-h-16 items-center gap-1.5">
     <Logo />
-    <nav aria-label={header.navLabel} class="ml-3 hidden items-center lg:flex xl:ml-5">
+    <nav aria-label={header.navLabel} class="ml-3 hidden items-center gap-1 lg:flex xl:ml-5">
       {nav.items.map((item) => (
         <a href={item.href} aria-current={item.current ? 'page' : undefined} class={itemClass}>
           {item.label}
@@ -35,11 +35,28 @@ const itemClass =
         aria-controls="hledat"
         aria-expanded="false"
         aria-label={header.search.label}
-        class="flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-cream hover:bg-cream/10"
+        class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-line2 bg-paper px-3 text-[14px] font-semibold text-muted transition-colors hover:border-ink hover:text-ink"
       >
-        <Icon name="search" size={20} stroke={2.2} />
+        <Icon name="search" size={16} stroke={2.2} />
+        <span class="hidden sm:inline lg:hidden xl:inline">{header.search.button}</span>
       </button>
     )}
+    <button
+      type="button"
+      data-theme-toggle
+      data-label-dark={header.theme.toDark}
+      data-label-light={header.theme.toLight}
+      hidden
+      aria-label={header.theme.toDark}
+      class="flex size-9 cursor-pointer items-center justify-center rounded-full border border-line2 bg-paper text-muted transition-colors hover:border-ink hover:text-ink"
+    >
+      <span data-theme-icon="sun" aria-hidden="true">
+        <Icon name="sun" size={17} stroke={2} />
+      </span>
+      <span data-theme-icon="moon" aria-hidden="true">
+        <Icon name="moon" size={17} stroke={2} />
+      </span>
+    </button>
     <a
       href={href(header.login.href)}
       class:list={[itemClass, 'hidden lg:flex']}
@@ -49,7 +66,7 @@ const itemClass =
     </a>
     <a
       href={href(nav.action.href)}
-      class:list={['btn ml-1.5 hidden h-10 px-4 text-[15px] lg:inline-flex', nav.quiet && 'btn-quiet']}
+      class:list={['btn ml-1 hidden h-9 px-4 text-[14.5px] lg:inline-flex', nav.quiet && 'btn-quiet']}
       {...linkEvent(nav.action.href, 'header')}
     >
       {nav.action.label}
@@ -57,12 +74,12 @@ const itemClass =
     <details data-menu class="group lg:hidden">
       <summary
         aria-label={header.menuLabel}
-        class="flex size-11 cursor-pointer items-center justify-center rounded-full text-cream"
+        class="flex size-10 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-chip"
       >
-        <Icon name="menu" size={24} class="group-open:hidden" />
-        <Icon name="close" size={24} class="hidden group-open:block" />
+        <Icon name="menu" size={22} class="group-open:hidden" />
+        <Icon name="close" size={22} class="hidden group-open:block" />
       </summary>
-      <div class="absolute inset-x-0 top-full max-h-[calc(100dvh-60px)] overflow-y-auto border-t border-line2 bg-card text-ink shadow-lg on-card">
+      <div class="absolute inset-x-0 top-full max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-line bg-card text-ink shadow-xl">
         <nav aria-label={header.navLabel} class="wrap flex flex-col pt-2">
           {nav.items.map((item) => (
             <a href={item.href} aria-current={item.current ? 'page' : undefined} class="drawer-item">
@@ -100,7 +117,7 @@ const itemClass =
       id="hledat"
       data-search-panel
       hidden
-      class="on-card absolute inset-x-0 top-full border-b border-line2 bg-card text-ink shadow-lg"
+      class="absolute inset-x-0 top-full border-b border-line bg-card text-ink shadow-xl"
     >
       <div class="wrap py-4">
         <div class="ml-auto max-w-[640px]">
@@ -114,4 +131,5 @@ const itemClass =
 <script>
   import '../scripts/menu.ts';
   import '../scripts/search.ts';
+  import '../scripts/theme.ts';
 </script>

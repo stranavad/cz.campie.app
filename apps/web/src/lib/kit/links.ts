@@ -90,6 +90,7 @@ export function guideCardView(slug: GuideSlug): GuideCardView {
 
 // A template as the design's template card: a drawn sheet, the name and what kind of template it is.
 export interface TemplateCardView {
+  slug: DocumentSlug;
   title: string;
   summary: string;
   href: string;
@@ -102,6 +103,7 @@ export interface TemplateCardView {
 export function templateCardView(slug: DocumentSlug): TemplateCardView {
   const item = documentBySlug[slug];
   return {
+    slug,
     title: item.nav,
     summary: item.summary,
     href: documentHref(slug),

@@ -142,14 +142,15 @@ function BasisMark({ fact }: { fact: FactView }) {
   );
 }
 
-// Why an item is offered: the reasoning, then its basis and sources in mono.
+// Why an item is offered: clean description, with legal basis and citations separated into a quiet footer.
 function Why({ fact }: { fact: FactView }) {
   return (
-    <>
-      <p class="m-0 text-[14.5px] leading-[1.45] text-muted [&_strong]:text-ink">
-        <b class="font-semibold text-ink">{labels.whyItem}</b> <span dangerouslySetInnerHTML={{ __html: fact.html }} />
-      </p>
-      <p class="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[12.5px] leading-[1.45] text-muted">
+    <div class="flex flex-col gap-2.5">
+      <p
+        class="m-0 text-[14.5px] leading-[1.55] text-muted [&_strong]:text-ink"
+        dangerouslySetInnerHTML={{ __html: fact.html }}
+      />
+      <p class="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line/70 pt-2 font-mono text-[11.5px] leading-[1.45] text-muted">
         <BasisMark fact={fact} />
         <span aria-hidden="true">·</span>
         {fact.citesPrefix !== null && <span>{fact.citesPrefix}</span>}
@@ -166,7 +167,7 @@ function Why({ fact }: { fact: FactView }) {
           </a>
         ))}
       </p>
-    </>
+    </div>
   );
 }
 
@@ -254,7 +255,7 @@ function ItemCard(props: {
   return (
     <li
       data-state={state}
-      class="flex flex-col gap-2 rounded-2xl border-[1.5px] border-line2 bg-card px-4 py-3.5 data-[state=off]:border-dashed data-[state=off]:border-line data-[state=off]:bg-transparent data-[state=open]:border-fire-soft data-[state=open]:ring-[3px] data-[state=open]:ring-fire-soft/30"
+      class="flex flex-col gap-3 rounded-2xl border border-line bg-paper/60 px-4 py-4 transition-colors data-[state=off]:border-dashed data-[state=off]:bg-transparent data-[state=open]:border-fire-soft data-[state=open]:ring-2 data-[state=open]:ring-fire-soft/25"
     >
       <div class="flex items-start gap-3">
         {item.own === null && (
@@ -263,47 +264,53 @@ function ItemCard(props: {
             role="switch"
             aria-checked={item.on}
             aria-labelledby={`${id}-nazev`}
-            class="group mt-px flex h-[26px] w-11 flex-none cursor-pointer rounded-full border-0 bg-toggle p-[3px] aria-checked:bg-ink"
+            class="group mt-0.5 flex h-[24px] w-10 flex-none cursor-pointer rounded-full border-0 bg-toggle p-[3px] aria-checked:bg-forest"
             onClick={() => props.onToggle(!item.on)}
           >
-            <span class="size-5 rounded-full bg-card shadow-[0_1px_2px_var(--color-night)] transition-transform group-aria-checked:translate-x-[18px] group-aria-checked:bg-paper motion-reduce:transition-none" />
+            <span class="size-[18px] rounded-full bg-card shadow-xs transition-transform group-aria-checked:translate-x-4 motion-reduce:transition-none" />
           </button>
         )}
-        <div class="flex min-w-0 flex-1 flex-col gap-1">
-          <p
-            id={`${id}-nazev`}
-            class="m-0 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[16.5px] leading-[1.3] font-bold text-ink"
-          >
-            <span>{item.title.trim() === '' ? labels.customItemTitle : item.title}</span>
-            {item.edited && (
-              <span class="inline-flex h-[22px] items-center rounded-full border-[1.5px] border-ink px-2 font-mono text-[11px] leading-none font-semibold tracking-[0.03em] uppercase">
-                {labels.edited}
-              </span>
-            )}
-            {item.own !== null && (
-              <span class="inline-flex h-[22px] items-center rounded-full bg-chip px-2 font-mono text-[11px] leading-none font-semibold tracking-[0.03em] uppercase">
-                {labels.own}
-              </span>
-            )}
-          </p>
-          {item.why !== null && <Why fact={item.why} />}
-          {!open && (
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <button
-                type="button"
-                class={linkButton}
-                aria-controls={`${id}-uprava`}
-                onClick={() => props.onOpen(true)}
-              >
-                {labels.editItem}
-              </button>
-              {item.own !== null && (
-                <button type="button" class={linkButton} onClick={props.onRemove}>
-                  {labels.removeItem}
-                </button>
+        <div class="flex min-w-0 flex-1 flex-col gap-2">
+          <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+            <p
+              id={`${id}-nazev`}
+              class="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-[16px] leading-[1.3] font-bold text-ink"
+            >
+              <span>{item.title.trim() === '' ? labels.customItemTitle : item.title}</span>
+              {item.edited && (
+                <span class="inline-flex h-5 items-center rounded-full border border-line2 px-2 font-mono text-[10.5px] leading-none font-semibold tracking-[0.03em] text-muted uppercase">
+                  {labels.edited}
+                </span>
               )}
-            </div>
-          )}
+              {item.own !== null && (
+                <span class="inline-flex h-5 items-center rounded-full bg-chip px-2 font-mono text-[10.5px] leading-none font-semibold tracking-[0.03em] text-muted uppercase">
+                  {labels.own}
+                </span>
+              )}
+            </p>
+            {!open && (
+              <div class="flex flex-none items-center gap-3">
+                <button
+                  type="button"
+                  class="inline-flex cursor-pointer items-center border-0 bg-transparent p-0 font-sans text-[13px] font-semibold text-muted underline underline-offset-4 hover:text-ink"
+                  aria-controls={`${id}-uprava`}
+                  onClick={() => props.onOpen(true)}
+                >
+                  {labels.editItem}
+                </button>
+                {item.own !== null && (
+                  <button
+                    type="button"
+                    class="inline-flex cursor-pointer items-center border-0 bg-transparent p-0 font-sans text-[13px] font-semibold text-muted underline underline-offset-4 hover:text-ink"
+                    onClick={props.onRemove}
+                  >
+                    {labels.removeItem}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+          {item.why !== null && <Why fact={item.why} />}
         </div>
       </div>
       {open && (
@@ -362,14 +369,14 @@ function Tabs(props: { tab: Tab; pages: number; onTab: (tab: Tab) => void }) {
     { tab: 'preview', label: `${labels.showPreview} · ${pagesWord(props.pages)}` },
   ] as const;
   return (
-    <div class="border-b border-line bg-paper px-5 py-2">
-      <div role="group" aria-label={labels.show} class="flex rounded-full bg-chip p-1">
+    <div class="rounded-2xl border border-line bg-paper/95 p-1.5 shadow-sm backdrop-blur-md">
+      <div role="group" aria-label={labels.show} class="flex rounded-xl bg-chip p-1">
         {options.map((option) => (
           <button
             key={option.tab}
             type="button"
             aria-pressed={props.tab === option.tab}
-            class="min-h-10 flex-1 cursor-pointer rounded-full border-0 bg-transparent font-sans text-[15px] font-bold text-ink aria-pressed:bg-ink aria-pressed:text-paper"
+            class="min-h-10 flex-1 cursor-pointer rounded-lg border-0 bg-transparent font-sans text-[14.5px] font-bold text-ink aria-pressed:bg-ink aria-pressed:text-paper"
             onClick={() => props.onTab(option.tab)}
           >
             {option.label}
@@ -894,20 +901,20 @@ export function ConfiguratorForm(props: { template: DocumentTemplate; places: Co
             </span>
             {labels.downloaded} {saved}
           </p>
-          <div class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 rounded-2xl bg-forest p-4 text-cream">
+          <div class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 rounded-2xl border border-line bg-paper p-4 text-ink">
             <span
               aria-hidden="true"
-              class="row-span-3 flex size-12 items-center justify-center rounded-[14px] bg-cream/10 text-fire-soft"
+              class="row-span-3 flex size-11 items-center justify-center rounded-xl bg-forest-soft text-forest-ink"
             >
-              <Icon name="phoneCheck" size={26} stroke={2} />
+              <Icon name="phoneCheck" size={24} stroke={2} />
             </span>
-            <h4 class="h-card m-0 text-[21px] tracking-[-0.02em]">{documentLabels.afterDownload.title}</h4>
-            <p class="m-0 text-[15px] text-sage">{template.inCampie}</p>
+            <h4 class="h-card m-0 text-[19px] tracking-[-0.02em]">{documentLabels.afterDownload.title}</h4>
+            <p class="m-0 text-[14.5px] text-muted">{template.inCampie}</p>
             <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1.5">
               <a href={href(documentLabels.afterDownload.cta.href)} class={`${smallButton} no-underline`}>
                 {documentLabels.afterDownload.cta.label}
               </a>
-              <button type="button" class={`${linkButton} text-sage`} onClick={() => setStatus('idle')}>
+              <button type="button" class={`${linkButton} text-muted`} onClick={() => setStatus('idle')}>
                 {labels.close}
               </button>
             </div>
@@ -915,7 +922,7 @@ export function ConfiguratorForm(props: { template: DocumentTemplate; places: Co
         </div>
       )}
 
-      <div class="sticky bottom-0 z-[5] flex flex-col gap-2.5 rounded-[20px] bg-forest px-[22px] py-[18px] text-cream shadow-[0_-10px_30px_-18px_var(--color-night)] phone:px-4">
+      <div class="sticky bottom-3 z-[5] flex flex-col gap-2.5 rounded-2xl border border-line2 bg-card/95 px-5 py-4 text-ink shadow-lg backdrop-blur-md phone:px-4">
         <button
           type="button"
           class="absolute right-0 bottom-full mb-3 flex min-h-12 cursor-pointer items-center gap-2 rounded-full border-0 bg-ink py-0 pr-4 pl-2.5 font-sans font-bold text-paper shadow-[0_8px_20px_-8px_var(--color-night)] xl:hidden"
@@ -961,7 +968,7 @@ export function ConfiguratorForm(props: { template: DocumentTemplate; places: Co
               </>
             )}
           </button>
-          <small aria-live="polite" class="flex-1 basis-48 text-[13.5px] text-sage">
+          <small aria-live="polite" class="flex-1 basis-48 text-[13.5px] text-muted">
             {status === 'generating' ? labels.generatingHint : `${pagesWord(pages)} ${documentLabels.a4}`}
           </small>
         </div>

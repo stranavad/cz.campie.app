@@ -12,15 +12,19 @@ const { trail } = Astro.props;
 ---
 
 <nav data-breadcrumbs aria-label={breadcrumbs.label} class="text-muted">
-  <ol class="wrap m-0 flex list-none flex-wrap gap-x-1.5 gap-y-0.5 pt-5 pb-0 text-sm">
+  <ol class="wrap m-0 flex list-none flex-wrap items-center gap-x-2 gap-y-1 pt-5 pb-1 text-[13.5px]">
     {trail.links.map((link) => (
-      <li class="flex gap-1.5">
-        <a href={link.href} class="text-muted underline-offset-[3px]">
+      <li class="flex items-center gap-2">
+        <a href={link.href} class="text-muted no-underline hover:text-ink hover:underline underline-offset-[3px]">
           {link.label}
         </a>
-        <span aria-hidden="true">›</span>
+        <span aria-hidden="true" class="text-line2">
+          ›
+        </span>
       </li>
     ))}
-    <li aria-current="page">{trail.current}</li>
+    <li aria-current="page" class="font-medium text-ink">
+      {trail.current}
+    </li>
   </ol>
 </nav>

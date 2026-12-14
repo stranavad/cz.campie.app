@@ -454,6 +454,8 @@ export const kitLabels = {
   relatedGuides: 'Související průvodci',
   relatedDocuments: 'Vzory k tématu',
   contents: 'Na této stránce',
+  allGuides: 'Všichni průvodci',
+  jumpNav: 'Sekce průvodce',
   breadcrumbGuides: 'Průvodce',
   breadcrumbDocuments: 'Vzory',
   readGuide: 'Číst průvodce',

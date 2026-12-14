@@ -15,10 +15,14 @@ const { changes, disclaimer } = Astro.props;
 const label = 'm-0 font-mono text-[12.5px] font-semibold tracking-[0.06em] text-muted uppercase';
 ---
 
-<section id="novinky" aria-labelledby="novinky-nadpis" class="pb-[72px] @max-[900px]:pb-12">
+<section
+  id="novinky"
+  aria-labelledby="novinky-nadpis"
+  class="scroll-mt-32 border-t border-line bg-paper py-20 lg:py-24 @max-[900px]:py-14"
+>
   <div class="wrap">
-    <SectionHead id="novinky" eyebrow={changes.eyebrow} title={changes.title} lead={changes.lead} class="mb-8" />
-    <div class="grid grid-cols-2 items-start gap-8 @max-[900px]:grid-cols-1">
+    <SectionHead id="novinky" eyebrow={changes.eyebrow} title={changes.title} lead={changes.lead} class="mb-10" />
+    <div class="grid grid-cols-2 items-start gap-10 @max-[900px]:grid-cols-1">
       {changes.latest && (
         <div class="flex flex-col gap-3">
           <h3 class={label}>{changes.latest.title}</h3>
@@ -32,14 +36,14 @@ const label = 'm-0 font-mono text-[12.5px] font-semibold tracking-[0.06em] text-
           ))}
         </div>
       )}
-      <div class="flex flex-col gap-3">
+      <div class="flex flex-col gap-4">
         {changes.older.map((group) => (
-          <>
+          <div class="flex flex-col gap-2.5">
             <h3 class={label}>{group.title}</h3>
-            <details class="group card rounded-[14px] px-4 py-3">
-              <summary class="inline-flex min-h-8 cursor-pointer items-center gap-1.5 font-bold">
+            <details class="group card rounded-2xl px-5 py-3.5">
+              <summary class="flex min-h-8 cursor-pointer items-center justify-between gap-2 font-semibold">
                 {group.show}
-                <Icon name="chevron" size={14} class="transition-transform group-open:rotate-180" />
+                <Icon name="chevron" size={16} class="text-muted transition-transform group-open:rotate-180" />
               </summary>
               <div class="mt-2 flex flex-col">
                 {group.changes.map((change) => (
@@ -47,12 +51,16 @@ const label = 'm-0 font-mono text-[12.5px] font-semibold tracking-[0.06em] text-
                 ))}
               </div>
             </details>
-          </>
+          </div>
         ))}
-        <h3 class:list={[label, 'mt-3.5']}>{changes.pending.title}</h3>
-        {changes.pending.facts.map((fact) => (
-          <ClaimCard fact={fact} tone="pending" />
-        ))}
+        <div class="mt-2 flex flex-col gap-2.5">
+          <h3 class={label}>{changes.pending.title}</h3>
+          <div class="card rounded-2xl px-5 py-1">
+            {changes.pending.facts.map((fact) => (
+              <ClaimCard fact={fact} tone="pending" />
+            ))}
+          </div>
+        </div>
       </div>
     </div>
     <p

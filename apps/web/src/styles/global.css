@@ -8,24 +8,26 @@
 :root {
   color-scheme: light dark;
 
-  --paper: #f6f0e1;
-  --forest: #163a2b;
-  --card: #fffdf6;
-  --chip: #efe7d3;
-  --toggle: #cfc4ab;
-  --ink: #16201a;
-  --muted: #4b5548;
-  --line: #e2d8c2;
-  --line1: #ddd2ba;
-  --line2: #cfc4ab;
-  --strong: #16201a;
-  --bezel: #fffdf6;
-  --bar: #163a2b;
+  --paper: #f7f5f0;
+  --forest: #1b4332;
+  --forest-soft: #e9f2ed;
+  --forest-ink: #1b4332;
+  --card: #ffffff;
+  --chip: #efece4;
+  --toggle: #ccc4b4;
+  --ink: #171e1a;
+  --muted: #525c55;
+  --line: #e5e0d5;
+  --line1: #dcd6c8;
+  --line2: #cbc4b5;
+  --strong: #171e1a;
+  --bezel: #ffffff;
+  --bar: #1b4332;
   --camp: #f4b63f;
   --ok: #dcfce7;
   --ok-fg: #14532d;
-  --peach: #fde6d6;
-  --peachline: #f3b58e;
+  --peach: #fef2e8;
+  --peachline: #f3c19d;
   --err: #a3311b;
   --errbg: #fdf0ea;
 
@@ -85,25 +87,101 @@
   --wrap-max: 1340px;
 }
 
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #101412;
+  --forest: #162b21;
+  --forest-soft: #182e23;
+  --forest-ink: #9ad8b8;
+  --card: #171d1a;
+  --chip: #222a26;
+  --toggle: #3d4842;
+  --ink: #efece4;
+  --muted: #a3ada6;
+  --line: #28322d;
+  --line1: #28322d;
+  --line2: #3b4740;
+  --strong: #3d4a43;
+  --bezel: #2e3a33;
+  --bar: #f26b21;
+  --camp: #b8862b;
+  --ok: #173a26;
+  --ok-fg: #8fe3ae;
+  --peach: #2a1f18;
+  --peachline: #6b4330;
+  --err: #ff9b85;
+  --errbg: #2a1a15;
+
+  --scr: #0f1613;
+  --scr-card: #1a241f;
+  --scr-chip: #232e28;
+  --scr-chip2: #232e28;
+  --scr-line: #2c3832;
+  --scr-line2: #4a564f;
+  --scr-ink: #ece7dd;
+  --scr-muted: #a9b2ac;
+  --scr-faint: #838d87;
+  --scr-btn: #eee8da;
+  --scr-btn-fg: #16201a;
+
+  --app-bg: #151311;
+  --app-side: #1c1a17;
+  --app-surface: #1f1c19;
+  --app-raised: #2a2622;
+  --app-border: #2e2a26;
+  --app-line: #2a2622;
+  --app-text: #f5f1ea;
+  --app-nav: #d6d0c8;
+  --app-muted: #b5ada3;
+  --app-subtle: #a39b91;
+  --app-chip: #2a2622;
+  --app-btn-border: #3a3530;
+  --app-input: #1a1815;
+  --app-input-border: #4a443d;
+  --app-primary: #f5f1ea;
+  --app-primary-fg: #1c1917;
+  --app-accent: #b8862b;
+  --app-soft: #3e311d;
+  --app-soft-icon: #b8862b;
+  --app-soft-muted: #d6d0c8;
+  --app-ok: #143021;
+  --app-ok-fg: #86efac;
+  --app-warn: #3a2a0a;
+  --app-warn-fg: #fcd34d;
+  --app-bad: #3b1515;
+  --app-bad-fg: #fca5a5;
+  --app-neutral: #2a2622;
+  --app-neutral-fg: #d6d0c8;
+
+  --mark: #eee8da;
+  --mark-fg: #0d1411;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0d1411;
-    --forest: #12291e;
-    --card: #17211c;
-    --chip: #232f28;
-    --toggle: #3d4a43;
-    --ink: #eee8da;
-    --muted: #a5b0a1;
-    --line: #28352e;
-    --line1: #28352e;
-    --line2: #3d4c43;
-    --strong: #3a4a41;
-    --bezel: #33443a;
+  :root:not([data-theme='light']) {
+    --paper: #101412;
+    --forest: #162b21;
+    --forest-soft: #182e23;
+    --forest-ink: #9ad8b8;
+    --card: #171d1a;
+    --chip: #222a26;
+    --toggle: #3d4842;
+    --ink: #efece4;
+    --muted: #a3ada6;
+    --line: #28322d;
+    --line1: #28322d;
+    --line2: #3b4740;
+    --strong: #3d4a43;
+    --bezel: #2e3a33;
     --bar: #f26b21;
     --camp: #b8862b;
     --ok: #173a26;
     --ok-fg: #8fe3ae;
-    --peach: #2e2019;
+    --peach: #2a1f18;
     --peachline: #6b4330;
     --err: #ff9b85;
     --errbg: #2a1a15;
@@ -148,12 +226,40 @@
     --app-bad-fg: #fca5a5;
     --app-neutral: #2a2622;
     --app-neutral-fg: #d6d0c8;
+
+    --mark: #eee8da;
+    --mark-fg: #0d1411;
+  }
+}
+
+/* Theme switcher icons: sun shows when dark is active, moon when light is active. */
+[data-theme-icon='sun'] {
+  display: none;
+}
+
+:root[data-theme='dark'] [data-theme-icon='sun'] {
+  display: block;
+}
+
+:root[data-theme='dark'] [data-theme-icon='moon'] {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) [data-theme-icon='sun'] {
+    display: block;
+  }
+
+  :root:not([data-theme='light']) [data-theme-icon='moon'] {
+    display: none;
   }
 }
 
 @theme inline {
   --color-paper: var(--paper);
   --color-forest: var(--forest);
+  --color-forest-soft: var(--forest-soft);
+  --color-forest-ink: var(--forest-ink);
   --color-card: var(--card);
   --color-chip: var(--chip);
   --color-toggle: var(--toggle);
@@ -248,11 +354,11 @@
 
   body {
     margin: 0;
-    background: var(--forest);
+    background: var(--paper);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 17px;
-    line-height: 1.55;
+    font-size: 16.5px;
+    line-height: 1.6;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -261,14 +367,14 @@
     outline-offset: 2px;
   }
 
-  /* On the forest green the ring is cream, which reads better there. */
+  /* On dark forest accents the ring is cream, which reads better there. */
   .on-forest :focus-visible {
     outline-color: var(--color-cream);
   }
 
-  /* Anchored sections clear the edge of the viewport when jumped to. */
+  /* Anchored sections clear the sticky header when jumped to. */
   [id] {
-    scroll-margin-top: 16px;
+    scroll-margin-top: 88px;
   }
 
   code {
@@ -301,42 +407,42 @@
 }
 
 @utility section-y {
-  padding-block: clamp(44px, 3.6cqw, 52px);
+  padding-block: clamp(60px, 5cqw, 84px);
 }
 
 /* The home page's sections stand further apart than the other pages'. */
 @utility section-air {
-  padding-block: clamp(64px, 6.6cqw, 96px);
+  padding-block: clamp(88px, 8.5cqw, 132px);
 }
 
 @utility h-hero {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
-  font-stretch: 75%;
+  font-stretch: 82%;
   text-transform: uppercase;
-  letter-spacing: -0.01em;
-  font-size: clamp(50px, 9cqw, 132px);
-  line-height: 0.88;
+  letter-spacing: -0.02em;
+  font-size: clamp(44px, 7.6cqw, 108px);
+  line-height: 0.92;
 }
 
 @utility h-section {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(32px, 4.2cqw, 58px);
+  font-size: clamp(30px, 3.8cqw, 50px);
   font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1.02;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
   text-wrap: balance;
 }
 
 @utility h-page {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(40px, 6cqw, 84px);
+  font-size: clamp(34px, 5cqw, 64px);
   font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1.02;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
   text-wrap: balance;
 }
 
@@ -344,28 +450,29 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
 }
 
 @utility eyebrow {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  height: 28px;
-  padding: 0 12px;
+  height: 26px;
+  padding: 0 11px;
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  background: var(--color-fire-soft);
-  color: var(--color-night);
+  letter-spacing: 0.05em;
+  background: var(--forest-soft);
+  color: var(--forest-ink);
 }
 
 @utility lead {
   margin: 0;
-  font-size: clamp(17px, 1.4cqw, 19px);
+  font-size: clamp(17px, 1.35cqw, 19px);
+  line-height: 1.55;
 }
 
 @utility card {
@@ -373,23 +480,32 @@
   background: var(--card);
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 24px;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-night) 4%, transparent);
 }
 
 @utility btn {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  height: 52px;
-  padding: 0 24px;
+  height: 48px;
+  padding: 0 22px;
   border-radius: 999px;
   border: 1px solid var(--color-fire);
   background: var(--color-fire);
   color: var(--color-ink-fixed);
   font-weight: 700;
-  font-size: 16px;
+  font-size: 15.5px;
   text-decoration: none;
   white-space: nowrap;
+  transition:
+    filter 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+
+  &:hover {
+    filter: brightness(1.04);
+  }
 }
 
 @utility link-arrow {
@@ -449,13 +565,6 @@
   --mark-fg: #f6f0e1;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --mark: #eee8da;
-    --mark-fg: #0d1411;
-  }
-}
-
 @theme inline {
   --color-mark: var(--mark);
   --color-mark-fg: var(--mark-fg);
@@ -471,15 +580,15 @@
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  height: 28px;
-  padding: 0 12px;
+  height: 26px;
+  padding: 0 11px;
   border-radius: 999px;
-  background: var(--camp);
-  color: var(--color-ink-fixed);
+  background: var(--forest-soft);
+  color: var(--forest-ink);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
@@ -503,25 +612,22 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 56px;
-  padding: 0 28px;
-  border: 0;
+  height: 50px;
+  padding: 0 24px;
+  border: 1px solid var(--color-fire);
   border-radius: 999px;
-  background: var(--mark);
-  color: var(--mark-fg);
+  background: var(--color-fire);
+  color: var(--color-ink-fixed);
   font-family: var(--font-sans);
-  font-size: 17px;
+  font-size: 15.5px;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+  transition: filter 150ms ease;
 
   &:hover {
-    opacity: 0.9;
-  }
-
-  @container (max-width: 900px) {
-    height: 52px;
+    filter: brightness(1.04);
   }
 }
 
@@ -545,33 +651,29 @@
  * One site, three parts (issue 94): the breadcrumbs, the header's button on the kit's pages, the phone's
  * drawer and the kit's search.
  */
-/*
- * The breadcrumbs are the first quiet line of the page's top block, no band of their own: over a forest
- * hero (PageHero) they take its colour, and the hero starts right under them.
- */
-[data-breadcrumbs]:has(+ .on-forest) {
-  background: var(--color-forest);
-
-  & :is(ol, a) {
-    color: var(--color-sage);
-  }
-}
-
-[data-breadcrumbs] + .on-forest {
-  padding-top: 16px;
-}
-
 /* The header's button on the kit's pages: outlined, quieter than the orange one. */
 @utility btn-quiet {
   background: transparent;
-  color: var(--color-cream);
-  border: 1.5px solid color-mix(in srgb, var(--color-cream) 45%, transparent);
+  color: var(--ink);
+  border: 1.5px solid var(--line2);
+
+  &:hover {
+    filter: none;
+    border-color: var(--ink);
+    background: var(--chip);
+  }
 }
 
 @utility btn-ghost {
   background: transparent;
   color: var(--ink);
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--line2);
+
+  &:hover {
+    filter: none;
+    border-color: var(--ink);
+    background: var(--chip);
+  }
 }
 
 @utility drawer-item {

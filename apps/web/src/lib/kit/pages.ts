@@ -89,6 +89,17 @@ export function guidePage(slug: GuideSlug) {
       count: section.count,
       hasSmall: section.hasSmall,
     })),
+    allGuides: {
+      title: kitLabels.allGuides,
+      groups: hub.guides.groups.map((group) => ({
+        title: group.title,
+        links: group.guides.map((entry) => ({
+          label: 'menu' in entry ? entry.menu : guideBySlug[entry.slug].nav,
+          href: guideHref(entry.slug),
+          current: entry.slug === slug,
+        })),
+      })),
+    },
     sections,
     relatedGuides: guide.related.guides.map(guideCardView),
     relatedDocuments: guide.related.documents.map(templateCardView),
@@ -189,6 +200,16 @@ export function hubPage() {
     news: { tag: kitLabels.newTag, text: hub.news, href: '#novinky' },
     hero: hub.hero,
     verification: verification(pages.kit.lastModified),
+    jumpNav: {
+      label: kitLabels.jumpNav,
+      items: [
+        { label: hub.guides.eyebrow, href: '#pruvodci' },
+        { label: hub.documents.eyebrow, href: '#vzory' },
+        { label: decision.title, href: '#akce' },
+        { label: timeline.title, href: '#kdy' },
+        { label: changes.eyebrow, href: '#novinky' },
+      ],
+    },
     entries: [
       { ...entries.kind, icon: guideIcons.sign, href: '#akce' },
       { ...entries.when, icon: guideIcons.calendar, href: '#kdy' },

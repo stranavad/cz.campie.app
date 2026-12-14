@@ -37,8 +37,8 @@ export const site = {
     websiteId: 'f4bd75b1-af44-4412-942a-459e832b35f6',
   },
   themeColor: {
-    light: '#163A2B',
-    dark: '#12291E',
+    light: '#F7F5F0',
+    dark: '#101412',
   },
 } as const;
 
@@ -72,8 +72,13 @@ export const header = {
   } satisfies Record<SitePart, Cta>,
   // The phone's drawer: the four links, the search, then the two actions.
   drawerSignup: { label: 'Vyzkoušet Campie zdarma', href: signup.href },
+  theme: {
+    toDark: 'Přepnout na tmavý režim',
+    toLight: 'Přepnout na světlý režim',
+  },
   // The search finds guides, their sections and the templates. Shown only with JavaScript.
   search: {
+    button: 'Hledat',
     close: 'Zavřít hledání',
     label: 'Hledat v průvodcích a vzorech',
     placeholder: 'Hledat, třeba „lékárnička“',
@@ -88,12 +93,22 @@ export const breadcrumbs = {
   home: site.name,
 } as const;
 
-// "Kdo za Průvodcem stojí": the block above the footer of every kit page, instead of the closing band.
+// "Kdo za Průvodcem stojí": the block above the footer of every kit page, connecting visitors to Campie
+// and Weby pro tábory.
 export const kitAbout = {
   label: 'Kdo za Průvodcem stojí',
-  title: 'Průvodce připravuje Campie',
-  text: 'Přihláškový systém pro tábory od lidí, kteří tábory sami vedou.',
-  action: whatIsCampie,
+  eyebrow: 'Od tvůrců Průvodce',
+  campie: {
+    title: 'Přihlášky, platby a papíry na jednom místě',
+    text: 'Campie je přihláškový systém pro dětské tábory od lidí, kteří tábory sami vedou. V sezóně 2027 zdarma.',
+    primary: signup,
+    secondary: whatIsCampie,
+  },
+  weby: {
+    title: 'Potřebujete nový web pro svůj tábor?',
+    text: 'Pošlete nám adresu stávajícího webu a do 5 dnů dostanete tři návrhy zdarma, bez závazku.',
+    action: { label: 'Chci návrhy webu zdarma', href: weby.href } satisfies Cta,
+  },
 } as const;
 
 // One footer on every page: the brand line, three columns, then the licence and the legal links.

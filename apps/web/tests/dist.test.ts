@@ -116,7 +116,7 @@ describe('the built site', () => {
     ];
     const missing = pageFiles.flatMap((file) => {
       const html = read(file);
-      const inHeader = /<header class="on-forest[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
+      const inHeader = /<header\b[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
       const inFooter = /<footer\b[\s\S]*?<\/footer>/.exec(html)?.[0] ?? '';
       return [
         ...headerLinks.filter((link) => !inHeader.includes(link)).map((link) => `${file} header: ${link}`),

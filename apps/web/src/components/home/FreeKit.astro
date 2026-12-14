@@ -9,29 +9,35 @@ const band = freeKitBand();
 
 <section class="section-air bg-paper text-ink">
   <div class="wrap">
-    <div class="on-forest flex flex-col gap-6 rounded-[clamp(24px,3cqw,32px)] bg-forest px-[clamp(20px,3.4cqw,44px)] py-[clamp(24px,3.4cqw,44px)] text-cream">
-      <div class="flex flex-col gap-3">
-        <span class="font-mono text-[12.5px] font-semibold tracking-[0.06em] text-sage uppercase">{band.label}</span>
-        <h2 class="h-card max-w-[22ch] text-[clamp(28px,3.2cqw,44px)] leading-[1.04] text-balance">{band.title}</h2>
-        <p class="m-0 max-w-[62ch] text-[17px] text-sage">{band.lead}</p>
+    <div class="card flex flex-col gap-6 rounded-[24px] border-line2 px-[clamp(20px,3.2cqw,40px)] py-[clamp(24px,3.2cqw,40px)] text-ink">
+      <div class="flex flex-col gap-2.5">
+        <span class="eyebrow">{band.label}</span>
+        <h2 class="h-card max-w-[24ch] text-[clamp(26px,3cqw,40px)] leading-[1.06] text-balance">{band.title}</h2>
+        <p class="m-0 max-w-[62ch] text-[16.5px] text-muted">{band.lead}</p>
       </div>
       <ul class="m-0 grid list-none gap-3 p-0 md:grid-cols-3">
         {band.tiles.map((tile) => (
           <li>
             <a
               href={tile.href}
-              class="flex h-full items-center justify-between gap-3 rounded-2xl border border-cream/15 bg-cream/8 px-4 py-3.5 text-cream no-underline hover:border-cream/40"
+              class="group flex h-full items-center justify-between gap-3 rounded-2xl border border-line bg-paper px-4 py-3.5 text-ink no-underline transition-colors hover:border-line2 hover:bg-chip/60"
             >
               <span class="flex flex-col gap-0.5">
-                <b class="text-[17px] leading-tight">{tile.label}</b>
-                <small class="text-[13.5px] text-sage">{tile.note}</small>
+                <b class="text-[16px] leading-tight group-hover:underline group-hover:underline-offset-4">
+                  {tile.label}
+                </b>
+                <small class="text-[13.5px] text-muted">{tile.note}</small>
               </span>
-              <Icon name="arrow" size={18} />
+              <Icon
+                name="arrow"
+                size={18}
+                class="flex-none text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink"
+              />
             </a>
           </li>
         ))}
       </ul>
-      <ArrowLink cta={band.all} class="self-start text-cream" />
+      <ArrowLink cta={band.all} class="self-start text-ink" />
     </div>
   </div>
 </section>

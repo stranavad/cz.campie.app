@@ -5,19 +5,19 @@ import { footerNav } from '../lib/nav.ts';
 import Logo from './Logo.astro';
 
 const nav = footerNav();
-const columnTitle = 'm-0 mb-3 font-mono text-xs font-semibold tracking-[0.06em] text-sage uppercase';
+const columnTitle = 'm-0 mb-3 font-mono text-[11.5px] font-semibold tracking-[0.06em] text-muted uppercase';
 const linkClass =
-  'inline-flex min-h-8 items-center text-[15px] text-cream no-underline underline-offset-4 hover:underline';
+  'inline-flex min-h-8 items-center text-[14.5px] text-ink no-underline underline-offset-4 hover:underline';
 const kitLink =
-  'inline-flex min-h-7 items-center py-0.5 text-[14.5px] text-cream no-underline underline-offset-4 hover:underline';
+  'inline-flex min-h-7 items-center py-0.5 text-[14px] text-muted no-underline underline-offset-4 hover:text-ink hover:underline';
 ---
 
-<footer class="on-forest flex-[1_0_auto] bg-forest pt-10 pb-9 text-cream">
-  <div class="wrap grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.1fr_0.8fr_2.3fr_0.8fr]">
-    <div class="flex flex-col gap-2.5 text-sm text-sage">
+<footer class="flex-[1_0_auto] border-t border-line bg-card pt-12 pb-10 text-ink">
+  <div class="wrap grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.15fr_0.75fr_2.3fr_0.8fr]">
+    <div class="flex flex-col gap-3 text-[14px] leading-relaxed text-muted">
       <Logo />
       <span>{footer.brand}</span>
-      <span>{footer.contactLine}</span>
+      <span class="text-[13px]">{footer.contactLine}</span>
     </div>
     <nav aria-label={nav.product.title}>
       <p class={columnTitle}>{nav.product.title}</p>
@@ -33,11 +33,11 @@ const kitLink =
     </nav>
     <nav aria-label={nav.kit.title} class="sm:col-span-2 lg:col-span-1">
       <p class={columnTitle}>{nav.kit.title}</p>
-      <div class="grid gap-x-6 gap-y-5 sm:grid-cols-[1fr_1.2fr]">
+      <div class="grid gap-x-8 gap-y-5 sm:grid-cols-[1fr_1.15fr]">
         {nav.kit.lists.map((list) => (
           <div>
-            <p class="m-0 mb-1.5 text-[13px] font-semibold text-sage">{list.title}</p>
-            <ul class="m-0 flex list-none flex-col p-0">
+            <p class="m-0 mb-2 text-[13px] font-semibold text-ink">{list.title}</p>
+            <ul class="m-0 flex list-none flex-col gap-0.5 p-0">
               {list.links.map((link) => (
                 <li>
                   <a href={link.href} class={kitLink}>
@@ -45,8 +45,8 @@ const kitLink =
                   </a>
                 </li>
               ))}
-              <li>
-                <a href={list.all.href} class:list={[kitLink, 'font-semibold underline']}>
+              <li class="mt-1">
+                <a href={list.all.href} class:list={[kitLink, 'font-semibold text-ink underline']}>
                   {list.all.label}
                 </a>
               </li>
@@ -68,16 +68,25 @@ const kitLink =
       </ul>
     </nav>
   </div>
-  <div class="wrap mt-7">
-    <div class="flex flex-wrap gap-x-6 gap-y-1.5 border-t border-cream/15 pt-4 text-[13.5px] text-sage">
-      <a href={footer.license.href} class="inline-flex min-h-8 items-center text-sage underline-offset-4">
+  <div class="wrap mt-9">
+    <div class="flex flex-wrap gap-x-6 gap-y-1.5 border-t border-line pt-5 text-[13px] text-muted">
+      <a
+        href={footer.license.href}
+        class="inline-flex min-h-8 items-center text-muted no-underline underline-offset-4 hover:text-ink hover:underline"
+      >
         {footer.license.label}
       </a>
-      <a href={footer.origin.href} class="inline-flex min-h-8 items-center text-sage underline-offset-4">
+      <a
+        href={footer.origin.href}
+        class="inline-flex min-h-8 items-center text-muted no-underline underline-offset-4 hover:text-ink hover:underline"
+      >
         {footer.origin.label}
       </a>
       {footer.legal.map((link) => (
-        <a href={href(link.href)} class="inline-flex min-h-8 items-center text-sage underline-offset-4">
+        <a
+          href={href(link.href)}
+          class="inline-flex min-h-8 items-center text-muted no-underline underline-offset-4 hover:text-ink hover:underline"
+        >
           {link.label}
         </a>
       ))}

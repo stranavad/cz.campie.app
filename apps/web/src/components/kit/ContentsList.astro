@@ -12,52 +12,91 @@ interface Entry {
   hasSmall: boolean;
 }
 
+interface GuideNavGroup {
+  title: string;
+  links: readonly { label: string; href: string; current: boolean }[];
+}
+
 interface Props {
   title: string;
   items: readonly Entry[];
+  allGuides?: { title: string; groups: readonly GuideNavGroup[] };
 }
 
-const { title, items } = Astro.props;
+const { title, items, allGuides } = Astro.props;
 ---
 
-<nav aria-label={title} class="lg:sticky lg:top-6 lg:max-h-[calc(100dvh-48px)] lg:self-start lg:overflow-y-auto">
-  <details class="group card rounded-[18px] lg:hidden">
-    <summary class="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 font-mono text-[12.5px] font-semibold tracking-[0.06em] text-muted uppercase">
-      {title}
-      <Icon name="chevron" size={16} class="transition-transform group-open:rotate-180" />
-    </summary>
-    <ol class="m-0 flex list-none flex-col border-t border-line p-0 px-2 py-2">
-      {items.map((item) => (
-        <li data-rule-group data-small={item.hasSmall ? '' : undefined}>
-          <a
-            href={item.href}
-            class="flex min-h-11 items-baseline gap-3 rounded-lg px-2 py-2 text-[15.5px] leading-snug text-ink no-underline hover:bg-chip"
-          >
-            <span class="font-mono text-[12px] font-semibold text-muted">{item.number}</span>
-            {item.label}
-          </a>
-        </li>
-      ))}
-    </ol>
-  </details>
-
-  <div class="hidden lg:block">
-    <p class="m-0 mb-3 font-mono text-[12.5px] font-semibold tracking-[0.06em] text-muted uppercase">{title}</p>
-    <ol class="m-0 flex list-none flex-col border-l border-line2 p-0">
-      {items.map((item) => (
-        <li data-rule-group data-small={item.hasSmall ? '' : undefined}>
-          <a
-            href={item.href}
-            class="group/entry -ml-px grid grid-cols-[26px_minmax(0,1fr)] gap-x-1 border-l-2 border-transparent py-2 pr-2 pl-4 text-ink no-underline hover:border-ink"
-          >
-            <span class="pt-[3px] font-mono text-[12px] font-semibold text-muted">{item.number}</span>
-            <span class="text-[15px] leading-snug font-semibold group-hover/entry:underline group-hover/entry:underline-offset-4">
+<aside class="flex flex-col gap-5 lg:sticky lg:top-22 lg:max-h-[calc(100dvh-104px)] lg:self-start lg:overflow-y-auto lg:pr-1">
+  <nav aria-label={title}>
+    <details class="group card rounded-2xl lg:hidden">
+      <summary class="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 font-mono text-[12px] font-semibold tracking-[0.06em] text-muted uppercase">
+        {title}
+        <Icon name="chevron" size={16} class="transition-transform group-open:rotate-180" />
+      </summary>
+      <ol class="m-0 flex list-none flex-col border-t border-line p-0 px-2 py-2">
+        {items.map((item) => (
+          <li data-rule-group data-small={item.hasSmall ? '' : undefined}>
+            <a
+              href={item.href}
+              class="flex min-h-10 items-baseline gap-3 rounded-lg px-2 py-2 text-[15px] leading-snug text-ink no-underline hover:bg-chip"
+            >
+              <span class="font-mono text-[12px] font-semibold text-muted">{item.number}</span>
               {item.label}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </details>
+
+    <div class="hidden lg:block">
+      <p class="m-0 mb-2.5 font-mono text-[11.5px] font-semibold tracking-[0.06em] text-muted uppercase">{title}</p>
+      <ol class="m-0 flex list-none flex-col border-l border-line p-0">
+        {items.map((item) => (
+          <li data-rule-group data-small={item.hasSmall ? '' : undefined}>
+            <a
+              href={item.href}
+              class="group/entry -ml-px grid grid-cols-[24px_minmax(0,1fr)] gap-x-1 border-l-2 border-transparent py-1.5 pr-2 pl-3.5 text-ink no-underline transition-colors hover:border-ink"
+            >
+              <span class="pt-[2px] font-mono text-[11.5px] font-semibold text-muted">{item.number}</span>
+              <span class="text-[14.5px] leading-snug font-medium group-hover/entry:text-ink group-hover/entry:underline group-hover/entry:underline-offset-4">
+                {item.label}
+              </span>
+              <span class="col-start-2 font-mono text-[11.5px] text-muted">{item.count}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </nav>
+
+  {allGuides && (
+    <details class="group card rounded-2xl">
+      <summary class="flex min-h-11 cursor-pointer items-center justify-between gap-2 px-4 font-mono text-[11.5px] font-semibold tracking-[0.06em] text-muted uppercase hover:text-ink">
+        {allGuides.title}
+        <Icon name="chevron" size={14} class="transition-transform group-open:rotate-180" />
+      </summary>
+      <nav aria-label={allGuides.title} class="flex flex-col gap-3 border-t border-line px-3 py-3">
+        {allGuides.groups.map((group) => (
+          <div class="flex flex-col gap-0.5">
+            <span class="px-2 font-mono text-[11px] font-semibold tracking-[0.05em] text-muted uppercase">
+              {group.title}
             </span>
-            <span class="col-start-2 font-mono text-[12px] text-muted">{item.count}</span>
-          </a>
-        </li>
-      ))}
-    </ol>
-  </div>
-</nav>
+            <ul class="m-0 flex list-none flex-col p-0">
+              {group.links.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    aria-current={link.current ? 'page' : undefined}
+                    class="block rounded-lg px-2 py-1.5 text-[13.5px] leading-snug text-muted no-underline transition-colors hover:bg-chip hover:text-ink aria-[current=page]:bg-forest-soft aria-[current=page]:font-semibold aria-[current=page]:text-forest-ink"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    </details>
+  )}
+</aside>

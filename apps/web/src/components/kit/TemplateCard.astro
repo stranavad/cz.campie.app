@@ -8,19 +8,21 @@ import Tag from './Tag.astro';
 interface Props {
   card: TemplateCardView;
   heading: 'h2' | 'h3';
+  surface?: 'card' | 'paper';
 }
 
-const { card, heading: Heading } = Astro.props;
+const { card, heading: Heading, surface = 'card' } = Astro.props;
 ---
 
 <a
   href={card.href}
-  class="card group flex h-full flex-col gap-2.5 rounded-[22px] p-[18px] text-ink no-underline transition-colors hover:border-ink"
+  data-surface={surface}
+  class="card group flex h-full flex-col gap-3 rounded-2xl p-4 text-ink no-underline transition-[border-color,box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:border-line2 hover:shadow-md data-[surface=paper]:bg-paper data-[surface=paper]:shadow-none motion-reduce:transition-none motion-reduce:hover:translate-y-0"
 >
   <span class="max-sm:hidden">
-    <SheetDrawing />
+    <SheetDrawing slug={card.slug} />
   </span>
-  <Heading class="m-0 text-[17px] leading-[1.3] font-bold text-balance group-hover:underline group-hover:underline-offset-4">
+  <Heading class="m-0 text-[16.5px] leading-[1.3] font-bold text-balance group-hover:underline group-hover:underline-offset-4">
     {card.title}
   </Heading>
   <span class="mt-auto">

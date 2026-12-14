@@ -14,10 +14,22 @@ const page = hubPage();
 <Base page="kit">
   <div class="bg-paper text-ink">
     <Hero page={page} />
-    <Decision decision={page.decision} />
-    <Timeline timeline={page.timeline} />
+    <nav aria-label={page.jumpNav.label} class="sticky top-16 z-20 border-y border-line bg-card/95 backdrop-blur-md">
+      <div class="wrap flex items-center gap-1.5 overflow-x-auto py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {page.jumpNav.items.map((item) => (
+          <a
+            href={item.href}
+            class="inline-flex h-8 flex-none items-center rounded-full px-3.5 text-[14px] font-semibold text-muted no-underline transition-colors hover:bg-chip hover:text-ink"
+          >
+            {item.label}
+          </a>
+        ))}
+      </div>
+    </nav>
     <GuideGroups guides={page.guides} />
     <Templates documents={page.documents} />
+    <Decision decision={page.decision} />
+    <Timeline timeline={page.timeline} />
     <Changes changes={page.changes} disclaimer={page.disclaimer} />
   </div>
 </Base>

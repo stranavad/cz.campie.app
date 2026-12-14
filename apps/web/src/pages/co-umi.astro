@@ -11,19 +11,24 @@ import { toHtml } from '../lib/inline.ts';
 
 <Base page="features">
   <PageHero hero={features.hero} />
-  {features.groups.map((group) => (
-    <section class="bg-paper py-[clamp(28px,3.4cqw,48px)] text-ink">
+  {features.groups.map((group, index) => (
+    <section
+      class:list={[
+        'border-b border-line py-[clamp(32px,4cqw,52px)] text-ink',
+        index % 2 === 1 ? 'bg-card' : 'bg-paper',
+      ]}
+    >
       <div class="wrap flex flex-wrap items-start gap-x-14 gap-y-8">
-        <div class="flex min-w-0 flex-[1_1_260px] flex-col gap-[22px]">
-          <h2 class="h-card text-[clamp(28px,3cqw,42px)] leading-[1.02] text-balance">{group.title}</h2>
+        <div class="flex min-w-0 flex-[1_1_260px] flex-col gap-5">
+          <h2 class="h-card text-[clamp(26px,2.8cqw,38px)] leading-[1.06] text-balance">{group.title}</h2>
           <p class="m-0 text-base text-muted">{group.lead}</p>
           <FeatureGroup kind={group.illustration.kind} label={group.illustration.label} />
         </div>
         <div class="flex min-w-0 flex-[3_1_620px] flex-col gap-[18px]">
           <FeatureList items={group.items} heading="h3" />
           {'bridge' in group && (
-            <p class="m-0 flex items-start gap-3 rounded-[14px] border border-line bg-card px-3.5 py-3 text-[15px] leading-snug [&_a]:font-bold [&_a]:text-ink [&_a]:underline-offset-[3px]">
-              <span class="flex size-[30px] flex-none items-center justify-center rounded-[9px] bg-forest text-cream">
+            <p class="m-0 flex items-start gap-3 rounded-2xl border border-line bg-paper px-4 py-3 text-[15px] leading-snug [&_a]:font-bold [&_a]:text-ink [&_a]:underline-offset-[3px]">
+              <span class="flex size-8 flex-none items-center justify-center rounded-lg bg-forest-soft text-forest-ink">
                 <Icon name="browser" size={16} stroke={2.2} />
               </span>
               <span set:html={toHtml(group.bridge)} />

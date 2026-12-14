@@ -27,26 +27,44 @@ const preview = await documentPreview(slug);
   <style slot="head" is:inline set:html={preview.css} />
 
   <div class="wrap text-ink">
-    <header class="flex flex-col pt-2 pb-7">
+    <header class="flex flex-col pt-3 pb-8">
       <Verification verification={page.verification} />
-      <h1 class="h-card mt-3.5 mb-3 max-w-[20ch] text-[52px] leading-[1.05] tracking-[-0.03em] text-balance phone:text-[32px]">
+      <h1 class="h-card mt-3 mb-2.5 max-w-[22ch] text-[clamp(30px,3.6cqw,44px)] leading-[1.08] tracking-[-0.025em] text-balance">
         {page.title}
       </h1>
-      <p class="m-0 max-w-[60ch] text-[19px] text-muted phone:text-[17px]">{page.lead}</p>
+      <p class="m-0 max-w-[62ch] text-[17px] leading-relaxed text-muted phone:text-[16px]">{page.lead}</p>
 
-      <div class="mt-5 flex max-w-[860px] items-start gap-4 rounded-2xl border border-line bg-card px-5 py-4 phone:p-3.5">
-        <span
-          aria-hidden="true"
-          class="flex size-9 flex-none items-center justify-center rounded-full bg-forest text-cream"
+      <div class="mt-5 flex flex-wrap items-center gap-3">
+        <a
+          href={page.blank.href}
+          download={page.blank.download}
+          class="btn h-11 gap-2 px-5 text-[15px] phone:w-full phone:justify-center"
+          {...page.blank.event}
         >
-          <Icon name="clock" size={18} stroke={2.4} />
-        </span>
-        <div class="flex min-w-0 flex-col gap-1">
+          <Icon name="download" size={17} stroke={2.4} />
+          {page.blank.label}
+        </a>
+        {page.customise && (
+          <a
+            hidden
+            data-configurator-link
+            href={page.customise.href}
+            class="btn btn-ghost h-11 gap-2 px-5 text-[15px] phone:w-full phone:justify-center"
+          >
+            {page.customise.label}
+            <Icon name="down" size={16} stroke={2.4} />
+          </a>
+        )}
+        <span class="font-mono text-[12px] text-muted">{preview.pdfMeta}</span>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-start gap-x-8 gap-y-4">
+        <div class="flex max-w-[680px] flex-col gap-1.5 border-l-2 border-forest-ink/35 pl-4">
           <p
-            class="m-0 text-[18px] leading-[1.45] phone:text-[16.5px] [&_a]:underline [&_a]:underline-offset-4"
+            class="m-0 text-[15.5px] leading-[1.5] text-ink [&_a]:underline [&_a]:underline-offset-4"
             set:html={page.answer.html}
           />
-          <p class="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[12.5px] leading-[1.45] text-muted">
+          <p class="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[12px] leading-[1.45] text-muted">
             <BasisBadge basis={page.answer.basis} label={page.answer.basisLabel} mark={page.answer.mark} />
             {page.answer.cites.map((cite) => (
               <span>
@@ -62,58 +80,14 @@ const preview = await documentPreview(slug);
             ))}
           </p>
         </div>
-      </div>
 
-      <div class="mt-6 grid gap-4 md:grid-cols-2">
-        <div class="card flex flex-col items-start gap-2.5 rounded-[22px] px-6 py-[22px] phone:p-[18px]">
-          <span class="font-mono text-[12.5px] font-semibold tracking-[0.06em] text-muted uppercase">
-            {page.paths.blank.eyebrow}
-          </span>
-          <h2 class="h-card text-[24px] leading-[1.1] tracking-[-0.03em] text-balance">{page.paths.blank.title}</h2>
-          <p class="m-0 text-[16px] text-muted">{page.paths.blank.text}</p>
-          <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 phone:w-full">
-            <a
-              href={page.blank.href}
-              download={page.blank.download}
-              class="btn gap-2.5 hover:brightness-105 phone:w-full phone:justify-center"
-              {...page.blank.event}
-            >
-              <Icon name="download" size={18} stroke={2.4} />
-              {page.blank.label}
-            </a>
-            <span class="font-mono text-[12.5px] text-muted">{preview.pdfMeta}</span>
-          </div>
-        </div>
-        {page.paths.custom && page.customise && (
-          <div
-            hidden
-            data-configurator-link
-            class="card flex flex-col items-start gap-2.5 rounded-[22px] px-6 py-[22px] phone:p-[18px]"
-          >
-            <span class="font-mono text-[12.5px] font-semibold tracking-[0.06em] text-muted uppercase">
-              {page.paths.custom.eyebrow}
-            </span>
-            <h2 class="h-card text-[24px] leading-[1.1] tracking-[-0.03em] text-balance">{page.paths.custom.title}</h2>
-            <p class="m-0 text-[16px] text-muted">{page.paths.custom.text}</p>
-            <a
-              href={page.customise.href}
-              class="mt-1 inline-flex h-[52px] items-center justify-center gap-2.5 rounded-full border-[1.5px] border-ink px-6 font-bold whitespace-nowrap text-ink no-underline hover:bg-chip phone:w-full"
-            >
-              {page.customise.label}
-              <Icon name="down" size={18} stroke={2.4} />
-            </a>
-          </div>
-        )}
         {page.formWhy && (
-          <div class="card flex flex-col items-start gap-2.5 rounded-[22px] px-6 py-[22px] phone:p-[18px]">
-            <span class="font-mono text-[12.5px] font-semibold tracking-[0.06em] text-muted uppercase">
-              {page.formWhy.eyebrow}
-            </span>
-            <h2 class="h-card flex items-center gap-2.5 text-[24px] leading-[1.1] tracking-[-0.03em] text-balance">
-              <Icon name="lock" size={20} class="flex-none" />
+          <div class="flex max-w-[460px] flex-col gap-1 border-l-2 border-line2 pl-4">
+            <span class="flex items-center gap-1.5 font-mono text-[11.5px] font-semibold tracking-[0.05em] text-muted uppercase">
+              <Icon name="lock" size={13} class="flex-none" />
               {page.formWhy.title}
-            </h2>
-            <p class="m-0 text-[16px] text-muted">{page.formWhy.text}</p>
+            </span>
+            <p class="m-0 text-[14.5px] leading-relaxed text-muted">{page.formWhy.text}</p>
           </div>
         )}
       </div>
@@ -123,31 +97,31 @@ const preview = await documentPreview(slug);
       id={page.configuratorId}
       data-cfg
       aria-label={page.customise ? page.configurator.title : page.previewTitle}
-      class="group/cfg mt-10 border-t border-line pt-14 pb-16 phone:mt-7 phone:pt-10 phone:pb-12"
+      class="group/cfg border-t border-line pt-10 pb-16 phone:pt-8 phone:pb-12"
     >
       {page.customise && (
-        <div hidden data-configurator-link class="mb-[22px] flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <div class="flex flex-col gap-2">
-            <span class="font-mono text-[12.5px] font-semibold tracking-[0.06em] text-muted uppercase">
+        <div hidden data-configurator-link class="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div class="flex flex-col gap-1.5">
+            <span class="font-mono text-[12px] font-semibold tracking-[0.06em] text-muted uppercase">
               {page.configurator.eyebrow}
             </span>
-            <h2 class="h-card text-[36px] leading-[1.05] tracking-[-0.03em] phone:text-[28px]">
+            <h2 class="h-card text-[32px] leading-[1.08] tracking-[-0.025em] phone:text-[26px]">
               {page.configurator.title}
             </h2>
           </div>
-          <p class="m-0 inline-flex max-w-[420px] items-center gap-2.5 rounded-[14px] bg-chip px-3.5 py-2.5 text-[14.5px] leading-[1.35] font-semibold">
-            <Icon name="lock" size={22} class="flex-none" />
+          <p class="m-0 inline-flex max-w-[420px] items-center gap-2.5 rounded-xl border border-line bg-card px-3.5 py-2 text-[14px] leading-[1.35] font-medium text-muted">
+            <Icon name="lock" size={18} class="flex-none text-forest-ink" />
             <span>{page.configurator.privacy}</span>
           </p>
         </div>
       )}
-      {page.customise && <div data-cfg-tabs class="sticky top-0 z-10 -mx-5 mb-4 empty:hidden xl:hidden"></div>}
+      {page.customise && <div data-cfg-tabs class="sticky top-16 z-10 mb-4 empty:hidden xl:hidden"></div>}
 
       <div class="grid items-start gap-8 max-xl:gap-4 xl:group-has-[[data-configurator]:not([hidden])]/cfg:grid-cols-[minmax(0,1fr)_680px]">
         {page.customise && (
           <Configurator slug={slug} blank={{ href: page.blank.href, download: page.blank.download }} />
         )}
-        <div class="mx-auto flex w-full max-w-[860px] min-w-0 flex-col gap-3 max-xl:group-data-[tab=form]/cfg:hidden xl:group-has-[[data-configurator]:not([hidden])]/cfg:sticky xl:group-has-[[data-configurator]:not([hidden])]/cfg:top-4 xl:group-has-[[data-configurator]:not([hidden])]/cfg:max-h-[calc(100dvh-32px)] xl:group-has-[[data-configurator]:not([hidden])]/cfg:max-w-none xl:group-has-[[data-configurator]:not([hidden])]/cfg:overflow-y-auto">
+        <div class="mx-auto flex w-full max-w-[860px] min-w-0 flex-col gap-3 max-xl:group-data-[tab=form]/cfg:hidden xl:group-has-[[data-configurator]:not([hidden])]/cfg:sticky xl:group-has-[[data-configurator]:not([hidden])]/cfg:top-20 xl:group-has-[[data-configurator]:not([hidden])]/cfg:max-h-[calc(100dvh-100px)] xl:group-has-[[data-configurator]:not([hidden])]/cfg:max-w-none xl:group-has-[[data-configurator]:not([hidden])]/cfg:overflow-y-auto">
           <div data-preview-bar class="flex flex-col gap-2.5">
             <div class="flex items-center justify-between gap-2.5">
               <span class="font-mono text-[12.5px] font-semibold tracking-[0.06em] text-muted uppercase">
@@ -156,7 +130,7 @@ const preview = await documentPreview(slug);
               <span class="font-mono text-[12.5px] text-muted">{preview.pages}</span>
             </div>
           </div>
-          <div class="rounded-[22px] bg-chip p-[18px] max-xl:-mx-2 max-xl:p-3">
+          <div class="rounded-2xl bg-chip p-4 max-sm:p-2.5">
             <div data-print-sheet data-preview class="kp-stack w-full" set:html={preview.html} />
           </div>
         </div>
@@ -191,11 +165,11 @@ const preview = await documentPreview(slug);
                   <Icon name="arrow" size={14} />
                 </a>
               </div>
-              {section.intro && <p class="m-0 max-w-[70ch] text-[17px] text-muted" set:html={section.intro} />}
-              <Claims facts={section.facts} />
+              {section.intro && <p class="m-0 max-w-[70ch] text-[16px] text-muted" set:html={section.intro} />}
+              <Claims facts={section.facts} surface="plain" />
             </section>
           ))}
-          {page.explain.facts.length > 0 && <Claims facts={page.explain.facts} />}
+          {page.explain.facts.length > 0 && <Claims facts={page.explain.facts} surface="plain" />}
         </div>
 
         {page.items && (
