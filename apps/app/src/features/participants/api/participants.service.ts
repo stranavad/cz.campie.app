@@ -7,6 +7,7 @@ import {
 import {
   addInternalDocumentEndpoint,
   approveDocumentEndpoint,
+  downloadDocumentUploadEndpoint,
   getRegistrationDocumentsEndpoint,
   markDocumentOnPaperEndpoint,
   openInternalDocumentEndpoint,
@@ -25,6 +26,7 @@ import {
   createRegistrationEndpoint,
   editAnswersEndpoint,
   editGuardianEndpoint,
+  editHealthAnswersEndpoint,
   eraseRegistrationEndpoint,
   getExportOptionsEndpoint,
   getParticipantExportEndpoint,
@@ -85,6 +87,8 @@ export const participantsService = {
     apiClient.request(previewEditAnswersEndpoint, { organisationId, params: { registrationId }, body }),
   editAnswers: (organisationId: string, registrationId: string, body: SaveEditAnswersBody) =>
     apiClient.request(editAnswersEndpoint, { organisationId, params: { registrationId }, body }),
+  editHealthAnswers: (organisationId: string, registrationId: string, body: EditAnswersBody) =>
+    apiClient.request(editHealthAnswersEndpoint, { organisationId, params: { registrationId }, body }),
   previewParticipant: (organisationId: string, registrationId: string, body: AddParticipantBody) =>
     apiClient.request(previewAddParticipantEndpoint, { organisationId, params: { registrationId }, body }),
   addParticipant: (organisationId: string, registrationId: string, body: SaveAddParticipantBody) =>
@@ -148,6 +152,8 @@ export const participantsService = {
     apiClient.request(downloadSignedConsentEndpoint, { organisationId, params: { signatureId } }),
   registrationDocuments: (organisationId: string, registrationId: string, signal?: AbortSignal) =>
     apiClient.request(getRegistrationDocumentsEndpoint, { organisationId, params: { registrationId }, signal }),
+  downloadDocumentUpload: (organisationId: string, uploadId: string) =>
+    apiClient.request(downloadDocumentUploadEndpoint, { organisationId, params: { uploadId } }),
   approveDocument: (organisationId: string, uploadId: string) =>
     apiClient.request(approveDocumentEndpoint, { organisationId, params: { uploadId } }),
   returnDocument: (organisationId: string, uploadId: string, note: string) =>

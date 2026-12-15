@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { AdminUpload, ChildRequirementParams } from '@repo/schema/documents';
 
 import { FileButton } from '@/components/file-button';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { participantsService } from '@/features/participants/api/participants.service';
 import { DocumentReturnForm } from '@/features/participants/components/documents/document-return-form';
@@ -14,9 +15,13 @@ interface DocumentRequirementProps {
   organisationId: string;
   params: ChildRequirementParams;
   name: string;
+  health: boolean;
   // Newest first.
   uploads: AdminUpload[];
   canWrite: boolean;
+  canOpenHealth: boolean;
+  onOpenUpload: (uploadId: string) => void;
+  isOpeningUpload: boolean;
   run: (job: () => Promise<unknown>, onSuccess?: () => void) => void;
   isBusy: boolean;
 }
@@ -27,8 +32,12 @@ export function DocumentRequirement({
   organisationId,
   params,
   name,
+  health,
   uploads,
   canWrite,
+  canOpenHealth,
+  onOpenUpload,
+  isOpeningUpload,
   run,
   isBusy,
 }: DocumentRequirementProps) {
@@ -40,13 +49,22 @@ export function DocumentRequirement({
   return (
     <li className="flex flex-col gap-2.5 py-3 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-semibold">{name}</span>
+        <span className="flex flex-wrap items-center gap-2 font-semibold">
+          {name}
+          {health ? <Badge variant="neutral">{t('documents.healthBadge')}</Badge> : null}
+        </span>
         <DocumentStatusBadge status={newest?.status ?? 'missing'} />
       </div>
       {uploads.length === 0 ? null : (
         <ul className="flex flex-col gap-1">
           {uploads.map((upload) => (
-            <DocumentUploadLine key={upload.id} upload={upload} />
+            <DocumentUploadLine
+              key={upload.id}
+              upload={upload}
+              canOpenHealth={health && canOpenHealth}
+              onOpenUpload={onOpenUpload}
+              isOpeningUpload={isOpeningUpload}
+            />
           ))}
         </ul>
       )}

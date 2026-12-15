@@ -1,6 +1,6 @@
 # 99 - Specialist access: Selected Turnus, scoped support access and Health documents
 
-Status: ready-for-agent
+Status: done
 Stage: 2
 Episode: E9 Trust
 Blocked by: 63
@@ -20,15 +20,29 @@ Prepare the permission, navigation and privacy foundations required before Stage
 
 ## Acceptance criteria
 
-- [ ] An admin with `health: read` (and `registrations: none`, `campSettings: none`) can read and update `Selected Turnus` (200) and does not see an empty access-denied home screen.
-- [ ] A Document type with `health: true` returns status only to `registrations: read` + `health: none` and returns 403 on file download; `health: read` downloads it (audited as `health_document.view`) and `health: write` approves, returns, uploads on behalf or marks on paper without `registrations: write` (all audited as `health_document.*`, hidden from admins without `health: read`).
-- [ ] An admin with `health: write` and `registrations: read` (or `none`) can update a Participant's health-sensitivity answers and receives 403 when attempting to alter non-health answers.
-- [ ] Creating a support grant persists the selected permission areas; a grant without `health` returns 403 on health endpoints and strips health answers/files/audit entries for the Platform operator; a grant with `health` allows them and audits with actor Platform operator.
-- [ ] Tenant isolation: all new/updated endpoints reject cross-Organisation access with 403/404.
-- [ ] All changes (support grant areas, `DocumentType.health`, health document review, health answer edits) produce audit entries; encrypted values never appear in audit payloads.
+- [x] An admin with `health: read` (and `registrations: none`, `campSettings: none`) can read and update `Selected Turnus` (200) and does not see an empty access-denied home screen.
+- [x] A Document type with `health: true` returns status only to `registrations: read` + `health: none` and returns 403 on file download; `health: read` downloads it (audited as `health_document.view`) and `health: write` approves, returns, uploads on behalf or marks on paper without `registrations: write` (all audited as `health_document.*`, hidden from admins without `health: read`).
+- [x] An admin with `health: write` and `registrations: read` (or `none`) can update a Participant's health-sensitivity answers and receives 403 when attempting to alter non-health answers.
+- [x] Creating a support grant persists the selected permission areas; a grant without `health` returns 403 on health endpoints and strips health answers/files/audit entries for the Platform operator; a grant with `health` allows them and audits with actor Platform operator.
+- [x] Tenant isolation: all new/updated endpoints reject cross-Organisation access with 403/404.
+- [x] All changes (support grant areas, `DocumentType.health`, health document review, health answer edits) produce audit entries; encrypted values never appear in audit payloads.
 
 ## Notes
 
 - Spec sections: Identity, permissions and audit; Documents.
-- Codebase seams: `apps/api/src/modules/registrations/participant-list/participant-list.controller.ts` (`Selected Turnus`), `apps/api/src/modules/documents/review/document-review.controller.ts`, `apps/api/src/core/access/access.guard.ts`, `apps/api/src/core/access/admin-access.ts`, `apps/app/src/core/selected-turnus/`, `apps/app/src/features/admin-home/`.
+- Codebase seams: `apps/api/src/modules/registrations/participant-list/participant-list.controller.ts` (`Selected Turnus`), `apps/api/src/modules/documents/review/document-review.controller.ts`, `apps/api/src/core/access/access.guard.ts`, `apps/app/src/core/selected-turnus/`, `apps/app/src/features/admin-home/`.
 - Issue 83 is already implemented on `dev` (`da47f62`) awaiting browser check; this issue builds cleanly on top of it.
+
+## Comments
+
+### 2026-12-16 - Shipped foundation and review fixes
+
+- Shipped `RequiresAny`, Turnus-scoped `Selected Turnus` access + `SpecialistHomeCard`, `document_types.health` flag + `health_document.*` audited review/download endpoints, dedicated `GET`/`PUT /registrations/:registrationId/health-answers` endpoints + `HealthAnswersEditor`, and `support_grants.areas` (`permission_area[]`) enforcement across `AccessService`, `allows()`, `AccountService`, Organisation settings and Operator console.
+- Notable decisions:
+  - Migration `20261215231155_specialist_access_and_health_documents` backfills `support_grants.areas` with all non-health areas so any existing active grant safely drops `health` until explicitly re-granted by an Owner.
+  - All `registrations: none` health document and health answer workflows are live in the API and ready for the dedicated `/platform/zdravotnik` UI workspace in issue 105; in the current app, Registration detail exposes `HealthAnswersEditor` and health document review/download to admins with `registrations: read` + `health: read/write`.
+- Review fixes applied:
+  - Prevented health-flag downgrade bypass: clearing `DocumentType.health` (or changing a health requirement to a download) requires `health: write`, and `PUT /camps/:campId/document-types/:documentTypeId` requires `health` explicitly (no default) so callers cannot silently clear it; disabled clearing in `DocumentTypeForm` without `health: write`.
+  - Updated `editHealthAnswers` to write only answers via `setParticipantAnswers` (never touching core Participant fields or nullable `birthDate`) and skip emitting a `health_answers.edit` audit entry on no-op requests.
+  - Checked `requireDocumentAccess` before `fileId === null` in `downloadUpload` so unauthorized callers receive 403 rather than 404 on paper health uploads.
+  - Scoped `HealthAnswersEditor` mutation state per editor tile, switched health upload open action to `<Button variant="link">`, guarded `SpecialistHomeCard` against showing "no Turnus" while loading, and documented in `healthHint` that enabling the flag applies to new views and reviews.

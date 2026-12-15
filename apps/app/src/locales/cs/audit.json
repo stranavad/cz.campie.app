@@ -65,7 +65,17 @@
       "remove": "Smazání sestavy exportu tábora"
     },
     "guardian_login_link": { "use": "Přihlášení zákonného zástupce do portálu" },
-    "health_answers": { "view": "Zobrazení zdravotních údajů přihlášky" },
+    "health_answers": {
+      "edit": "Úprava zdravotních údajů přihlášky",
+      "view": "Zobrazení zdravotních údajů přihlášky"
+    },
+    "health_document": {
+      "approve": "Schválení zdravotního dokumentu účastníka",
+      "on_paper": "Zápis papírového zdravotního dokumentu účastníka",
+      "return": "Vrácení zdravotního dokumentu účastníka",
+      "upload": "Nahrání zdravotního dokumentu účastníka",
+      "view": "Zobrazení zdravotního dokumentu účastníka"
+    },
     "internal_document": {
       "create": "Nahrání interního dokumentu účastníka",
       "remove": "Smazání interního dokumentu účastníka",
@@ -212,6 +222,8 @@
     "expiresOn": "Platí do",
     "active": "Aktivní",
     "documentKind": "Druh dokumentu",
+    "documentType": "Typ dokumentu",
+    "health": "Zdravotní údaj",
     "description": "Popis",
     "dueDate": "Termín",
     "uploadStatus": "Stav",
@@ -277,6 +289,7 @@
     "guardianPosition": "Zákonný zástupce č.",
     "phone": "Telefon",
     "allowWrites": "Smí měnit údaje",
+    "areas": "Oblasti",
     "grantedAt": "Uděleno",
     "revokedAt": "Odebráno",
     "startDate": "Začátek",
@@ -335,6 +348,13 @@
     "payer": { "guardian": "Rodič", "company": "Firma" },
     "paymentSource": { "manual": "Zapsaná ručně", "gateway": "Platební brána", "correction": "Opravná platba" },
     "paymentChoice": { "full": "Celá částka najednou", "deposit": "Nejdřív záloha" },
+    "permissionArea": {
+      "registrations": "Přihlášky",
+      "campSettings": "Nastavení táborů",
+      "health": "Zdravotní údaje",
+      "oddily": "Oddíly",
+      "vedouci": "Vedoucí"
+    },
     "undeliverableReason": { "bounce": "Nedoručitelná adresa", "complaint": "Označeno jako nevyžádaná pošta" }
   }
 }

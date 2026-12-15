@@ -28,7 +28,10 @@ export function DocumentTypeCard({ type, turnusNames, canWrite, onEdit }: Docume
       <div className="flex items-start gap-3">
         <IconTile>{isDownload ? <DownloadIcon /> : <FileTextIcon />}</IconTile>
         <div className="flex min-w-0 flex-1 flex-col leading-tight">
-          <h3 className="text-heading break-words">{type.name}</h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-heading break-words">{type.name}</h3>
+            {type.health ? <Badge variant="neutral">{t('documentTypes.healthBadge')}</Badge> : null}
+          </div>
           <span className="text-sm text-muted-foreground">
             {isDownload ? t('documentTypes.kinds.download') : t('documentTypes.perChild')}
           </span>

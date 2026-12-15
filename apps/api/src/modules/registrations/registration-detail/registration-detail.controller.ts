@@ -1,11 +1,13 @@
 import { Controller } from '@nestjs/common';
 
 import {
+  getHealthAnswersEndpoint,
   getRegistrationDetailEndpoint,
   getRegistrationHistoryEndpoint,
   verifyClaimedDiscountEndpoint,
   type HistoryEntry,
   type RegistrationDetail,
+  type RegistrationHealthAnswers,
   type RegistrationParams,
   type VerifyClaimedDiscountBody,
 } from '@repo/schema/registrations';
@@ -31,6 +33,15 @@ export class RegistrationDetailController {
     @EndpointParams(getRegistrationDetailEndpoint) { registrationId }: RegistrationParams,
   ): Promise<RegistrationDetail> {
     return this.details.get(registrationId, adminAccessOf(actor, member));
+  }
+
+  @Endpoint(getHealthAnswersEndpoint)
+  @Requires('health', 'read')
+  public getHealthAnswers(
+    @RequestActor() actor: Actor,
+    @EndpointParams(getHealthAnswersEndpoint) { registrationId }: RegistrationParams,
+  ): Promise<RegistrationHealthAnswers> {
+    return this.details.getHealthAnswers(registrationId, actor);
   }
 
   @Endpoint(getRegistrationHistoryEndpoint)

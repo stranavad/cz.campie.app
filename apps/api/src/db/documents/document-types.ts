@@ -21,6 +21,7 @@ export const documentTypes = p.snakeCase.table.withRLS(
     name: p.text().notNull(),
     description: p.text().notNull(),
     dueDate: p.date({ mode: 'string' }),
+    health: p.boolean().notNull().default(false),
     turnusIds: p
       .uuid()
       .array()
@@ -43,6 +44,7 @@ export const documentTypes = p.snakeCase.table.withRLS(
       'document_types_kind_fields',
       sql`(${table.kind} = 'requirement' OR ${table.dueDate} IS NULL) AND (${table.kind} = 'download' OR cardinality(${table.turnusIds}) = 0)`,
     ),
+    p.check('document_types_health_requirement', sql`${table.kind} = 'requirement' OR NOT ${table.health}`),
     organisationPolicy(),
   ],
 );

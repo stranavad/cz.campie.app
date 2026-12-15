@@ -56,6 +56,7 @@ export class SupportAccessService {
     const grant = await this.grants.create({
       grantedByAdminId: actor.identity,
       allowWrites: body.allowWrites,
+      areas: body.areas,
       grantedAt: now,
       expiresAt: new Date(now.getTime() + body.hours * HOUR_MS),
     });
@@ -205,6 +206,7 @@ function present(grant: SupportGrantRow, now: Date, grantedBy: Person | null): S
   return {
     id: grant.id,
     allowWrites: grant.allowWrites,
+    areas: grant.areas,
     grantedAt: grant.grantedAt.toISOString(),
     expiresAt: grant.expiresAt.toISOString(),
     revokedAt: grant.revokedAt?.toISOString() ?? null,

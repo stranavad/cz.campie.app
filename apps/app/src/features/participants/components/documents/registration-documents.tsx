@@ -4,7 +4,11 @@ import { useTranslation } from 'react-i18next';
 
 import { Alert } from '@/components/ui/alert';
 import { Card, CardTitle } from '@/components/ui/card';
-import { useDocumentReview, useRegistrationDocumentsQuery } from '@/features/participants/api/participants.queries';
+import {
+  useDocumentReview,
+  useDownloadDocumentUploadMutation,
+  useRegistrationDocumentsQuery,
+} from '@/features/participants/api/participants.queries';
 import { DocumentRequirement } from '@/features/participants/components/documents/document-requirement';
 import { InternalDocuments } from '@/features/participants/components/documents/internal-documents';
 
@@ -12,17 +16,40 @@ interface RegistrationDocumentsProps {
   organisationId: string;
   registrationId: string;
   canWrite: boolean;
+  canReadHealth: boolean;
+  canWriteHealth: boolean;
 }
 
 // Each child's handed-in documents to review, handing in on behalf or on paper, and Internal documents.
-export function RegistrationDocuments({ organisationId, registrationId, canWrite }: RegistrationDocumentsProps) {
+// Health-flagged requirements are reviewed with Health write and opened via the audited download endpoint
+// with Health read; admins without Health read see status only.
+export function RegistrationDocuments({
+  organisationId,
+  registrationId,
+  canWrite,
+  canReadHealth,
+  canWriteHealth,
+}: RegistrationDocumentsProps) {
   const { t } = useTranslation('participants');
   const documents = useRegistrationDocumentsQuery(organisationId, registrationId);
   const action = useDocumentReview(organisationId, registrationId, (run: () => Promise<unknown>) => run());
+  const downloadUpload = useDownloadDocumentUploadMutation(organisationId);
   // A link to open by hand when the browser blocked the new tab.
   const [blocked, setBlocked] = useState<string | null>(null);
   // One action at a time for the whole card, each reading the documents again when it settles.
   const run = (job: () => Promise<unknown>, onSuccess?: () => void) => action.mutate(job, { onSuccess });
+  const openHealthUpload = (uploadId: string) => {
+    const tab = window.open('', '_blank');
+
+    if (tab !== null) {
+      tab.opener = null;
+    }
+
+    downloadUpload.mutate(uploadId, {
+      onSuccess: ({ url }) => (tab === null ? setBlocked(url) : tab.location.assign(url)),
+      onError: () => tab?.close(),
+    });
+  };
 
   if (documents.isError) {
     return (
@@ -57,8 +84,12 @@ export function RegistrationDocuments({ organisationId, registrationId, canWrite
                   organisationId={organisationId}
                   params={{ registrationId, participantId: participant.id, documentTypeId: requirement.id }}
                   name={requirement.name}
+                  health={requirement.health}
                   uploads={participant.uploads[requirement.id] ?? []}
-                  canWrite={canWrite}
+                  canWrite={requirement.health ? canWriteHealth : canWrite}
+                  canOpenHealth={canReadHealth}
+                  onOpenUpload={openHealthUpload}
+                  isOpeningUpload={downloadUpload.isPending}
                   run={run}
                   isBusy={action.isPending}
                 />
@@ -78,6 +109,7 @@ export function RegistrationDocuments({ organisationId, registrationId, canWrite
         </div>
       ))}
       {action.isError ? <p className="text-sm text-destructive">{t('documents.actionFailed')}</p> : null}
+      {downloadUpload.isError ? <p className="text-sm text-destructive">{t('documents.openFailed')}</p> : null}
       {blocked === null ? null : (
         <a
           href={blocked}

@@ -173,6 +173,9 @@
   "edit": {
     "title": "Úpravy přihlášky",
     "intro": "Změnu ceny uvidíte před uložením.",
+    "healthTitle": "Úprava zdravotních údajů",
+    "healthIntro": "Můžete upravovat jen zdravotní údaje přihlášky.",
+    "noHealthFields": "Formulář tábora neobsahuje žádné zdravotní otázky.",
     "guardian": "Zákonný zástupce {{number}}",
     "firstName": "Jméno",
     "lastName": "Příjmení",
@@ -360,6 +363,7 @@
     "byAdmin": "odevzdáno za rodiče",
     "onPaper": "na papíře",
     "open": "Otevřít",
+    "healthBadge": "Zdravotní údaj",
     "onBehalf": "Nahrát za rodiče",
     "markPaper": "Odevzdáno na papíře",
     "internal": "Interní dokumenty (rodiče je nevidí)",

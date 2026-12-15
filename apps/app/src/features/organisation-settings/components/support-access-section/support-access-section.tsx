@@ -33,6 +33,13 @@ export function SupportAccessSection({ organisationId }: { organisationId: strin
                   until: czechDateTime(active.expiresAt),
                 })}
           </span>
+          {active === undefined ? null : (
+            <span className="text-[13px] break-words text-muted-foreground">
+              {t('supportAccess.activeAreas', {
+                areas: active.areas.map((area) => t(`supportAccess.areas.${area}`)).join(', '),
+              })}
+            </span>
+          )}
           {grantedBy === null ? null : (
             <span className="text-[13px] break-words text-muted-foreground">
               {t('supportAccess.grantedBy', { name: personNameWithEmail(grantedBy) })}

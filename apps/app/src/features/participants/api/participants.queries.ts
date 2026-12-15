@@ -115,6 +115,16 @@ export const useEditGuardianMutation = (organisationId: string, registrationId: 
     participantsService.editGuardian(organisationId, registrationId, position, body),
   );
 
+export const useEditHealthAnswersMutation = (organisationId: string, registrationId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: EditAnswersBody) => participantsService.editHealthAnswers(organisationId, registrationId, body),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: participantsKeys.detail(organisationId, registrationId) }),
+  });
+};
+
 export const useTurnusFormQuery = (organisationId: string, turnusId: string | null) =>
   useQuery({
     queryKey: [...participantsKeys.organisation(organisationId), 'form', turnusId ?? ''],
@@ -280,6 +290,12 @@ export const useOpenInternalDocumentMutation = (organisationId: string) =>
   useMutation({
     mutationFn: (internalDocumentId: string) =>
       participantsService.openInternalDocument(organisationId, internalDocumentId),
+  });
+
+// Health-flagged uploads open via a short-lived link requested at the click so each download is audited.
+export const useDownloadDocumentUploadMutation = (organisationId: string) =>
+  useMutation({
+    mutationFn: (uploadId: string) => participantsService.downloadDocumentUpload(organisationId, uploadId),
   });
 
 const documentsKey = (organisationId: string, registrationId: string) =>

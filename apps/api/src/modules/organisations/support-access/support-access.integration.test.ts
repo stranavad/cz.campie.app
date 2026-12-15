@@ -3,7 +3,14 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { Account } from '@repo/schema/admins';
 import { ACCESS_HEADERS } from '@repo/schema/shared';
 
-import { createAdmin, createCamp, createOrganisation, type RequestHeaders } from '../../../testing/fixtures.ts';
+import {
+  createAdmin,
+  createCamp,
+  createGuardianSession,
+  createOrganisation,
+  submitRegistration,
+  type RequestHeaders,
+} from '../../../testing/fixtures.ts';
 import { createOperator } from '../../../testing/operator.ts';
 import { withClient } from '../../../testing/services/postgres.ts';
 import { useTestApp } from '../../../testing/test-app.ts';
@@ -91,7 +98,12 @@ describe('support access', () => {
       expect.objectContaining({
         organisation: expect.objectContaining({ id: organisationId }),
         owner: false,
-        support: { allowWrites: true, expiresAt: '2027-04-10T12:00:00.000Z', entered: false },
+        support: {
+          allowWrites: true,
+          areas: ['registrations', 'campSettings', 'oddily', 'vedouci'],
+          expiresAt: '2027-04-10T12:00:00.000Z',
+          entered: false,
+        },
       }),
     ]);
     expect((await http().post('/api/support-access/enter').set(asOperator())).status).toBe(204);
@@ -264,5 +276,176 @@ describe('support access', () => {
     await expectPermission(['owner'], organisationId, (headers) =>
       http().post('/api/support-access').set(headers).send({ hours: 1 }),
     );
+  });
+
+  it('scopes operator access to granted areas, excludes health by default, and audits operator health access', async () => {
+    // Prepare a Camp with a health form field and a health-flagged requirement with an uploaded file.
+    const camp = (await http().get(`/api/camps/${campId}`).set(owner)).body as { modules: object };
+    await http()
+      .patch(`/api/camps/${campId}`)
+      .set(owner)
+      .send({ modules: { ...camp.modules, documents: true } });
+    await http()
+      .put(`/api/camps/${campId}/registration-form/draft`)
+      .set(owner)
+      .send({
+        definition: { standard: [{ key: 'healthNote', state: 'optional' }], custom: [] },
+        maxParticipants: 3,
+        declarations: [],
+      });
+    await http().post(`/api/camps/${campId}/registration-form/versions`).set(owner);
+    const healthTypeId = (
+      await http().post(`/api/camps/${campId}/document-types`).set(owner).send({
+        kind: 'requirement',
+        name: 'Posudek od lékaře',
+        description: '',
+        dueDate: null,
+        health: true,
+        turnusIds: [],
+      })
+    ).body.id as string;
+    const registrationId = (
+      await submitRegistration(app(), organisationId, campId, {
+        children: [
+          { firstName: 'Ema', lastName: 'Testovací', birthDate: '2016-05-01', healthNote: 'Alergie na ořechy' },
+        ],
+      })
+    ).id;
+    const [child] = await query<{ id: string }>('SELECT id FROM participants WHERE registration_id = $1', [
+      registrationId,
+    ]);
+    const participantId = child?.id ?? '';
+    const guardian = (await createGuardianSession(app(), organisationId, 'jana.testovaci@example.com')).headers;
+    await http()
+      .post(`/api/portal/registrations/${registrationId}/participants/${participantId}/documents/${healthTypeId}`)
+      .set(guardian)
+      .attach('file', Buffer.from('%PDF-1.7 zkušební posudek'), 'posudek.pdf')
+      .expect(201);
+    const [upload] = await query<{ id: string }>('SELECT id FROM document_uploads WHERE document_type_id = $1', [
+      healthTypeId,
+    ]);
+    const uploadId = upload?.id ?? '';
+    // Generate a health_answers.view audit entry as Owner first, to verify history filtering.
+    await http().get(`/api/registrations/${registrationId}`).set(owner).expect(200);
+
+    // Empty areas are rejected.
+    expect((await grant({ hours: 2, allowWrites: false, areas: [] })).status).toBe(400);
+
+    // Grant without health (default omits health).
+    const withoutHealth = await grant({ hours: 2, allowWrites: true });
+    expect(withoutHealth.status).toBe(201);
+    expect(withoutHealth.body.areas).toEqual(['registrations', 'campSettings', 'oddily', 'vedouci']);
+    await enter();
+
+    // Health endpoints return 403, and registration detail / history / documents strip health data.
+    expect((await http().get(`/api/registrations/${registrationId}/health-answers`).set(asOperator())).status).toBe(
+      403,
+    );
+    expect(
+      (
+        await http()
+          .put(`/api/registrations/${registrationId}/health-answers`)
+          .set(asOperator())
+          .send({ registration: {}, participants: [{ participantId, answers: { healthNote: 'Změna' } }] })
+      ).status,
+    ).toBe(403);
+    expect((await http().get(`/api/document-uploads/${uploadId}/download`).set(asOperator())).status).toBe(403);
+    expect((await http().post(`/api/document-uploads/${uploadId}/approve`).set(asOperator())).status).toBe(403);
+    // A write grant without health cannot clear the health flag on a Document type to bypass health protection.
+    expect(
+      (
+        await http().put(`/api/camps/${campId}/document-types/${healthTypeId}`).set(asOperator()).send({
+          kind: 'requirement',
+          name: 'Posudek od lékaře',
+          description: '',
+          dueDate: null,
+          health: false,
+          turnusIds: [],
+        })
+      ).status,
+    ).toBe(403);
+
+    const detailWithoutHealth = await http().get(`/api/registrations/${registrationId}`).set(asOperator());
+    expect(detailWithoutHealth.status).toBe(200);
+    expect(JSON.stringify(detailWithoutHealth.body)).not.toContain('Alergie na ořechy');
+
+    const docsWithoutHealth = await http().get(`/api/registrations/${registrationId}/documents`).set(asOperator());
+    expect(docsWithoutHealth.status).toBe(200);
+    expect(docsWithoutHealth.body.participants[0].uploads[healthTypeId][0]).toMatchObject({
+      status: 'pending',
+      hasFile: true,
+      file: null,
+      note: null,
+    });
+
+    const historyWithoutHealth = (await http().get(`/api/registrations/${registrationId}/history`).set(asOperator()))
+      .body as { action: string; encryptedFields: { field: string }[] }[];
+    expect(historyWithoutHealth.some(({ action }) => action.startsWith('health'))).toBe(false);
+    expect(
+      historyWithoutHealth.flatMap(({ encryptedFields }) => encryptedFields.map(({ field }) => field)),
+    ).not.toContain('healthNote');
+
+    // Grant WITH health (and registrations, without campSettings).
+    const withHealth = await grant({ hours: 2, allowWrites: true, areas: ['registrations', 'health'] });
+    expect(withHealth.status).toBe(201);
+    expect(withHealth.body.areas).toEqual(['registrations', 'health']);
+    await enter();
+
+    // Non-granted area (campSettings) is refused.
+    expect((await read()).status).toBe(403);
+
+    // Granted health area allows reading/editing health answers, downloading/approving health docs, and health history.
+    const healthRead = await http().get(`/api/registrations/${registrationId}/health-answers`).set(asOperator());
+    expect(healthRead.status).toBe(200);
+    expect(healthRead.body.participants[0].answers).toEqual([
+      expect.objectContaining({ key: 'healthNote', value: 'Alergie na ořechy' }),
+    ]);
+
+    const healthEdit = await http()
+      .put(`/api/registrations/${registrationId}/health-answers`)
+      .set(asOperator())
+      .send({ registration: {}, participants: [{ participantId, answers: { healthNote: 'Upraveno podporou' } }] });
+    expect(healthEdit.status).toBe(200);
+
+    const download = await http().get(`/api/document-uploads/${uploadId}/download`).set(asOperator());
+    expect(download.status).toBe(200);
+    expect((await http().post(`/api/document-uploads/${uploadId}/approve`).set(asOperator())).status).toBe(201);
+
+    const historyWithHealth = (await http().get(`/api/registrations/${registrationId}/history`).set(asOperator()))
+      .body as { action: string }[];
+    expect(historyWithHealth.some(({ action }) => action === 'health_answers.edit')).toBe(true);
+    expect(historyWithHealth.some(({ action }) => action === 'health_document.approve')).toBe(true);
+
+    // Operator actions are audited with actor_kind = 'operator' and never leak encrypted values.
+    const operatorHealthLogs = await query<{ action: string; actor_kind: string; changes: unknown }>(
+      `SELECT action, actor_kind, changes FROM audit_entries
+        WHERE actor_kind = 'operator' AND action LIKE 'health%' ORDER BY occurred_at, id`,
+    );
+    expect(operatorHealthLogs.map(({ action }) => action)).toEqual([
+      'health_answers.view',
+      'health_answers.edit',
+      'health_document.view',
+      'health_document.approve',
+    ]);
+    expect(JSON.stringify(operatorHealthLogs)).not.toContain('Upraveno podporou');
+
+    // Support grant audit records areas.
+    const grantLogs = await query<{ changes: { areas?: { new: string[] } } }>(
+      `SELECT changes FROM audit_entries WHERE action = 'support_access.grant' ORDER BY occurred_at, id`,
+    );
+    expect(grantLogs.map(({ changes }) => changes.areas?.new)).toEqual([
+      ['registrations', 'campSettings', 'oddily', 'vedouci'],
+      ['registrations', 'health'],
+    ]);
+
+    // Cross-Organisation isolation: operator cannot reach another Organisation's health endpoints.
+    const otherOrgId = await createOrganisation(app());
+    expect(
+      (
+        await http()
+          .get(`/api/registrations/${registrationId}/health-answers`)
+          .set({ ...operator, [ACCESS_HEADERS.organisation]: otherOrgId })
+      ).status,
+    ).toBe(403);
   });
 });

@@ -5,7 +5,7 @@ import { answerValueSchema, formDefinitionShape } from '@repo/schema/form-engine
 import { calendarDateSchema, defineEndpoint, emailSchema, phoneSchema } from '@repo/schema/shared';
 
 import { registrationParamsSchema } from '../ledger/ledger.resource.ts';
-import { registrationDetailSchema } from '../registration-detail/registration-detail.contracts.ts';
+import { answerRowSchema, registrationDetailSchema } from '../registration-detail/registration-detail.contracts.ts';
 import {
   submitRegistrationBodySchema,
   submittedRegistrationSchema,
@@ -106,6 +106,39 @@ export const editAnswersEndpoint = defineEndpoint({
   params: registrationParamsSchema,
   body: saveEditAnswersBodySchema,
   response: registrationDetailSchema,
+});
+
+// Health-sensitivity answers of a Registration and its Participants (healthNote and custom health: true fields).
+export const registrationHealthAnswersSchema = z.object({
+  registrationId: z.uuid(),
+  registrationAnswers: z.array(answerRowSchema),
+  participants: z.array(
+    z.object({
+      id: z.uuid(),
+      answers: z.array(answerRowSchema),
+    }),
+  ),
+});
+
+export type RegistrationHealthAnswers = z.infer<typeof registrationHealthAnswersSchema>;
+
+// Reads health-sensitivity answers of a Registration and its Participants without needing Registrations read;
+// Health read; audited as health_answers.view when any health answer is present.
+export const getHealthAnswersEndpoint = defineEndpoint({
+  method: 'GET',
+  path: '/registrations/:registrationId/health-answers',
+  params: registrationParamsSchema,
+  response: registrationHealthAnswersSchema,
+});
+
+// Changes health-sensitivity answers of a Registration and its Participants without needing Registrations
+// write; refuses non-health keys with 403. Health write; audited as health_answers.edit.
+export const editHealthAnswersEndpoint = defineEndpoint({
+  method: 'PUT',
+  path: '/registrations/:registrationId/health-answers',
+  params: registrationParamsSchema,
+  body: editAnswersBodySchema,
+  response: registrationHealthAnswersSchema,
 });
 
 export const addParticipantBodySchema = z.object({ answers: answersSchema });

@@ -10,6 +10,7 @@ import {
   createRegistrationEndpoint,
   editAnswersEndpoint,
   editGuardianEndpoint,
+  editHealthAnswersEndpoint,
   getTurnusFormEndpoint,
   moveRegistrationEndpoint,
   previewAddParticipantEndpoint,
@@ -31,6 +32,7 @@ import {
   type ParticipantParams,
   type PriceChange,
   type RegistrationDetail,
+  type RegistrationHealthAnswers,
   type RegistrationParams,
   type SaveAddParticipantBody,
   type SaveEditAnswersBody,
@@ -164,6 +166,16 @@ export class AdminRegistrationController {
     @EndpointBody(editAnswersEndpoint) body: SaveEditAnswersBody,
   ): Promise<RegistrationDetail> {
     return this.admin.editAnswers(adminAccessOf(actor, member), registrationId, body);
+  }
+
+  @Endpoint(editHealthAnswersEndpoint)
+  @Requires('health', 'write')
+  public editHealthAnswers(
+    @RequestActor() actor: Actor,
+    @EndpointParams(editHealthAnswersEndpoint) { registrationId }: RegistrationParams,
+    @EndpointBody(editHealthAnswersEndpoint) body: EditAnswersBody,
+  ): Promise<RegistrationHealthAnswers> {
+    return this.admin.editHealthAnswers(actor, registrationId, body);
   }
 
   @Endpoint(previewAddParticipantEndpoint)

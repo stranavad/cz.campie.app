@@ -185,6 +185,7 @@ export class AccountService {
     return grants.flatMap((grant) => {
       const organisation = organisationsById.get(grant.organisationId);
       const level = grant.allowWrites ? 'write' : 'read';
+      const granted = new Set(grant.areas);
 
       return organisation === undefined
         ? []
@@ -192,11 +193,12 @@ export class AccountService {
             {
               owner: false,
               permissions: Object.fromEntries(
-                PERMISSION_AREAS.map((area) => [area, level]),
+                PERMISSION_AREAS.map((area) => [area, granted.has(area) ? level : 'none']),
               ) as Account['memberships'][number]['permissions'],
               organisation,
               support: {
                 allowWrites: grant.allowWrites,
+                areas: grant.areas,
                 expiresAt: grant.expiresAt.toISOString(),
                 entered: grant.id === entered,
               },

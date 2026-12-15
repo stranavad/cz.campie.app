@@ -194,6 +194,7 @@ export class AccessService {
     }
 
     const level = grant.allowWrites ? 'write' : 'read';
+    const granted = new Set(grant.areas);
 
     return {
       access: 'admin',
@@ -203,9 +204,12 @@ export class AccessService {
         member: {
           membershipId: null,
           owner: false,
-          permissions: Object.fromEntries(PERMISSION_AREAS.map((area) => [area, level])) as Permissions,
+          permissions: Object.fromEntries(
+            PERMISSION_AREAS.map((area) => [area, granted.has(area) ? level : 'none']),
+          ) as Permissions,
           support: {
             allowWrites: grant.allowWrites,
+            areas: grant.areas,
             grantId: grant.id,
             sessionId: session.id,
             entered: await this.supportGrants.hasOpenVisit(grant.id, session.id),

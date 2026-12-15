@@ -1,5 +1,6 @@
 import { Controller } from '@nestjs/common';
 
+import { TURNUS_SCOPED_AREAS } from '@repo/schema/admins';
 import {
   getSelectedTurnusEndpoint,
   getTurnusOverviewEndpoint,
@@ -16,7 +17,7 @@ import {
 } from '@repo/schema/registrations';
 
 import { Access } from '../../../core/access/access.decorator.ts';
-import { Requires } from '../../../core/access/permission.ts';
+import { Requires, RequiresAny } from '../../../core/access/permission.ts';
 import { RequestAdminId } from '../../../core/access/request-actor.decorator.ts';
 import { Endpoint, EndpointBody, EndpointParams, EndpointQuery } from '../../../core/http/endpoint.decorator.ts';
 import { ParticipantListService } from './services/participant-list.service.ts';
@@ -28,11 +29,13 @@ export class ParticipantListController {
   constructor(private readonly lists: ParticipantListService) {}
 
   @Endpoint(getSelectedTurnusEndpoint)
+  @RequiresAny(...TURNUS_SCOPED_AREAS.map((area) => [area, 'read'] as const))
   public getSelected(@RequestAdminId() adminId: string): Promise<SelectedTurnus> {
     return this.lists.getSelected(adminId);
   }
 
   @Endpoint(setSelectedTurnusEndpoint)
+  @RequiresAny(...TURNUS_SCOPED_AREAS.map((area) => [area, 'read'] as const))
   public select(
     @RequestAdminId() adminId: string,
     @EndpointBody(setSelectedTurnusEndpoint) { turnusId }: SetSelectedTurnusBody,

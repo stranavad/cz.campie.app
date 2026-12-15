@@ -176,11 +176,27 @@ describe('participant list', () => {
     expect((await http().get('/api/selected-turnus').set(admin.headers(secondId))).body.turnusId).toBe(secondTurnus);
   });
 
-  it('takes Registrations read', async () => {
+  it('takes Registrations read for the list and any Turnus-scoped read permission for Selected Turnus', async () => {
     await expectPermission(['registrations', 'read'], organisationId, (headers) => list({}, headers));
-    await expectPermission(['registrations', 'read'], organisationId, (headers) =>
-      http().get('/api/selected-turnus').set(headers),
-    );
+
+    for (const area of ['registrations', 'health', 'oddily', 'vedouci'] as const) {
+      const specialist = (
+        await createAdmin(app(), { memberOf: [organisationId], permissions: { [area]: 'read' } })
+      ).headers(organisationId);
+
+      expect((await http().get('/api/selected-turnus').set(specialist)).status).toBe(200);
+      const updated = await http().put('/api/selected-turnus').set(specialist).send({ turnusId });
+      expect(updated.status).toBe(200);
+      expect(updated.body.turnusId).toBe(turnusId);
+    }
+
+    const campSettingsOnly = (
+      await createAdmin(app(), { memberOf: [organisationId], permissions: { campSettings: 'write' } })
+    ).headers(organisationId);
+
+    expect((await http().get('/api/selected-turnus').set(campSettingsOnly)).status).toBe(403);
+    expect((await http().get('/api/selected-turnus').set(campSettingsOnly)).body.code).toBe('permission_denied');
+    expect((await http().put('/api/selected-turnus').set(campSettingsOnly).send({ turnusId })).status).toBe(403);
   });
 
   it("keeps another Organisation's admins away from the Turnus", async () => {

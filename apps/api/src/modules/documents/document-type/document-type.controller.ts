@@ -50,10 +50,11 @@ export class DocumentTypeController {
   @Requires('campSettings', 'write')
   public update(
     @RequestActor() actor: Actor,
+    @RequestMember() member: MemberAccess,
     @EndpointParams(updateDocumentTypeEndpoint) { campId, documentTypeId }: DocumentTypeParams,
     @EndpointBody(updateDocumentTypeEndpoint) body: DocumentTypeBody,
   ): Promise<DocumentType> {
-    return this.types.update(actor, campId, documentTypeId, body);
+    return this.types.update(actor, member, campId, documentTypeId, body);
   }
 
   @Endpoint(removeDocumentTypeEndpoint)

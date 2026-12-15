@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable } from '@nestjs/common';
 
 import type {
   DocumentType,
@@ -7,7 +7,9 @@ import type {
   DocumentTypeListItem,
   RequirementProgress,
 } from '@repo/schema/documents';
+import type { AccessErrorCode } from '@repo/schema/shared';
 
+import { allows, type MemberAccess } from '../../../../core/access/permission.ts';
 import type { Actor } from '../../../../core/audit/actor.ts';
 import { AuditService } from '../../../../core/audit/audit.service.ts';
 import type { FileUpload } from '../../../../core/files/file-upload.ts';
@@ -97,19 +99,29 @@ export class DocumentTypeService {
   }
 
   /**
-   * Change a Document type, audited with old and new values.
+   * Change a Document type, audited with old and new values. Turning off an existing health flag requires
+   * Health write so a Camp settings admin or non-health support grant cannot declassify uploaded health files.
    * @param actor who does it
+   * @param member their membership
    * @param campId Camp id
    * @param documentTypeId Document type id
-   * @param body its kind, name, description, due date and Turnusy
+   * @param body its kind, name, description, due date, health flag and Turnusy
+   * @throws {ForbiddenException} permission_denied when clearing `health` without Health write
    */
   public async update(
     actor: Actor,
+    member: MemberAccess,
     campId: string,
     documentTypeId: string,
     body: DocumentTypeBody,
   ): Promise<DocumentType> {
     const before = await this.types.lockOrThrow(campId, documentTypeId);
+
+    if (before.health && !body.health && !allows(member, { area: 'health', level: 'write' })) {
+      const code: AccessErrorCode = 'permission_denied';
+
+      throw new ForbiddenException({ code, message: 'Clearing the health flag requires Health write' });
+    }
 
     await this.checkTurnusy(campId, body.turnusIds);
 
@@ -234,6 +246,7 @@ export class DocumentTypeService {
       name: type.name,
       description: type.description,
       dueDate: type.dueDate,
+      health: type.health,
       turnusIds: type.turnusIds,
       file: type.fileId === null ? null : { id: type.fileId, link: await this.files.link(type.fileId) },
     };

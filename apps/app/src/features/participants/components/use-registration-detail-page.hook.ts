@@ -34,6 +34,7 @@ export function useRegistrationDetailPage(registrationId: string) {
     isLoading: isLoading || (canRead && detail.isPending),
     hasNoAccess: hasNoMembership || !canRead,
     canWrite: membershipAllows(membership, 'registrations', 'write'),
+    canReadHealth: membershipAllows(membership, 'health', 'read'),
     canWriteHealth: membershipAllows(membership, 'health', 'write'),
     // Erasure is the Owner's, while there is anything left to erase.
     canErase: membership?.owner === true && (detail.data?.guardians.length ?? 0) > 0,

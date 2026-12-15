@@ -108,5 +108,18 @@
     "ofCamp": "{{camp}} · {{label}}",
     "places": "{{registered}} / {{capacity}}",
     "full": "Plno · {{registered}} / {{capacity}}"
+  },
+  "specialist": {
+    "title": "Vybraný turnus a oprávnění",
+    "intro": "Turnus přepnete v hlavičce stránky. Vidíte pouze oblasti, ke kterým máte přístup.",
+    "selectedTurnus": "Vybraný turnus",
+    "noTurnus": "Organizace zatím nemá žádný turnus.",
+    "turnusValue": "{{camp}} · {{turnus}} (od {{start}})",
+    "areasLabel": "Vaše oblasti",
+    "areas": {
+      "health": "Zdravotní údaje",
+      "oddily": "Oddíly",
+      "vedouci": "Vedoucí"
+    }
   }
 }

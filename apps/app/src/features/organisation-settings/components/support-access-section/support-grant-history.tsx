@@ -28,6 +28,11 @@ export function SupportGrantHistory({ grants }: SupportGrantHistoryProps) {
               until: czechDateTime(grant.revokedAt ?? grant.expiresAt),
               kind: t(grant.allowWrites ? 'supportAccess.kindWrites' : 'supportAccess.kindReadOnly'),
             })}
+            <span className="block text-[13px] break-words text-muted-foreground">
+              {t('supportAccess.activeAreas', {
+                areas: grant.areas.map((area) => t(`supportAccess.areas.${area}`)).join(', '),
+              })}
+            </span>
             {grant.grantedBy === null ? null : (
               <span className="block text-[13px] break-words text-muted-foreground">
                 {t('supportAccess.grantedBy', { name: personNameWithEmail(grant.grantedBy) })}

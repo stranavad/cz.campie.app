@@ -3,12 +3,18 @@ import { useTranslation } from 'react-i18next';
 import type { AdminUpload } from '@repo/schema/documents';
 import { czechDateTime } from '@repo/schema/shared';
 
+import { Button } from '@/components/ui/button';
+
 interface DocumentUploadLineProps {
   upload: AdminUpload;
+  canOpenHealth: boolean;
+  onOpenUpload: (uploadId: string) => void;
+  isOpeningUpload: boolean;
 }
 
-// One hand-in: when and by whom, its state and note, and its file or that it came on paper.
-export function DocumentUploadLine({ upload }: DocumentUploadLineProps) {
+// One hand-in: when and by whom, its state and note, and its file or that it came on paper. Health-flagged
+// files open via an audited button for admins with Health read, and show no link without it.
+export function DocumentUploadLine({ upload, canOpenHealth, onOpenUpload, isOpeningUpload }: DocumentUploadLineProps) {
   const { t } = useTranslation('participants');
 
   return (
@@ -21,13 +27,24 @@ export function DocumentUploadLine({ upload }: DocumentUploadLineProps) {
       </span>
       <span>{t(`documents.statuses.${upload.status}`)}</span>
       {upload.note === null ? null : <span className="text-foreground">{upload.note}</span>}
-      {upload.file === null ? (
+      {!upload.hasFile ? (
         <span>{t('documents.onPaper')}</span>
-      ) : (
+      ) : upload.file !== null ? (
         <a href={upload.file.url} target="_blank" rel="noreferrer" className="font-semibold text-foreground underline">
           {t('documents.open')}
         </a>
-      )}
+      ) : canOpenHealth ? (
+        <Button
+          type="button"
+          variant="link"
+          size="sm"
+          className="text-[13px]"
+          disabled={isOpeningUpload}
+          onClick={() => onOpenUpload(upload.id)}
+        >
+          {t('documents.open')}
+        </Button>
+      ) : null}
     </li>
   );
 }

@@ -52,7 +52,7 @@ const answersOf = (answers: Record<string, string> = {}) => ({
 });
 
 describe('encrypted answers and health data', () => {
-  const { app, http, clock, database, jobs, pdfs } = useTestApp();
+  const { app, http, clock, database, jobs, pdfs, expectIsolated, expectPermission } = useTestApp();
 
   let organisationId: string;
   let campId: string;
@@ -333,5 +333,102 @@ describe('encrypted answers and health data', () => {
     await expect(
       submitRegistration(app(), organisationId, campId, { children: [answersOf()], answers: { transport: 'own' } }),
     ).resolves.toMatchObject({ id: expect.any(String) });
+  });
+
+  it('lets Health write edit health answers without Registrations write, refuses non-health keys, and audits safely', async () => {
+    const participantId = (await query<{ id: string }>('SELECT id FROM participants'))[0]?.id ?? '';
+    const healthOnly = (
+      await createAdmin(app(), { memberOf: [organisationId], permissions: { registrations: 'none', health: 'write' } })
+    ).headers(organisationId);
+    const healthAndRegRead = (
+      await createAdmin(app(), { memberOf: [organisationId], permissions: { registrations: 'read', health: 'write' } })
+    ).headers(organisationId);
+    const regReadNoHealth = await adminWith('read', 'none');
+
+    // Health read without Registrations read sees only health answers.
+    const loaded = await http().get(`/api/registrations/${registrationId}/health-answers`).set(healthOnly);
+    expect(loaded.status).toBe(200);
+    expect(loaded.body.participants[0].answers.map(({ key }: { key: string }) => key)).toEqual(['healthNote', ALLERGY]);
+
+    // Attempting to alter non-health answers returns 403 and changes nothing.
+    for (const forbidden of [{ insurer: '207' }, { firstName: 'Změněno' }, { birthNumber: '160501/0022' }]) {
+      const refused = await http()
+        .put(`/api/registrations/${registrationId}/health-answers`)
+        .set(healthOnly)
+        .send({ registration: {}, participants: [{ participantId, answers: forbidden }] });
+      expect(refused.status).toBe(403);
+      expect(refused.body.code).toBe('permission_denied');
+    }
+
+    // Health write updates healthNote and custom health field without Registrations write.
+    const updated = await http()
+      .put(`/api/registrations/${registrationId}/health-answers`)
+      .set(healthAndRegRead)
+      .send({
+        registration: {},
+        participants: [{ participantId, answers: { healthNote: 'Astma, inhalátor v batohu', [ALLERGY]: 'Lepek' } }],
+      });
+    expect(updated.status).toBe(200);
+    expect(updated.body.participants[0].answers).toEqual([
+      expect.objectContaining({ key: 'healthNote', value: 'Astma, inhalátor v batohu' }),
+      expect.objectContaining({ key: ALLERGY, value: 'Lepek' }),
+    ]);
+
+    // Encrypted values never appear in plain storage or audit changes; audit entry hidden without Health read.
+    const [stored] = await query<{ answers: object; encrypted_answers: Buffer }>(
+      'SELECT answers, encrypted_answers FROM participants WHERE id = $1',
+      [participantId],
+    );
+    expect(stored?.answers).toEqual({ insurer: '111' });
+    expect(stored?.encrypted_answers.toString('latin1')).not.toMatch(/Astma|Lepek/);
+
+    const [editAudit] = await query<{ changes: unknown; encrypted_fields: string[] }>(
+      `SELECT changes, encrypted_fields FROM audit_entries WHERE action = 'health_answers.edit'`,
+    );
+    expect(editAudit?.changes).toBeNull();
+    expect(editAudit?.encrypted_fields.toSorted()).toEqual([ALLERGY, 'healthNote']);
+    expect(JSON.stringify(await query('SELECT changes FROM audit_entries'))).not.toMatch(/Astma|Lepek/);
+
+    // A no-op health edit writes no extra audit entry and leaves core Participant fields intact.
+    expect(
+      (
+        await http()
+          .put(`/api/registrations/${registrationId}/health-answers`)
+          .set(healthAndRegRead)
+          .send({
+            registration: {},
+            participants: [{ participantId, answers: { healthNote: 'Astma, inhalátor v batohu' } }],
+          })
+      ).status,
+    ).toBe(200);
+    expect(await query(`SELECT FROM audit_entries WHERE action = 'health_answers.edit'`)).toHaveLength(1);
+    const [core] = await query<{ first_name: string; last_name: string; birth_date: string }>(
+      `SELECT first_name, last_name, birth_date::text AS birth_date FROM participants WHERE id = $1`,
+      [participantId],
+    );
+    expect(core).toEqual({ first_name: 'Ema', last_name: 'Testovací', birth_date: '2016-05-01' });
+
+    const historyNoHealth = (await http().get(`/api/registrations/${registrationId}/history`).set(regReadNoHealth))
+      .body as { action: string }[];
+    expect(historyNoHealth.some(({ action }) => action === 'health_answers.edit')).toBe(false);
+
+    await expectPermission(['health', 'read'], organisationId, (headers) =>
+      http().get(`/api/registrations/${registrationId}/health-answers`).set(headers),
+    );
+    await expectPermission(['health', 'write'], organisationId, (headers) =>
+      http()
+        .put(`/api/registrations/${registrationId}/health-answers`)
+        .set(headers)
+        .send({ registration: {}, participants: [{ participantId, answers: { healthNote: 'Nová poznámka' } }] }),
+    );
+    const otherId = await createOrganisation(app());
+    const otherOwner = (await createAdmin(app(), { memberOf: [otherId], owner: true })).headers(otherId);
+    await expectIsolated(() => http().get(`/api/registrations/${registrationId}/health-answers`).set(otherOwner));
+    await expectIsolated(() =>
+      http()
+        .put(`/api/registrations/${registrationId}/health-answers`)
+        .set(otherOwner)
+        .send({ registration: {}, participants: [{ participantId, answers: { healthNote: 'Jinde' } }] }),
+    );
   });
 });

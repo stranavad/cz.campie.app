@@ -12,6 +12,7 @@ import { OccupancyHero } from '@/features/admin-home/components/occupancy-hero';
 import { OrganisationStatusNotice } from '@/features/admin-home/components/organisation-status-notice';
 import { RecentRegistrations } from '@/features/admin-home/components/recent-registrations';
 import { SetupSteps } from '@/features/admin-home/components/setup-steps';
+import { SpecialistHomeCard } from '@/features/admin-home/components/specialist-home-card';
 import { TurnusyOccupancy } from '@/features/admin-home/components/turnusy-occupancy';
 import { useAdminHome } from '@/features/admin-home/components/use-admin-home.hook';
 import { WaitingList } from '@/features/admin-home/components/waiting-list';
@@ -82,6 +83,13 @@ export function AdminHomePage() {
       )}
       {page.canReadRegistrations ? <RecentRegistrations organisationId={page.organisationId} /> : null}
       {page.canReadCamps ? <TurnusyOccupancy organisationId={page.organisationId} /> : null}
+      {!page.canReadRegistrations && page.specialistAreas.length > 0 ? (
+        <SpecialistHomeCard
+          areas={page.specialistAreas}
+          turnus={page.selectedTurnus}
+          isTurnusPending={page.isTurnusPending}
+        />
+      ) : null}
       {page.hasNothingToShow ? <EmptyState icon={<LayoutDashboardIcon />} title={t('nothing')} /> : null}
     </>
   );

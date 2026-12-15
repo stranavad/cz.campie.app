@@ -7,7 +7,7 @@ import { documentTypes } from '../../../db/schema.ts';
 export type DocumentTypeRow = InferSelectModel<typeof documentTypes>;
 export type DocumentTypeFields = Pick<
   InferInsertModel<typeof documentTypes>,
-  'kind' | 'name' | 'description' | 'dueDate' | 'turnusIds'
+  'kind' | 'name' | 'description' | 'dueDate' | 'health' | 'turnusIds'
 >;
 
 @Injectable()
@@ -24,6 +24,21 @@ export class DocumentTypeRepository {
       .from(documentTypes)
       .where(eq(documentTypes.campId, campId))
       .orderBy(asc(documentTypes.createdAt), asc(documentTypes.id));
+  }
+
+  /**
+   * Get a Document type of the current Organisation, or throw if missing.
+   * @param id Document type id
+   * @throws {NotFoundException} when no Document type has this id in the current Organisation
+   */
+  public async getByIdOrThrow(id: string): Promise<DocumentTypeRow> {
+    const [row] = await this.unitOfWork.db.select().from(documentTypes).where(eq(documentTypes.id, id));
+
+    if (row === undefined) {
+      throw new NotFoundException();
+    }
+
+    return row;
   }
 
   /**

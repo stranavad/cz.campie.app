@@ -78,6 +78,14 @@
     "none": "Žádná organizace teď přístup podpory nepovolila.",
     "readOnly": "jen čtení, do {{until}}",
     "writes": "změny povoleny, do {{until}}",
+    "areasLine": "Oblasti: {{areas}}",
+    "areas": {
+      "registrations": "Přihlášky",
+      "campSettings": "Nastavení táborů",
+      "health": "Zdravotní údaje",
+      "oddily": "Oddíly",
+      "vedouci": "Vedoucí"
+    },
     "enter": "Vstoupit",
     "leave": "Opustit",
     "current": "Teď jste zde",

@@ -51,6 +51,11 @@ export function SupportList() {
                   until: czechDateTime(support.expiresAt),
                 })}
               </span>
+              <span className="text-[13px] text-muted-foreground">
+                {t('support.areasLine', {
+                  areas: support.areas.map((area) => t(`support.areas.${area}`)).join(', '),
+                })}
+              </span>
             </div>
             {support.entered ? (
               <Button

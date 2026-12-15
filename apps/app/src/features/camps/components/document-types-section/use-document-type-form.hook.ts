@@ -13,6 +13,7 @@ export function useDocumentTypeForm(organisationId: string, campId: string, type
   const [name, setName] = useState(type?.name ?? '');
   const [description, setDescription] = useState(type?.description ?? '');
   const [dueDate, setDueDate] = useState(type?.dueDate ?? '');
+  const [health, setHealth] = useState(type?.health ?? false);
   const [isConfirmingRemoval, setConfirmingRemoval] = useState(false);
   const [turnusIds, setTurnusIds] = useState<readonly string[]>(type?.turnusIds ?? []);
   // A Turnus removed since is dropped, so saving never names one the Camp no longer has.
@@ -22,6 +23,7 @@ export function useDocumentTypeForm(organisationId: string, campId: string, type
     name,
     description,
     dueDate: kind === 'requirement' && dueDate !== '' ? dueDate : null,
+    health: kind === 'requirement' ? health : false,
     turnusIds: kind === 'download' ? turnusIds.filter((id) => existing.has(id)) : [],
   });
 
@@ -36,6 +38,8 @@ export function useDocumentTypeForm(organisationId: string, campId: string, type
     setDescription,
     dueDate,
     setDueDate,
+    health,
+    setHealth,
     turnusIds,
     setTurnusChosen: (turnusId: string, chosen: boolean) =>
       setTurnusIds(chosen ? [...turnusIds, turnusId] : turnusIds.filter((id) => id !== turnusId)),

@@ -1,11 +1,12 @@
 import { z } from 'zod';
 
-import { defineEndpoint, personSchema } from '@repo/schema/shared';
+import { DEFAULT_SUPPORT_GRANT_AREAS, defineEndpoint, PERMISSION_AREAS, personSchema } from '@repo/schema/shared';
 
 // A time-limited grant letting the Platform operator into the Organisation for support.
 export const supportGrantSchema = z.object({
   id: z.uuid(),
   allowWrites: z.boolean(),
+  areas: z.array(z.enum(PERMISSION_AREAS)),
   grantedAt: z.iso.datetime(),
   expiresAt: z.iso.datetime(),
   revokedAt: z.iso.datetime().nullable(),
@@ -31,6 +32,12 @@ export const grantSupportAccessBodySchema = z.object({
   hours: z.number().int().min(1).max(SUPPORT_GRANT_MAX_HOURS),
   // Read-only unless changes are allowed.
   allowWrites: z.boolean().default(false),
+  // Permission areas granted to the operator; defaults to all except health.
+  areas: z
+    .array(z.enum(PERMISSION_AREAS))
+    .min(1)
+    .refine((areas) => new Set(areas).size === areas.length, 'support_grant_areas_repeated')
+    .default([...DEFAULT_SUPPORT_GRANT_AREAS]),
 });
 
 export type GrantSupportAccessBody = z.infer<typeof grantSupportAccessBodySchema>;

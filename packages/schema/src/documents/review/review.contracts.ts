@@ -13,7 +13,9 @@ export const adminUploadSchema = z.object({
   // The guardian's email, or null when an admin handed it in.
   uploadedBy: z.string().nullable(),
   byAdmin: z.boolean(),
-  // Null when handed in on paper; the link lasts a few minutes.
+  // Whether a file was uploaded (false when handed in on paper).
+  hasFile: z.boolean(),
+  // Null when handed in on paper, or for a health-flagged Document type (opened via download endpoint).
   file: fileLinkSchema.nullable(),
 });
 
@@ -36,7 +38,9 @@ export type RegistrationDocumentsParams = z.infer<typeof registrationDocumentsPa
 // Each child's documents on a Registration's detail: per requirement what was handed in, newest first, and
 // the Internal documents guardians never see.
 export const registrationDocumentsSchema = z.object({
-  requirements: z.array(z.object({ id: z.uuid(), name: z.string(), dueDate: calendarDateSchema.nullable() })),
+  requirements: z.array(
+    z.object({ id: z.uuid(), name: z.string(), dueDate: calendarDateSchema.nullable(), health: z.boolean() }),
+  ),
   participants: z.array(
     z.object({
       id: z.uuid(),
@@ -51,7 +55,7 @@ export const registrationDocumentsSchema = z.object({
 
 export type RegistrationDocuments = z.infer<typeof registrationDocumentsSchema>;
 
-// Registrations read.
+// Registrations read or Health read (Health read alone sees only health-flagged requirements).
 export const getRegistrationDocumentsEndpoint = defineEndpoint({
   method: 'GET',
   path: '/registrations/:registrationId/documents',
@@ -62,6 +66,15 @@ export const getRegistrationDocumentsEndpoint = defineEndpoint({
 export const documentUploadParamsSchema = z.object({ uploadId: z.uuid() });
 
 export type DocumentUploadParams = z.infer<typeof documentUploadParamsSchema>;
+
+// A short-lived link to a handed-in document's file; audited as health_document.view for health-flagged
+// Document types (Health read), otherwise Registrations read.
+export const downloadDocumentUploadEndpoint = defineEndpoint({
+  method: 'GET',
+  path: '/document-uploads/:uploadId/download',
+  params: documentUploadParamsSchema,
+  response: fileLinkSchema,
+});
 
 // `document_review_stale`: the document is no longer the newest for its requirement, or not in a state
 // that takes this review.

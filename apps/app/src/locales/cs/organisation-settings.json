@@ -69,6 +69,16 @@
     "hours_few": "{{count}} hodiny",
     "hours_other": "{{count}} hodin",
     "allowWrites": "Povolit i změny (jinak jen čtení)",
+    "areasLabel": "Zpřístupněné oblasti",
+    "areasHint": "Zdravotní údaje jsou ve výchozím stavu vypnuté - zapněte je jen tehdy, když je podpora skutečně potřebuje.",
+    "areas": {
+      "registrations": "Přihlášky",
+      "campSettings": "Nastavení táborů",
+      "health": "Zdravotní údaje",
+      "oddily": "Oddíly",
+      "vedouci": "Vedoucí"
+    },
+    "activeAreas": "Oblasti: {{areas}}",
     "grant": "Povolit přístup",
     "activeReadOnly": "Aktivní do {{until}}, jen pro čtení.",
     "activeWrites": "Aktivní do {{until}}, se změnami.",

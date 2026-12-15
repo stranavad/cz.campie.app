@@ -1,4 +1,10 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 
 import { REGISTRATION_FIELD_CATALOGUE } from '@repo/schema/camps';
 import {
@@ -21,11 +27,12 @@ import type {
   ErasureErrorCode,
   PriceChange,
   RegistrationDetail,
+  RegistrationHealthAnswers,
   SaveAddParticipantBody,
   SaveEditAnswersBody,
   TurnusForm,
 } from '@repo/schema/registrations';
-import type { FieldError } from '@repo/schema/shared';
+import type { AccessErrorCode, FieldError } from '@repo/schema/shared';
 
 import type { AdminAccess } from '../../../../core/access/admin-access.ts';
 import type { Actor } from '../../../../core/audit/actor.ts';
@@ -341,6 +348,117 @@ export class AdminRegistrationService {
     });
 
     return this.details.get(registrationId, admin);
+  }
+
+  /**
+   * Change only health-sensitivity answers (`healthNote` and custom `health: true` fields) of a Registration
+   * and its Participants without needing Registrations write, audited as `health_answers.edit` by changed
+   * field names only.
+   * @param actor the admin with Health write
+   * @param registrationId Registration id
+   * @param body the health answers to set or clear
+   * @throws {ForbiddenException} permission_denied when any key in the body is not a health field
+   * @throws {NotFoundException} when a Participant does not belong to the Registration
+   * @throws {BadRequestException} submission_invalid when a health answer fails form validation
+   */
+  public async editHealthAnswers(
+    actor: Actor,
+    registrationId: string,
+    body: EditAnswersBody,
+  ): Promise<RegistrationHealthAnswers> {
+    const loaded = await this.load(registrationId, true);
+    const { cipher, sensitive, openedRegistration, openedParticipants } = loaded;
+
+    for (const { participantId } of body.participants) {
+      if (!loaded.participants.some(({ id }) => id === participantId)) {
+        throw new NotFoundException();
+      }
+    }
+
+    const answerSets = [body.registration, ...body.participants.map(({ answers }) => answers)];
+
+    if (answerSets.some((answers) => Object.keys(answers).some((key) => sensitive.get(key) !== 'health'))) {
+      const code: AccessErrorCode = 'permission_denied';
+
+      throw new ForbiddenException({ code, message: 'Only health answers may be changed through this endpoint' });
+    }
+
+    const healthFieldsOf = (scope: FieldScope) =>
+      formFields(loaded.editable, REGISTRATION_FIELD_CATALOGUE, scope).filter(
+        ({ key }) => sensitive.get(key) === 'health',
+      );
+    const errors: FieldError[] = [];
+    const check = (scope: FieldScope, answers: Answers, path: (string | number)[], stored: Answers) => {
+      const fields = healthFieldsOf(scope);
+      const checked = checkAnswersTo(fields, answers, path, stored);
+
+      errors.push(...checked.errors.map((error) => ({ ...error, path: [...error.path] })));
+
+      for (const field of fields) {
+        if (field.required && checked.value[field.key] === null) {
+          errors.push({ path: [...path, field.key], code: 'form_answer_required' });
+        }
+      }
+
+      return checked.value;
+    };
+    const registrationChange = check('registration', body.registration, ['registration'], openedRegistration.answers);
+    const nextParticipants = new Map<string, Answers>();
+
+    body.participants.forEach(({ participantId, answers }, index) => {
+      const participant = loaded.participants.find(({ id }) => id === participantId);
+
+      if (participant === undefined) {
+        throw new NotFoundException();
+      }
+
+      const opened = openedParticipants.get(participantId)?.answers ?? {};
+      const validated = check('participant', answers, ['participants', index], opened);
+
+      nextParticipants.set(participantId, merged(opened, validated));
+    });
+
+    if (errors.length > 0) {
+      throw invalid(errors);
+    }
+
+    const registrationAnswers = merged(openedRegistration.answers, registrationChange);
+    const storedRegistration = resealAnswers(cipher, openedRegistration, registrationAnswers, sensitive);
+
+    if (!unchanged(openedRegistration, storedRegistration)) {
+      await this.registrations.setAnswers(registrationId, storedRegistration);
+    }
+
+    for (const [participantId, nextAnswers] of nextParticipants) {
+      const opened = openedParticipants.get(participantId);
+
+      if (opened === undefined) {
+        throw new NotFoundException();
+      }
+
+      const stored = resealAnswers(cipher, opened, nextAnswers, sensitive);
+
+      if (!unchanged(opened, stored)) {
+        await this.registrations.setParticipantAnswers(participantId, stored);
+      }
+    }
+
+    const encryptedFields = [
+      ...changedSensitive(openedRegistration.answers, registrationAnswers, sensitive),
+      ...[...nextParticipants].flatMap(([participantId, nextAnswers]) =>
+        changedSensitive(openedParticipants.get(participantId)?.answers ?? {}, nextAnswers, sensitive),
+      ),
+    ];
+
+    if (encryptedFields.length > 0) {
+      await this.audit.record(actor, {
+        action: 'health_answers.edit',
+        target: { type: 'registration', id: registrationId },
+        encryptedFields,
+      });
+    }
+
+    return this.details.getHealthAnswers(registrationId, actor, false);
   }
 
   /**

@@ -144,6 +144,114 @@ describe('Document types', () => {
     await expectPermission(['campSettings', 'write'], organisationId, (headers) => create(body, headers));
     await expectIsolated(() => create(body, otherOwner));
   });
+
+  it('persists and audits the health flag on requirements, refuses it on downloads, and requires Health write to clear it', async () => {
+    const campOnly = (
+      await createAdmin(app(), {
+        memberOf: [organisationId],
+        permissions: { campSettings: 'write', registrations: 'read', health: 'none' },
+      })
+    ).headers(organisationId);
+
+    const download = await create({
+      kind: 'download',
+      name: 'Seznam',
+      description: '',
+      dueDate: null,
+      health: true,
+      turnusIds: [],
+    });
+    expect(download.status).toBe(400);
+
+    // Camp settings write can create a health-flagged requirement and edit its metadata keeping health: true.
+    const created = await create(
+      {
+        kind: 'requirement',
+        name: 'Posudek od lékaře',
+        description: '',
+        dueDate: null,
+        health: true,
+        turnusIds: [],
+      },
+      campOnly,
+    );
+    expect(created.status).toBe(201);
+    expect(created.body.health).toBe(true);
+
+    // Omitting health on PUT is rejected so callers cannot silently clear it.
+    expect(
+      (
+        await http().put(`/api/camps/${campId}/document-types/${created.body.id}`).set(owner).send({
+          kind: 'requirement',
+          name: 'Posudek od lékaře',
+          description: '',
+          dueDate: null,
+          turnusIds: [],
+        })
+      ).status,
+    ).toBe(400);
+
+    // Camp settings write without Health write cannot clear the health flag or turn it into a download.
+    const clearRefused = await http().put(`/api/camps/${campId}/document-types/${created.body.id}`).set(campOnly).send({
+      kind: 'requirement',
+      name: 'Posudek od lékaře',
+      description: '',
+      dueDate: null,
+      health: false,
+      turnusIds: [],
+    });
+    expect(clearRefused.status).toBe(403);
+    expect(clearRefused.body.code).toBe('permission_denied');
+
+    const downloadRefused = await http()
+      .put(`/api/camps/${campId}/document-types/${created.body.id}`)
+      .set(campOnly)
+      .send({
+        kind: 'download',
+        name: 'Posudek od lékaře',
+        description: '',
+        dueDate: null,
+        health: false,
+        turnusIds: [],
+      });
+    expect(downloadRefused.status).toBe(403);
+
+    // Keeping health: true still works for Camp settings write.
+    expect(
+      (
+        await http().put(`/api/camps/${campId}/document-types/${created.body.id}`).set(campOnly).send({
+          kind: 'requirement',
+          name: 'Posudek od lékaře',
+          description: 'Platí dva roky.',
+          dueDate: null,
+          health: true,
+          turnusIds: [],
+        })
+      ).status,
+    ).toBe(200);
+
+    // Owner (with Health write) can clear the health flag.
+    const updated = await http().put(`/api/camps/${campId}/document-types/${created.body.id}`).set(owner).send({
+      kind: 'requirement',
+      name: 'Posudek od lékaře',
+      description: 'Platí dva roky.',
+      dueDate: null,
+      health: false,
+      turnusIds: [],
+    });
+    expect(updated.status).toBe(200);
+    expect(updated.body.health).toBe(false);
+
+    const changes = await query<{ action: string; changes: { health?: { old: unknown; new: unknown } } }>(
+      `SELECT action, changes FROM audit_entries WHERE target_id = $1 ORDER BY occurred_at, id`,
+      [created.body.id],
+    );
+    expect(changes).toEqual([
+      { action: 'document_type.create', changes: expect.objectContaining({ health: { old: null, new: true } }) },
+      { action: 'document_type.update', changes: { description: { old: '', new: 'Platí dva roky.' } } },
+      { action: 'document_type.update', changes: { health: { old: true, new: false } } },
+    ]);
+  });
 });
 
 describe('Requirement progress across a Camp', () => {

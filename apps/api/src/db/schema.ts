@@ -50,7 +50,7 @@ export { documentTypeKind, documentTypes } from './documents/document-types.ts';
 export { documentUploads, uploadStatus } from './documents/document-uploads.ts';
 export { internalDocuments } from './documents/internal-documents.ts';
 export { exportPresets, exportSelections } from './registrations/export-presets.ts';
-export { supportGrants } from './organisations/support-grants.ts';
+export { permissionArea, supportGrants } from './organisations/support-grants.ts';
 export { problemReportKind, problemReports } from './console/problem-reports.ts';
 export { totpRecoveryCodes } from './admins/totp-recovery-codes.ts';
 export { undeliverableEmails, undeliverableReason } from './emails/undeliverable-emails.ts';

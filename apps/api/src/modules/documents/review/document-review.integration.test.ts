@@ -188,17 +188,178 @@ describe('reviewing documents', () => {
     await expectIsolated(() => open(otherOwner));
   });
 
-  it('lets Registrations read view but not review, and keeps another Organisation away', async () => {
+  it('lets Registrations read view but not review non-health documents, and keeps another Organisation away', async () => {
     const uploadId = await handIn();
     const otherId = await createOrganisation(app());
     const otherOwner = (await createAdmin(app(), { memberOf: [otherId], owner: true })).headers(otherId);
+    const noAccess = (
+      await createAdmin(app(), {
+        memberOf: [organisationId],
+        permissions: { campSettings: 'write', oddily: 'write', vedouci: 'write' },
+      })
+    ).headers(organisationId);
 
+    expect((await http().get(`/api/registrations/${registrationId}/documents`).set(noAccess)).status).toBe(403);
     await expectPermission(['registrations', 'read'], organisationId, (headers) =>
-      http().get(`/api/registrations/${registrationId}/documents`).set(headers),
+      http().get(`/api/document-uploads/${uploadId}/download`).set(headers),
     );
     await expectPermission(['registrations', 'write'], organisationId, (headers) =>
       http().post(`/api/document-uploads/${uploadId}/approve`).set(headers),
     );
     await expectIsolated(() => http().post(`/api/document-uploads/${uploadId}/approve`).set(otherOwner));
+    await expectIsolated(() => http().get(`/api/document-uploads/${uploadId}/download`).set(otherOwner));
+  });
+
+  it('governs health-flagged documents by Health permission with health_document.* audit actions', async () => {
+    const healthTypeId = (
+      await http().post(`/api/camps/${campId}/document-types`).set(owner).send({
+        kind: 'requirement',
+        name: 'Zdravotní posudek',
+        description: '',
+        dueDate: null,
+        health: true,
+        turnusIds: [],
+      })
+    ).body.id as string;
+    const secondHealthTypeId = (
+      await http().post(`/api/camps/${campId}/document-types`).set(owner).send({
+        kind: 'requirement',
+        name: 'Bezinfekčnost',
+        description: '',
+        dueDate: null,
+        health: true,
+        turnusIds: [],
+      })
+    ).body.id as string;
+    const thirdHealthTypeId = (
+      await http().post(`/api/camps/${campId}/document-types`).set(owner).send({
+        kind: 'requirement',
+        name: 'Očkovací průkaz',
+        description: '',
+        dueDate: null,
+        health: true,
+        turnusIds: [],
+      })
+    ).body.id as string;
+    await http()
+      .post(`/api/portal/registrations/${registrationId}/participants/${participantId}/documents/${healthTypeId}`)
+      .set(guardian)
+      .attach('file', PDF, 'posudek.pdf')
+      .expect(201);
+    const [healthUpload] = await query<{ id: string }>(
+      'SELECT id FROM document_uploads WHERE document_type_id = $1 ORDER BY uploaded_at DESC, id DESC',
+      [healthTypeId],
+    );
+    const healthUploadId = healthUpload?.id ?? '';
+
+    const regOnly = (
+      await createAdmin(app(), { memberOf: [organisationId], permissions: { registrations: 'write', health: 'none' } })
+    ).headers(organisationId);
+    const healthRead = (
+      await createAdmin(app(), { memberOf: [organisationId], permissions: { registrations: 'none', health: 'read' } })
+    ).headers(organisationId);
+    const healthWrite = (
+      await createAdmin(app(), { memberOf: [organisationId], permissions: { registrations: 'none', health: 'write' } })
+    ).headers(organisationId);
+
+    // Registrations admin without Health read sees status only, never a download link or review ability.
+    const forRegOnly = await http().get(`/api/registrations/${registrationId}/documents`).set(regOnly);
+    expect(forRegOnly.status).toBe(200);
+    expect(forRegOnly.body.participants[0].uploads[healthTypeId]).toEqual([
+      expect.objectContaining({ id: healthUploadId, status: 'pending', hasFile: true, file: null, note: null }),
+    ]);
+    expect((await http().get(`/api/document-uploads/${healthUploadId}/download`).set(regOnly)).status).toBe(403);
+    expect((await http().post(`/api/document-uploads/${healthUploadId}/approve`).set(regOnly)).status).toBe(403);
+    expect((await http().post(`${childPath()}/documents/${secondHealthTypeId}/paper`).set(regOnly)).status).toBe(403);
+
+    // Health read without Registrations read sees only health-flagged requirements and downloads the file.
+    const forHealthRead = await http().get(`/api/registrations/${registrationId}/documents`).set(healthRead);
+    expect(forHealthRead.status).toBe(200);
+    expect(forHealthRead.body.requirements.map(({ id }: { id: string }) => id)).toEqual([
+      healthTypeId,
+      secondHealthTypeId,
+      thirdHealthTypeId,
+    ]);
+    expect(forHealthRead.body.participants[0].internal).toEqual([]);
+    const download = await http().get(`/api/document-uploads/${healthUploadId}/download`).set(healthRead);
+    expect(download.status).toBe(200);
+    expect((await http().get(download.body.url)).body).toEqual(PDF);
+
+    // Health write without Registrations write returns, re-approves, uploads on behalf and marks on paper.
+    expect(
+      (
+        await http()
+          .post(`/api/document-uploads/${healthUploadId}/return`)
+          .set(healthWrite)
+          .send({ note: 'Chybí podpis lékaře.' })
+      ).status,
+    ).toBe(201);
+    // Registrations-only admin must not see the health return note.
+    const afterReturnForRegOnly = await http().get(`/api/registrations/${registrationId}/documents`).set(regOnly);
+    expect(afterReturnForRegOnly.body.participants[0].uploads[healthTypeId][0]).toMatchObject({
+      status: 'returned',
+      note: null,
+      file: null,
+    });
+
+    await http()
+      .post(`/api/portal/registrations/${registrationId}/participants/${participantId}/documents/${healthTypeId}`)
+      .set(guardian)
+      .attach('file', PDF, 'posudek-2.pdf')
+      .expect(201);
+    const [resubmitted] = await query<{ id: string }>(
+      'SELECT id FROM document_uploads WHERE document_type_id = $1 ORDER BY uploaded_at DESC, id DESC',
+      [healthTypeId],
+    );
+    expect((await http().post(`/api/document-uploads/${resubmitted?.id}/approve`).set(healthWrite)).status).toBe(201);
+    expect(
+      (
+        await http()
+          .post(`${childPath()}/documents/${secondHealthTypeId}`)
+          .set(healthWrite)
+          .attach('file', PDF, 'bezinfekcnost.pdf')
+      ).status,
+    ).toBe(201);
+    expect((await http().post(`${childPath()}/documents/${thirdHealthTypeId}/paper`).set(healthWrite)).status).toBe(
+      201,
+    );
+    const [paperHealthUpload] = await query<{ id: string }>(
+      'SELECT id FROM document_uploads WHERE document_type_id = $1 ORDER BY uploaded_at DESC, id DESC',
+      [thirdHealthTypeId],
+    );
+    // Even for a paper health upload (no file), an admin without Health read gets 403 instead of 404.
+    expect((await http().get(`/api/document-uploads/${paperHealthUpload?.id}/download`).set(regOnly)).status).toBe(403);
+
+    // Health write alone cannot touch non-health requirements.
+    const nonHealthUploadId = await handIn();
+    expect((await http().post(`/api/document-uploads/${nonHealthUploadId}/approve`).set(healthWrite)).status).toBe(403);
+    expect((await http().get(`/api/document-uploads/${nonHealthUploadId}/download`).set(healthRead)).status).toBe(403);
+
+    // All health document actions are audited with health_document.* prefix and hidden without Health read.
+    const healthActions = (
+      await query<{ action: string }>(
+        `SELECT action FROM audit_entries WHERE action LIKE 'health_document.%' ORDER BY occurred_at, id`,
+      )
+    ).map(({ action }) => action);
+    expect(healthActions).toEqual([
+      'health_document.view',
+      'health_document.return',
+      'health_document.approve',
+      'health_document.upload',
+      'health_document.on_paper',
+    ]);
+
+    const historyWithoutHealth = (await http().get(`/api/registrations/${registrationId}/history`).set(regOnly))
+      .body as { action: string }[];
+    const historyWithHealth = (await http().get(`/api/registrations/${registrationId}/history`).set(owner)).body as {
+      action: string;
+    }[];
+    expect(historyWithoutHealth.some(({ action }) => action.startsWith('health'))).toBe(false);
+    expect(historyWithHealth.filter(({ action }) => action.startsWith('health_document.'))).toHaveLength(5);
+
+    const otherId = await createOrganisation(app());
+    const otherOwner = (await createAdmin(app(), { memberOf: [otherId], owner: true })).headers(otherId);
+    await expectIsolated(() => http().get(`/api/document-uploads/${healthUploadId}/download`).set(otherOwner));
+    await expectIsolated(() => http().post(`${childPath()}/documents/${thirdHealthTypeId}/paper`).set(otherOwner));
   });
 });

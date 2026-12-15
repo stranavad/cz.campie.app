@@ -7,10 +7,12 @@ import { DatePicker } from '@/components/date-picker/date-picker';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { membershipAllows, useCurrentMembership } from '@/core/account';
 import { DocumentTypeFileField } from '@/features/camps/components/document-types-section/document-type-file-field';
 import { DocumentTypeTurnusPicker } from '@/features/camps/components/document-types-section/document-type-turnus-picker';
 import { useDocumentTypeForm } from '@/features/camps/components/document-types-section/use-document-type-form.hook';
@@ -27,6 +29,9 @@ interface DocumentTypeFormProps {
 // its file once it exists.
 export function DocumentTypeForm({ organisationId, campId, type, canWrite, onDone }: DocumentTypeFormProps) {
   const { t } = useTranslation('camps');
+  const { membership } = useCurrentMembership();
+  const canClearHealth = membershipAllows(membership, 'health', 'write');
+  const healthLocked = type?.health === true && !canClearHealth;
   const form = useDocumentTypeForm(organisationId, campId, type);
   const id = useId();
 
@@ -43,6 +48,7 @@ export function DocumentTypeForm({ organisationId, campId, type, canWrite, onDon
               id={`${id}-kind`}
               value={form.kind}
               onValueChange={form.setKind}
+              disabled={healthLocked}
               options={DOCUMENT_TYPE_KINDS.map((known) => ({ value: known, label: t(`documentTypes.kinds.${known}`) }))}
             />
           </Field>
@@ -60,10 +66,29 @@ export function DocumentTypeForm({ organisationId, campId, type, canWrite, onDon
             />
           </Field>
           {form.kind === 'requirement' ? (
-            <Field>
-              <FieldLabel htmlFor={`${id}-due`}>{t('documentTypes.dueDate')}</FieldLabel>
-              <DatePicker id={`${id}-due`} value={form.dueDate} onChange={form.setDueDate} clearable />
-            </Field>
+            <>
+              <Field>
+                <FieldLabel htmlFor={`${id}-due`}>{t('documentTypes.dueDate')}</FieldLabel>
+                <DatePicker id={`${id}-due`} value={form.dueDate} onChange={form.setDueDate} clearable />
+              </Field>
+              <Field className="md:col-span-2">
+                <div className="flex items-start gap-2.5">
+                  <Checkbox
+                    id={`${id}-health`}
+                    checked={form.health}
+                    disabled={healthLocked}
+                    onCheckedChange={(checked) => form.setHealth(checked)}
+                    className="mt-0.5"
+                  />
+                  <div className="flex flex-col gap-0.5">
+                    <FieldLabel htmlFor={`${id}-health`} className="font-normal">
+                      {t('documentTypes.health')}
+                    </FieldLabel>
+                    <FieldDescription>{t('documentTypes.healthHint')}</FieldDescription>
+                  </div>
+                </div>
+              </Field>
+            </>
           ) : (
             <DocumentTypeTurnusPicker
               turnusy={form.turnusy}

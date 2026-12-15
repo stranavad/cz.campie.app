@@ -82,12 +82,20 @@ export const AUDIT_FIELDS = {
     name: text('name'),
     description: text('description'),
     dueDate: date('dueDate'),
+    health: yesNo('health'),
   },
   document_upload: {
     status: oneOf('uploadStatus', 'uploadStatus'),
     note: text('note'),
     uploadedByEmail: email('uploadedByEmail'),
     uploadedAt: datetime('uploadedAt'),
+  },
+  health_document: {
+    status: oneOf('uploadStatus', 'uploadStatus'),
+    note: text('note'),
+    uploadedByEmail: email('uploadedByEmail'),
+    uploadedAt: datetime('uploadedAt'),
+    documentType: text('documentType'),
   },
   internal_document: { uploadedAt: datetime('uploadedAt') },
   export: {
@@ -184,6 +192,7 @@ export const AUDIT_FIELDS = {
   },
   support_access: {
     allowWrites: yesNo('allowWrites'),
+    areas: list('areas', 'permissionArea'),
     grantedAt: datetime('grantedAt'),
     expiresAt: datetime('expiresAt'),
     revokedAt: datetime('revokedAt'),

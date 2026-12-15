@@ -15,10 +15,12 @@ import type {
   ClaimedDiscountErrorCode,
   HistoryEntry,
   RegistrationDetail,
+  RegistrationHealthAnswers,
   VerifyClaimedDiscountBody,
 } from '@repo/schema/registrations';
 
 import type { AdminAccess } from '../../../../core/access/admin-access.ts';
+import type { Actor } from '../../../../core/audit/actor.ts';
 import { AuditService } from '../../../../core/audit/audit.service.ts';
 import { EncryptionService } from '../../../../core/encryption/encryption.service.ts';
 import { FileService } from '../../../../core/files/file.service.ts';
@@ -161,6 +163,53 @@ export class RegistrationDetailService {
           verifiedAt: discount.verifiedAt?.toISOString() ?? null,
         })),
       ),
+    };
+  }
+
+  /**
+   * Read only the health-sensitivity answers of a Registration and its Participants, for an admin with
+   * Health read without needing Registrations read; audits a view whenever any health answer is present.
+   * @param registrationId Registration id
+   * @param actor who looks
+   * @param recordView whether to audit `health_answers.view` (omitted when returning the result of an edit)
+   */
+  public async getHealthAnswers(
+    registrationId: string,
+    actor: Actor,
+    recordView = true,
+  ): Promise<RegistrationHealthAnswers> {
+    const registration = await this.registrations.getByIdOrThrow(registrationId);
+    const turnus = await this.turnusy.getByIdOrThrow(registration.turnusId);
+    const version = await this.forms.getVersionByIdOrThrow(registration.formVersionId);
+    const latest = (await this.forms.getLatestVersion(turnus.campId)) ?? version;
+    const published = (await this.forms.listPublished(turnus.campId)).map(({ definition }) => definition);
+    const participants = await this.registrations.listParticipants(registrationId);
+    const sensitive = sensitiveKeys([version.definition, ...published], REGISTRATION_FIELD_CATALOGUE);
+    const open = await answerOpener(this.encryption, [registration, ...participants]);
+    const registrationAnswers = open(registration);
+    const participantAnswers = new Map(participants.map((participant) => [participant.id, open(participant)]));
+    const healthShown = [registrationAnswers, ...participantAnswers.values()].some((answers) =>
+      Object.keys(answers).some((key) => sensitive.get(key) === 'health'),
+    );
+    const healthRowsOf = (scope: FieldScope, answers: Answers) =>
+      answerRows(scope, version.definition, latest.definition, published, answers).filter(
+        ({ key }) => sensitive.get(key) === 'health',
+      );
+
+    if (recordView && healthShown) {
+      await this.audit.record(actor, {
+        action: 'health_answers.view',
+        target: { type: 'registration', id: registration.id },
+      });
+    }
+
+    return {
+      registrationId: registration.id,
+      registrationAnswers: healthRowsOf('registration', registrationAnswers),
+      participants: participants.map((participant) => ({
+        id: participant.id,
+        answers: healthRowsOf('participant', participantAnswers.get(participant.id) ?? {}),
+      })),
     };
   }
 

@@ -1,11 +1,12 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { DEFAULT_SUPPORT_GRANT_AREAS, PERMISSION_AREAS, type PermissionArea } from '@repo/schema/admins';
 import type { GrantSupportAccessBody } from '@repo/schema/organisations';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
 
 const DURATIONS = [2, 24, 72, 168] as const;
@@ -15,13 +16,24 @@ interface SupportGrantFormProps {
   onGrant: (body: GrantSupportAccessBody) => void;
 }
 
-// How long support may come in, and whether it may change anything.
+// How long support may come in, which permission areas it may reach (health unchecked by default), and
+// whether it may change anything.
 export function SupportGrantForm({ isGranting, onGrant }: SupportGrantFormProps) {
   const { t } = useTranslation('organisationSettings');
   const [hours, setHours] = useState<number>(24);
   const [allowWrites, setAllowWrites] = useState(false);
+  const [areas, setAreas] = useState<PermissionArea[]>([...DEFAULT_SUPPORT_GRANT_AREAS]);
   const durationId = useId();
   const writesId = useId();
+  const areasId = useId();
+
+  const toggleArea = (area: PermissionArea, checked: boolean) => {
+    setAreas((current) =>
+      checked
+        ? PERMISSION_AREAS.filter((known) => known === area || current.includes(known))
+        : current.filter((known) => known !== area),
+    );
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -37,6 +49,28 @@ export function SupportGrantForm({ isGranting, onGrant }: SupportGrantFormProps)
           }))}
         />
       </Field>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="text-sm font-medium">{t('supportAccess.areasLabel')}</legend>
+        <FieldDescription>{t('supportAccess.areasHint')}</FieldDescription>
+        <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
+          {PERMISSION_AREAS.map((area) => {
+            const checkboxId = `${areasId}-${area}`;
+
+            return (
+              <Field key={area} orientation="horizontal">
+                <Checkbox
+                  id={checkboxId}
+                  checked={areas.includes(area)}
+                  onCheckedChange={(checked) => toggleArea(area, checked)}
+                />
+                <FieldLabel htmlFor={checkboxId} className="font-normal">
+                  {t(`supportAccess.areas.${area}`)}
+                </FieldLabel>
+              </Field>
+            );
+          })}
+        </div>
+      </fieldset>
       <Field orientation="horizontal">
         <Checkbox id={writesId} checked={allowWrites} onCheckedChange={(checked) => setAllowWrites(checked)} />
         <FieldLabel htmlFor={writesId} className="font-normal">
@@ -47,8 +81,8 @@ export function SupportGrantForm({ isGranting, onGrant }: SupportGrantFormProps)
         type="button"
         size="sm"
         className="self-start"
-        disabled={isGranting}
-        onClick={() => onGrant({ hours, allowWrites })}
+        disabled={isGranting || areas.length === 0}
+        onClick={() => onGrant({ hours, allowWrites, areas })}
       >
         {t('supportAccess.grant')}
       </Button>

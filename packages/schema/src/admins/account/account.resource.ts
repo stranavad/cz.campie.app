@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { ORGANISATION_STATUSES } from '@repo/schema/organisations';
 import { personSchema } from '@repo/schema/shared';
 
-import { permissionsSchema } from '../membership/membership.resource.ts';
+import { PERMISSION_AREAS, permissionsSchema } from '../membership/membership.resource.ts';
 
 // The signed-in admin's own identity, their second factor and the Organisations they are a member of.
 export const accountSchema = z.object({
@@ -41,7 +41,14 @@ export const accountSchema = z.object({
       }),
       // For the Platform operator only: an Organisation under its support grant, not a membership, and
       // whether this session entered it, which the access guard requires before anything else.
-      support: z.object({ allowWrites: z.boolean(), expiresAt: z.iso.datetime(), entered: z.boolean() }).nullable(),
+      support: z
+        .object({
+          allowWrites: z.boolean(),
+          areas: z.array(z.enum(PERMISSION_AREAS)),
+          expiresAt: z.iso.datetime(),
+          entered: z.boolean(),
+        })
+        .nullable(),
     }),
   ),
 });

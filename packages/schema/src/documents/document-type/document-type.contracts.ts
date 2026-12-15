@@ -15,6 +15,8 @@ export const documentTypeSchema = z.object({
   description: z.string(),
   // A requirement's due date; null for a download or none.
   dueDate: calendarDateSchema.nullable(),
+  // Whether uploaded files of this requirement hold health data (hidden without Health read).
+  health: z.boolean(),
   // The Turnusy a download is for; empty for every Turnus of the Camp, and always for a requirement.
   turnusIds: z.array(z.uuid()),
   // The published file of a download, or a requirement's blank form; the link lasts a few minutes.
@@ -40,25 +42,50 @@ export const documentTypeListItemSchema = documentTypeSchema.extend({
 
 export type DocumentTypeListItem = z.infer<typeof documentTypeListItemSchema>;
 
-export const documentTypeBodySchema = z
-  .object({
-    kind: z.enum(DOCUMENT_TYPE_KINDS),
-    name: z.string().trim().min(1).max(200),
-    description: z.string().trim().max(5000),
-    dueDate: calendarDateSchema.nullable(),
-    turnusIds: z
-      .array(z.uuid())
-      .max(50)
-      .refine((ids) => new Set(ids).size === ids.length, 'document_type_turnus_repeated'),
-  })
-  .refine(({ kind, dueDate }) => kind === 'requirement' || dueDate === null, {
-    path: ['dueDate'],
-    message: 'document_type_due_date_download',
-  })
-  .refine(({ kind, turnusIds }) => kind === 'download' || turnusIds.length === 0, {
-    path: ['turnusIds'],
-    message: 'document_type_turnusy_requirement',
-  });
+const documentTypeBaseShape = {
+  kind: z.enum(DOCUMENT_TYPE_KINDS),
+  name: z.string().trim().min(1).max(200),
+  description: z.string().trim().max(5000),
+  dueDate: calendarDateSchema.nullable(),
+  turnusIds: z
+    .array(z.uuid())
+    .max(50)
+    .refine((ids) => new Set(ids).size === ids.length, 'document_type_turnus_repeated'),
+};
+
+const withDocumentTypeRules = <
+  T extends z.ZodType<{ kind: DocumentTypeKind; dueDate: string | null; health: boolean; turnusIds: string[] }>,
+>(
+  schema: T,
+) =>
+  schema
+    .refine(({ kind, dueDate }) => kind === 'requirement' || dueDate === null, {
+      path: ['dueDate'],
+      message: 'document_type_due_date_download',
+    })
+    .refine(({ kind, health }) => kind === 'requirement' || !health, {
+      path: ['health'],
+      message: 'document_type_health_download',
+    })
+    .refine(({ kind, turnusIds }) => kind === 'download' || turnusIds.length === 0, {
+      path: ['turnusIds'],
+      message: 'document_type_turnusy_requirement',
+    });
+
+export const documentTypeBodySchema = withDocumentTypeRules(
+  z.object({
+    ...documentTypeBaseShape,
+    health: z.boolean().default(false),
+  }),
+);
+
+// Full-replacement updates require `health` explicitly so omitting it never silently clears the health flag.
+export const updateDocumentTypeBodySchema = withDocumentTypeRules(
+  z.object({
+    ...documentTypeBaseShape,
+    health: z.boolean(),
+  }),
+);
 
 export type DocumentTypeBody = z.infer<typeof documentTypeBodySchema>;
 
@@ -93,12 +120,12 @@ export const createDocumentTypeEndpoint = defineEndpoint({
   response: documentTypeSchema,
 });
 
-// Camp settings write; audited.
+// Camp settings write (clearing an existing health flag also requires Health write); audited.
 export const updateDocumentTypeEndpoint = defineEndpoint({
   method: 'PUT',
   path: '/camps/:campId/document-types/:documentTypeId',
   params: documentTypeParamsSchema,
-  body: documentTypeBodySchema,
+  body: updateDocumentTypeBodySchema,
   response: documentTypeSchema,
 });
 

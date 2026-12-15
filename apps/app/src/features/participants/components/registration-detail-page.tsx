@@ -12,6 +12,7 @@ import { LoginRedirect } from '@/core/account';
 import { PaymentStatusBadge } from '@/core/participant-list';
 import { RegistrationDocuments } from '@/features/participants/components/documents/registration-documents';
 import { AdminActions } from '@/features/participants/components/editing/admin-actions';
+import { HealthAnswersEditor } from '@/features/participants/components/editing/health-answers-editor';
 import { RegistrationConsents } from '@/features/participants/components/registration-consents';
 import { BackToList } from '@/features/participants/components/registration-detail/back-to-list';
 import { DeclarationsCard } from '@/features/participants/components/registration-detail/declarations-card';
@@ -83,7 +84,7 @@ export function RegistrationDetailPage({ registrationId }: RegistrationDetailPag
         actions={
           <>
             <PrihlaskaPdf participants={detail.participants} />
-            {page.canWrite ? (
+            {page.canWrite || page.canWriteHealth ? (
               <Button type="button" variant="outline" aria-expanded={page.isEditing} onClick={page.toggleEditing}>
                 {t('detail.edit')}
               </Button>
@@ -108,6 +109,8 @@ export function RegistrationDetailPage({ registrationId }: RegistrationDetailPag
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-3">
           {page.canWrite && page.isEditing ? (
             <AdminActions organisationId={page.organisationId} detail={detail} canWriteHealth={page.canWriteHealth} />
+          ) : !page.canWrite && page.canWriteHealth && page.isEditing ? (
+            <HealthAnswersEditor organisationId={page.organisationId} detail={detail} />
           ) : null}
           <ParticipantCards
             {...shared}
@@ -118,7 +121,12 @@ export function RegistrationDetailPage({ registrationId }: RegistrationDetailPag
           />
           <GuardiansCard {...shared} detail={detail} canWrite={page.canWrite} />
           <RegistrationConsents {...shared} />
-          <RegistrationDocuments {...shared} canWrite={page.canWrite} />
+          <RegistrationDocuments
+            {...shared}
+            canWrite={page.canWrite}
+            canReadHealth={page.canReadHealth}
+            canWriteHealth={page.canWriteHealth}
+          />
           <DeclarationsCard declarations={detail.declarations} />
         </div>
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
