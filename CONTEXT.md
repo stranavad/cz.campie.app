@@ -100,6 +100,70 @@ _Avoid_: Signup period, deadline
 A child's completed years on the Turnus start date, the age that limits, Oddíly and printouts use.
 _Avoid_: Current age, age at registration
 
+**Selected Turnus**:
+The Turnus currently chosen by an admin in the sidebar; drives Turnus-scoped lists, Oddíly, Health views, Printouts and Táborová pošta.
+_Avoid_: Active Turnus, current Turnus
+
+### Consents, documents and health
+
+**Consent**:
+A versioned legal agreement defined per Camp (with information, must-agree and yes/no items and optional attached PDF) that a Guardian signs per Participant by typing their name and place.
+_Avoid_: Waiver, GDPR form, permission slip
+
+**Withdrawn**:
+The state of a withdrawable Consent after a Guardian revokes their current signature; the signed PDF is kept as proof and the Participant is no longer treated as consenting.
+_Avoid_: Cancelled consent, deleted signature
+
+**Declined item**:
+A `yes/no` item answered "no" on a Participant's current Consent signature, surfaced on the Declined items overview (alongside Withdrawn and unsigned Consents).
+_Avoid_: Opt-out, refusal
+
+**Document type**:
+A Camp-level download file or upload requirement (optionally flagged as health data and optionally linked to a generated _Posudek_ or _Bezinfekčnost_ template).
+_Avoid_: Attachment type, file template
+
+**Health record**:
+A Camp-configured, encrypted digital health form per Participant (preset via the form engine plus medications and medical attachments) with states Not done, In progress and Filled (digital or on paper).
+_Avoid_: Medical form, zdravotní karta
+
+**Camp health log**:
+The append-only, encrypted clinical record of a Turnus containing Health incidents (with encrypted revision history and soft cancellations) and Ticks.
+_Avoid_: Infirmary log, medical journal
+
+**Health incident**:
+One append-only clinical entry in the Camp health log (what happened, what was done, signer, occurred time, optional Guardian wording and visibility toggle); edits add revisions and mistakes are soft-cancelled with a reason.
+_Avoid_: Injury log, medical event
+
+**Tick**:
+A tick finding recorded in the Camp health log as coordinates on the front/back body diagram with removal status, numbered sequentially per Participant and never shown in the Guardian portal.
+_Avoid_: Bite marker
+
+### Camp-time operations
+
+**Oddíl** (plural **Oddíly**):
+A named group of Participants within a Turnus, optionally led by one or more Vedoucí; Participants without one sit in **Unassigned**.
+_Avoid_: Cabin, team, squad, bunk
+
+**Friend preference**:
+A symmetric admin-managed link between two Participants in the same Turnus indicating they should be placed in the same Oddíl; kept separate from the form's free-text `campFriend` answer.
+_Avoid_: Buddy request
+
+**Vedoucí**:
+A Camp staff member record (separate from an admin login) assigned to Turnusy and optionally to one Oddíl per Turnus, holding optional encrypted rodné číslo, Leader documents and per-Turnus 2027 _výpis z rejstříku trestů_ verification.
+_Avoid_: Counsellor, staff login, admin
+
+**Leader document**:
+An encrypted file attached to a Vedoucí with a display name; deleting it removes both the database row and the stored object immediately.
+_Avoid_: Staff attachment
+
+**Printout**:
+An asynchronously generated, encrypted operational PDF for a Turnus (such as _Nástupní listina_, Declined items overview, _Oddíly_ overview, _Karta oddílu_, Health summaries, medication schedule, Camp health log or _Bezinfekčnost vedoucích_) that expires automatically.
+_Avoid_: Report, export PDF
+
+**Camp letter** (_Táborová pošta_):
+An encrypted online letter (recipient title, message, optional back-side photo, chosen target delivery date) written by a Guardian, `access email` or relative share link during the Turnus letter window for camp staff to print 2-up on A5 and hand to the Participant; the writer's email is visible to admins only and never printed.
+_Avoid_: E-mail to camper, postcard message
+
 ### Accountability
 
 **Audit entry**:

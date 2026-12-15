@@ -1,6 +1,6 @@
 # Implementation plan: Campie (v1)
 
-Source: `docs/spec.md`, glossary `CONTEXT.md`, decisions `docs/adr/`. Issue files: `docs/issues/NN-<slug>.md` (stage 1 only; stages 2 and 3 are broken down once 1a is under way and the pilot camps have done their paper exercise).
+Source: `docs/spec.md`, glossary `CONTEXT.md`, decisions `docs/adr/`. Issue files: `docs/issues/NN-<slug>.md` (all core stages 1a, 1b, 2, 3 and After the season, plus the website starter kit).
 
 **Episode** = a demoable vertical chunk. **Issue** = one agent-sized ticket ending in tests on one of the two seams (API against real PostgreSQL with RLS, or a pure module). `Blocked by` lists issue numbers. Status uses `docs/agents/triage-labels.md`.
 
@@ -175,18 +175,68 @@ A free starter kit for camp organisers on the marketing website (`apps/web`): gu
 | 97  | Template page and configurator as designed            | W2              | in-progress     | 94, 96     |
 | 98  | The page Weby pro tábory with its form                | W2              | in-progress     | -          |
 
-## Stage 2 - around May 2027 (to be broken down)
+## Stage 2 - UI restyle, Setup Wizard, Health record, Generated documents and Messages
 
-- **E10 Health record**: preset via form engine with medications, per-Camp config, complete-by date, guardian fill and states, admin read/write/reopen/on paper, view audit, Health gating, health note behaviour.
-- **E11 Generated documents and messages**: Potvrzení o účasti, Posudek o zdravotní způsobilosti, Prohlášení o bezinfekčnosti, admin generation, free-form message.
+### Foundations, UI restyle and Setup Wizard
 
-## Stage 3 - late June 2027 (to be broken down)
+| #   | Issue                                                                              | Episode        | Status          | Blocked by |
+| --- | ---------------------------------------------------------------------------------- | -------------- | --------------- | ---------- |
+| 99  | Specialist access: Selected Turnus, scoped support access and Health documents     | E9 Trust       | ready-for-agent | 63         |
+| 100 | App-wide UI restyle and sidebar Turnus navigation                                  | E17 UI Restyle | ready-for-agent | 99         |
+| 122 | Guardian portal restyle and Camp-time layout                                       | E17 UI Restyle | ready-for-agent | 100        |
+| 101 | Camp Setup Wizard (Wave 1: launch registrations)                                   | E2 Camp setup  | ready-for-agent | 100        |
+| 102 | Camp Setup Wizard (Wave 2: seasonal checklist, module activation and role presets) | E2 Camp setup  | ready-for-agent | 101        |
 
-- **E12 Oddíly**, **E13 Vedoucí**, **E14 Camp health log**, **E15 Printouts** - ports from Domino.
+### E10 Health record - "health records configured, filled and triaged safely"
 
-## After the season - autumn 2027
+| #   | Issue                                                                           | Episode    | Status          | Blocked by           |
+| --- | ------------------------------------------------------------------------------- | ---------- | --------------- | -------------------- |
+| 103 | Health record: schema, standard field catalogue and Camp configuration          | E10 Health | ready-for-agent | 28, 30, 99           |
+| 104 | Health record: Guardian portal fill, medications, attachments and lock          | E10 Health | ready-for-agent | 12, 40, 59, 103, 122 |
+| 105 | Health record: `/platform/zdravotnik` workspace, review, paper handover, reopen | E10 Health | ready-for-agent | 99, 104              |
 
-- Post-Turnus cleanup and its reminder, Owner full export, platform usage counts.
+### E11 Generated documents and messages - "documents pre-filled and Turnus reached"
+
+| #   | Issue                                                                    | Episode       | Status          | Blocked by          |
+| --- | ------------------------------------------------------------------------ | ------------- | --------------- | ------------------- |
+| 106 | Generated documents: async PDF job pipeline, Posudek and Bezinfekčnost   | E11 Documents | ready-for-agent | 15, 56, 57, 99, 122 |
+| 107 | Generated documents: Potvrzení o přihlášení and admin Potvrzení o účasti | E11 Documents | ready-for-agent | 38, 81, 82, 106     |
+| 108 | Free-form Turnus messages and per-Organisation bulk mail throttling      | E11 Documents | ready-for-agent | 16, 42, 68, 104     |
+
+## Stage 3 - camp-time operations and Táborová pošta
+
+### E12 Oddíly & E13 Vedoucí
+
+| #   | Issue                                                                           | Episode     | Status          | Blocked by       |
+| --- | ------------------------------------------------------------------------------- | ----------- | --------------- | ---------------- |
+| 109 | Oddíly: model, board API and Friend preferences                                 | E12 Oddíly  | ready-for-agent | 42, 99           |
+| 110 | Oddíly: board UI with desktop/tablet drag-and-drop and phone pickers            | E12 Oddíly  | ready-for-agent | 100, 108, 109    |
+| 111 | Vedoucí: Camp roster, Turnus & Oddíl assignment, 2027 výpis check and documents | E13 Vedoucí | ready-for-agent | 12, 99, 100, 109 |
+| 112 | Vedoucí: Excel export with výpis compliance and opt-in rodné číslo              | E13 Vedoucí | ready-for-agent | 46, 111          |
+
+### E14 Camp health log & E15 Printouts
+
+| #   | Issue                                                                            | Episode        | Status          | Blocked by             |
+| --- | -------------------------------------------------------------------------------- | -------------- | --------------- | ---------------------- |
+| 113 | Camp health log: append-only Health incidents, Ticks and Guardian portal sharing | E14 Health log | ready-for-agent | 105, 122               |
+| 114 | Camp health log: mobile zdravotník UI and thumb-friendly SVG Tick map            | E14 Health log | ready-for-agent | 109, 113               |
+| 115 | Printouts: Nástupní listina, Nesouhlasy, Oddíly and Karta oddílu                 | E15 Printouts  | ready-for-agent | 55, 104, 106, 109, 111 |
+| 116 | Printouts: clinical PDFs (health summaries, meds, log, ticks) and staff sheet    | E15 Printouts  | ready-for-agent | 111, 113, 115          |
+
+### E16 Táborová pošta (Camp letters)
+
+| #   | Issue                                                                          | Episode   | Status          | Blocked by    |
+| --- | ------------------------------------------------------------------------------ | --------- | --------------- | ------------- |
+| 117 | Táborová pošta: encrypted letters, target-day quota, portal UI and share links | E16 Pošta | ready-for-agent | 12, 40, 122   |
+| 118 | Táborová pošta: admin moderation cockpit and 2x A5 duplex stationery PDF       | E16 Pošta | ready-for-agent | 106, 109, 117 |
+
+## After the season
+
+| #   | Issue                                                                            | Episode         | Status          | Blocked by                 |
+| --- | -------------------------------------------------------------------------------- | --------------- | --------------- | -------------------------- |
+| 119 | Post-Turnus cleanup (6-month retention, immediate scan/letter cleanup, reminder) | E18 Post-season | ready-for-agent | 11, 58, 105, 111, 113, 117 |
+| 120 | Owner's full Organisation export (step-up auth, streamed encrypted ZIP, 1h TTL)  | E18 Post-season | ready-for-agent | 12, 67, 105, 111, 113, 117 |
+| 121 | Platform usage counts in Operator console                                        | E18 Post-season | ready-for-agent | 11, 21                     |
 
 ## Non-code dependencies (start now)
 

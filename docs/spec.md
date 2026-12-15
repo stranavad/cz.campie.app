@@ -4,7 +4,7 @@ Status: ready-for-agent
 
 This spec describes a **new, separate platform**, not a change to Tábor Domino. Tábor Domino is the source of domain knowledge and of code to port, and is not the first tenant.
 
-Decision source: the scoping session of 2026-10-07/08 (29 questions) and the stage 1 grilling of 2026-10-15 (18 questions; glossary in `CONTEXT.md`, decisions in `docs/adr/`). Divergences from Tábor Domino's glossary and ADRs are listed under Further Notes.
+Decision source: the scoping session of 2026-10-07/08 (29 questions), the stage 1 grilling of 2026-10-15 (18 questions; glossary in `CONTEXT.md`, decisions in `docs/adr/`), and the remaining-stages, UI restyle, Camp letters and 5-persona audit grilling of 2026-12-15 (55 questions). Divergences from Tábor Domino's glossary and ADRs are listed under Further Notes.
 
 ## Problem Statement
 
@@ -30,9 +30,9 @@ Delivery is in three stages tied to the 2027 camp season:
 | ---------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1a               | Registration opening, February 2027 | Signup and approval, admin auth, permissions and invitations, Organisation settings and branding, Camp and Turnus setup, pricing, form engine and builder, Registration declarations, email texts, public registration with placement, Přihláška PDF with QR platba, confirmation emails, manual payment ledger, guardian portal (login, Registrations, balance, contact edits), admin Registration list, detail, manual create, edit and cancel, a simple export, audit log, encryption |
 | 1b               | April 2027                          | Comgate card payments, Consents, Documents, checklist, payment and open-item reminders, export presets and payments export, Turnus overview and filters, support access, feedback routing, audit log browser, erasure                                                                                                                                                                                                                                                                    |
-| 2                | Around May 2027                     | Configurable Health record, Potvrzení o účasti, Posudek o zdravotní způsobilosti, Prohlášení o bezinfekčnosti, free-form message to guardians                                                                                                                                                                                                                                                                                                                                            |
-| 3                | Late June 2027                      | Oddíly, Vedoucí, Camp health log with Ticks, Nástupní listina, Declined item overview, Oddíly overview, health summary, Bezinfekčnost vedoucích                                                                                                                                                                                                                                                                                                                                          |
-| After the season | Autumn 2027                         | Post-Turnus cleanup and its reminder, the Owner's full export, platform usage counts                                                                                                                                                                                                                                                                                                                                                                                                     |
+| 2                | Around May 2027                     | Specialist role foundations, app-wide UI restyle and Camp-time portal mode, Camp Setup Wizard (Wave 1 & 2), configurable Health record, _Potvrzení o přihlášení_ and admin _Potvrzení o účasti_, pre-filled _Posudek o zdravotní způsobilosti_ and _Prohlášení o bezinfekčnosti_ linked to Document requirements, free-form Turnus message to guardians                                                                                                                                  |
+| 3                | Late June 2027                      | Oddíly, Vedoucí (with 2027 _výpis z rejstříku trestů_ check), append-only Camp health log with Ticks, async Printouts (_Nástupní listina_, Declined items overview, _Oddíly_ overview, _Karta oddílu_, medic & Oddíl health summaries, medication schedule, Camp health log PDF, Tick departure slip, _Bezinfekčnost vedoucích_), and _Táborová pošta_ (Camp letters)                                                                                                                    |
+| After the season | Autumn 2027                         | Post-Turnus cleanup (6-month statutory retention + immediate scan/letter cleanup) and 6-month reminder, hardened Owner's full export (step-up auth, 1h expiry), platform usage counts                                                                                                                                                                                                                                                                                                    |
 
 Stage 1 is split by when a feature is first needed: bank transfer alone carries the opening, and Consents and documents are due weeks after registration. Built by one developer with agents.
 
@@ -77,7 +77,7 @@ The data model is designed for all three stages from the start, so later modules
 30. As an Owner, I want to browse and filter the full audit log, so that I can answer who changed or viewed what.
 31. As an Owner, I want to permanently erase a Registration with all its files, so that I can honour a guardian's deletion request.
 32. As an Owner, I want to clear health data and uploaded files of a finished Turnus in one action while keeping names, payments and totals, so that I do not hold sensitive data longer than needed.
-33. As an Owner, I want to be reminded a few months after a Turnus ends that its health data can be cleared, so that cleanup does not depend on my memory.
+33. As an Owner, I want to be reminded six months after a Turnus ends (once the statutory retention period has passed) that its health data and uploads can be cleared, so that cleanup respects Czech law and does not depend on my memory.
 34. As an Owner, I want to download everything my organisation holds as Excel files plus an archive of all PDFs and uploads, so that I can leave the platform or keep my own archive.
 35. As an Owner, I want to switch modules on and off per Camp with their data kept, so that I only see the features I use and lose nothing by hiding one.
 
@@ -229,7 +229,7 @@ The data model is designed for all three stages from the start, so later modules
 
 ### Generated documents and messages (stage 2)
 
-155. As a guardian, I want to download a Potvrzení o účasti once the Registration is paid in full, so that I can claim a contribution from my employer or insurer.
+155. As a guardian, I want to download a _Potvrzení o přihlášení (a platbě)_ once my share of the Registration is paid in full (when the Camp enables it) and download an admin-issued _Potvrzení o účasti_ once the camp issues it, so that I can claim a contribution from my employer or insurer.
 156. As a guardian, I want a Posudek o zdravotní způsobilosti pre-filled with my child's details, so that the doctor only fills in their part.
 157. As a guardian, I want a Prohlášení o bezinfekčnosti pre-filled for my child, so that I only sign and date it on departure day.
 158. As an admin, I want to generate any of these for a Participant, so that I can hand one to a guardian who asks.
@@ -295,6 +295,16 @@ The data model is designed for all three stages from the start, so later modules
 200. As an admin, I want to see and filter Registrations with an Invoice request still to invoice, and export their billing details, so that I can issue the invoices in my accounting program.
 201. As an admin, I want to edit an Invoice request at any time, mark it invoiced and upload the invoice and any corrective documents, so that the paperwork lives with the Registration.
 202. As an admin, I want to record whether a payment came from the guardian or the company, so that each party's balance is right.
+
+### Camp letters - Táborová pošta (stage 3)
+
+203. As a guardian or invited relative (`access email` or child-scoped share link valid during camp), I want to write an online letter to a Participant for a chosen delivery day of the Turnus with a recipient title, message and optional back-side photo, so that my child receives physical mail at camp.
+204. As a guardian, I want the target-day picker to show which days already have a letter scheduled before I write, and to edit or delete my own unprinted letter, so that family members do not collide on the daily limit.
+205. As a guardian, I want to generate a revocable share link for grandparents or relatives valid only during camp, so that they can write letters without seeing payments, Consents or health data.
+206. As an admin, I want to see incoming Camp letters grouped by target delivery date with the writer's email visible in admin (never printed on the letter), so that I can moderate them safely.
+207. As an admin with Registrations read, I want to batch-print pending Camp letters (including any late letters from earlier days) as 2-up A5 realistic stationery PDFs sorted by Oddíl and surname (duplex with photos or front-only) and mark them printed, so that distributing camp mail takes minutes.
+208. As an admin with Registrations write, I want to decline an inappropriate Camp letter internally (without emailing the guardian) or undo an accidental decline, so that staff keep camp mail safe and calm.
+209. As an admin, I want to see which Participants have received zero Camp letters so far, so that leaders can support homesick children early.
 
 ## Implementation Decisions
 
@@ -413,22 +423,25 @@ One engine serves both the registration form and the Health record.
 - Admins: invitation by email, self-set password, reset by email, minimum strength, limit on failed attempts.
 - Two-step login with TOTP: any admin may turn it on for their own account, with one-time recovery codes. An Owner may enforce it for the Organisation, in which case members without it must set it up at their next login. An Owner can reset a member's TOTP; a locked-out Owner is reset by the platform operator after an identity check outside the platform. Opt-in and enforcement ship in stage 1b.
 - The platform operator is a global admin identity with an operator flag that can only be set from the command line. The console is on the main host and checks the flag on every request. TOTP is mandatory for operators from stage 1a. The flag gives nothing inside an Organisation beyond an active support grant.
-- Support access is a time-limited, revocable grant by an Owner, read-only unless the Owner allows changes when granting it. Operator actions under it are written to the Organisation's audit log.
+- Support access is a time-limited, revocable grant by an Owner. When granting it, the Owner picks which permission areas (`Registrations`, `Camp settings`, `Health`, `Oddíly`, `Vedoucí`) the operator may access (`Health` unchecked by default) and whether it is read-only or allows changes. Operator actions under it are written to the Organisation's audit log.
 - A guardian may change either guardian's email and add a second guardian. A changed email takes effect only after the link sent to the new address is confirmed; the old address receives a notice naming the change and the camp's contact. An added guardian receives an invitation email. Removing a guardian is admin only. Admins change emails without verification; the old address still gets the notice. Every change is audited.
 - Guardians: a login link by email valid for 30 minutes, producing a session bound to one Organisation. Access is derived from the guardian emails and access emails on Registrations in that Organisation. A guardian session is rejected by every other Organisation.
 - Owner is a role on a membership; an Organisation may have several Owners and always keeps at least one. Any Owner can promote a member or demote another Owner; every change is audited and emailed to all Owners. The person who signs up is the first Owner. Owner is unrelated to the statutory representative, which is a field of the Organisation's legal identity.
 - Permission areas are Registrations, Camp settings, Health, Oddíly and Vedoucí, each with none, read or write. The Owner has everything plus organisation settings, users, payment keys, support access and erasure. Permissions apply across the whole Organisation.
-- Without Health read, no health data is returned anywhere, exports included.
+- Specialist roles (`Health`, `Oddíly`, `Vedoucí`) can select a Turnus (`Selected Turnus` in the sidebar) and land on a role-tailored admin home without needing `Registrations` access.
+- Without Health read, no health data is returned anywhere, exports and health-flagged Document uploads included. `Health` read/write gets minimum clinical identity and emergency contact fields (`firstName`, `lastName`, `birthDate`, `ageOnStart`, `oddil`, `birthNumber`, `insurer`, Guardian names and phones) inside the dedicated `/platform/zdravotnik` workspace without needing `Registrations` read.
 - The audit log is append-only and records actor (admin, guardian, platform operator, system), action, target, time and IP address. It covers every change, every view of health data and every export containing sensitive columns. For encrypted fields it records which fields changed, not their values.
 - The Owner sees the full log; anyone with read access to a record sees that record's history. Erasure leaves an entry without personal content.
 - The audit log stores old and new values for unencrypted fields and only field names for encrypted ones.
 
 ### Post-Turnus cleanup
 
-- After a Turnus ends, the Owner runs a cleanup and chooses which categories to clear: Health records with attachments, the registration form's health note, Parent-uploaded document files, Internal documents, stored generated PDFs, Participants' rodné číslo, signed Consents, and the Camp health log. The first six are preselected; signed Consents (proof) and the Camp health log (liability) are not.
+- Cleanup respects Czech statutory 6-month retention (§ 11 odst. 1 písm. e) zákona č. 258/2000 Sb. for the Camp health log, Participant list, _bezinfekčnost_ declarations and _posudek_ excerpts):
+  - **Immediate post-Turnus categories** (preselected as soon as `Turnus.endDate` passes): Camp letters (_Táborová pošta_) and uploaded scans of Vedoucí _výpis z rejstříku trestů_ (deleting a scan keeps the metadata verification record and never deletes a scan still referenced by another active Turnus).
+  - **Statutory 6-month categories**: Health records with attachments, the registration form's health note, Guardian-uploaded document files, Internal documents, stored Přihlášky, Participants' rodné číslo, the Camp health log, and signed Consents. Before `Turnus.endDate + 6 months`, legally retained categories display a warning ("Zákonná lhůta 6 měsíců běží do {date}") and default unchecked; once 6 months have elapsed, all categories except signed Consents (proof) are preselected. Deletes on append-only tables (`consent_signatures`, `consent_withdrawals`, `health_incidents`, `health_incident_revisions`, `participant_ticks`) run through a scoped `SECURITY DEFINER` function.
 - Invoice files are not a cleanup category and are never cleared.
 - Cleanup can run again later to clear more categories. The Turnus records what was cleared, when and by whom; cleared document requirements show as Cleared rather than open.
-- The reminder email goes to the Owner three months after the Turnus ends.
+- The reminder email goes to all Owners once per Turnus (`cleanupReminderSentAt`) six months after the Turnus ends, only if data remains to be cleared.
 
 ### Removing a Registration
 
@@ -441,7 +454,7 @@ One engine serves both the registration form and the Health record.
 
 - Each Organisation has its own data key, stored wrapped by the master key from the key provider.
 - Encrypted from stage 1: payment gateway keys, rodné číslo of Participants, the registration form's health note if used, and all uploaded and generated files.
-- Encrypted from stage 2 and 3: every Health record answer and attachment, the Camp health log, and rodné číslo and Leader documents of Vedoucí.
+- Encrypted from stage 2 and 3: every Health record answer, medication and attachment, the append-only Camp health log (including revisions), rodné číslo, _výpis_ scans and Leader documents of Vedoucí, and Camp letters (recipient title, body, sender display name and back-side photo).
 - Names, emails, addresses and payments stay unencrypted at this level because lists, search and payment matching need them. Encrypted fields are never filtered or sorted in the database.
 - Destroying an Organisation's key makes its encrypted data unreadable everywhere, backups included.
 - The platform operator's lack of access is an application rule backed by the Owner's grant and the audit log, not a cryptographic guarantee. The public data page says so.
@@ -465,37 +478,61 @@ One engine serves both the registration form and the Health record.
 
 ### Documents
 
-- Document types belong to a Camp and are either downloads (optionally limited to chosen Turnusy) or requirements (name, description, optional blank form, optional due date).
-- A Parent-uploaded document is Pending, Approved or Returned with a note; returning emails the guardians. An admin may upload on a guardian's behalf or mark a requirement as handed in on paper.
+- Document types belong to a Camp and are either downloads (optionally limited to chosen Turnusy) or requirements (name, description, optional blank form or direct link to E11's pre-filled _Posudek_ / _Bezinfekčnost_, optional due date, optional `health` flag, and optional submission-opening timing such as "paper at check-in / open N days before Turnus start" for _Bezinfekčnost_).
+- Document types flagged `health: true` (auto-enabled when linked to _Posudek_ or _Bezinfekčnost_) hide their uploaded files from admins without `Health` read (showing only requirement status) and allow `Health` write to approve, return, upload on behalf or mark on paper without needing `Registrations` write (audited under `health_document.*`).
+- A Guardian-uploaded document is Pending, Approved or Returned with a note; returning emails the guardians. An admin may upload on a guardian's behalf or mark a requirement as handed in on paper. Requirements with `paper_at_checkin` or before their `days_before_start` opening window do not count as open for guardians in reminders before Turnus start.
 - Internal documents attach to a Participant and are never visible to guardians.
 - A per-Participant checklist aggregates the status reported by each module: payment, missing required form answers, each Consent, the Health record, each requirement.
 
 ### Health record and Camp health log
 
-- The Health record is configured per Camp through the form engine. Known fields come from Domino's record: insurer, doctor, life-threatening conditions, EpiPen, allergies by kind, diet, medications as a built-in repeating field, chronic conditions, psychological notes, swimmer level, bedwetting, attachments.
-- States are Not done, In progress and Filled. It is created on first save, editable by either guardian until the Turnus starts, and can be filled, reopened or marked as handed in on paper by an admin with Health write.
-- A change published after guardians have started applies to records not yet Filled.
-- The Camp health log is ported from Domino: Health incidents with a guardian wording and a visibility switch, and Ticks as points on the body diagram numbered per Participant, never shown to guardians.
+- The Health record is configured per Camp through the form engine with stable platform keys for Domino's known fields (insurer, doctor, life-threatening conditions `cave`, EpiPen, allergies by kind, diet, chronic conditions, psychological notes, swimmer level, bedwetting, additional info) plus Camp custom questions. Medications (`name`, `dosage`, `purpose`, `selfAdminister`, max 20) and medical attachments (`PDF, JPG, PNG, WebP`, max 10 files, 10 MiB each) live as dedicated configurable Health-record sections (keeping the registration form engine flat).
+- A Camp configures `completeByDaysBeforeStart` as a soft deadline (drives portal status and open-items reminders, never blocks saving). Guardian edits lock hard at `Turnus.startDate` 00:00 Europe/Prague (following the target Turnus if moved).
+- States are Not done, In progress and Filled (`source: 'digital' | 'paper'`). Lazy creation on first save/upload; optimistic concurrency version check prevents two Guardians overwriting each other; explicit Save vs Complete with local draft resilience. In the portal, only `registration_guardians` (never `access emails`) read or edit a Participant's Health record. Marking Filled with `source: 'paper'` locks Guardian online edits until reopened.
+- A published Health record change applies to records not yet Filled; already-Filled records stay Filled on their completed version until an admin explicitly Reopens them.
+- `Health` write can directly edit a Filled Health record (including on/after `Turnus.startDate`) without triggering a reopen email. Reopening a Filled record returns it to In progress with an optional note and sends the Camp-configurable `health_record_reopened` email.
+- The Camp health log is **append-only** and encrypted (recording `turnus_id` at creation so moving a Registration never moves historical clinical entries): Health incidents keep linked encrypted prior revisions on edit and use soft cancellation (`cancelledAt`, `cancelledReason`) instead of hard delete; Ticks are recorded on a front/back vector SVG body diagram (full-width front/back toggle on phones) with removal status (`removed_whole`, `head_left`, `to_doctor`), numbered sequentially per Participant without silent renumbering (correcting a Tick means soft-cancelling it and creating a new one), and never shown in the Guardian portal.
+- Shared Health incidents (`visibleToGuardians = true`) appear in the Guardian portal (`occurredAt` + `guardianDescription` only) and are portal-only by default, with a per-entry opt-in checkbox to send Guardians a calm email linking into the portal (never putting clinical text in email).
 
 ### Oddíly and Vedoucí
 
-- Oddíly belong to a Turnus and are ported from Domino: free creation and ordering, Unassigned as the holding state, symmetric Friend preferences, one Oddíly note per Participant, Age on start. Switching the module on requires gender to be collected.
-- Vedoucí belong to a Camp and are assigned to Turnusy, replacing Domino's Active flag. Within a Turnus a Vedoucí may be assigned to an Oddíl; an Oddíl may have several.
+- Oddíly belong to a Turnus and are ported from Domino: free creation and ordering, Unassigned as the holding state, symmetric Friend preferences, one Oddíly note per Participant, Age on start, average age alongside min-max range, desktop/tablet drag-and-drop plus accessible picker controls everywhere (pickers-only on phones). Switching the module on requires gender to be collected.
+- `Oddíly` read/write sees Turnus-assigned Vedoucí `{ id, firstName, lastName, role }` without needing `Vedoucí` read, and sees non-clinical declined/withdrawn/unsigned Consent flags plus the Declined items printout without needing `Registrations` read. Cancelled Participants are hidden on the board without deleting historical records; moving a Registration clears Turnus-bound Oddíl and Friend links.
+- Vedoucí belong to a Camp and are assigned to Turnusy, replacing Domino's Active flag. Within a Turnus a Vedoucí may be assigned to at most one Oddíl; an Oddíl may have several.
+- Each Turnus assignment includes a structured 2027 **výpis z rejstříku trestů pro práci s dětmi** check (§ 10 odst. 4 zákona č. 258/2000 Sb.): pedagogical/health worker exemption OR `issueDate` + `checkedAt` + `checkedBy` + optional encrypted scan, with 3-month validity anchored to `Turnus.startDate`, roster warnings, and 1-click carryover from an earlier Turnus (independent scan reference). `rodné číslo` on Vedoucí is optional, encrypted, carries a GDPR hint, and is opt-in in exports.
 - A Vedoucí record is not a login.
 
 ### Generated documents and printouts
 
-- One rendering pipeline: a React template to static markup to the PDF renderer. Branding and the Organisation's legal identity are inputs to every template.
+- One rendering pipeline: a React template to static markup to the PDF renderer. Branding and the Organisation's legal identity are inputs to every template (except _Posudek_, below).
 - Wording is fixed by the platform. Templates are phrased so that the camp's data never needs Czech declension.
 - The Přihláška PDF is core and generated per Participant after submission and on admin request.
-- The Potvrzení o účasti is offered once the Registration is paid in full.
+- Pre-filled _Posudek o zdravotní způsobilosti_ uses vyhláška č. 106/2001 Sb. ve znění vyhlášky č. 400/2025 Sb. (matching `apps/web/src/content/kit/documents/posudek.ts`), deliberately carries **no Camp letterhead** and a generic 2-year reusable purpose so it remains valid across organisers. Pre-filled _Prohlášení o bezinfekčnosti_ uses § 9 odst. 3 zákona č. 258/2000 Sb. with Camp branding and strictly blank signing date and signature.
+- Confirmation of registration and attendance is split cleanly into two documents:
+  - _**Potvrzení o přihlášení (a platbě)**_: self-service Guardian download (can be switched off per Camp), honest registration + payment wording (no attendance claim), unlocks when the Guardian's own share is paid in full, prints the Guardian's own paid share per Participant (Participant's own price lines + evenly split Registration-level discounts, Price adjustments and company-invoiced share across Registered Participants; hidden in portal when Guardian share is 0 Kč or Participant is Cancelled).
+  - _**Potvrzení o účasti**_: issued/unlocked by an admin (`Registrations` write) per Participant or in bulk for a Turnus, with freely editable overrides (`fromDate`, `toDate`, `amount`, optional note); stored as parameters on the Participant and downloadable by both admin and Guardian once issued.
+- Every on-demand generated document and operational **Printout** (E11, E15, E16) runs through one shared asynchronous PDF job pipeline (never rendering on an HTTP request, encrypted via `FileService`, download links valid for 1 hour and swept by hourly housekeeping within at most 2 hours), excludes Cancelled Participants, and audits every printout containing health data or Vedoucí rodné číslo:
+  - _Nástupní listina_ (page breaks per boarding place, filterable to one place, dynamic checklist columns up to 5 with compact "Chybí" fallback, Oddíl, Guardian phone, blank pen check-in boxes),
+  - Declined items overview (_Nesouhlasy_ - accessible to `Registrations` read and `Oddíly` read, with top "Odvolané souhlasy" and "Nepodepsané souhlasy" blocks, declined `yes/no` items by Consent, and each child's Oddíl),
+  - _Oddíly_ overview (landscape A4 with assigned Vedoucí names, wrapping cleanly above 6 Oddíly) and _Karta oddílu_ (1x A4 per Oddíl with contacts, _Nefotit_ flag and attendance/scoring grid),
+  - Clinical printouts (`Health` read, audited): full Turnus Health summary for zdravotník (with Page 1 critical alerts), privacy-minimized per-Oddíl Health handout (omitting RČ, insurer, GP and addresses), landscape medication sign-off schedule (_Rozpis podávání léků_ for `selfAdminister: false`), printable _Zdravotnický deník turnusu_ PDF, and single-child Tick departure slip for parents,
+  - _Bezinfekčnost vedoucích_ (Turnus-assigned Vedoucí, printing _Datum narození_ instead of rodné číslo).
+
+### Camp letters (Táborová pošta)
+
+- Per-Camp module switch `campLetters`, plus an optional Camp switch `campLettersShareLinks` (default on) allowing Guardians to generate a revocable child-scoped share link for relatives/grandparents valid strictly during the Turnus letter window (auto-expires after `Turnus.endDate`, zero access to finances, Consents or health data).
+- Writing opens **14 days before `Turnus.startDate`** through `Turnus.endDate` for Guardians, `access emails` and active relative share links. Writers choose a **target delivery date** within the Turnus; a global platform rate limit (default 1 letter per Participant per target delivery date across all writers, configurable via env) applies to the target date. Already-taken days are marked in the date picker before writing without naming who wrote; portal writers see only their own sent letters (scoped by verified login email), while share-link writers are scoped strictly by `share_link_id` plus a per-writer cookie (never by typed email) so a link holder can never read or alter Guardians' letters. Revoking a share link cancels its pending letters, and Guardians may cancel any pending share-link letter for their child so a leaked link can never lock the family out. Writers may edit or delete their own `pending` letter (freeing the slot); admin-declined letters do not refund the slot.
+- Letters hold encrypted recipient title, body (strict character/line limit with live mini A5 preview), optional sender display name, optional back-side photo (client-compressed), and sender email (visible in admin UI for moderation, **never printed on the letter**).
+- Admin queue defaults to `targetDeliveryDate <= today && pending` (so late letters never get stranded), includes future/printed/declined views and a "0 dopisů" homesick filter, excludes Cancelled Participants, and flags Moved-Turnus letters. `Registrations` read can view, print and mark printed (snapshotting exact `letterIds[]`); `Registrations` write can decline internally (no automated Guardian email) and undo decline.
+- Batch printing renders realistic stationery as **2x A5 landscape letters stacked vertically on A4 portrait** (long-edge duplex friendly with center cut mark, decorative stamp, Camp postmark containing current Oddíl resolved at print time, and tiny back-margin name/Oddíl check), with separate batches for photo (duplex) vs no-photo (single-sided) plus a 2-sample duplex test sheet and single/batch re-print.
 
 ### Emails
 
 - Sent from the platform's domain with the Camp's name as sender name and the Camp's contact as reply address.
-- Types: registration confirmation, login link, payment received, payment reminder, signed Consent copy, reminder for open items, document returned, cancellation notice, new Registration notification to the camp, and from stage 2 the free-form message.
+- Types: registration confirmation, login link, payment received, payment reminder, signed Consent copy, reminder for open items, document returned, cancellation notice, new Registration notification to the camp, and from stage 2 `health_record_reopened`, `attendance_confirmation`, opt-in shared Health incident notice (`health_incident_shared`, portal link only, never clinical text), and the free-form Turnus message.
 - Per Camp, each type has an editable subject and text with placeholders and an on or off switch. The login link cannot be switched off. Functional parts (payment details with QR, the login button, attachments) are fixed.
-- Guardian emails go to both guardians. Access emails receive nothing automatically.
+- Guardian emails go to both guardians. Access emails receive nothing automatically (and are excluded from free-form Turnus messages).
+- Free-form Turnus messages (`Registrations` write) target Registered Participants by filter (all, unpaid/overdue, unsigned Consents, missing documents, unfinished Health record, optional boarding place or Oddíl), deduplicate by Guardian email within one send, warn before sending with names and phones of undeliverable Guardians, persist send history (`turnus_messages`), and run through a per-Organisation bulk mail throttle.
 - Two sending subdomains: one for login links, email verification and invitations, one for everything else, so bulk reputation never affects login mail.
 - Bounce and complaint notifications from the mail provider mark an address undeliverable: admins see it on the Registration, guardians see a portal banner, and only login links keep being attempted to it. Admin-triggered bulk mail is throttled per Organisation; the operator console shows each Organisation's bounce rate.
 - A login-link request never reveals whether the address has Registrations.
@@ -506,12 +543,13 @@ One engine serves both the registration form and the Health record.
 
 - The column catalogue is derived from all published versions of the Camp's form: core, switched-on standard fields, custom fields (those removed in a later version marked as removed), prices, payments, statuses and Oddíl. Stage 1a ships one fixed export of every column the admin may see; presets follow in 1b.
 - Named presets are shared within the Organisation and tied to a Camp. The last selection is remembered per user.
-- Separate exports exist for payments and for Vedoucí. The payments export covers the payment dates the admin picks, by default the current calendar year in Prague.
-- The Owner's full export is an asynchronous job producing Excel files and an archive of all files.
+- Separate exports exist for payments and for Vedoucí (including 2027 _výpis_ verification columns for KHS inspections and opt-in audited `rodné číslo`). The payments export covers the payment dates the admin picks, by default the current calendar year in Prague.
+- The Owner's full export requires step-up authentication (fresh TOTP code or password re-entry), immediately emails all Owners, runs as an asynchronous job streaming one encrypted ZIP (`application/zip`) of Excel workbooks and decrypted files, and expires after 1 hour.
 
 ### Other
 
-- Modules are switched per Camp: Consents, Documents, generated documents, Health record, Camp health log, Oddíly, Vedoucí. Switching one off hides it and keeps its data.
+- Modules are switched per Camp: Consents, Documents, generated documents, Health record, Camp health log, Oddíly, Vedoucí, Invoice requests, Camp letters (`campLetters`). Switching one off hides it and keeps its data; inactive module tabs display a 1-click activation banner.
+- Onboarding uses a DB-state-driven Camp Setup Wizard (Wave 1: 5 steps from bank account through live parent preview, usable while `pending` approval; Wave 2: optional seasonal checklist auto-enabling modules). During `Turnus.startDate..endDate`, the Guardian portal switches its top block into Camp-time mode highlighting Camp letters and shared Health incidents.
 - Branding is a logo, one accent colour and a display name per Camp with the Organisation's as default. Layout and font are fixed; light and dark theme, following the visitor's system setting unless they choose one.
 - All interface strings go through a translation layer. Czech is the only language. Camp-authored content is single-language.
 - Signup records the accepted terms and data processing agreement version with time and user.
@@ -565,7 +603,7 @@ There is no browser-level seam in v1.
 - Staff agreements and DPP paperwork
 - Restricting an admin to one Camp or Turnus
 - One guardian account across Organisations, social login
-- Scheduled automatic reminders, SMS, a camp's own sending domain
+- Scheduled automatic reminders (except the 6-month Post-Turnus cleanup reminder to Owners), SMS, a camp's own sending domain
 - Scheduled automatic data deletion
 - Virus scanning of uploads
 - Keys held only by the camp (browser-side encryption)
@@ -607,7 +645,7 @@ The new platform needs its own CONTEXT.md and ADRs. Until it has them, these are
 ### Dependencies that are not code
 
 - **Pilot camps.** Two overnight camps, with a paper exercise mapping their přihláška, consent texts, price list and document list onto this design. It must finish before the standard field catalogue and the pricing rules are frozen; its result may change them.
-- **Legal texts.** Terms, the data processing agreement, the data page and the privacy policy were written by the project lead without a lawyer (version 1.0, effective 2026-11-11). A lawyer's review stays desirable and replaces them with a new version.
+- **Legal texts.** Terms, the data processing agreement, the data page and the privacy policy were written by the project lead without a lawyer (version 1.0, effective 2026-11-11). A lawyer's review stays desirable and replaces them with a new version. Before Stage 2 and 3 ship, update the DPA and data page to cover digital Health records, Camp health log and Vedoucí criminal-record verification metadata/scans (GDPR Art. 9 and Art. 10), and confirm the legal basis for Health record fields beyond statutory minimums.
 - **Starter Consent texts.** Confirm that the author of Domino's texts agrees to their publication under an open licence.
 - **Contribution policy.** Decide how outside contributions are accepted before the first one arrives.
 
@@ -626,4 +664,3 @@ The pricing function, the React to PDF pipeline, the Consent signing flow and it
 - The pricing model, including whether modules are priced separately.
 - Whether Fio payment matching joins v1, which depends on the pilot camps' banks.
 - Backend hosting.
-- Which amount the Potvrzení o účasti states for a Registration with an Invoice request (the full price or the guardian's share); decided in E11.
