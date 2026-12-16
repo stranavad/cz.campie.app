@@ -65,6 +65,9 @@ export const PRODUCTION_ENV = {
   PROBLEM_REPORT_LIMIT_PER_TARGET: '50',
   TEST_EMAIL_LIMIT_PER_IP: '60',
   TEST_EMAIL_LIMIT_PER_ADMIN: '20',
+  BULK_MAIL_HOURLY_LIMIT_PER_ORGANISATION: '1000',
+  BULK_MAIL_DAILY_LIMIT_PER_ORGANISATION: '3000',
+  BULK_MAIL_PACE_MS: '1000',
 } satisfies Record<string, string>;
 
 const initialEnv = new Set(Object.keys(process.env));

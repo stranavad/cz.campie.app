@@ -166,6 +166,7 @@
       "revoke": "Odebrání přístupu podpoře platformy"
     },
     "turnus": { "create": "Založení turnusu", "remove": "Smazání turnusu", "update": "Úprava turnusu" },
+    "turnus_message": { "send": "Rozeslání zprávy účastníkům turnusu" },
     "undeliverable_email": {
       "clear": "Zrušení označení nedoručitelného e-mailu",
       "mark": "Označení nedoručitelného e-mailu"
@@ -345,6 +346,9 @@
     "earlyBirdLastDay": "Včasné přihlášení do",
     "deposit": "Záloha za dítě",
     "depositDueDays": "Splatnost zálohy (dní)",
+    "audienceStatus": "Příjemci",
+    "recipientCount": "Počet příjemců",
+    "skippedUndeliverableCount": "Přeskočené nedoručitelné e-maily",
     "undeliverableReason": "Důvod",
     "markedAt": "Označeno"
   },
@@ -408,6 +412,14 @@
       "health": "Zdravotní údaje",
       "oddily": "Oddíly",
       "vedouci": "Vedoucí"
+    },
+    "turnusMessageAudienceStatus": {
+      "all": "Všichni přihlášení",
+      "unpaid": "Nezaplaceno",
+      "overdue": "Po splatnosti",
+      "unsigned_consents": "Nepodepsané souhlasy",
+      "missing_documents": "Chybějící dokumenty",
+      "unfinished_health_record": "Nedokončený zdravotní list"
     },
     "undeliverableReason": { "bounce": "Nedoručitelná adresa", "complaint": "Označeno jako nevyžádaná pošta" }
   }

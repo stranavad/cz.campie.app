@@ -22,6 +22,7 @@ import { DocumentTypeRepository } from './documents/document-type/document-type.
 import { DocumentUploadRepository } from './documents/document-upload/document-upload.repository.ts';
 import { GeneratedPdfJobRepository } from './documents/pdf-job/generated-pdf-job.repository.ts';
 import { MailStatisticsRepository } from './emails/mail-statistics/mail-statistics.repository.ts';
+import { TurnusMessageRepository } from './emails/turnus-message/turnus-message.repository.ts';
 import { UndeliverableEmailRepository } from './emails/undeliverable-email/undeliverable-email.repository.ts';
 import { FileRepository } from './files/file/file.repository.ts';
 import { HealthFormRepository } from './health/health-form/health-form.repository.ts';
@@ -75,6 +76,7 @@ const REPOSITORIES = [
   PlatformAuditEntryRepository,
   FileRepository,
   MailStatisticsRepository,
+  TurnusMessageRepository,
   UndeliverableEmailRepository,
   CampRepository,
   CampEmailTextRepository,

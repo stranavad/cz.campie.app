@@ -94,6 +94,7 @@ import { VariableSymbols } from './registration/services/variable-symbols.ts';
     RegistrationService,
     PrihlaskaService,
     LedgerService,
+    ChecklistService,
     CardPaymentService,
     ParticipantExportService,
     InvoiceRequestService,

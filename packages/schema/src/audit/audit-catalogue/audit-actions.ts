@@ -131,6 +131,7 @@ export const AUDIT_ACTIONS = {
   'turnus.create': { area: 'turnusy', targets: ['turnus'] },
   'turnus.remove': { area: 'turnusy', targets: ['turnus'] },
   'turnus.update': { area: 'turnusy', targets: ['turnus'] },
+  'turnus_message.send': { area: 'emails', targets: ['turnus'] },
   'undeliverable_email.clear': { area: 'emails', targets: ['undeliverable_email'] },
   'undeliverable_email.mark': { area: 'emails', targets: ['undeliverable_email'] },
 } as const satisfies Record<`${string}.${string}`, AuditActionEntry>;

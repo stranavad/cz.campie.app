@@ -18,6 +18,7 @@ import portal from '@/locales/cs/portal.json';
 import registration from '@/locales/cs/registration.json';
 import setupWizard from '@/locales/cs/setup-wizard.json';
 import signup from '@/locales/cs/signup.json';
+import turnusMessages from '@/locales/cs/turnus-messages.json';
 
 export const defaultNamespace = 'common';
 
@@ -43,5 +44,6 @@ export const resources = {
     legal,
     console: consoleTexts,
     setupWizard,
+    turnusMessages,
   },
 };

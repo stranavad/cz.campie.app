@@ -187,6 +187,9 @@ const requestLimits = z
     PROBLEM_REPORT_LIMIT_PER_TARGET: positiveInteger,
     TEST_EMAIL_LIMIT_PER_IP: positiveInteger,
     TEST_EMAIL_LIMIT_PER_ADMIN: positiveInteger,
+    BULK_MAIL_HOURLY_LIMIT_PER_ORGANISATION: positiveInteger,
+    BULK_MAIL_DAILY_LIMIT_PER_ORGANISATION: positiveInteger,
+    BULK_MAIL_PACE_MS: positiveInteger,
   })
   .transform((env) => {
     const windowMs = env.REQUEST_LIMIT_WINDOW_MINUTES * 60 * 1000;
@@ -256,6 +259,13 @@ const requestLimits = z
           env.PAYMENT_REMINDER_LIMIT_PER_ORGANISATION,
           env.PAYMENT_REMINDER_LIMIT_PER_ORGANISATION,
         ),
+      },
+      // Per-Organisation outbound bulk mail recipient caps and BullMQ worker pacing, shared across
+      // payment reminders, open-items reminders and free-form Turnus messages.
+      bulkMail: {
+        hourlyLimitPerOrganisation: env.BULK_MAIL_HOURLY_LIMIT_PER_ORGANISATION,
+        dailyLimitPerOrganisation: env.BULK_MAIL_DAILY_LIMIT_PER_ORGANISATION,
+        paceMs: env.BULK_MAIL_PACE_MS,
       },
     };
   });

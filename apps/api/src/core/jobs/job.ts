@@ -1,7 +1,12 @@
 import { z } from 'zod';
 
-// The one queue every job goes through.
+// The default queue every general job goes through, and the paced queue for outbound bulk mail so camp
+// mailouts never trigger provider rate limits or hold back login links and PDFs.
 export const JOB_QUEUE = 'jobs';
+export const BULK_MAIL_QUEUE = 'bulk-mail';
+export const JOB_QUEUES = [JOB_QUEUE, BULK_MAIL_QUEUE] as const;
+
+export type JobQueueName = (typeof JOB_QUEUES)[number];
 
 // An Organisation job runs in the unit of work of the Organisation that enqueued it; a platform job (such
 // as notifying the Platform operator) runs in a platform unit of work, which sees no Organisation's rows.
@@ -13,6 +18,8 @@ export interface JobDefinition<Payload extends z.ZodType = z.ZodType> {
   readonly name: string;
   readonly scope: JobScope;
   readonly payload: Payload;
+  // Which BullMQ queue the job runs on; defaults to the general queue.
+  readonly queue?: JobQueueName;
   // Whether the Platform operator is emailed once the job fails for good, for work nobody else would notice
   // missing, such as a generated PDF.
   readonly alertWhenFailed?: boolean;

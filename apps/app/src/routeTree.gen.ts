@@ -34,6 +34,7 @@ import { Route as PlatformZdravotnikRouteImport } from './routes/platform/zdravo
 import { Route as PlatformZmenaEmailuRouteImport } from './routes/platform/zmena-emailu'
 import { Route as PlatformZpracovaniDatRouteImport } from './routes/platform/zpracovani-dat'
 import { Route as PlatformZpracovatelskaSmlouvaRouteImport } from './routes/platform/zpracovatelska-smlouva'
+import { Route as PlatformZpravyRouteImport } from './routes/platform/zpravy'
 import { Route as UnknownSplatRouteImport } from './routes/unknown/$'
 import { Route as OrganisationCampSlugIndexRouteImport } from './routes/organisation/$campSlug/index'
 import { Route as OrganisationCampSlugPrihlaskaRouteImport } from './routes/organisation/$campSlug/prihlaska'
@@ -176,6 +177,11 @@ const PlatformZpracovatelskaSmlouvaRoute =
     path: '/zpracovatelska-smlouva',
     getParentRoute: () => PlatformRouteRoute,
   } as any)
+const PlatformZpravyRoute = PlatformZpravyRouteImport.update({
+  id: '/zpravy',
+  path: '/zpravy',
+  getParentRoute: () => PlatformRouteRoute,
+} as any)
 const UnknownSplatRoute = UnknownSplatRouteImport.update({
   id: '/unknown/$',
   path: '/unknown/$',
@@ -280,6 +286,7 @@ export interface FileRoutesByFullPath {
   '/platform/zmena-emailu': typeof PlatformZmenaEmailuRoute
   '/platform/zpracovani-dat': typeof PlatformZpracovaniDatRoute
   '/platform/zpracovatelska-smlouva': typeof PlatformZpracovatelskaSmlouvaRoute
+  '/platform/zpravy': typeof PlatformZpravyRoute
   '/unknown/$': typeof UnknownSplatRoute
   '/organisation/': typeof OrganisationIndexRoute
   '/platform/': typeof PlatformIndexRoute
@@ -319,6 +326,7 @@ export interface FileRoutesByTo {
   '/platform/zmena-emailu': typeof PlatformZmenaEmailuRoute
   '/platform/zpracovani-dat': typeof PlatformZpracovaniDatRoute
   '/platform/zpracovatelska-smlouva': typeof PlatformZpracovatelskaSmlouvaRoute
+  '/platform/zpravy': typeof PlatformZpravyRoute
   '/unknown/$': typeof UnknownSplatRoute
   '/organisation': typeof OrganisationIndexRoute
   '/platform': typeof PlatformIndexRoute
@@ -361,6 +369,7 @@ export interface FileRoutesById {
   '/platform/zmena-emailu': typeof PlatformZmenaEmailuRoute
   '/platform/zpracovani-dat': typeof PlatformZpracovaniDatRoute
   '/platform/zpracovatelska-smlouva': typeof PlatformZpracovatelskaSmlouvaRoute
+  '/platform/zpravy': typeof PlatformZpravyRoute
   '/unknown/$': typeof UnknownSplatRoute
   '/organisation/': typeof OrganisationIndexRoute
   '/platform/': typeof PlatformIndexRoute
@@ -404,6 +413,7 @@ export interface FileRouteTypes {
     | '/platform/zmena-emailu'
     | '/platform/zpracovani-dat'
     | '/platform/zpracovatelska-smlouva'
+    | '/platform/zpravy'
     | '/unknown/$'
     | '/organisation/'
     | '/platform/'
@@ -443,6 +453,7 @@ export interface FileRouteTypes {
     | '/platform/zmena-emailu'
     | '/platform/zpracovani-dat'
     | '/platform/zpracovatelska-smlouva'
+    | '/platform/zpravy'
     | '/unknown/$'
     | '/organisation'
     | '/platform'
@@ -484,6 +495,7 @@ export interface FileRouteTypes {
     | '/platform/zmena-emailu'
     | '/platform/zpracovani-dat'
     | '/platform/zpracovatelska-smlouva'
+    | '/platform/zpravy'
     | '/unknown/$'
     | '/organisation/'
     | '/platform/'
@@ -685,6 +697,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformZpracovatelskaSmlouvaRouteImport
       parentRoute: typeof PlatformRouteRoute
     }
+    '/platform/zpravy': {
+      id: '/platform/zpravy'
+      path: '/zpravy'
+      fullPath: '/platform/zpravy'
+      preLoaderRoute: typeof PlatformZpravyRouteImport
+      parentRoute: typeof PlatformRouteRoute
+    }
     '/unknown/$': {
       id: '/unknown/$'
       path: '/unknown/$'
@@ -842,6 +861,7 @@ interface PlatformRouteRouteChildren {
   PlatformZmenaEmailuRoute: typeof PlatformZmenaEmailuRoute
   PlatformZpracovaniDatRoute: typeof PlatformZpracovaniDatRoute
   PlatformZpracovatelskaSmlouvaRoute: typeof PlatformZpracovatelskaSmlouvaRoute
+  PlatformZpravyRoute: typeof PlatformZpravyRoute
   PlatformIndexRoute: typeof PlatformIndexRoute
   PlatformKonzoleNahledRoute: typeof PlatformKonzoleNahledRoute
   PlatformPrihlaskyRegistrationIdRoute: typeof PlatformPrihlaskyRegistrationIdRoute
@@ -870,6 +890,7 @@ const PlatformRouteRouteChildren: PlatformRouteRouteChildren = {
   PlatformZmenaEmailuRoute: PlatformZmenaEmailuRoute,
   PlatformZpracovaniDatRoute: PlatformZpracovaniDatRoute,
   PlatformZpracovatelskaSmlouvaRoute: PlatformZpracovatelskaSmlouvaRoute,
+  PlatformZpravyRoute: PlatformZpravyRoute,
   PlatformIndexRoute: PlatformIndexRoute,
   PlatformKonzoleNahledRoute: PlatformKonzoleNahledRoute,
   PlatformPrihlaskyRegistrationIdRoute: PlatformPrihlaskyRegistrationIdRoute,

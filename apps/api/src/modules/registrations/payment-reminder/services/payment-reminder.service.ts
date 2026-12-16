@@ -12,6 +12,7 @@ import type { Actor } from '../../../../core/audit/actor.ts';
 import { AuditService } from '../../../../core/audit/audit.service.ts';
 import type { Env } from '../../../../core/config/env.schema.ts';
 import { UnitOfWork } from '../../../../core/database/unit-of-work.ts';
+import { BulkMailThrottle } from '../../../../core/emails/bulk-mail-throttle.ts';
 import { JobQueue } from '../../../../core/jobs/job-queue.ts';
 import { RateLimiter, type RequestLimit } from '../../../../core/rate-limits/rate-limiter.ts';
 import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.repository.ts';
@@ -40,6 +41,7 @@ export class PaymentReminderService {
     private readonly campEmails: CampEmailService,
     private readonly audit: AuditService,
     private readonly jobs: JobQueue,
+    private readonly bulkMailThrottle: BulkMailThrottle,
     private readonly rateLimiter: RateLimiter,
     private readonly unitOfWork: UnitOfWork,
     config: ConfigService<Env, true>,
@@ -84,8 +86,11 @@ export class PaymentReminderService {
       return { reminded: 0 };
     }
 
-    await this.rateLimiter.admitTarget(this.limit, this.unitOfWork.organisationId);
     const guardians = await this.registrations.listGuardiansOf(reminded.map(({ id }) => id));
+    const recipientCount = reminded.reduce((total, { id }) => total + (guardians.get(id)?.length ?? 0), 0);
+
+    await this.bulkMailThrottle.admit(recipientCount);
+    await this.rateLimiter.admitTarget(this.limit, this.unitOfWork.organisationId);
 
     for (const registration of reminded) {
       (guardians.get(registration.id) ?? []).forEach((_, index) =>

@@ -24,6 +24,7 @@ import { ConsentsModule } from './modules/consents/consents.module.ts';
 import { ConsoleModule } from './modules/console/console.module.ts';
 import { CampDocumentsModule } from './modules/documents/documents.module.ts';
 import { MailNotificationsModule } from './modules/emails/emails.module.ts';
+import { TurnusMessagesModule } from './modules/emails/turnus-message/turnus-messages.module.ts';
 import { CampHealthModule } from './modules/health/health.module.ts';
 import { HousekeepingModule } from './modules/housekeeping/housekeeping.module.ts';
 import { OrganisationsModule } from './modules/organisations/organisations.module.ts';
@@ -68,6 +69,7 @@ export class AppModule {
         CampHealthModule,
         ConsoleModule,
         MailNotificationsModule,
+        TurnusMessagesModule,
         HousekeepingModule,
       ],
     };

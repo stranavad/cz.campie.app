@@ -239,6 +239,12 @@ export const AUDIT_FIELDS = {
     depositDueDays: text('depositDueDays'),
     balanceDueDate: date('balanceDueDate'),
   },
+  turnus_message: {
+    subject: text('subject'),
+    audienceStatus: oneOf('audienceStatus', 'turnusMessageAudienceStatus'),
+    recipientCount: text('recipientCount'),
+    skippedUndeliverableCount: text('skippedUndeliverableCount'),
+  },
   undeliverable_email: {
     email: email('email'),
     reason: oneOf('undeliverableReason', 'undeliverableReason'),

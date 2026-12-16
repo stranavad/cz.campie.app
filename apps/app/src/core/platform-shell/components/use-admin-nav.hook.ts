@@ -4,6 +4,7 @@ import {
   HeartPulseIcon,
   HistoryIcon,
   HouseIcon,
+  MailIcon,
   ShieldCheckIcon,
   TentIcon,
   UsersIcon,
@@ -38,6 +39,13 @@ export function useAdminNav() {
           exact: false,
           shown: canReadRegistrations,
           count: overview.data?.registered,
+        },
+        {
+          to: '/platform/zpravy',
+          label: 'messages',
+          icon: MailIcon,
+          exact: false,
+          shown: canReadRegistrations,
         },
         {
           to: '/platform/zdravotnik',

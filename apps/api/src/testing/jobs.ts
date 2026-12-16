@@ -2,7 +2,14 @@ import type { INestApplication } from '@nestjs/common';
 import { Queue, Worker } from 'bullmq';
 
 import { JobRunner } from '../core/jobs/job-runner.ts';
-import { JOB_QUEUE, type JobEnvelope, type RecurringJobDefinition } from '../core/jobs/job.ts';
+import {
+  BULK_MAIL_QUEUE,
+  JOB_QUEUE,
+  JOB_QUEUES,
+  type JobEnvelope,
+  type JobQueueName,
+  type RecurringJobDefinition,
+} from '../core/jobs/job.ts';
 
 // Identifies the drain as the holder of the lock on the job it runs.
 const TOKEN = 'test-drain';
@@ -19,11 +26,15 @@ export interface FailedJob {
   readonly error: string;
 }
 
-async function withQueue<T>(redisUrl: string, work: (queue: Queue, worker: Worker) => Promise<T>): Promise<T> {
+async function withQueue<T>(
+  redisUrl: string,
+  queueName: JobQueueName,
+  work: (queue: Queue, worker: Worker) => Promise<T>,
+): Promise<T> {
   const connection = { url: redisUrl };
   // A worker without a processor that never runs on its own: the drain fetches every job by hand.
-  const queue = new Queue(JOB_QUEUE, { connection });
-  const worker = new Worker(JOB_QUEUE, null, { connection, autorun: false });
+  const queue = new Queue(queueName, { connection });
+  const worker = new Worker(queueName, null, { connection, autorun: false });
 
   try {
     return await work(queue, worker);
@@ -33,50 +44,84 @@ async function withQueue<T>(redisUrl: string, work: (queue: Queue, worker: Worke
   }
 }
 
+async function withQueues<T>(
+  redisUrl: string,
+  work: (handles: readonly { name: JobQueueName; queue: Queue; worker: Worker }[]) => Promise<T>,
+): Promise<T> {
+  const connection = { url: redisUrl };
+  const handles = JOB_QUEUES.map((name) => ({
+    name,
+    queue: new Queue(name, { connection }),
+    worker: new Worker(name, null, { connection, autorun: false }),
+  }));
+
+  try {
+    return await work(handles);
+  } finally {
+    await Promise.all(
+      handles.map(async ({ queue, worker }) => {
+        await worker.close();
+        await queue.close();
+      }),
+    );
+  }
+}
+
 /**
- * The app's job queue, run by hand in a test.
+ * The app's job queues, run by hand in a test.
  * @param app the running test app
  * @param redisUrl the test's own Redis database
  */
 export function testJobs(app: INestApplication, redisUrl: string) {
   return {
     /**
-     * Run queued jobs one at a time through the app's runner until none is left, including jobs they
-     * enqueue; a retry runs at once instead of after its backoff, which the attempt reports. A job enqueued
-     * to run later waits, unless asked for.
+     * Run queued jobs one at a time through the app's runner until none is left across all queues, including
+     * jobs they enqueue; a retry runs at once instead of after its backoff, which the attempt reports. A job
+     * enqueued to run later waits, unless asked for.
      * @param options whether to run the jobs enqueued to run later too
      */
     drain: (options: { later?: boolean } = {}) =>
-      withQueue(redisUrl, async (queue, worker) => {
+      withQueues(redisUrl, async (handles) => {
         const runner = app.get(JobRunner);
         const attempts: DrainedAttempt[] = [];
 
         for (;;) {
-          for (const delayed of await queue.getDelayed()) {
-            if (options.later === true || delayed.attemptsMade > 0) {
-              await delayed.promote();
+          let ranAny = false;
+
+          for (const { name, queue, worker } of handles) {
+            for (const delayed of await queue.getDelayed()) {
+              // Bulk mail jobs carry pacing delays only, never deferred-execution delays.
+              if (name === BULK_MAIL_QUEUE || options.later === true || delayed.attemptsMade > 0) {
+                await delayed.promote();
+              }
+            }
+
+            const job = await worker.getNextJob(TOKEN, { block: false });
+
+            if (job === undefined) {
+              continue;
+            }
+
+            ranAny = true;
+
+            try {
+              await runner.run(job);
+              await job.moveToCompleted(undefined, TOKEN, false);
+              attempts.push({ job: job.name, outcome: 'completed' });
+            } catch (thrown) {
+              const error = thrown instanceof Error ? thrown : new Error(String(thrown));
+              await job.moveToFailed(error, TOKEN, false);
+
+              attempts.push(
+                (await job.getState()) === 'failed'
+                  ? { job: job.name, outcome: 'failed', error: error.message }
+                  : { job: job.name, outcome: 'retried', delay: job.delay, error: error.message },
+              );
             }
           }
 
-          const job = await worker.getNextJob(TOKEN, { block: false });
-
-          if (job === undefined) {
+          if (!ranAny) {
             return attempts;
-          }
-
-          try {
-            await runner.run(job);
-            await job.moveToCompleted(undefined, TOKEN, false);
-            attempts.push({ job: job.name, outcome: 'completed' });
-          } catch (thrown) {
-            const error = thrown instanceof Error ? thrown : new Error(String(thrown));
-            await job.moveToFailed(error, TOKEN, false);
-
-            attempts.push(
-              (await job.getState()) === 'failed'
-                ? { job: job.name, outcome: 'failed', error: error.message }
-                : { job: job.name, outcome: 'retried', delay: job.delay, error: error.message },
-            );
           }
         }
       }),
@@ -86,7 +131,7 @@ export function testJobs(app: INestApplication, redisUrl: string) {
      * @param job the recurring job
      */
     due: (job: RecurringJobDefinition) =>
-      withQueue(redisUrl, async (queue) => {
+      withQueue(redisUrl, JOB_QUEUE, async (queue) => {
         const envelope: JobEnvelope = { organisationId: null, payload: {} };
 
         await queue.add(job.name, envelope);
@@ -97,20 +142,21 @@ export function testJobs(app: INestApplication, redisUrl: string) {
      * of the app enqueued, would sit there; drain() then runs it.
      * @param name the job's name
      * @param envelope what the job carries, malformed if the test wants it so
+     * @param queueName which queue to put it in (defaults to the general queue)
      */
-    add: (name: string, envelope: unknown) =>
-      withQueue(redisUrl, async (queue) => {
+    add: (name: string, envelope: unknown, queueName: JobQueueName = JOB_QUEUE) =>
+      withQueue(redisUrl, queueName, async (queue) => {
         await queue.add(name, envelope);
       }),
 
     /**
-     * The jobs the queue holds as failed for good, as anyone inspecting the queue sees them.
+     * The jobs the queues hold as failed for good, as anyone inspecting the queues sees them.
      */
     failed: () =>
-      withQueue(redisUrl, async (queue): Promise<FailedJob[]> => {
-        const jobs = await queue.getFailed();
+      withQueues(redisUrl, async (handles): Promise<FailedJob[]> => {
+        const all = await Promise.all(handles.map(({ queue }) => queue.getFailed()));
 
-        return jobs.map((job) => ({ job: job.name, attemptsMade: job.attemptsMade, error: job.failedReason }));
+        return all.flat().map((job) => ({ job: job.name, attemptsMade: job.attemptsMade, error: job.failedReason }));
       }),
   };
 }

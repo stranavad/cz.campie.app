@@ -28,6 +28,11 @@ export interface GuardianFields {
   readonly phone: string | null;
 }
 
+export interface GuardianRow extends GuardianFields {
+  readonly id: string;
+  readonly registrationId: string;
+}
+
 // Answers beyond the core as stored: the plain ones as JSON, the encrypted and health ones sealed together.
 export interface StoredAnswers {
   readonly answers: Answers;
@@ -349,6 +354,58 @@ export class RegistrationRepository {
     }
 
     return guardians;
+  }
+
+  /**
+   * List the guardian rows of each of Registrations (with their row ids), the first one first, in one query.
+   * @param registrationIds Registration ids
+   * @returns the guardian rows by Registration id
+   */
+  public async listGuardianRowsOf(registrationIds: readonly string[]): Promise<Map<string, GuardianRow[]>> {
+    const guardians = new Map<string, GuardianRow[]>();
+
+    if (registrationIds.length === 0) {
+      return guardians;
+    }
+
+    const rows = await this.unitOfWork.db
+      .select({
+        id: registrationGuardians.id,
+        registrationId: registrationGuardians.registrationId,
+        firstName: registrationGuardians.firstName,
+        lastName: registrationGuardians.lastName,
+        email: registrationGuardians.email,
+        phone: registrationGuardians.phone,
+      })
+      .from(registrationGuardians)
+      .where(inArray(registrationGuardians.registrationId, [...registrationIds]))
+      .orderBy(asc(registrationGuardians.position));
+
+    for (const row of rows) {
+      guardians.set(row.registrationId, [...(guardians.get(row.registrationId) ?? []), row]);
+    }
+
+    return guardians;
+  }
+
+  /**
+   * Get one guardian row of the current Organisation by its id.
+   * @param id registration_guardians row id
+   */
+  public async getGuardianById(id: string): Promise<GuardianRow | null> {
+    const [row] = await this.unitOfWork.db
+      .select({
+        id: registrationGuardians.id,
+        registrationId: registrationGuardians.registrationId,
+        firstName: registrationGuardians.firstName,
+        lastName: registrationGuardians.lastName,
+        email: registrationGuardians.email,
+        phone: registrationGuardians.phone,
+      })
+      .from(registrationGuardians)
+      .where(eq(registrationGuardians.id, id));
+
+    return row ?? null;
   }
 
   /**
