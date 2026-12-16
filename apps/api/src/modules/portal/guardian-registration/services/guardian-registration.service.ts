@@ -9,6 +9,7 @@ import { FileService } from '../../../../core/files/file.service.ts';
 import { CampRepository } from '../../../../repositories/camps/camp/camp.repository.ts';
 import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.repository.ts';
 import { UndeliverableEmailRepository } from '../../../../repositories/emails/undeliverable-email/undeliverable-email.repository.ts';
+import { HealthFormRepository } from '../../../../repositories/health/health-form/health-form.repository.ts';
 import { OrganisationRepository } from '../../../../repositories/organisations/organisation/organisation.repository.ts';
 import { InvoiceRequestRepository } from '../../../../repositories/registrations/invoice-request/invoice-request.repository.ts';
 import type { RegistrationEntity } from '../../../../repositories/registrations/registration/registration.entity.ts';
@@ -28,6 +29,7 @@ export class GuardianRegistrationService {
     private readonly registrations: RegistrationRepository,
     private readonly turnusy: TurnusRepository,
     private readonly camps: CampRepository,
+    private readonly healthForms: HealthFormRepository,
     private readonly organisations: OrganisationRepository,
     private readonly ledgers: LedgerService,
     private readonly invoiceRequests: InvoiceRequestRepository,
@@ -49,7 +51,7 @@ export class GuardianRegistrationService {
     const shown: GuardianRegistration[] = [];
 
     for (const registration of registrations) {
-      shown.push(await this.show(registration));
+      shown.push(await this.show(registration, email));
     }
 
     const guardians = await this.registrations.listGuardiansOf(registrations.map(({ id }) => id));
@@ -76,15 +78,16 @@ export class GuardianRegistrationService {
       throw new NotFoundException();
     }
 
-    return this.show(registration);
+    return this.show(registration, email);
   }
 
   /**
    * Show a Registration as the portal does: its Participants with their Přihláška links, its price, its
    * ledger and how to pay the rest.
    * @param registration the Registration
+   * @param email the signed-in guardian's email
    */
-  private async show(registration: RegistrationEntity): Promise<GuardianRegistration> {
+  private async show(registration: RegistrationEntity, email: string): Promise<GuardianRegistration> {
     const turnus = await this.turnusy.getByIdOrThrow(registration.turnusId);
     const camp = await this.camps.getByIdOrThrow(turnus.campId);
     const organisation = await this.organisations.getByIdOrThrow(this.unitOfWork.organisationId);
@@ -94,9 +97,14 @@ export class GuardianRegistrationService {
       participants.flatMap(({ prihlaskaFileId: id }) => (id === null ? [] : [id])),
     );
     const ledger = await this.ledgers.get(registration.id);
-    const undeliverable = await this.undeliverable.listMarked(
-      (await this.registrations.listGuardians(registration.id)).map(({ email }) => email),
-    );
+    const guardians = await this.registrations.listGuardians(registration.id);
+    const undeliverable = await this.undeliverable.listMarked(guardians.map(({ email: address }) => address));
+    const isLegalGuardian = guardians.some((guardian) => guardian.email === email);
+
+    const healthRecordActive =
+      isLegalGuardian &&
+      camp.modules.includes('healthRecord') &&
+      (await this.healthForms.getLatestVersion(camp.id)) !== null;
 
     return {
       id: registration.id,
@@ -108,6 +116,7 @@ export class GuardianRegistrationService {
         ...campContactOf(camp, organisation),
         consents: camp.modules.includes('consents'),
         documents: camp.modules.includes('documents'),
+        healthRecord: healthRecordActive,
         invoiceRequests: camp.modules.includes('invoiceRequests'),
       },
       turnus: {

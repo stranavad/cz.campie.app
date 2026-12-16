@@ -260,7 +260,9 @@
       "form_answer_too_long": "Nejvýše {{max}} znaků.",
       "form_answer_unknown": "Tento údaj formulář nečeká.",
       "form_participants_required": "Přidejte aspoň jedno dítě.",
-      "form_birth_number_mismatch": "Rodné číslo neodpovídá datu narození."
+      "form_birth_number_mismatch": "Rodné číslo neodpovídá datu narození.",
+      "health_medications_disabled": "Tento tábor léky ve zdravotním listu nevybírá.",
+      "health_medications_too_many": "Lze uvést nejvýše {{max}} léků."
     }
   },
   "health": {

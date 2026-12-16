@@ -1,10 +1,17 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { asc, desc, eq } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, isNull } from 'drizzle-orm';
 
 import type { HealthFormDefinition, HealthFormPublishImpact } from '@repo/schema/health';
 
 import { UnitOfWork } from '../../../core/database/unit-of-work.ts';
-import { healthRecordForms, healthRecordFormVersions } from '../../../db/schema.ts';
+import {
+  healthRecordForms,
+  healthRecordFormVersions,
+  healthRecords,
+  participants,
+  registrations,
+  turnusy,
+} from '../../../db/schema.ts';
 import { HealthFormDraftEntity, HealthFormVersionEntity } from './health-form.entity.ts';
 
 export interface HealthDraftFields {
@@ -88,6 +95,41 @@ export class HealthFormRepository {
   }
 
   /**
+   * Get a published Health record version by id, or throw if missing.
+   * @param id version id
+   * @throws {NotFoundException} when no Health record version has this id in the current Organisation
+   */
+  public async getVersionByIdOrThrow(id: string): Promise<HealthFormVersionEntity> {
+    const [row] = await this.unitOfWork.db
+      .select()
+      .from(healthRecordFormVersions)
+      .where(eq(healthRecordFormVersions.id, id));
+
+    if (row === undefined) {
+      throw new NotFoundException();
+    }
+
+    return new HealthFormVersionEntity(row);
+  }
+
+  /**
+   * List published Health record versions by ids in one query.
+   * @param ids version ids
+   */
+  public async listVersionsByIds(ids: readonly string[]): Promise<HealthFormVersionEntity[]> {
+    if (ids.length === 0) {
+      return [];
+    }
+
+    const rows = await this.unitOfWork.db
+      .select()
+      .from(healthRecordFormVersions)
+      .where(inArray(healthRecordFormVersions.id, [...ids]));
+
+    return rows.map((row) => new HealthFormVersionEntity(row));
+  }
+
+  /**
    * List the definitions of every published Health record version of a Camp, oldest first.
    * @param campId Camp id
    */
@@ -131,12 +173,23 @@ export class HealthFormRepository {
   }
 
   /**
-   * Count Participants of a Camp who already have an In progress or Filled Health record, so publishing a
-   * new version warns the admin before confirming.
-   * @param _campId Camp id
+   * Count Registered Participants of a Camp (on non-Erased Registrations) who already have an In progress or
+   * Filled Health record, so publishing a new version warns the admin before confirming.
+   * @param campId Camp id
    */
-  public getPublishImpact(_campId: string): Promise<HealthFormPublishImpact> {
-    // Participant Health record rows are introduced in the Guardian fill flow; until then no records exist.
-    return Promise.resolve({ inProgressCount: 0, filledCount: 0 });
+  public async getPublishImpact(campId: string): Promise<HealthFormPublishImpact> {
+    const rows = await this.unitOfWork.db
+      .select({ status: healthRecords.status, total: count() })
+      .from(healthRecords)
+      .innerJoin(participants, eq(participants.id, healthRecords.participantId))
+      .innerJoin(registrations, eq(registrations.id, participants.registrationId))
+      .innerJoin(turnusy, eq(turnusy.id, registrations.turnusId))
+      .where(and(eq(turnusy.campId, campId), eq(participants.status, 'registered'), isNull(registrations.erasedAt)))
+      .groupBy(healthRecords.status);
+
+    return {
+      inProgressCount: rows.find(({ status }) => status === 'in_progress')?.total ?? 0,
+      filledCount: rows.find(({ status }) => status === 'filled')?.total ?? 0,
+    };
   }
 }

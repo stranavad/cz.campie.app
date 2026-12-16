@@ -15,6 +15,19 @@ import {
   type UploadDocumentParams,
 } from '@repo/schema/documents';
 import {
+  completeGuardianHealthRecordEndpoint,
+  downloadHealthRecordAttachmentEndpoint,
+  listGuardianHealthRecordsEndpoint,
+  removeHealthRecordAttachmentEndpoint,
+  saveGuardianHealthRecordEndpoint,
+  uploadHealthRecordAttachmentEndpoint,
+  type CompleteGuardianHealthRecordBody,
+  type GuardianHealthAttachmentParams,
+  type GuardianHealthRecordParams,
+  type SaveGuardianHealthRecordBody,
+  type UploadHealthRecordAttachmentBody,
+} from '@repo/schema/health';
+import {
   addGuardianEndpoint,
   answerNewFieldsEndpoint,
   confirmGuardianEmailChangeEndpoint,
@@ -82,4 +95,16 @@ export const portalService = {
     apiClient.request(replaceUploadEndpoint, { params, file }),
   checklist: (registrationId: string, signal?: AbortSignal) =>
     apiClient.request(getGuardianChecklistEndpoint, { params: { registrationId }, signal }),
+  healthRecords: (registrationId: string, signal?: AbortSignal) =>
+    apiClient.request(listGuardianHealthRecordsEndpoint, { params: { registrationId }, signal }),
+  saveHealthRecord: (params: GuardianHealthRecordParams, body: SaveGuardianHealthRecordBody) =>
+    apiClient.request(saveGuardianHealthRecordEndpoint, { params, body }),
+  completeHealthRecord: (params: GuardianHealthRecordParams, body: CompleteGuardianHealthRecordBody) =>
+    apiClient.request(completeGuardianHealthRecordEndpoint, { params, body }),
+  uploadHealthAttachment: (params: GuardianHealthRecordParams, file: File, body: UploadHealthRecordAttachmentBody) =>
+    apiClient.request(uploadHealthRecordAttachmentEndpoint, { params, file, body }),
+  downloadHealthAttachment: (params: GuardianHealthAttachmentParams) =>
+    apiClient.request(downloadHealthRecordAttachmentEndpoint, { params }),
+  removeHealthAttachment: (params: GuardianHealthAttachmentParams) =>
+    apiClient.request(removeHealthRecordAttachmentEndpoint, { params }),
 };

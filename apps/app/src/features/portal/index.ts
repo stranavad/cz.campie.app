@@ -4,5 +4,6 @@ export { ConfirmEmailPage } from '@/features/portal/components/confirm-email-pag
 export { EditPage } from '@/features/portal/components/edit-page';
 export { ConsentsPage } from '@/features/portal/components/consents-page';
 export { DocumentsPage } from '@/features/portal/components/documents-page';
+export { HealthRecordPage } from '@/features/portal/components/health-record-page';
 export { SignOutButton } from '@/features/portal/components/shared/sign-out-button';
 export { portalParticipantSearchSchema } from '@/features/portal/schemas/participant-search.schema';

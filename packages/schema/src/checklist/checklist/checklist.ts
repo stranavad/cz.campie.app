@@ -40,8 +40,9 @@ export interface ChecklistInput {
   // Required answers the child still owes to fields added in later versions of the form.
   readonly missingAnswers: number;
   readonly consents: readonly { readonly consentId: string; readonly title: string; readonly state: ConsentState }[];
-  // Whether the Health record is complete; null until the Health record exists (stage 2).
-  readonly healthRecord: { readonly complete: boolean } | null;
+  // Whether the Health record is complete and its optional soft deadline; null when no Health record form
+  // version has been published yet.
+  readonly healthRecord: { readonly complete: boolean; readonly dueDate?: string | null } | null;
   readonly requirements: readonly {
     readonly documentTypeId: string;
     readonly name: string;
@@ -93,9 +94,16 @@ export function checklistOf(input: ChecklistInput): ChecklistItem[] | null {
   }
 
   if (input.modules.healthRecord && input.healthRecord !== null) {
-    const { complete } = input.healthRecord;
+    const { complete, dueDate = null } = input.healthRecord;
 
-    items.push(item({ kind: 'health_record', state: complete ? 'done' : 'open', done: complete }));
+    items.push(
+      item({
+        kind: 'health_record',
+        state: complete ? 'done' : 'open',
+        done: complete,
+        dueDate: complete ? null : dueDate,
+      }),
+    );
   }
 
   if (input.modules.documents) {

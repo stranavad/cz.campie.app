@@ -190,6 +190,30 @@ export class FileService {
   }
 
   /**
+   * Read metadata (decrypted upload name, content type, size) for several files in one query.
+   * @param fileIds the files' ids
+   * @returns metadata by file id; a file that does not exist has none
+   */
+  public async describe(
+    fileIds: readonly string[],
+  ): Promise<Map<string, { readonly name: string; readonly contentType: FileContentType; readonly size: number }>> {
+    const existing = await this.files.listByIds(fileIds);
+
+    if (existing.length === 0) {
+      return new Map();
+    }
+
+    const cipher = await this.encryption.cipher();
+
+    return new Map(
+      existing.map((file) => [
+        file.id,
+        { name: cipher.decrypt(file.name), contentType: file.contentType, size: file.size },
+      ]),
+    );
+  }
+
+  /**
    * Open the file a download link grants, in its Organisation's unit of work.
    * @param token the token from the link
    * @throws {NotFoundException} when the token is not one this platform signed, or it expired

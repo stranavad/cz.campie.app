@@ -4,6 +4,7 @@ import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import type { AuditEncryptedField, AuditEntry, AuditTarget } from '@repo/schema/audit';
 import { isRegistrationFieldKey, REGISTRATION_FIELD_CATALOGUE } from '@repo/schema/camps';
 import { sensitiveKeys, type FormDefinition } from '@repo/schema/form-engine';
+import { HEALTH_FIELD_CATALOGUE, isHealthFieldKey } from '@repo/schema/health';
 import type { Person } from '@repo/schema/shared';
 
 import { UnitOfWork } from '../../../../core/database/unit-of-work.ts';
@@ -14,6 +15,7 @@ import {
   consentVersions,
   discountCodes,
   documentTypes,
+  healthRecordFormVersions,
   invitations,
   memberships,
   organisations,
@@ -320,7 +322,8 @@ export class AuditEntryService {
         .innerJoin(turnusy, eq(turnusy.id, registrations.turnusId))
         .where(inArray(registrations.id, ids)),
     );
-    const versions = await this.select([...new Set(forms.map(({ campId }) => campId))], (ids) =>
+    const campIds = [...new Set(forms.map(({ campId }) => campId))];
+    const versions = await this.select(campIds, (ids) =>
       this.unitOfWork.db
         .select({
           id: registrationFormVersions.id,
@@ -331,13 +334,24 @@ export class AuditEntryService {
         .where(inArray(registrationFormVersions.campId, ids))
         .orderBy(desc(registrationFormVersions.version)),
     );
-    // Each Registration's own form first, then the Camp's other versions, newest first.
+    const healthVersions = await this.select(campIds, (ids) =>
+      this.unitOfWork.db
+        .select({
+          campId: healthRecordFormVersions.campId,
+          definition: healthRecordFormVersions.definition,
+        })
+        .from(healthRecordFormVersions)
+        .where(inArray(healthRecordFormVersions.campId, ids))
+        .orderBy(desc(healthRecordFormVersions.version)),
+    );
+    // Each Registration's own form first, then the Camp's other versions and Health record versions, newest first.
     const definitionsOf = new Map(
       forms.map(({ id, formVersionId, campId }): [string, FormDefinition[]] => [
         id,
         [
           ...versions.filter((version) => version.id === formVersionId),
           ...versions.filter((version) => version.campId === campId && version.id !== formVersionId),
+          ...healthVersions.filter((version) => version.campId === campId),
         ].map(({ definition }) => definition),
       ]),
     );
@@ -356,6 +370,10 @@ export class AuditEntryService {
 
           if (isRegistrationFieldKey(field)) {
             return { field, label: null, labelKey: REGISTRATION_FIELD_CATALOGUE[field].labelKey };
+          }
+
+          if (isHealthFieldKey(field)) {
+            return { field, label: null, labelKey: HEALTH_FIELD_CATALOGUE[field].labelKey };
           }
 
           const custom = definitions.flatMap(({ custom: fields }) => fields).find(({ id }) => id === field);

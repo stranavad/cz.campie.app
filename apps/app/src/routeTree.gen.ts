@@ -46,6 +46,7 @@ import { Route as PlatformPrihlaskyNovaRouteImport } from './routes/platform/pri
 import { Route as PlatformTaboryNahledRouteImport } from './routes/platform/tabory_.nahled'
 import { Route as OrganisationPortalRegistrationIdDokumentyRouteImport } from './routes/organisation/portal/$registrationId_.dokumenty'
 import { Route as OrganisationPortalRegistrationIdSouhlasyRouteImport } from './routes/organisation/portal/$registrationId_.souhlasy'
+import { Route as OrganisationPortalRegistrationIdZdravotniListRouteImport } from './routes/organisation/portal/$registrationId_.zdravotni-list'
 
 const OrganisationRouteRoute = OrganisationRouteRouteImport.update({
   id: '/organisation',
@@ -242,6 +243,12 @@ const OrganisationPortalRegistrationIdSouhlasyRoute =
     path: '/portal/$registrationId/souhlasy',
     getParentRoute: () => OrganisationRouteRoute,
   } as any)
+const OrganisationPortalRegistrationIdZdravotniListRoute =
+  OrganisationPortalRegistrationIdZdravotniListRouteImport.update({
+    id: '/portal/$registrationId_/zdravotni-list',
+    path: '/portal/$registrationId/zdravotni-list',
+    getParentRoute: () => OrganisationRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/organisation': typeof OrganisationRouteRouteWithChildren
@@ -281,6 +288,7 @@ export interface FileRoutesByFullPath {
   '/organisation/portal/': typeof OrganisationPortalIndexRoute
   '/organisation/portal/$registrationId/dokumenty': typeof OrganisationPortalRegistrationIdDokumentyRoute
   '/organisation/portal/$registrationId/souhlasy': typeof OrganisationPortalRegistrationIdSouhlasyRoute
+  '/organisation/portal/$registrationId/zdravotni-list': typeof OrganisationPortalRegistrationIdZdravotniListRoute
 }
 export interface FileRoutesByTo {
   '/organisation/platba': typeof OrganisationPlatbaRoute
@@ -318,6 +326,7 @@ export interface FileRoutesByTo {
   '/organisation/portal': typeof OrganisationPortalIndexRoute
   '/organisation/portal/$registrationId/dokumenty': typeof OrganisationPortalRegistrationIdDokumentyRoute
   '/organisation/portal/$registrationId/souhlasy': typeof OrganisationPortalRegistrationIdSouhlasyRoute
+  '/organisation/portal/$registrationId/zdravotni-list': typeof OrganisationPortalRegistrationIdZdravotniListRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -358,6 +367,7 @@ export interface FileRoutesById {
   '/organisation/portal/': typeof OrganisationPortalIndexRoute
   '/organisation/portal/$registrationId_/dokumenty': typeof OrganisationPortalRegistrationIdDokumentyRoute
   '/organisation/portal/$registrationId_/souhlasy': typeof OrganisationPortalRegistrationIdSouhlasyRoute
+  '/organisation/portal/$registrationId_/zdravotni-list': typeof OrganisationPortalRegistrationIdZdravotniListRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -399,6 +409,7 @@ export interface FileRouteTypes {
     | '/organisation/portal/'
     | '/organisation/portal/$registrationId/dokumenty'
     | '/organisation/portal/$registrationId/souhlasy'
+    | '/organisation/portal/$registrationId/zdravotni-list'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/organisation/platba'
@@ -436,6 +447,7 @@ export interface FileRouteTypes {
     | '/organisation/portal'
     | '/organisation/portal/$registrationId/dokumenty'
     | '/organisation/portal/$registrationId/souhlasy'
+    | '/organisation/portal/$registrationId/zdravotni-list'
   id:
     | '__root__'
     | '/organisation'
@@ -475,6 +487,7 @@ export interface FileRouteTypes {
     | '/organisation/portal/'
     | '/organisation/portal/$registrationId_/dokumenty'
     | '/organisation/portal/$registrationId_/souhlasy'
+    | '/organisation/portal/$registrationId_/zdravotni-list'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -744,6 +757,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganisationPortalRegistrationIdSouhlasyRouteImport
       parentRoute: typeof OrganisationRouteRoute
     }
+    '/organisation/portal/$registrationId_/zdravotni-list': {
+      id: '/organisation/portal/$registrationId_/zdravotni-list'
+      path: '/portal/$registrationId/zdravotni-list'
+      fullPath: '/organisation/portal/$registrationId/zdravotni-list'
+      preLoaderRoute: typeof OrganisationPortalRegistrationIdZdravotniListRouteImport
+      parentRoute: typeof OrganisationRouteRoute
+    }
   }
 }
 
@@ -758,6 +778,7 @@ interface OrganisationRouteRouteChildren {
   OrganisationPortalIndexRoute: typeof OrganisationPortalIndexRoute
   OrganisationPortalRegistrationIdDokumentyRoute: typeof OrganisationPortalRegistrationIdDokumentyRoute
   OrganisationPortalRegistrationIdSouhlasyRoute: typeof OrganisationPortalRegistrationIdSouhlasyRoute
+  OrganisationPortalRegistrationIdZdravotniListRoute: typeof OrganisationPortalRegistrationIdZdravotniListRoute
 }
 
 const OrganisationRouteRouteChildren: OrganisationRouteRouteChildren = {
@@ -774,6 +795,8 @@ const OrganisationRouteRouteChildren: OrganisationRouteRouteChildren = {
     OrganisationPortalRegistrationIdDokumentyRoute,
   OrganisationPortalRegistrationIdSouhlasyRoute:
     OrganisationPortalRegistrationIdSouhlasyRoute,
+  OrganisationPortalRegistrationIdZdravotniListRoute:
+    OrganisationPortalRegistrationIdZdravotniListRoute,
 }
 
 const OrganisationRouteRouteWithChildren =

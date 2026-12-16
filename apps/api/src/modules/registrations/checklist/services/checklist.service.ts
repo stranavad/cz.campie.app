@@ -4,6 +4,11 @@ import { REGISTRATION_FIELD_CATALOGUE } from '@repo/schema/camps';
 import { checklistOf, type ChecklistItem, type GuardianChecklist, type RequirementState } from '@repo/schema/checklist';
 import type { ConsentState } from '@repo/schema/consents';
 import { diffVersions, missingNewAnswers, sensitiveKeys } from '@repo/schema/form-engine';
+import {
+  DEFAULT_COMPLETE_BY_DAYS_BEFORE_START,
+  healthRecordCompleteByDate,
+  type HealthRecordRowStatus,
+} from '@repo/schema/health';
 import type { Balance } from '@repo/schema/pricing';
 
 import { EncryptionService } from '../../../../core/encryption/encryption.service.ts';
@@ -16,6 +21,8 @@ import { ConsentSignatureRepository } from '../../../../repositories/consents/co
 import { ConsentRepository } from '../../../../repositories/consents/consent/consent.repository.ts';
 import { DocumentTypeRepository } from '../../../../repositories/documents/document-type/document-type.repository.ts';
 import { DocumentUploadRepository } from '../../../../repositories/documents/document-upload/document-upload.repository.ts';
+import { HealthFormRepository } from '../../../../repositories/health/health-form/health-form.repository.ts';
+import { HealthRecordRepository } from '../../../../repositories/health/health-record/health-record.repository.ts';
 import type { ParticipantEntity } from '../../../../repositories/registrations/participant/participant.entity.ts';
 import type { RegistrationEntity } from '../../../../repositories/registrations/registration/registration.entity.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
@@ -57,6 +64,8 @@ export class ChecklistService {
     private readonly signatures: ConsentSignatureRepository,
     private readonly types: DocumentTypeRepository,
     private readonly uploads: DocumentUploadRepository,
+    private readonly healthForms: HealthFormRepository,
+    private readonly healthRecords: HealthRecordRepository,
     private readonly ledger: LedgerService,
     private readonly encryption: EncryptionService,
   ) {}
@@ -74,6 +83,7 @@ export class ChecklistService {
       throw new NotFoundException();
     }
 
+    const isLegalGuardian = (await this.registrations.getByGuardian(email, registrationId, false)) !== null;
     const checklists = await this.ofRegistrations(registration.turnusId, [registration]);
 
     return {
@@ -81,7 +91,8 @@ export class ChecklistService {
         id: participantId,
         firstName,
         lastName,
-        items,
+        // Health records are restricted to legal guardians; access emails never see their status.
+        items: isLegalGuardian ? items : items.filter(({ kind }) => kind !== 'health_record'),
       })),
     };
   }
@@ -171,6 +182,12 @@ export class ChecklistService {
       documents: camp.modules.includes('documents'),
       healthRecord: camp.modules.includes('healthRecord'),
     };
+    const healthRecordState = await this.healthRecordStatesOf(
+      camp.id,
+      turnus.startDate,
+      modules.healthRecord,
+      childIds,
+    );
 
     return participants.flatMap((participant) => {
       const registration = registrationOf.get(participant.registrationId);
@@ -191,7 +208,13 @@ export class ChecklistService {
                       participant: answersOf(participant, participant.registrationId),
                     }),
               consents: consentStates.get(participant.id) ?? [],
-              healthRecord: null,
+              healthRecord:
+                healthRecordState === null
+                  ? null
+                  : {
+                      complete: healthRecordState.statuses.get(participant.id) === 'filled',
+                      dueDate: healthRecordState.dueDate,
+                    },
               requirements: requirementStates.get(participant.id) ?? [],
             });
 
@@ -207,6 +230,39 @@ export class ChecklistService {
             },
           ];
     });
+  }
+
+  /**
+   * Batch-load Health record completion statuses and the Turnus's soft complete-by date when the Camp's Health
+   * record module is on and a form version has been published.
+   * @param campId Camp id
+   * @param turnusStartDate Turnus start date (YYYY-MM-DD)
+   * @param enabled whether the Camp's healthRecord module is switched on
+   * @param childIds Participant ids
+   */
+  private async healthRecordStatesOf(
+    campId: string,
+    turnusStartDate: string,
+    enabled: boolean,
+    childIds: readonly string[],
+  ): Promise<{ statuses: Map<string, HealthRecordRowStatus>; dueDate: string | null } | null> {
+    if (!enabled) {
+      return null;
+    }
+
+    const latestVersion = await this.healthForms.getLatestVersion(campId);
+
+    if (latestVersion === null) {
+      return null;
+    }
+
+    const draft = await this.healthForms.getDraft(campId);
+    const leadDays = draft === null ? DEFAULT_COMPLETE_BY_DAYS_BEFORE_START : draft.completeByDaysBeforeStart;
+
+    return {
+      statuses: await this.healthRecords.listStatusesOf(childIds),
+      dueDate: healthRecordCompleteByDate(turnusStartDate, leadDays),
+    };
   }
 
   /**

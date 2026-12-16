@@ -3,6 +3,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { GuardianConsent, GuardianConsentParams, SignConsentBody } from '@repo/schema/consents';
 import type { UploadDocumentParams } from '@repo/schema/documents';
 import type {
+  CompleteGuardianHealthRecordBody,
+  GuardianHealthAttachmentParams,
+  GuardianHealthRecordParams,
+  GuardianParticipantHealthRecord,
+  SaveGuardianHealthRecordBody,
+  UploadHealthRecordAttachmentBody,
+} from '@repo/schema/health';
+import type {
   AddGuardianBody,
   AnswerNewFieldsBody,
   GuardianContactBody,
@@ -13,6 +21,7 @@ import type { InvoiceRequestBody } from '@repo/schema/registrations';
 
 import { portalKeys } from '@/features/portal/api/portal.keys';
 import { portalService } from '@/features/portal/api/portal.service';
+import { clearAllStoredHealthDrafts } from '@/features/portal/components/health-record/health-record.helper';
 
 export const useRequestLoginLinkMutation = () => useMutation({ mutationFn: portalService.requestLink });
 
@@ -24,7 +33,10 @@ export const useGuardianSignOutMutation = () => {
   return useMutation({
     mutationFn: portalService.signOut,
     // Everything the guardian saw goes, not only the portal's queries: a shared device must not keep it.
-    onSettled: () => queryClient.clear(),
+    onSettled: () => {
+      clearAllStoredHealthDrafts();
+      queryClient.clear();
+    },
   });
 };
 
@@ -189,3 +201,121 @@ export const useGuardianChecklistQuery = (registrationId: string) =>
     queryKey: portalKeys.checklist(registrationId),
     queryFn: ({ signal }) => portalService.checklist(registrationId, signal),
   });
+
+export const useGuardianHealthRecordsQuery = (registrationId: string) =>
+  useQuery({
+    queryKey: portalKeys.healthRecords(registrationId),
+    queryFn: ({ signal }) => portalService.healthRecords(registrationId, signal),
+    retry: false,
+  });
+
+function useHealthRecordChange<Variables>(
+  registrationId: string,
+  mutationFn: (variables: Variables) => Promise<GuardianParticipantHealthRecord>,
+) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn,
+    onSuccess: async (updated) => {
+      queryClient.setQueryData(
+        portalKeys.healthRecords(registrationId),
+        (current: Awaited<ReturnType<typeof portalService.healthRecords>> | undefined) =>
+          current === undefined
+            ? current
+            : {
+                ...current,
+                participants: current.participants.map((participant) =>
+                  participant.participantId === updated.participantId ? updated : participant,
+                ),
+              },
+      );
+      await queryClient.invalidateQueries({ queryKey: portalKeys.checklist(registrationId) });
+    },
+  });
+}
+
+export const useSaveHealthRecordMutation = (registrationId: string) =>
+  useHealthRecordChange(
+    registrationId,
+    ({ participantId, body }: { participantId: string; body: SaveGuardianHealthRecordBody }) =>
+      portalService.saveHealthRecord({ registrationId, participantId }, body),
+  );
+
+export const useCompleteHealthRecordMutation = (registrationId: string) =>
+  useHealthRecordChange(
+    registrationId,
+    ({ participantId, body }: { participantId: string; body: CompleteGuardianHealthRecordBody }) =>
+      portalService.completeHealthRecord({ registrationId, participantId }, body),
+  );
+
+export const useUploadHealthAttachmentMutation = (registrationId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      params,
+      file,
+      body,
+    }: {
+      params: GuardianHealthRecordParams;
+      file: File;
+      body: UploadHealthRecordAttachmentBody;
+    }) => portalService.uploadHealthAttachment(params, file, body),
+    onSuccess: async (created, { params }) => {
+      queryClient.setQueryData(
+        portalKeys.healthRecords(registrationId),
+        (current: Awaited<ReturnType<typeof portalService.healthRecords>> | undefined) =>
+          current === undefined
+            ? current
+            : {
+                ...current,
+                participants: current.participants.map((participant) =>
+                  participant.participantId === params.participantId
+                    ? {
+                        ...participant,
+                        status: created.status,
+                        source: participant.source ?? 'digital',
+                        version: created.version,
+                        attachments: [...participant.attachments, created.attachment],
+                      }
+                    : participant,
+                ),
+              },
+      );
+      await queryClient.invalidateQueries({ queryKey: portalKeys.checklist(registrationId) });
+    },
+  });
+};
+
+export const useDownloadHealthAttachmentMutation = () =>
+  useMutation({
+    mutationFn: (params: GuardianHealthAttachmentParams) => portalService.downloadHealthAttachment(params),
+  });
+
+export const useRemoveHealthAttachmentMutation = (registrationId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (params: GuardianHealthAttachmentParams) => portalService.removeHealthAttachment(params),
+    onSuccess: (_void, params) => {
+      queryClient.setQueryData(
+        portalKeys.healthRecords(registrationId),
+        (current: Awaited<ReturnType<typeof portalService.healthRecords>> | undefined) =>
+          current === undefined
+            ? current
+            : {
+                ...current,
+                participants: current.participants.map((participant) =>
+                  participant.participantId === params.participantId
+                    ? {
+                        ...participant,
+                        attachments: participant.attachments.filter(({ id }) => id !== params.attachmentId),
+                      }
+                    : participant,
+                ),
+              },
+      );
+    },
+  });
+};

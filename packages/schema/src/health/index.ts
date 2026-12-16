@@ -5,3 +5,5 @@ export * from './health-form/health-form.resource.ts';
 export * from './health-form/get-health-form.contract.ts';
 export * from './health-form/save-health-form-draft.contract.ts';
 export * from './health-form/publish-health-form.contract.ts';
+export * from './health-record/health-record.resource.ts';
+export * from './health-record/health-record.contracts.ts';

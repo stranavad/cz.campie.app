@@ -20,6 +20,14 @@ export const HEALTH_ATTACHMENT_CONTENT_TYPES = ['application/pdf', 'image/jpeg',
 
 export type HealthAttachmentContentType = (typeof HEALTH_ATTACHMENT_CONTENT_TYPES)[number];
 
+/**
+ * Narrow a file content type to one allowed for Health record attachments.
+ * @param value the content type string
+ */
+export function isHealthAttachmentContentType(value: string): value is HealthAttachmentContentType {
+  return (HEALTH_ATTACHMENT_CONTENT_TYPES as readonly string[]).includes(value);
+}
+
 export const healthMedicationSchema = z.object({
   name: z.string().trim().min(1).max(HEALTH_MEDICATION_NAME_MAX),
   dosage: z.string().trim().min(1).max(HEALTH_MEDICATION_DOSAGE_MAX),

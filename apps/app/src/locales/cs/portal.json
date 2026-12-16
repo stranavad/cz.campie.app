@@ -247,5 +247,110 @@
       "invoice_request_has_files": "Tábor už fakturu nahrál, žádost nelze zrušit.",
       "unexpected": "Změnu se nepodařilo uložit. Zkuste to prosím znovu."
     }
+  },
+  "healthRecord": {
+    "link": "Zdravotní list",
+    "title": "Zdravotní list",
+    "unavailable": "Tábor zdravotní list v portálu zatím nezapnul.",
+    "guardianOnly": "Zdravotní list mohou zobrazit a vyplnit pouze zákonní zástupci uvedení v přihlášce.",
+    "statuses": {
+      "not_done": "Nevyplněno",
+      "in_progress": "Rozpracováno",
+      "filled": "Vyplněno",
+      "paper": "Odevzdáno na papíře"
+    },
+    "completeBy": "Doporučujeme vyplnit do {{date}}.",
+    "editableUntil": "Údaje můžete upravovat do začátku turnusu ({{date}}).",
+    "completedAt": "Dokončeno {{date}}.",
+    "updatedAt": "Naposledy uloženo {{date}}.",
+    "lockedTurnusTitle": "Zdravotní list je od dne odjezdu jen ke čtení",
+    "lockedTurnus": "Změny v den odjezdu nahlaste přímo zdravotníkovi při nástupu.",
+    "lockedPaperTitle": "Zdravotní list byl odevzdán v papírové podobě",
+    "lockedPaper": "Zdravotník záznam převzal na papíře. Případné změny mu nahlaste přímo před odjezdem nebo při nástupu.",
+    "callCampPhone": "Zavolat táboru ({{phone}})",
+    "copySibling": "Zkopírovat pediatra a pojišťovnu od {{sibling}}",
+    "copiedSibling": "Údaje o pojišťovně a dětském lékaři jsme zkopírovali.",
+    "restoredDraft": "Obnovili jsme vaše neuložené úpravy z tohoto prohlížeče.",
+    "discardDraft": "Zahodit neuložené změny",
+    "sections": {
+      "insurerAndGp": "Pojišťovna a dětský lékař",
+      "alertsAndAllergies": "Závažná upozornění, alergie a dieta",
+      "healthAndNotes": "Zdravotní stav a další poznámky",
+      "custom": "Další otázky tábora",
+      "medications": "Pravidelně užívané léky",
+      "attachments": "Lékařské zprávy a přílohy"
+    },
+    "medications": {
+      "intro": "Uveďte všechny léky, které dítě užívá nebo si bere na tábor. Neúplný řádek nelze uložit - buď jej vyplňte, nebo odeberte.",
+      "requiredNote": "Tábor vyžaduje uvést aspoň jeden lék.",
+      "empty": "Zatím bez uvedených léků.",
+      "add": "Přidat lék",
+      "remove": "Odebrat",
+      "itemTitle": "Lék č. {{index}}",
+      "name": "Název léku",
+      "namePlaceholder": "Např. Zyrtec, Ventolin",
+      "dosage": "Dávkování",
+      "dosagePlaceholder": "Např. 1 tableta večer",
+      "purpose": "Účel / poznámka (nepovinné)",
+      "purposePlaceholder": "Např. při alergii nebo dušnosti",
+      "administration": "Podávání léku",
+      "selfAdminister": "Dítě si podává samo",
+      "medicsAdminister": "Podává zdravotník",
+      "limitReached": "Lze uvést nejvýše {{max}} léků."
+    },
+    "attachments": {
+      "intro": "Můžete přiložit lékařské zprávy, posudky nebo plány léčby (PDF, JPG, PNG nebo WebP, nejvýše 10 MB, max. {{max}} souborů).",
+      "empty": "Zatím žádné přílohy.",
+      "label": "Popis přílohy (nepovinné)",
+      "labelPlaceholder": "Např. Zpráva z alergologie",
+      "takePhoto": "Vyfotit",
+      "chooseFile": "Vybrat soubor",
+      "uploading": "Nahráváme přílohu…",
+      "download": "Otevřít",
+      "remove": "Smazat",
+      "limitReached": "Dosáhli jste nejvyššího počtu {{max}} příloh.",
+      "uploadHint": "PDF, JPG, PNG nebo WebP, nejvýše 10 MB."
+    },
+    "actions": {
+      "saveDraft": "Uložit rozpracované",
+      "savingDraft": "Ukládáme…",
+      "complete": "Dokončit a odeslat zdravotníkovi",
+      "completing": "Odesíláme…",
+      "saveChanges": "Uložit změny",
+      "savedDraft": "Rozpracovaný zdravotní list jsme uložili.",
+      "completed": "Zdravotní list je dokončený a odeslaný zdravotníkovi.",
+      "savedChanges": "Změny ve zdravotním listu jsme uložili."
+    },
+    "readonly": {
+      "emptyAnswers": "Bez vyplněných údajů.",
+      "noMedications": "Bez uvedených léků.",
+      "noAttachments": "Bez příloh.",
+      "medicationSummary": "{{name}} - {{dosage}}"
+    },
+    "leaveDialog": {
+      "title": "Máte neuložené změny",
+      "description": "Pokud stránku opustíte bez uložení, úpravy v tomto formuláři zůstanou jen jako dočasný koncept v prohlížeči.",
+      "stay": "Zůstat na stránce",
+      "leave": "Odejít bez uložení"
+    },
+    "conflict": {
+      "message": "Zdravotní list mezitím upravil druhý zákonný zástupce. Zvolte, zda chcete načíst jeho verzi, nebo ponechat své úpravy a uložit je znovu.",
+      "reload": "Načíst aktuální verzi",
+      "keepMine": "Ponechat moje úpravy",
+      "keptMine": "Načetli jsme číslo aktuální verze. Zkontrolujte prosím své úpravy a uložte je znovu."
+    },
+    "failure": {
+      "health_record_guardian_only": "Zdravotní list mohou upravovat pouze zákonní zástupci uvedení v přihlášce.",
+      "health_record_locked": "Zdravotní list už nelze upravovat. Případné změny nahlaste zdravotníkovi.",
+      "health_record_conflict": "Zdravotní list mezitím upravil někdo jiný. Načtěte prosím aktuální verzi.",
+      "health_record_invalid": "Zkontrolujte prosím označená pole níže.",
+      "health_record_attachments_disabled": "Tento tábor přílohy ve zdravotním listu nevybírá.",
+      "health_record_attachments_limit": "Lze nahrát nejvýše 10 příloh.",
+      "file_missing": "Vyberte prosím soubor.",
+      "file_too_large": "Soubor je příliš velký, nejvýše 10 MB.",
+      "file_type_not_allowed": "Nahrát lze jen PDF, JPG, PNG nebo WebP.",
+      "requests_throttled": "Žádostí bylo v poslední době příliš mnoho. Zkuste to prosím později.",
+      "unexpected": "Změnu se nepodařilo uložit. Zkuste to prosím znovu."
+    }
   }
 }

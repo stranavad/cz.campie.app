@@ -4,6 +4,7 @@ import { CircleHelpIcon, CreditCardIcon, FileSignatureIcon, HeartPulseIcon, Uplo
 export const CHECKLIST_TARGETS = {
   consent: '/organisation/portal/$registrationId/souhlasy',
   document: '/organisation/portal/$registrationId/dokumenty',
+  health_record: '/organisation/portal/$registrationId/zdravotni-list',
   missing_answers: '/organisation/portal/$registrationId',
 } as const;
 

@@ -55,8 +55,16 @@ describe('checklistOf', () => {
     expect(stateOf('pending')).toBe('document:pending:open');
   });
 
-  it('reports the Health record once it exists', () => {
-    expect(summary({ ...INPUT, healthRecord: { complete: false } })).toContain('health_record:open:open');
+  it('reports the Health record once it exists, with its soft deadline while open', () => {
+    const open = checklistOf({ ...INPUT, healthRecord: { complete: false, dueDate: '2027-06-26' } });
+    const done = checklistOf({ ...INPUT, healthRecord: { complete: true, dueDate: '2027-06-26' } });
+
+    expect(open).toContainEqual(
+      expect.objectContaining({ kind: 'health_record', state: 'open', done: false, dueDate: '2027-06-26' }),
+    );
+    expect(done).toContainEqual(
+      expect.objectContaining({ kind: 'health_record', state: 'done', done: true, dueDate: null }),
+    );
   });
 
   it('leaves out the modules switched off', () => {

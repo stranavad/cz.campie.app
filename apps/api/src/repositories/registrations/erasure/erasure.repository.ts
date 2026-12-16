@@ -8,6 +8,8 @@ import {
   declarationAnswers,
   documentUploads,
   guardianEmailChanges,
+  healthRecordAttachments,
+  healthRecords,
   internalDocuments,
   invoiceRequests,
   participants,
@@ -51,8 +53,13 @@ export class ErasureRepository {
       .select({ fileId: consentSignatures.fileId })
       .from(consentSignatures)
       .where(and(inArray(consentSignatures.participantId, ids), isNotNull(consentSignatures.fileId)));
+    const healthAttachments = await db
+      .select({ fileId: healthRecordAttachments.fileId })
+      .from(healthRecordAttachments)
+      .innerJoin(healthRecords, eq(healthRecords.id, healthRecordAttachments.healthRecordId))
+      .where(inArray(healthRecords.participantId, ids));
 
-    return [...prihlasky, ...uploads, ...internal, ...signed].flatMap(({ fileId }) =>
+    return [...prihlasky, ...uploads, ...internal, ...signed, ...healthAttachments].flatMap(({ fileId }) =>
       fileId === null ? [] : [fileId],
     );
   }
@@ -72,6 +79,7 @@ export class ErasureRepository {
       await db.delete(claimedDiscountVerifications).where(inArray(claimedDiscountVerifications.participantId, ids));
       await db.delete(documentUploads).where(inArray(documentUploads.participantId, ids));
       await db.delete(internalDocuments).where(inArray(internalDocuments.participantId, ids));
+      await db.delete(healthRecords).where(inArray(healthRecords.participantId, ids));
     }
 
     // Marked erased first: the protected function acts on nothing else.

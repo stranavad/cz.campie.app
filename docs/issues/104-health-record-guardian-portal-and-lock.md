@@ -1,6 +1,6 @@
 # 104 - Health record: Guardian portal fill, medications, attachments and lock
 
-Status: ready-for-agent
+Status: done
 Stage: 2
 Episode: E10 Health
 Blocked by: 12, 40, 59, 103, 122
@@ -34,17 +34,27 @@ Implement encrypted Health record persistence, medical attachments, Guardian por
 
 ## Acceptance criteria
 
-- [ ] Health record payload and attachments are stored strictly as ciphertext in PostgreSQL and `FileStorage`; plaintext allergy/medication strings never appear in DB columns or audit entries.
-- [ ] Optimistic concurrency rejects stale `version` writes with `409 health_record_conflict`.
-- [ ] Guardian mutations succeed before `Turnus.startDate` 00:00 Europe/Prague (clock-tested) and return `403 health_record_locked` at/after `startDate` 00:00 or when `source === 'paper'`; moving the Registration to a later Turnus unlocks it again.
-- [ ] Deleting an attachment removes both DB row and encrypted file object; `Erasure` wipes Health record rows, attachment files and scrubs all `health_record.*` audit entries cleanly.
-- [ ] `access emails` receive 403 on Health record read and write endpoints; only `registration_guardians` can access them.
-- [ ] `ChecklistService` reports `health_record` open when `not_done`/`in_progress` and done when `filled`; `OpenItemsReminderService` includes unfinished Health records.
-- [ ] Tenant isolation & Guardian family isolation: Guardian A cannot read or mutate Family B's Health record or attachments.
-- [ ] `HealthFormRepository.getPublishImpact()` returns real `inProgressCount` and `filledCount` for the Camp, verified on `GET /camps/:campId/health-form` and `POST /camps/:campId/health-form/publish`.
+- [x] Health record payload and attachments are stored strictly as ciphertext in PostgreSQL and `FileStorage`; plaintext allergy/medication strings never appear in DB columns or audit entries.
+- [x] Optimistic concurrency rejects stale `version` writes with `409 health_record_conflict`.
+- [x] Guardian mutations succeed before `Turnus.startDate` 00:00 Europe/Prague (clock-tested) and return `403 health_record_locked` at/after `startDate` 00:00 or when `source === 'paper'`; moving the Registration to a later Turnus unlocks it again.
+- [x] Deleting an attachment removes both DB row and encrypted file object; `Erasure` wipes Health record rows, attachment files and scrubs all `health_record.*` audit entries cleanly.
+- [x] `access emails` receive 403 on Health record read and write endpoints; only `registration_guardians` can access them.
+- [x] `ChecklistService` reports `health_record` open when `not_done`/`in_progress` and done when `filled`; `OpenItemsReminderService` includes unfinished Health records.
+- [x] Tenant isolation & Guardian family isolation: Guardian A cannot read or mutate Family B's Health record or attachments.
+- [x] `HealthFormRepository.getPublishImpact()` returns real `inProgressCount` and `filledCount` for the Camp, verified on `GET /camps/:campId/health-form` and `POST /camps/:campId/health-form/publish`.
 
 ## Notes
 
 - Spec sections: Health record and Camp health log; Encryption; Files; Removing a Registration.
 - Port from Domino: `apps/api/src/participant-health/services/participant-health.service.ts` (fix Domino's silent medication-drop and orphaned S3 delete bugs).
 - Codebase seams: `apps/api/src/modules/registrations/checklist/services/checklist.service.ts`, `packages/schema/src/checklist/checklist/checklist.ts`, `apps/api/src/modules/registrations/erasure/`.
+
+## Comments
+
+Shipped encrypted Health record persistence, medical attachments, Guardian portal flow, Turnus-start/paper lock, checklist and reminder integration, publish-impact counts, and Erasure cleanup:
+
+- Added RLS-protected `health_records` and `health_record_attachments` tables with ciphertext payload/label columns (`OrganisationCipher`), `FileService` encrypted attachment storage, lazy creation on first save/upload, and optimistic concurrency (`version` check returning `409 health_record_conflict`).
+- Implemented Guardian portal endpoints strictly for `registration_guardians` (returning `403 health_record_guardian_only` for `access emails`, hiding Health record links/checklist items from `access emails` on Portal Home), dynamic lock at `Turnus.startDate 00:00 Europe/Prague` or `source === 'paper'`, form version pinning for `filled` records while upgrading `not_done`/`in_progress` records, and `health_record.*` audit entries targeting `participant`.
+- Replaced placeholders in `ChecklistService.ofLoaded()` (with soft `completeByDate`), `ErasureRepository`, and `HealthFormRepository.getPublishImpact()`, and resolved custom Health record question labels in `AuditEntryService`.
+- Built `/portal/$registrationId/zdravotni-list` with `?dite=` deep linking, explicit draft vs complete actions, inline medication validation, 1-click sibling insurer/GP copy, `sessionStorage` draft backup (cleared on logout/401) + leave guard, dual-choice 409 conflict recovery (reload latest vs keep local edits on latest version), and locked read-only view with one-tap Camp phone.
+- Review fixes: moved guardian authorization ahead of `lockById` in mutations, aligned `health_record_attachments.file_id` with schema FK conventions and regenerated the migration, replaced type assertions with Zod parsing and type guards, tightened `ChecklistService` status typing and multipart client serialization, resolved custom Health record audit labels, and cleared local health drafts on logout and 401.

@@ -80,6 +80,13 @@
       "upload": "Nahrání zdravotního dokumentu účastníka",
       "view": "Zobrazení zdravotního dokumentu účastníka"
     },
+    "health_record": {
+      "attachment_add": "Nahrání zdravotní přílohy účastníka",
+      "attachment_remove": "Smazání zdravotní přílohy účastníka",
+      "complete": "Dokončení zdravotního listu účastníka",
+      "create": "Založení zdravotního listu účastníka",
+      "update": "Úprava zdravotního listu účastníka"
+    },
     "health_record_form": { "update": "Úprava zdravotního listu tábora" },
     "health_record_form_version": { "create": "Zveřejnění zdravotního listu" },
     "internal_document": {
@@ -296,6 +303,11 @@
     "files": "Smazané soubory",
     "maxParticipants": "Nejvíc dětí na přihlášce",
     "completeByDaysBeforeStart": "Doporučený termín vyplnění (dní před začátkem)",
+    "healthRecordStatus": "Stav zdravotního listu",
+    "healthRecordSource": "Způsob odevzdání zdravotního listu",
+    "completedAt": "Dokončeno",
+    "medications": "Léky",
+    "attachment": "Zdravotní příloha",
     "guardianPosition": "Zákonný zástupce č.",
     "phone": "Telefon",
     "allowWrites": "Smí měnit údaje",
@@ -348,6 +360,8 @@
     "discountCodeKind": { "percentage": "Procenta z ceny", "fixed": "Pevná částka" },
     "documentTypeKind": { "download": "Ke stažení", "requirement": "Vyžadovaný od rodičů" },
     "uploadStatus": { "pending": "Čeká na kontrolu", "approved": "Schválený", "returned": "Vrácený" },
+    "healthRecordStatus": { "in_progress": "Rozpracováno", "filled": "Vyplněno" },
+    "healthRecordSource": { "digital": "Elektronicky", "paper": "Papírově" },
     "exportKind": { "participants": "Účastníci", "payments": "Platby" },
     "legalDocument": {
       "terms": "Obchodní podmínky",

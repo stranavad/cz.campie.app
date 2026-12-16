@@ -39,6 +39,12 @@ export function RegistrationLinks({ registration }: RegistrationLinksProps) {
           <ChevronRightIcon aria-hidden="true" />
         </Link>
       ) : null}
+      {registration.camp.healthRecord ? (
+        <Link to="/organisation/portal/$registrationId/zdravotni-list" params={params} className={rowClassName}>
+          {t('healthRecord.link')}
+          <ChevronRightIcon aria-hidden="true" />
+        </Link>
+      ) : null}
       {prihlasky.map((participant) =>
         participant.prihlaska === null ? null : (
           <a

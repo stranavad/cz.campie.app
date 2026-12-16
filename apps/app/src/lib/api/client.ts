@@ -70,7 +70,7 @@ async function send(
   const timeout = AbortSignal.timeout(TIMEOUT_MS);
   const headers = new Headers({ Accept: 'application/json' });
 
-  if (body !== undefined) {
+  if (body !== undefined && file === undefined) {
     headers.set('Content-Type', 'application/json');
   }
 
@@ -80,6 +80,20 @@ async function send(
   if (file !== undefined) {
     upload = new FormData();
     upload.append('file', file);
+
+    if (body !== undefined && typeof body === 'object' && body !== null) {
+      for (const [key, value] of Object.entries(body)) {
+        if (value === undefined || value === null) {
+          continue;
+        }
+
+        if (typeof value !== 'string' && typeof value !== 'number' && typeof value !== 'boolean') {
+          throw new TypeError(`Multipart body field "${key}" must be a primitive value`);
+        }
+
+        upload.append(key, String(value));
+      }
+    }
   }
 
   if (organisationId !== undefined) {
