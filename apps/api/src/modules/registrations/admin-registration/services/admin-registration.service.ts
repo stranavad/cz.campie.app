@@ -48,6 +48,7 @@ import { DiscountCodeRepository } from '../../../../repositories/camps/discount-
 import { RegistrationFormRepository } from '../../../../repositories/camps/registration-form/registration-form.repository.ts';
 import type { TurnusEntity } from '../../../../repositories/camps/turnus/turnus.entity.ts';
 import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.repository.ts';
+import { OddilRepository } from '../../../../repositories/oddily/oddil/oddil.repository.ts';
 import { GuardianEmailChangeRepository } from '../../../../repositories/registrations/guardian-email-change/guardian-email-change.repository.ts';
 import type { ParticipantEntity } from '../../../../repositories/registrations/participant/participant.entity.ts';
 import type { RegistrationEntity } from '../../../../repositories/registrations/registration/registration.entity.ts';
@@ -225,6 +226,7 @@ export class AdminRegistrationService {
     private readonly camps: CampRepository,
     private readonly discountCodes: DiscountCodeRepository,
     private readonly forms: RegistrationFormRepository,
+    private readonly oddily: OddilRepository,
     private readonly emailChanges: GuardianEmailChangeRepository,
     private readonly details: RegistrationDetailService,
     private readonly audit: AuditService,
@@ -524,7 +526,7 @@ export class AdminRegistrationService {
    * @throws {ConflictException} turnus_other_camp when the Turnus belongs to another Camp
    */
   public async move(admin: AdminAccess, registrationId: string, turnusId: string): Promise<RegistrationDetail> {
-    const { registration, turnus } = await this.load(registrationId, true);
+    const { registration, turnus, participants } = await this.load(registrationId, true);
     const target = await this.turnusy.getByIdOrThrow(turnusId);
 
     if (target.campId !== turnus.campId) {
@@ -539,6 +541,7 @@ export class AdminRegistrationService {
       });
 
       await this.registrations.setTurnus(registrationId, turnusId, dueDates);
+      const oddilCleared = await this.oddily.clearTurnusStateForParticipants(participants.map(({ id }) => id));
       await this.audit.record(admin.actor, {
         action: 'registration.move',
         target: { type: 'registration', id: registrationId },
@@ -548,8 +551,9 @@ export class AdminRegistrationService {
             turnus: turnus.name,
             depositDueDate: registration.depositDueDate,
             balanceDueDate: registration.balanceDueDate,
+            oddilCleared: false,
           },
-          after: { turnus: target.name, ...dueDates },
+          after: { turnus: target.name, ...dueDates, oddilCleared },
         },
       });
     }

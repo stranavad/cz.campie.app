@@ -8,12 +8,15 @@ import {
   consentSignatures,
   declarationAnswers,
   documentUploads,
+  friendPreferences,
   generatedPdfJobs,
   guardianEmailChanges,
   healthRecordAttachments,
   healthRecords,
   internalDocuments,
   invoiceRequests,
+  oddilAssignments,
+  oddilNotes,
   participants,
   registrationAccessEmails,
   registrationGuardians,
@@ -86,6 +89,11 @@ export class ErasureRepository {
       await db.delete(documentUploads).where(inArray(documentUploads.participantId, ids));
       await db.delete(internalDocuments).where(inArray(internalDocuments.participantId, ids));
       await db.delete(healthRecords).where(inArray(healthRecords.participantId, ids));
+      await db.delete(oddilAssignments).where(inArray(oddilAssignments.participantId, ids));
+      await db
+        .delete(friendPreferences)
+        .where(or(inArray(friendPreferences.participantId, ids), inArray(friendPreferences.friendParticipantId, ids)));
+      await db.delete(oddilNotes).where(inArray(oddilNotes.participantId, ids));
       deletedPdfJobs = await db
         .delete(generatedPdfJobs)
         .where(

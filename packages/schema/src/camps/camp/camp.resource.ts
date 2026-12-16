@@ -48,6 +48,8 @@ export const campSchema = z.object({
   guardianRegistrationConfirmationEnabled: z.boolean(),
   // When the organiser completed Wave 1 of the Camp Setup Wizard; null until then.
   wizardCompletedAt: z.iso.datetime().nullable(),
+  // True when Oddíly is enabled while the registration form does not collect gender.
+  oddilyGenderWarning: z.boolean(),
 });
 
 export type Camp = z.infer<typeof campSchema>;

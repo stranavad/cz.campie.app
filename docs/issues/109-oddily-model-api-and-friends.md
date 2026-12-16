@@ -1,6 +1,6 @@
 # 109 - Oddíly: model, board API and Friend preferences
 
-Status: ready-for-agent
+Status: done
 Stage: 3
 Episode: E12 Oddíly
 Blocked by: 42, 99
@@ -29,14 +29,23 @@ Build the pure domain helpers and backend API for Stage 3 E12 Oddíly (group pla
 
 ## Acceptance criteria
 
-- [ ] Pure tests in `@repo/schema` verify `ageOnStart` edge cases (birthday before/on/after start date, leap year) and group stats (`minAge`, `maxAge`, `averageAge`, unknown gender).
-- [ ] Symmetric Friend preferences: linking A -> B makes B show A; cancelling B hides B from A's active `friendIds` without failing subsequent saves of A's friends; moving A's Registration to another Turnus clears A's Oddíl assignment and friend edges.
-- [ ] Deleting an Oddíl returns its members to Unassigned (`oddilId: null`).
-- [ ] `oddily: read` gets the board (including non-clinical Consent warning flag, zero health data) and receives 403 on all mutations; `oddily: none` gets 403 everywhere.
-- [ ] `Erasure` deletes `oddil_assignments`, `friend_preferences` and `oddil_notes` and scrubs all Participant-targeted `oddil.*` audit entries; tenant isolation and audit entries verified.
+- [x] Pure tests in `@repo/schema` verify `ageOnStart` edge cases (birthday before/on/after start date, leap year) and group stats (`minAge`, `maxAge`, `averageAge`, unknown gender).
+- [x] Symmetric Friend preferences: linking A -> B makes B show A; cancelling B hides B from A's active `friendIds` without failing subsequent saves of A's friends; moving A's Registration to another Turnus clears A's Oddíl assignment and friend edges.
+- [x] Deleting an Oddíl returns its members to Unassigned (`oddilId: null`).
+- [x] `oddily: read` gets the board (including non-clinical Consent warning flag, zero health data) and receives 403 on all mutations; `oddily: none` gets 403 everywhere.
+- [x] `Erasure` deletes `oddil_assignments`, `friend_preferences` and `oddil_notes` and scrubs all Participant-targeted `oddil.*` audit entries; tenant isolation and audit entries verified.
 
 ## Notes
 
 - Spec sections: Oddíly and Vedoucí.
 - Port from Domino: `apps/api/src/admin-group/admin-group.controller.ts`, `admin-group.service.ts`, `age.helper.ts`, `docs/adr/0002-friend-preference-separate-from-camp-friend.md`.
 - Vedoucí assignment to Oddíly (`oddil_vedouci`) lives cleanly in issue 111 (blocked by 109) to avoid any circular dependency.
+
+## Comments
+
+### 2026-12-16 - Shipped
+
+- Added `@repo/schema/oddily` with contracts, `ageOnStart` re-export, `calculateOddilStats`, `friendLinkStatus`, `summarizeFriendLinks`, and unit tests.
+- Added RLS-protected tables `oddily`, `oddil_assignments`, `friend_preferences` (canonical ordering `participant_id < friend_participant_id`), and `oddil_notes` with Drizzle migration. `oddily` exposes the organisation-scoped composite unique constraint `(organisation_id, turnus_id, id)` for issue 111's `oddil_vedouci` FK.
+- Implemented `OddilyModule` (`GET /turnusy/:turnusId/oddily`, create, rename, reorder, delete, assign with optional `includeFriends`, symmetric Friend preferences, and private Oddíly notes / `campFriendHandled`) with zero health data, non-clinical Consent flags via `ConsentSignatureService.hasDeclinedOrMissingOf`, `oddily.*` audit catalogue entries, Camp `oddily` module toggle + `oddilyGenderWarning` flag/alert, Turnus-move cleanup, and `ErasureRepository` wiring.
+- Review fixes: silently drop stale Cancelled/Erased friend IDs from the same Turnus on `setFriends` while keeping 400 `oddil_friend_invalid` for self, unknown, or cross-Turnus IDs; lock Turnus (`FOR UPDATE`) on create/reorder/remove and target Oddíl (`FOR SHARE`) on assign to prevent position and delete races; use dedicated `hasOddilNote` audit field label and record `oddilCleared` on `registration.move`; require `oddilyGenderWarning` on `CampEntity.toDto`; declare `oddil_note_change_empty` in `ODDIL_ERROR_CODES`.

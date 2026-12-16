@@ -156,6 +156,7 @@ export const useSaveRegistrationFormMutation = (organisationId: string, campId: 
     },
     onSuccess: () =>
       Promise.all([
+        queryClient.invalidateQueries({ queryKey: campsKeys.detail(organisationId, campId) }),
         queryClient.invalidateQueries({ queryKey: campsKeys.registrationForm(organisationId, campId) }),
         queryClient.invalidateQueries({ queryKey: setupProgressKeys.organisation(organisationId) }),
       ]),

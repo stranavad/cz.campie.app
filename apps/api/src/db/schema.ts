@@ -68,3 +68,7 @@ export { undeliverableEmails, undeliverableReason } from './emails/undeliverable
 export { mailStatistics } from './emails/mail-statistics.ts';
 export { turnusMessages } from './emails/turnus-messages.ts';
 export { supportEntries } from './organisations/support-entries.ts';
+export { friendPreferences } from './oddily/friend-preferences.ts';
+export { oddilAssignments } from './oddily/oddil-assignments.ts';
+export { oddilNotes } from './oddily/oddil-notes.ts';
+export { oddily } from './oddily/oddily.ts';

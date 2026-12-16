@@ -297,7 +297,75 @@ export class ConsentSignatureService {
   public async declinedItemsOf(participantIds: readonly string[]): Promise<DeclinedItem[]> {
     const signed = await this.signatures.listNewestOf(participantIds);
     const withdrawn = await this.signatures.withdrawnAtOf(signed.map(({ id }) => id));
-    const inForce = signed.filter(({ id }) => !withdrawn.has(id));
+
+    return this.declinedItemsFrom(signed.filter(({ id }) => !withdrawn.has(id)));
+  }
+
+  /**
+   * Tell for each Participant whether any published Consent of the Camp is unsigned, Withdrawn, or has a
+   * declined `yes_no` item on its signature in force.
+   * @param campId Camp id
+   * @param participantIds Participant ids
+   */
+  public async hasDeclinedOrMissingOf(
+    campId: string,
+    participantIds: readonly string[],
+  ): Promise<Map<string, boolean>> {
+    const flags = new Map<string, boolean>();
+
+    if (participantIds.length === 0) {
+      return flags;
+    }
+
+    const campConsents = await this.consents.listByCamp(campId);
+    const activeConsentIds = (await this.consents.listNewestVersionsOf(campConsents.map(({ id }) => id))).map(
+      ({ consentId }) => consentId,
+    );
+
+    if (activeConsentIds.length === 0) {
+      return flags;
+    }
+
+    const activeConsentSet = new Set(activeConsentIds);
+    const newest = await this.signatures.listNewestOf(participantIds);
+    const withdrawn = await this.signatures.withdrawnAtOf(newest.map(({ id }) => id));
+    const newestByKey = new Map(
+      newest.map((signature) => [`${signature.participantId}:${signature.consentId}`, signature]),
+    );
+    const inForce = newest.filter(({ id, consentId }) => activeConsentSet.has(consentId) && !withdrawn.has(id));
+    const declinedParticipants = new Set(
+      (await this.declinedItemsFrom(inForce)).map(({ participantId }) => participantId),
+    );
+
+    for (const participantId of participantIds) {
+      let hasIssue = declinedParticipants.has(participantId);
+
+      if (!hasIssue) {
+        for (const consentId of activeConsentIds) {
+          const signature = newestByKey.get(`${participantId}:${consentId}`);
+
+          if (signature === undefined || withdrawn.has(signature.id)) {
+            hasIssue = true;
+            break;
+          }
+        }
+      }
+
+      flags.set(participantId, hasIssue);
+    }
+
+    return flags;
+  }
+
+  /**
+   * Read declined `yes_no` items from a pre-filtered set of in-force signatures.
+   * @param inForce non-withdrawn newest signatures
+   */
+  private async declinedItemsFrom(inForce: readonly ConsentSignatureRow[]): Promise<DeclinedItem[]> {
+    if (inForce.length === 0) {
+      return [];
+    }
+
     const versions = new Map(
       (await this.consents.listVersionsOf([...new Set(inForce.map(({ consentId }) => consentId))])).map((version) => [
         version.id,

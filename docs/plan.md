@@ -209,7 +209,7 @@ A free starter kit for camp organisers on the marketing website (`apps/web`): gu
 
 | #   | Issue                                                                           | Episode     | Status          | Blocked by       |
 | --- | ------------------------------------------------------------------------------- | ----------- | --------------- | ---------------- |
-| 109 | Oddíly: model, board API and Friend preferences                                 | E12 Oddíly  | ready-for-agent | 42, 99           |
+| 109 | Oddíly: model, board API and Friend preferences                                 | E12 Oddíly  | done            | 42, 99           |
 | 110 | Oddíly: board UI with desktop/tablet drag-and-drop and phone pickers            | E12 Oddíly  | ready-for-agent | 100, 108, 109    |
 | 111 | Vedoucí: Camp roster, Turnus & Oddíl assignment, 2027 výpis check and documents | E13 Vedoucí | ready-for-agent | 12, 99, 100, 109 |
 | 112 | Vedoucí: Excel export with výpis compliance and opt-in rodné číslo              | E13 Vedoucí | ready-for-agent | 46, 111          |

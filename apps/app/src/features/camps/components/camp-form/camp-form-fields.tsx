@@ -42,7 +42,12 @@ export function CampFormFields({ organisationId, camp, canWrite }: CampFormField
           <CampContactCard form={form} canWrite={canWrite} />
         </div>
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
-          <CampModulesCard form={form} canWrite={canWrite} />
+          <CampModulesCard
+            form={form}
+            campId={camp.id}
+            oddilyGenderWarning={camp.oddilyGenderWarning}
+            canWrite={canWrite}
+          />
           <CampGuardiansCard form={form} canWrite={canWrite} />
         </div>
       </div>

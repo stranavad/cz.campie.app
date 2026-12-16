@@ -163,6 +163,18 @@ export class RegistrationFormService {
   }
 
   /**
+   * Tell whether the standard `gender` field is currently enabled on a Camp's effective registration form
+   * (its latest published version, or its draft / preset when not yet published).
+   * @param campId Camp id
+   */
+  public async isGenderEnabled(campId: string): Promise<boolean> {
+    const latest = await this.forms.getLatestVersion(campId);
+    const definition = latest?.definition ?? (await this.forms.getDraft(campId))?.draft ?? PRESET;
+
+    return definition.standard.some((field) => field.key === 'gender' && field.state !== 'off');
+  }
+
+  /**
    * Turn the standard `healthNote` field off in a Camp's registration form draft when currently enabled,
    * audited, without modifying any already-published registration form version.
    * @param actor who triggered the change

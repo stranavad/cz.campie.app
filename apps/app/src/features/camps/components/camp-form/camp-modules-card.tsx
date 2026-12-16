@@ -1,19 +1,30 @@
+import { Link } from '@tanstack/react-router';
+import { AlertTriangleIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { SettingSwitch } from '@/components/setting-switch';
+import { Alert, AlertContent } from '@/components/ui/alert';
+import { buttonVariants } from '@/components/ui/button';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { withForm } from '@/core/form';
 import { campFormOptions } from '@/features/camps/components/camp-form/camp-form.schema';
 
-// The modules whose features exist so far; the others (health log, Oddíly, Vedoucí)
+// The modules whose features exist so far; the others (health log, Vedoucí)
 // come with their stages and stay as saved until then.
-const SWITCHABLE_MODULES = ['consents', 'documents', 'generatedDocuments', 'healthRecord', 'invoiceRequests'] as const;
+const SWITCHABLE_MODULES = [
+  'consents',
+  'documents',
+  'generatedDocuments',
+  'healthRecord',
+  'oddily',
+  'invoiceRequests',
+] as const;
 
 // The parts of the Camp guardians see, switched on or off.
 export const CampModulesCard = withForm({
   ...campFormOptions,
-  props: { canWrite: false },
-  render: function CampModulesCard({ form, canWrite }) {
+  props: { campId: '', oddilyGenderWarning: false, canWrite: false },
+  render: function CampModulesCard({ form, campId, oddilyGenderWarning, canWrite }) {
     const { t } = useTranslation('camps');
 
     return (
@@ -50,6 +61,31 @@ export const CampModulesCard = withForm({
                           />
                         )}
                       </form.AppField>
+                    ) : null
+                  }
+                </form.Subscribe>
+              ) : null}
+              {module === 'oddily' && oddilyGenderWarning ? (
+                <form.Subscribe selector={(state) => state.values.modules.oddily}>
+                  {(oddilyEnabled) =>
+                    oddilyEnabled ? (
+                      <Alert variant="warning" className="mb-3 flex-wrap items-center justify-between gap-3">
+                        <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                          <AlertTriangleIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                          <AlertContent>
+                            <p>{t('modules.oddilyGenderWarning')}</p>
+                          </AlertContent>
+                        </div>
+                        {campId !== '' ? (
+                          <Link
+                            to="/platform/tabory"
+                            search={{ tabor: campId, sekce: 'formular' }}
+                            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                          >
+                            {t('modules.openRegistrationForm')}
+                          </Link>
+                        ) : null}
+                      </Alert>
                     ) : null
                   }
                 </form.Subscribe>

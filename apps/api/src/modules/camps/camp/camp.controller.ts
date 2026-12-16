@@ -37,7 +37,7 @@ export class CampController {
   @Endpoint(getCampEndpoint)
   @Requires('campSettings', 'read')
   public async get(@EndpointParams(getCampEndpoint) { campId }: CampParams): Promise<Camp> {
-    return (await this.camps.getByIdOrThrow(campId)).toDto();
+    return this.camps.present(await this.camps.getByIdOrThrow(campId));
   }
 
   @Endpoint(createCampEndpoint)
@@ -46,7 +46,7 @@ export class CampController {
     @RequestActor() actor: Actor,
     @EndpointBody(createCampEndpoint) body: CreateCampBody,
   ): Promise<Camp> {
-    return (await this.camps.create(actor, body)).toDto();
+    return this.camps.present(await this.camps.create(actor, body));
   }
 
   @Endpoint(updateCampEndpoint)
@@ -56,7 +56,7 @@ export class CampController {
     @EndpointParams(updateCampEndpoint) { campId }: CampParams,
     @EndpointBody(updateCampEndpoint) body: UpdateCampBody,
   ): Promise<Camp> {
-    return (await this.camps.update(actor, campId, body)).toDto();
+    return this.camps.present(await this.camps.update(actor, campId, body));
   }
 
   // Every admin of the Organisation sees what guardians will.
@@ -72,6 +72,6 @@ export class CampController {
     @RequestActor() actor: Actor,
     @EndpointParams(completeSetupWizardEndpoint) { campId }: CampParams,
   ): Promise<Camp> {
-    return (await this.camps.completeSetupWizard(actor, campId)).toDto();
+    return this.camps.present(await this.camps.completeSetupWizard(actor, campId));
   }
 }

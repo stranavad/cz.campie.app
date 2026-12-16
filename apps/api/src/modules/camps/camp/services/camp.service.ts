@@ -3,6 +3,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import {
   CAMP_MODULES,
   campSlugProblem,
+  type Camp,
   type CampModule,
   type CampModules,
   type CampPreview,
@@ -57,6 +58,18 @@ export class CampService {
    */
   public list(): Promise<CampEntity[]> {
     return this.camps.list();
+  }
+
+  /**
+   * Shape a Camp as its admin DTO, including whether Oddíly is switched on while the registration form
+   * does not collect gender.
+   * @param camp the Camp entity
+   */
+  public async present(camp: CampEntity): Promise<Camp> {
+    const oddilyGenderWarning =
+      camp.modules.includes('oddily') && !(await this.registrationForms.isGenderEnabled(camp.id));
+
+    return camp.toDto(oddilyGenderWarning);
   }
 
   /**

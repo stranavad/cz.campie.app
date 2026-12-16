@@ -61,7 +61,7 @@ export class CampEntity {
     this.wizardCompletedAt = row.wizardCompletedAt;
   }
 
-  toDto(): Camp {
+  toDto(oddilyGenderWarning: boolean): Camp {
     return {
       id: this.id,
       name: this.name,
@@ -78,6 +78,7 @@ export class CampEntity {
       contactEditLockDate: this.contactEditLockDate,
       guardianRegistrationConfirmationEnabled: this.guardianRegistrationConfirmationEnabled,
       wizardCompletedAt: this.wizardCompletedAt?.toISOString() ?? null,
+      oddilyGenderWarning,
     };
   }
 

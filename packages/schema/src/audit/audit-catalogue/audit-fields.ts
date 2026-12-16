@@ -142,6 +142,15 @@ export const AUDIT_FIELDS = {
     owner: yesNo('owner'),
     totpEnabled: yesNo('totpEnabled'),
   },
+  oddil: {
+    name: text('name'),
+    position: text('position'),
+    oddily: list('oddily'),
+    oddil: text('oddil'),
+    friendCount: text('friendCount'),
+    hasNote: yesNo('hasOddilNote'),
+    campFriendHandled: yesNo('campFriendHandled'),
+  },
   open_items_reminder: { reminded: text('reminded') },
   organisation: {
     subdomain: text('subdomain'),
@@ -201,6 +210,7 @@ export const AUDIT_FIELDS = {
     guardians: list('guardians'),
     participants: list('participants'),
     sendConfirmation: yesNo('sendConfirmation'),
+    oddilCleared: yesNo('oddilCleared'),
     files: text('files'),
   },
   registration_access_email: { email: email('email') },

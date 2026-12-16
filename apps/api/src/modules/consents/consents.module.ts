@@ -19,6 +19,6 @@ import { GenerateSignedConsentHandler, SendConsentCopyHandler } from './signatur
     GenerateSignedConsentHandler,
     SendConsentCopyHandler,
   ],
-  exports: [ConsentService],
+  exports: [ConsentService, ConsentSignatureService],
 })
 export class ConsentsModule {}

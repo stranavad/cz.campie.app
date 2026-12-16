@@ -89,6 +89,7 @@ describe('camps', () => {
       contactEditLockDate: null,
       guardianRegistrationConfirmationEnabled: true,
       wizardCompletedAt: null,
+      oddilyGenderWarning: false,
     });
     expect(
       await query('SELECT actor_identity, action, target_id FROM audit_entries WHERE target_id = $1', [
@@ -399,6 +400,65 @@ describe('camps', () => {
         changes: { wizardCompletedAt: { old: null, new: firstTime.toISOString() } },
       },
     ]);
+  });
+
+  it('warns when Oddíly is switched on while gender is off on the registration form', async () => {
+    const initial = await update(owner.headers(organisationId), { modules: { oddily: true } });
+
+    // The preset registration form enables gender by default, so no warning is returned.
+    expect(initial.status).toBe(200);
+    expect(initial.body).toMatchObject({ modules: { oddily: true }, oddilyGenderWarning: false });
+
+    const form = (await http().get(`/api/camps/${campId}/registration-form`).set(owner.headers(organisationId)))
+      .body as {
+      draft: { standard: { key: string; state: string }[]; custom: unknown[] };
+      maxParticipants: number;
+      declarations: { id: string; text: string; mandatory: boolean; url: string | null; file: { id: string } | null }[];
+    };
+    const withoutGender = {
+      definition: {
+        ...form.draft,
+        standard: form.draft.standard.map((field) =>
+          field.key === 'gender' ? { key: 'gender', state: 'off' } : field,
+        ),
+      },
+      maxParticipants: form.maxParticipants,
+      declarations: form.declarations.map(({ file, ...declaration }) => ({ ...declaration, fileId: file?.id ?? null })),
+    };
+
+    await http()
+      .put(`/api/camps/${campId}/registration-form/draft`)
+      .set(owner.headers(organisationId))
+      .send(withoutGender)
+      .expect(200);
+    await http().post(`/api/camps/${campId}/registration-form/versions`).set(owner.headers(organisationId)).expect(201);
+
+    // Switching Oddíly off and back on while gender is off returns oddilyGenderWarning: true.
+    const turnedOff = await update(owner.headers(organisationId), { modules: { oddily: false } });
+    expect(turnedOff.body).toMatchObject({ modules: { oddily: false }, oddilyGenderWarning: false });
+
+    const warned = await update(owner.headers(organisationId), { modules: { oddily: true } });
+    expect(warned.status).toBe(200);
+    expect(warned.body).toMatchObject({ modules: { oddily: true }, oddilyGenderWarning: true });
+
+    // Re-enabling gender and republishing clears the warning.
+    await http()
+      .put(`/api/camps/${campId}/registration-form/draft`)
+      .set(owner.headers(organisationId))
+      .send({
+        ...withoutGender,
+        definition: {
+          ...withoutGender.definition,
+          standard: form.draft.standard.map((field) =>
+            field.key === 'gender' ? { key: 'gender', state: 'required' } : field,
+          ),
+        },
+      })
+      .expect(200);
+    await http().post(`/api/camps/${campId}/registration-form/versions`).set(owner.headers(organisationId)).expect(201);
+
+    const cleared = await http().get(`/api/camps/${campId}`).set(owner.headers(organisationId)).expect(200);
+    expect(cleared.body).toMatchObject({ modules: { oddily: true }, oddilyGenderWarning: false });
   });
 
   it('requires Camp settings write and tenant isolation to complete the setup wizard', async () => {

@@ -72,6 +72,10 @@
     "./health": {
       "types": "./dist/health/index.d.ts",
       "default": "./dist/health/index.js"
+    },
+    "./oddily": {
+      "types": "./dist/oddily/index.d.ts",
+      "default": "./dist/oddily/index.js"
     }
   },
   "scripts": {

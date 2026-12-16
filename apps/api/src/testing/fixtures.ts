@@ -129,7 +129,7 @@ export async function offerInvoiceRequests(
 
     await app
       .get(CampService)
-      .update({ kind: 'system' }, campId, { modules: { ...camp.toDto().modules, invoiceRequests: offered } });
+      .update({ kind: 'system' }, campId, { modules: { ...camp.toDto(false).modules, invoiceRequests: offered } });
   });
 }
 

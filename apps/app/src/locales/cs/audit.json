@@ -123,6 +123,15 @@
       "remove": "Odebrání člena",
       "update": "Úprava oprávnění člena"
     },
+    "oddil": {
+      "assign_participant": "Zařazení účastníka do oddílu",
+      "create": "Založení oddílu",
+      "remove": "Smazání oddílu",
+      "reorder": "Změna pořadí oddílů",
+      "update": "Přejmenování oddílu",
+      "update_friends": "Úprava kamarádských vazeb účastníka",
+      "update_note": "Úprava poznámky k oddílům u účastníka"
+    },
     "open_items_reminder": { "send": "Rozeslání připomínky chybějících věcí turnusu" },
     "organisation": { "create": "Založení organizace", "update": "Úprava nastavení organizace" },
     "participant": {
@@ -187,6 +196,7 @@
     "invitation": "Pozvánka",
     "legal_acceptance": "Přijetí podmínek",
     "membership": "Člen",
+    "oddil": "Oddíl",
     "organisation": "Organizace",
     "participant": "Účastník",
     "registration": "Přihláška",
@@ -205,6 +215,7 @@
     "documents": "Dokumenty",
     "emails": "E-maily",
     "exports": "Exporty",
+    "oddily": "Oddíly",
     "members": "Členové",
     "organisation": "Nastavení organizace"
   },
@@ -350,7 +361,14 @@
     "recipientCount": "Počet příjemců",
     "skippedUndeliverableCount": "Přeskočené nedoručitelné e-maily",
     "undeliverableReason": "Důvod",
-    "markedAt": "Označeno"
+    "markedAt": "Označeno",
+    "position": "Pořadí",
+    "oddily": "Oddíly",
+    "oddil": "Oddíl",
+    "oddilCleared": "Vymazáno zařazení v oddílech",
+    "hasOddilNote": "S poznámkou k oddílům",
+    "friendCount": "Počet kamarádů",
+    "campFriendHandled": "Kamarád z přihlášky vyřízen"
   },
   "values": {
     "campModule": {

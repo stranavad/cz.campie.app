@@ -18,6 +18,7 @@ import {
   healthRecordFormVersions,
   invitations,
   memberships,
+  oddily,
   organisations,
   participants,
   registrationFormVersions,
@@ -172,6 +173,7 @@ export class AuditEntryService {
     const organisationId = this.unitOfWork.organisationId;
     const labels: Record<string, (ids: string[]) => Promise<{ id: string; label: string }[]>> = {
       turnus: (ids) => db.select({ id: turnusy.id, label: turnusy.name }).from(turnusy).where(inArray(turnusy.id, ids)),
+      oddil: (ids) => db.select({ id: oddily.id, label: oddily.name }).from(oddily).where(inArray(oddily.id, ids)),
       membership: (ids) =>
         db
           .select({ id: memberships.id, label: admins.email })
