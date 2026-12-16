@@ -20,21 +20,22 @@ export function ParticipantsActions({ canWrite, hasTurnus, panel, onToggle }: Pa
     type: 'button' as const,
     variant: 'outline' as const,
     'aria-expanded': panel === name,
+    className: 'aria-expanded:border-brand/40 aria-expanded:bg-brand-soft aria-expanded:text-foreground',
     onClick: () => onToggle(name),
   });
 
   return (
     <>
-      {hasTurnus && canWrite ? <Button {...tool('reminders')}>{t('actions.remind')}</Button> : null}
-      {hasTurnus && canWrite ? <Button {...tool('confirmations')}>{t('actions.confirmations')}</Button> : null}
-      {hasTurnus ? <Button {...tool('export')}>{t('actions.export')}</Button> : null}
-      {hasTurnus ? <Button {...tool('consents')}>{t('consents.title')}</Button> : null}
       {hasTurnus && canWrite ? (
         <Link to="/platform/prihlasky/nova" className={buttonVariants()}>
           <PlusIcon aria-hidden="true" />
           {t('create.open')}
         </Link>
       ) : null}
+      {hasTurnus && canWrite ? <Button {...tool('reminders')}>{t('actions.remind')}</Button> : null}
+      {hasTurnus && canWrite ? <Button {...tool('confirmations')}>{t('actions.confirmations')}</Button> : null}
+      {hasTurnus ? <Button {...tool('export')}>{t('actions.export')}</Button> : null}
+      {hasTurnus ? <Button {...tool('consents')}>{t('consents.title')}</Button> : null}
     </>
   );
 }

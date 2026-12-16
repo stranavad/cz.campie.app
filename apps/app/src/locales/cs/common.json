@@ -1,4 +1,5 @@
 {
+  "loading": "Načítáme…",
   "organisationShell": {
     "poweredBy": "Přihlášky běží na {{productName}}",
     "portal": "Můj portál",
@@ -432,7 +433,6 @@
   },
   "accountSettings": {
     "title": "Můj účet",
-    "loading": "Načítání…",
     "error": "Účet se nepodařilo načíst. Zkuste to prosím znovu.",
     "totpOn": "Dvoufázové přihlášení je zapnuté. Když přijdete o telefon i záložní kódy, požádejte vlastníka organizace, aby vám ho vypnul.",
     "credentials": "Přihlašovací údaje",

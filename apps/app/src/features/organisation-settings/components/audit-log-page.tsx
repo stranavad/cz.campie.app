@@ -1,8 +1,9 @@
-import { HistoryIcon } from 'lucide-react';
+import { HistoryIcon, LockIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -21,11 +22,16 @@ export function AuditLogPage() {
   }
 
   if (page.isLoading) {
-    return null;
+    return (
+      <PageSkeleton>
+        <Skeleton className="h-10 w-52" />
+        <Skeleton className="h-64 rounded-3xl" />
+      </PageSkeleton>
+    );
   }
 
   if (!page.isOwner) {
-    return <Alert>{t('notOwner')}</Alert>;
+    return <EmptyState icon={<LockIcon />} title={t('notOwner')} />;
   }
 
   return (

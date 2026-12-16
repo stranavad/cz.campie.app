@@ -36,10 +36,10 @@ export function PrintoutCard({
   return (
     <Card className="flex flex-col justify-between gap-4 p-5">
       <div className="flex flex-col gap-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <IconTile>{icon}</IconTile>
-            <h2 className="text-heading">{title}</h2>
+        <div className="flex flex-wrap items-start justify-between gap-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <IconTile className="shrink-0">{icon}</IconTile>
+            <h2 className="text-heading min-w-0 break-words">{title}</h2>
           </div>
           <Badge variant="neutral" className="shrink-0">
             {formatLabel}

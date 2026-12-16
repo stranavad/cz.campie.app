@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next';
 
 import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { Alert } from '@/components/ui/alert';
 import { buttonVariants } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { LoginRedirect } from '@/core/account';
 import { useTurnusOptionLabel } from '@/core/selected-turnus';
 import { OccupancyHero } from '@/features/admin-home/components/occupancy-hero';
@@ -26,7 +28,16 @@ export function AdminHomePage() {
   const turnusLabel = useTurnusOptionLabel();
 
   if (page.isLoading) {
-    return <p className="text-muted-foreground">{t('loading')}</p>;
+    return (
+      <PageSkeleton className="gap-6">
+        <Skeleton className="h-10 w-56" />
+        <Skeleton className="h-44 rounded-3xl" />
+        <div className="grid gap-6 lg:grid-cols-5">
+          <Skeleton className="h-64 rounded-3xl lg:col-span-3" />
+          <Skeleton className="h-64 rounded-3xl lg:col-span-2" />
+        </div>
+      </PageSkeleton>
+    );
   }
 
   if (page.isSignedOut) {

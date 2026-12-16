@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next';
 
 import { PageHeader } from '@/components/page-header';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { SettingsSection } from '@/components/settings-section';
 import { Alert } from '@/components/ui/alert';
 import { DescriptionItem, DescriptionList } from '@/components/ui/description-list';
+import { Skeleton } from '@/components/ui/skeleton';
 import { LoginRedirect, useAccountQuery } from '@/core/account';
 import { AccountEmailForm } from '@/features/account-settings/components/account-email-form/account-email-form';
 import { AccountMemberships } from '@/features/account-settings/components/account-memberships';
@@ -22,7 +24,13 @@ export function AccountSettingsPage() {
   }
 
   if (account.isPending) {
-    return <p className="text-muted-foreground">{t('accountSettings.loading')}</p>;
+    return (
+      <PageSkeleton className="gap-6">
+        <Skeleton className="h-10 w-48" />
+        <Skeleton className="h-44 rounded-3xl" />
+        <Skeleton className="h-56 rounded-3xl" />
+      </PageSkeleton>
+    );
   }
 
   if (account.isError) {

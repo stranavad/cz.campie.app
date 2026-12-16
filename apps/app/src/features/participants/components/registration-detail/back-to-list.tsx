@@ -2,6 +2,8 @@ import { Link } from '@tanstack/react-router';
 import { ChevronLeftIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { buttonVariants } from '@/components/ui/button';
+
 interface BackToListProps {
   turnus?: string;
 }
@@ -11,10 +13,7 @@ export function BackToList({ turnus }: BackToListProps) {
   const { t } = useTranslation('participants');
 
   return (
-    <Link
-      to="/platform/prihlasky"
-      className="inline-flex min-h-8 items-center gap-1 self-start rounded-md text-sm font-semibold text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-    >
+    <Link to="/platform/prihlasky" className={buttonVariants({ variant: 'back' })}>
       <ChevronLeftIcon aria-hidden="true" className="size-4" />
       {turnus === undefined ? t('title') : t('detail.back', { turnus })}
     </Link>

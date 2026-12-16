@@ -11,7 +11,6 @@ import { SearchInput } from '@/components/search-input';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { SegmentedControl, SegmentedControlCount, SegmentedControlItem } from '@/components/ui/segmented-control';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -199,94 +198,92 @@ export function VedouciPage() {
           ) : (
             <>
               {/* Desktop table */}
-              <Card className="hidden overflow-hidden p-0 md:block">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t('table.name')}</TableHead>
-                      <TableHead>{t('table.role')}</TableHead>
-                      <TableHead>{t('table.turnusy')}</TableHead>
-                      <TableHead>{t('table.vypis')}</TableHead>
-                      <TableHead>{t('table.contact')}</TableHead>
-                      <TableHead>{t('table.documents')}</TableHead>
-                      <TableHead className="w-12" />
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {visible.map((person) => {
-                      const activeTurnusId = scope === 'selectedTurnus' ? selectedTurnus.id : undefined;
-                      const compliance = summarizeCompliance(person.turnusAssignments, activeTurnusId);
-                      const activeAssignment =
-                        activeTurnusId === undefined
-                          ? undefined
-                          : person.turnusAssignments.find((item) => item.turnusId === activeTurnusId);
-                      const fullName = t('fullName', { first: person.firstName, last: person.lastName });
+              <Table containerClassName="hidden md:block">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('table.name')}</TableHead>
+                    <TableHead>{t('table.role')}</TableHead>
+                    <TableHead>{t('table.turnusy')}</TableHead>
+                    <TableHead>{t('table.vypis')}</TableHead>
+                    <TableHead>{t('table.contact')}</TableHead>
+                    <TableHead>{t('table.documents')}</TableHead>
+                    <TableHead className="w-12" />
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {visible.map((person) => {
+                    const activeTurnusId = scope === 'selectedTurnus' ? selectedTurnus.id : undefined;
+                    const compliance = summarizeCompliance(person.turnusAssignments, activeTurnusId);
+                    const activeAssignment =
+                      activeTurnusId === undefined
+                        ? undefined
+                        : person.turnusAssignments.find((item) => item.turnusId === activeTurnusId);
+                    const fullName = t('fullName', { first: person.firstName, last: person.lastName });
 
-                      return (
-                        <TableRow key={person.id}>
-                          <TableCell className="font-medium text-foreground">
-                            <Link
-                              to="/platform/vedouci/$vedouciId"
-                              params={{ vedouciId: person.id }}
-                              className="hover:underline"
-                            >
-                              {fullName}
-                            </Link>
-                          </TableCell>
-                          <TableCell className="text-muted-foreground">{person.role ?? t('table.noRole')}</TableCell>
-                          <TableCell>
-                            {scope === 'selectedTurnus' && activeAssignment !== undefined ? (
-                              activeAssignment.oddil !== null ? (
-                                <Badge variant="brand">
-                                  {t('table.oddilPrefix', { name: activeAssignment.oddil.name })}
+                    return (
+                      <TableRow key={person.id}>
+                        <TableCell className="font-medium text-foreground">
+                          <Link
+                            to="/platform/vedouci/$vedouciId"
+                            params={{ vedouciId: person.id }}
+                            className="hover:underline"
+                          >
+                            {fullName}
+                          </Link>
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">{person.role ?? t('table.noRole')}</TableCell>
+                        <TableCell>
+                          {scope === 'selectedTurnus' && activeAssignment !== undefined ? (
+                            activeAssignment.oddil !== null ? (
+                              <Badge variant="brand">
+                                {t('table.oddilPrefix', { name: activeAssignment.oddil.name })}
+                              </Badge>
+                            ) : (
+                              <span className="text-sm text-muted-foreground">{activeAssignment.turnusName}</span>
+                            )
+                          ) : person.turnusAssignments.length === 0 ? (
+                            <span className="text-sm text-muted-foreground">{t('table.noTurnusy')}</span>
+                          ) : (
+                            <div className="flex flex-wrap gap-1">
+                              {person.turnusAssignments.map((assignment) => (
+                                <Badge key={assignment.id} variant="neutral">
+                                  {assignment.turnusName}
                                 </Badge>
-                              ) : (
-                                <span className="text-sm text-muted-foreground">{activeAssignment.turnusName}</span>
-                              )
-                            ) : person.turnusAssignments.length === 0 ? (
-                              <span className="text-sm text-muted-foreground">{t('table.noTurnusy')}</span>
-                            ) : (
-                              <div className="flex flex-wrap gap-1">
-                                {person.turnusAssignments.map((assignment) => (
-                                  <Badge key={assignment.id} variant="neutral">
-                                    {assignment.turnusName}
-                                  </Badge>
-                                ))}
-                              </div>
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            {compliance === null ? (
-                              <span className="text-sm text-muted-foreground">{t('table.noRole')}</span>
-                            ) : (
-                              <VypisComplianceBadge state={compliance} />
-                            )}
-                          </TableCell>
-                          <TableCell className="text-sm text-muted-foreground">
-                            {person.phone ?? person.email ?? t('table.noContact')}
-                          </TableCell>
-                          <TableCell className="tabular-nums text-muted-foreground">
-                            <span className="inline-flex items-center gap-1 text-sm">
-                              <FileTextIcon aria-hidden="true" className="size-3.5" />
-                              {person.documentCount}
-                            </span>
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <Link
-                              to="/platform/vedouci/$vedouciId"
-                              params={{ vedouciId: person.id }}
-                              aria-label={t('table.openDetail')}
-                              className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
-                            >
-                              <ChevronRightIcon aria-hidden="true" className="size-4" />
-                            </Link>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </Card>
+                              ))}
+                            </div>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {compliance === null ? (
+                            <span className="text-sm text-muted-foreground">{t('table.noRole')}</span>
+                          ) : (
+                            <VypisComplianceBadge state={compliance} />
+                          )}
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {person.phone ?? person.email ?? t('table.noContact')}
+                        </TableCell>
+                        <TableCell className="tabular-nums text-muted-foreground">
+                          <span className="inline-flex items-center gap-1 text-sm">
+                            <FileTextIcon aria-hidden="true" className="size-3.5" />
+                            {person.documentCount}
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Link
+                            to="/platform/vedouci/$vedouciId"
+                            params={{ vedouciId: person.id }}
+                            aria-label={t('table.openDetail')}
+                            className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+                          >
+                            <ChevronRightIcon aria-hidden="true" className="size-4" />
+                          </Link>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
 
               {/* Mobile cards (390px) */}
               <div className="flex flex-col gap-3 md:hidden">

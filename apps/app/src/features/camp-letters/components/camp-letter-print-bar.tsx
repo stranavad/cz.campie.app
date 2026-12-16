@@ -114,9 +114,9 @@ export function CampLetterPrintBar({ counts, letters, activePrint, onPrint }: Ca
           ) : null}
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
+        <span className="inline-flex max-w-full items-center gap-1.5 self-start rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
           <PrinterIcon aria-hidden="true" className="size-3.5 shrink-0" />
-          {t('summary.printerHint')}
+          <span>{t('summary.printerHint')}</span>
         </span>
       </div>
 
@@ -125,7 +125,7 @@ export function CampLetterPrintBar({ counts, letters, activePrint, onPrint }: Ca
           type="button"
           disabled={summary.withPhotoCount === 0 || activePrint.isWorking}
           onClick={() => triggerForMode('duplex_photos_only')}
-          className="min-h-11"
+          className="h-auto min-h-11 max-w-full py-2 text-left whitespace-normal sm:whitespace-nowrap"
         >
           <ImageIcon aria-hidden="true" className="size-4" />
           {t('print.duplexPhotosOnly')}
@@ -139,7 +139,7 @@ export function CampLetterPrintBar({ counts, letters, activePrint, onPrint }: Ca
           variant="secondary"
           disabled={summary.withoutPhotoCount === 0 || activePrint.isWorking}
           onClick={() => triggerForMode('single_no_photos')}
-          className="min-h-11"
+          className="h-auto min-h-11 max-w-full py-2 text-left whitespace-normal sm:whitespace-nowrap"
         >
           <PrinterIcon aria-hidden="true" className="size-4" />
           {t('print.singleNoPhotos')}
@@ -153,7 +153,7 @@ export function CampLetterPrintBar({ counts, letters, activePrint, onPrint }: Ca
           variant="outline"
           disabled={summary.letterCount === 0 || activePrint.isWorking}
           onClick={() => triggerForMode('duplex_all')}
-          className="min-h-11"
+          className="h-auto min-h-11 max-w-full py-2 text-left whitespace-normal sm:whitespace-nowrap"
         >
           <LayersIcon aria-hidden="true" className="size-4" />
           {t('print.duplexAll')}
@@ -164,7 +164,7 @@ export function CampLetterPrintBar({ counts, letters, activePrint, onPrint }: Ca
           variant="outline"
           disabled={summary.letterCount === 0 || activePrint.isWorking}
           onClick={() => triggerForMode('front_only')}
-          className="min-h-11"
+          className="h-auto min-h-11 max-w-full py-2 text-left whitespace-normal sm:whitespace-nowrap"
         >
           {t('print.frontOnly')}
         </Button>

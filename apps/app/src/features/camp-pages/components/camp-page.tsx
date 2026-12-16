@@ -3,8 +3,10 @@ import { SearchXIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { EmptyState } from '@/components/empty-state';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { Alert } from '@/components/ui/alert';
 import { buttonVariants } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { CampPageView } from '@/core/camp-page';
 import { useCampPage } from '@/features/camp-pages/components/use-camp-page.hook';
 
@@ -21,7 +23,12 @@ export function CampPage({ campSlug }: CampPageProps) {
   }
 
   if (page.isLoading) {
-    return null;
+    return (
+      <PageSkeleton className="pt-4 pb-8">
+        <Skeleton className="h-56 rounded-3xl" />
+        <Skeleton className="h-36 rounded-3xl" />
+      </PageSkeleton>
+    );
   }
 
   if (page.isNotFound) {

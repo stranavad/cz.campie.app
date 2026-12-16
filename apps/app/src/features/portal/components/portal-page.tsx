@@ -2,7 +2,9 @@ import { InboxIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { EmptyState } from '@/components/empty-state';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { Alert } from '@/components/ui/alert';
+import { Skeleton } from '@/components/ui/skeleton';
 import { ArchivedRegistrations } from '@/features/portal/components/home/archived-registrations';
 import { RegistrationCard } from '@/features/portal/components/home/registration-card';
 import { usePortalPage } from '@/features/portal/components/home/use-portal-page.hook';
@@ -20,7 +22,15 @@ export function PortalPage() {
   }
 
   if (portal.isPending) {
-    return null;
+    return (
+      <PortalColumn className="gap-4">
+        <PageSkeleton className="gap-4">
+          <Skeleton className="mt-3 h-10 w-52" />
+          <Skeleton className="h-44 rounded-3xl" />
+          <Skeleton className="h-36 rounded-3xl" />
+        </PageSkeleton>
+      </PortalColumn>
+    );
   }
 
   return (

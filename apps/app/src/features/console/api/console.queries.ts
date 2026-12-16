@@ -2,7 +2,7 @@ import { queryOptions, skipToken, useMutation, useQuery, useQueryClient } from '
 
 import type { RenameOrganisationSubdomainBody } from '@repo/schema/console';
 
-import { accountKeys } from '@/core/account';
+import { transitionAccountSession } from '@/core/account';
 import { consoleKeys } from '@/features/console/api/console.keys';
 import { consoleService } from '@/features/console/api/console.service';
 
@@ -55,7 +55,8 @@ export const useEnterSupportMutation = () => {
 
   return useMutation({
     mutationFn: (organisationId: string) => consoleService.enterSupport(organisationId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: accountKeys.all }),
+    onSuccess: (_data, organisationId) =>
+      transitionAccountSession(queryClient, { targetOrganisationId: organisationId }),
   });
 };
 

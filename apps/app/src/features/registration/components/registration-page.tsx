@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
+import { PageSkeleton } from '@/components/page-skeleton';
 import { Alert } from '@/components/ui/alert';
+import { Skeleton } from '@/components/ui/skeleton';
 import { ChildrenStep } from '@/features/registration/components/children-step';
 import { GuardiansStep } from '@/features/registration/components/guardians-step';
 import { LeaveDialog } from '@/features/registration/components/leave-dialog';
@@ -28,7 +30,13 @@ export function RegistrationPage({ campSlug, turnusId, step }: RegistrationPageP
   const isLast = page.step === page.stepCount;
 
   if (page.isLoading) {
-    return null;
+    return (
+      <PageSkeleton className="gap-4 py-4">
+        <Skeleton className="h-12 w-full rounded-2xl" />
+        <Skeleton className="h-10 w-52" />
+        <Skeleton className="h-64 rounded-3xl" />
+      </PageSkeleton>
+    );
   }
 
   if (page.hasNoForm || page.isError || page.camp === undefined || page.form === undefined) {

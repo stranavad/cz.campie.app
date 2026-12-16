@@ -22,7 +22,7 @@ export function PageHeader({ title, description, eyebrow, actions, status, class
       <div className="flex min-w-0 flex-[1_1_18rem] flex-col gap-1.5">
         {eyebrow}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="text-title min-w-0">{title}</h1>
+          <h1 className="text-title min-w-0 break-words">{title}</h1>
           {status}
         </div>
         {description === undefined ? null : (

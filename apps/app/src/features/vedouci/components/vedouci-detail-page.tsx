@@ -47,23 +47,24 @@ export function VedouciDetailPage({ vedouciId }: VedouciDetailPageProps) {
 
   const vedouci = detailQuery.data;
 
+  const backLink = (
+    <Link to="/platform/vedouci" className={buttonVariants({ variant: 'back' })}>
+      <ChevronLeftIcon aria-hidden="true" className="size-4" />
+      {t('backToList')}
+    </Link>
+  );
+
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <Link
-          to="/platform/vedouci"
-          className={buttonVariants({ variant: 'ghost', size: 'sm', className: '-ml-2 self-start' })}
-        >
-          <ChevronLeftIcon aria-hidden="true" className="size-4" />
-          {t('backToList')}
-        </Link>
-        {vedouci !== undefined ? (
-          <PageHeader
-            title={t('fullName', { first: vedouci.firstName, last: vedouci.lastName })}
-            description={vedouci.role ?? undefined}
-          />
-        ) : null}
-      </div>
+      {vedouci !== undefined ? (
+        <PageHeader
+          eyebrow={backLink}
+          title={t('fullName', { first: vedouci.firstName, last: vedouci.lastName })}
+          description={vedouci.role ?? undefined}
+        />
+      ) : (
+        backLink
+      )}
 
       {detailQuery.isPending ? (
         <div className="flex flex-col gap-4">

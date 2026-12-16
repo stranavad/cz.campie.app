@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 
 import { membershipAllows, useAccountQuery, useCurrentMembership } from '@/core/account';
+import { adminAreaAccess } from '@/core/platform-shell/helpers/admin-area-access.helper';
 import { useSelectedTurnus } from '@/core/selected-turnus';
 import { useTurnusOverviewQuery } from '@/core/turnus-overview';
 
@@ -31,10 +32,8 @@ export function useAdminNav() {
     hasVedouci,
     hasCampLetters,
   } = useSelectedTurnus();
-  const canReadRegistrations = membershipAllows(membership, 'registrations', 'read');
-  const canReadHealth = membershipAllows(membership, 'health', 'read');
-  const canReadOddily = membershipAllows(membership, 'oddily', 'read');
-  const canReadVedouci = membershipAllows(membership, 'vedouci', 'read');
+  const { canReadRegistrations, canOpenHealth, canOpenOddily, canOpenVedouci, canOpenCampLetters, canOpenPrintouts } =
+    adminAreaAccess(membership, { hasHealthFeatures, hasOddily, hasVedouci, hasCampLetters });
   const overview = useTurnusOverviewQuery(membership?.organisation.id, turnusId, canReadRegistrations);
   const isOwner = membership?.owner === true;
 
@@ -65,28 +64,28 @@ export function useAdminNav() {
           label: 'oddily',
           icon: Columns3Icon,
           exact: false,
-          shown: canReadOddily && hasOddily,
+          shown: canOpenOddily,
         },
         {
           to: '/platform/zdravotnik',
           label: 'health',
           icon: HeartPulseIcon,
           exact: false,
-          shown: canReadHealth && hasHealthFeatures,
+          shown: canOpenHealth,
         },
         {
           to: '/platform/posta',
           label: 'campLetters',
           icon: MailOpenIcon,
           exact: false,
-          shown: canReadRegistrations && hasCampLetters,
+          shown: canOpenCampLetters,
         },
         {
           to: '/platform/tisk',
           label: 'printouts',
           icon: PrinterIcon,
           exact: false,
-          shown: canReadRegistrations || canReadOddily || canReadHealth || (canReadVedouci && hasVedouci),
+          shown: canOpenPrintouts,
         },
       ],
     },
@@ -106,7 +105,7 @@ export function useAdminNav() {
           label: 'vedouci',
           icon: UserCheckIcon,
           exact: false,
-          shown: canReadVedouci && hasVedouci,
+          shown: canOpenVedouci,
         },
         { to: '/platform/uzivatele', label: 'team', icon: UsersIcon, exact: false, shown: isOwner },
       ],

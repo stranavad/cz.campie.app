@@ -20,6 +20,8 @@ export function useTurnusHealthRecordsQuery(organisationId: string, turnusId: st
     queryKey: healthKeys.turnusList(organisationId, turnusId ?? ''),
     queryFn: ({ signal }) => healthService.turnusList(organisationId, turnusId ?? '', signal),
     enabled: enabled && organisationId !== '' && turnusId !== null && turnusId !== '',
+    // Clinical view: keep fresh on focus/re-open and audit every view.
+    staleTime: 0,
   });
 }
 
@@ -32,6 +34,8 @@ export function useAdminParticipantHealthRecordQuery(
     queryKey: healthKeys.participantDetail(organisationId, participantId ?? ''),
     queryFn: ({ signal }) => healthService.participantDetail(organisationId, participantId ?? '', signal),
     enabled: enabled && organisationId !== '' && participantId !== null && participantId !== '',
+    // Emergency 155 clinical view: always fetch fresh data and record the audited view.
+    staleTime: 0,
   });
 }
 
@@ -137,6 +141,7 @@ export function useTurnusHealthLogQuery(
     queryKey: healthKeys.turnusLog(organisationId, turnusId ?? '', options),
     queryFn: ({ signal }) => healthService.turnusHealthLog(organisationId, turnusId ?? '', options, signal),
     enabled: enabled && organisationId !== '' && turnusId !== null && turnusId !== '',
+    staleTime: 0,
   });
 }
 
@@ -145,6 +150,7 @@ export function useHealthIncidentRevisionsQuery(organisationId: string, incident
     queryKey: healthKeys.incidentRevisions(organisationId, incidentId),
     queryFn: ({ signal }) => healthService.incidentRevisions(organisationId, incidentId, signal),
     enabled: enabled && organisationId !== '' && incidentId !== '',
+    staleTime: 0,
   });
 }
 

@@ -70,5 +70,14 @@ export const boundaries = {
     ),
     ...restrict(['src/features'], [featureBoundary()]),
     ...features.flatMap((feature) => restrict([`src/features/${feature}`], [featureBoundary(feature)])),
+    ...restrict(
+      ['src/routes'],
+      [
+        {
+          group: ['@/features/*/**', '@/core/*/**'],
+          message: 'Routes must import features and core modules through their index.ts barrel.',
+        },
+      ],
+    ),
   ],
 } satisfies OxlintConfig;

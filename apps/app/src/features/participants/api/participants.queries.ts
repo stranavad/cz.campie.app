@@ -1,4 +1,4 @@
-import { keepPreviousData, skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { partialMatchKey, skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { UpsertAttendanceConfirmationBody } from '@repo/schema/documents';
 import type {
@@ -23,12 +23,22 @@ import { participantsKeys } from '@/features/participants/api/participants.keys'
 import { participantsService } from '@/features/participants/api/participants.service';
 
 export const useParticipantsQuery = (organisationId: string, turnusId: string | null, filters: ParticipantListQuery) =>
-  useQuery({ ...participantListQueryOptions(organisationId, turnusId, filters), placeholderData: keepPreviousData });
+  useQuery({
+    ...participantListQueryOptions(organisationId, turnusId, filters),
+    // Keep previous filter/search results only within the same Organisation and Turnus, never across scope switches.
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery !== undefined &&
+      partialMatchKey(previousQuery.queryKey, participantListKeys.turnusScope(organisationId, turnusId))
+        ? previousData
+        : undefined,
+  });
 
 export const useRegistrationDetailQuery = (organisationId: string, registrationId: string, enabled: boolean) =>
   useQuery({
     queryKey: participantsKeys.detail(organisationId, registrationId),
     queryFn: enabled ? ({ signal }) => participantsService.detail(organisationId, registrationId, signal) : skipToken,
+    // Viewing a Registration with sensitive answers records an audited view.
+    staleTime: 0,
     retry: false,
   });
 
@@ -141,12 +151,16 @@ export const useNewRegistrationPriceQuery = (
   body: CreateRegistrationBody | null,
 ) =>
   useQuery({
-    queryKey: [...participantsKeys.organisation(organisationId), 'new-registration-price', campId ?? '', body],
+    queryKey: [...participantsKeys.newRegistrationPriceScope(organisationId, campId ?? ''), body],
     queryFn:
       campId === undefined || body === null
         ? skipToken
         : ({ signal }) => participantsService.previewNew(organisationId, campId, body, signal),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery !== undefined &&
+      partialMatchKey(previousQuery.queryKey, participantsKeys.newRegistrationPriceScope(organisationId, campId ?? ''))
+        ? previousData
+        : undefined,
     retry: false,
   });
 
@@ -238,6 +252,7 @@ export const useParticipantExportQuery = (organisationId: string, exportId: stri
     queryKey,
     queryFn:
       exportId === null ? skipToken : ({ signal }) => participantsService.export(organisationId, exportId, signal),
+    staleTime: 0,
     refetchInterval: ({ state }) => {
       if (state.data?.status === 'ready') {
         return 4 * 60_000;

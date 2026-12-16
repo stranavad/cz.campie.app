@@ -48,7 +48,7 @@ export function OccupancyHero({ organisationId, turnus }: OccupancyHeroProps) {
           ].join(' · ')}
         </span>
       </div>
-      <div className="grid min-w-0 flex-[2_1_24rem] grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-3">
+      <div className="grid min-w-0 flex-[2_1_24rem] grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] sm:gap-3">
         <StatTile label={t('hero.expected')} value={czk(hero.expected)} />
         <StatTile label={t('hero.received')} value={czk(hero.received)} />
         <StatTile label={t('hero.outstanding')} value={czk(hero.outstanding)} />

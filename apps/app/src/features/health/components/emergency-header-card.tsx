@@ -1,4 +1,5 @@
-import { AlertTriangleIcon, PhoneIcon, PillIcon, ShieldAlertIcon } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+import { AlertTriangleIcon, ClipboardListIcon, PhoneIcon, PillIcon, ShieldAlertIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import type { AdminParticipantHealthRecordDetail } from '@repo/schema/health';
@@ -18,12 +19,13 @@ import { cn } from '@/lib/utils';
 
 interface EmergencyHeaderCardProps {
   detail: AdminParticipantHealthRecordDetail;
+  canReadRegistrations: boolean;
 }
 
 // Emergency 155 header card on the clinical detail view: birthNumber, insurer, EpiPen alert (always shown
 // whenever hasEpipen === true even when cave text is empty), CAVE, allergies, regular meds, and one-tap tel:
 // Guardian phone buttons.
-export function EmergencyHeaderCard({ detail }: EmergencyHeaderCardProps) {
+export function EmergencyHeaderCard({ detail, canReadRegistrations }: EmergencyHeaderCardProps) {
   const { t } = useTranslation('health');
   const { t: tCommon } = useTranslation();
   const { participant, record } = detail;
@@ -55,7 +57,7 @@ export function EmergencyHeaderCard({ detail }: EmergencyHeaderCardProps) {
             </span>
           )}
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {hasEpipen ? (
             <Badge variant="danger">
               <ShieldAlertIcon aria-hidden="true" className="size-3.5" />
@@ -67,6 +69,16 @@ export function EmergencyHeaderCard({ detail }: EmergencyHeaderCardProps) {
               <AlertTriangleIcon aria-hidden="true" className="size-3.5" />
               {t('badges.cave')}
             </Badge>
+          ) : null}
+          {canReadRegistrations ? (
+            <Link
+              to="/platform/prihlasky/$registrationId"
+              params={{ registrationId: participant.registrationId }}
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              <ClipboardListIcon aria-hidden="true" className="size-4" />
+              {t('emergency.openRegistration')}
+            </Link>
           ) : null}
         </div>
       </div>
@@ -160,7 +172,11 @@ export function EmergencyHeaderCard({ detail }: EmergencyHeaderCardProps) {
                 key={`${guardian.name}-${index}`}
                 href={`tel:${guardian.phone.replaceAll(/\s+/g, '')}`}
                 aria-label={t('emergency.callGuardian', { name: guardian.name, phone: guardian.phone })}
-                className={buttonVariants({ variant: 'default', size: 'default', className: 'min-h-11' })}
+                className={buttonVariants({
+                  variant: 'default',
+                  size: 'default',
+                  className: 'h-auto min-h-11 max-w-full py-2 text-left whitespace-normal',
+                })}
               >
                 <PhoneIcon aria-hidden="true" className="size-4" />
                 <span>{t('emergency.guardianPhoneButton', { name: guardian.name, phone: guardian.phone })}</span>

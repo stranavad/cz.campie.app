@@ -11,7 +11,14 @@ import { host, hostRewrite } from '@/core/host';
 import { followSystemTheme } from '@/lib/theme';
 import { routeTree } from '@/routeTree.gen';
 
-const router = createRouter({ routeTree, rewrite: hostRewrite(host.mode), defaultNotFoundComponent: NotFoundPage });
+const router = createRouter({
+  routeTree,
+  rewrite: hostRewrite(host.mode),
+  defaultNotFoundComponent: NotFoundPage,
+  // Preloads lazy route JS chunks on link hover/focus/touch; routes carry no API loaders so audited reads never prefetch.
+  defaultPreload: 'intent',
+  scrollRestoration: true,
+});
 
 declare module '@tanstack/react-router' {
   interface Register {

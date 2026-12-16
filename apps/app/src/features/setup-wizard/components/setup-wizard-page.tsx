@@ -1,12 +1,14 @@
 import { Link } from '@tanstack/react-router';
-import { ChevronLeftIcon, ClockIcon, TentIcon } from 'lucide-react';
+import { ChevronLeftIcon, ClockIcon, LockIcon, TentIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { EmptyState } from '@/components/empty-state';
 import { IconTile } from '@/components/icon-tile';
 import { PageHeader } from '@/components/page-header';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { Alert } from '@/components/ui/alert';
 import { buttonVariants } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { config } from '@/config';
 import { LoginRedirect } from '@/core/account';
 import { StepBankAccount } from '@/features/setup-wizard/components/step-bank-account/step-bank-account';
@@ -32,11 +34,17 @@ export function SetupWizardPage({ campId, step }: SetupWizardPageProps) {
   }
 
   if (wizard.isLoading) {
-    return <p className="text-muted-foreground">{t('loading')}</p>;
+    return (
+      <PageSkeleton>
+        <Skeleton className="h-10 w-56" />
+        <Skeleton className="h-28 rounded-3xl" />
+        <Skeleton className="h-72 rounded-3xl" />
+      </PageSkeleton>
+    );
   }
 
   if (!wizard.canRead || wizard.organisation === undefined) {
-    return <Alert variant="danger">{t('noAccess')}</Alert>;
+    return <EmptyState icon={<LockIcon />} title={t('noAccess')} />;
   }
 
   if (wizard.isError || wizard.progress === undefined) {
@@ -66,16 +74,16 @@ export function SetupWizardPage({ campId, step }: SetupWizardPageProps) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <Link
-          to="/platform"
-          className={buttonVariants({ variant: 'ghost', size: 'sm', className: '-ml-2 self-start' })}
-        >
-          <ChevronLeftIcon aria-hidden="true" />
-          {t('header.back')}
-        </Link>
-        <PageHeader title={t('header.title')} description={t('header.subtitle', { camp: activeCamp.name })} />
-      </div>
+      <PageHeader
+        eyebrow={
+          <Link to="/platform" className={buttonVariants({ variant: 'back' })}>
+            <ChevronLeftIcon aria-hidden="true" className="size-4" />
+            {t('header.back')}
+          </Link>
+        }
+        title={t('header.title')}
+        description={t('header.subtitle', { camp: activeCamp.name })}
+      />
 
       {isPending ? (
         <section className="flex flex-wrap items-start gap-3.5 rounded-3xl border border-border bg-warning/20 px-5 py-4">

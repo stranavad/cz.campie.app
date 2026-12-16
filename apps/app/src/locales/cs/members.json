@@ -2,7 +2,6 @@
   "title": "Tým",
   "intro": "Kdo může s čím pracovat. Co člověk nesmí, to neuvidí. Změna oprávnění platí od dalšího kroku člena v aplikaci.",
   "inviteAction": "Pozvat člena",
-  "loading": "Načítáme…",
   "error": "Tým se nepodařilo načíst. Zkuste stránku načíst znovu.",
   "notOwner": "Tým spravují jen vlastníci organizace.",
   "areas": {

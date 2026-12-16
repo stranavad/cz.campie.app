@@ -1,5 +1,6 @@
 export { accountKeys } from '@/core/account/api/account.keys';
 export {
+  transitionAccountSession,
   useAccountQuery,
   useLeaveSupportMutation,
   useLogOutMutation,

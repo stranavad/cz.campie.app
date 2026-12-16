@@ -3,7 +3,9 @@ import { TentIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { EmptyState } from '@/components/empty-state';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { Alert } from '@/components/ui/alert';
+import { Skeleton } from '@/components/ui/skeleton';
 import { CampCard } from '@/features/camp-pages/components/camp-card';
 import { useLandingPage } from '@/features/camp-pages/components/use-landing-page.hook';
 
@@ -13,7 +15,15 @@ export function LandingPage() {
   const page = useLandingPage();
 
   if (page.isLoading) {
-    return null;
+    return (
+      <PageSkeleton className="gap-6 pt-4 pb-8">
+        <Skeleton className="h-10 w-56" />
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          <Skeleton className="h-44 rounded-3xl" />
+          <Skeleton className="h-44 rounded-3xl" />
+        </div>
+      </PageSkeleton>
+    );
   }
 
   if (page.isError) {

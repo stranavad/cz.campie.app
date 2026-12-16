@@ -14,6 +14,7 @@ import { LegalFooter } from '@/core/platform-shell/components/legal-footer';
 import { OrganisationBadge } from '@/core/platform-shell/components/organisation-badge';
 import { SupportBanner } from '@/core/platform-shell/components/support-banner';
 import { useDrawer } from '@/core/platform-shell/components/use-drawer.hook';
+import { TurnusSwitcher } from '@/core/selected-turnus';
 import { TwoStepGate } from '@/core/two-step';
 
 // The admin interface: a fixed sidebar from a laptop's width up; on a phone a top bar whose menu opens the
@@ -37,7 +38,10 @@ export function AdminLayout() {
         <Button variant="ghost" size="icon" aria-label={t('platformShell.menu.open')} onClick={open}>
           <MenuIcon className="size-5" />
         </Button>
-        <OrganisationBadge compact />
+        <div className="min-w-0 flex-1">
+          <OrganisationBadge compact />
+        </div>
+        <TurnusSwitcher compact />
       </header>
 
       {/* Keyboard users close it with Escape, which the modal dialog handles itself. */}

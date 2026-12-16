@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
+import { PageSkeleton } from '@/components/page-skeleton';
 import { Alert } from '@/components/ui/alert';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useGuardianEditQuery, useGuardianRegistrationsQuery } from '@/features/portal/api/portal.queries';
 import { EditForm } from '@/features/portal/components/edit/edit-form';
 import { SharedHealthIncidentsCard } from '@/features/portal/components/home/shared-health-incidents';
@@ -25,7 +27,15 @@ export function EditPage({ registrationId }: EditPageProps) {
   }
 
   if (edit.isPending) {
-    return null;
+    return (
+      <PortalColumn className="gap-3">
+        <PortalBackHeader title={t('edit.title')} />
+        <PageSkeleton className="gap-3">
+          <Skeleton className="h-48 rounded-3xl" />
+          <Skeleton className="h-48 rounded-3xl" />
+        </PageSkeleton>
+      </PortalColumn>
+    );
   }
 
   return (

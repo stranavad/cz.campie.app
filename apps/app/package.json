@@ -4,6 +4,11 @@
   "version": "0.0.0",
   "license": "AGPL-3.0-only",
   "type": "module",
+  "sideEffects": [
+    "*.css",
+    "./src/lib/i18n/index.ts",
+    "./src/main.tsx"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

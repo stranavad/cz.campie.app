@@ -71,6 +71,7 @@ export function HealthWorkspacePage({
   const organisationId = membership?.organisation.id ?? '';
   const canRead = membershipAllows(membership, 'health', 'read');
   const canWrite = membershipAllows(membership, 'health', 'write');
+  const canReadRegistrations = membershipAllows(membership, 'registrations', 'read');
   const effectiveTurnusId =
     turnusOverride !== null && turnusy.some((item) => item.id === turnusOverride) ? turnusOverride : selectedTurnusId;
 
@@ -173,8 +174,11 @@ export function HealthWorkspacePage({
             <Alert variant="info">{t('formUnpublishedBanner')}</Alert>
           ) : null}
 
-          <div className="flex flex-col gap-3">
-            <fieldset className="flex flex-wrap gap-2 border-0 p-0" aria-label={t('title')}>
+          <div className="flex min-w-0 flex-col gap-3">
+            <fieldset
+              className="scrollbar-none -mx-4 flex min-w-0 flex-nowrap gap-2 overflow-x-auto border-0 px-4 py-0 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+              aria-label={t('title')}
+            >
               {TRIAGE_FILTERS.map((key) => {
                 const active = filter === key;
 
@@ -185,7 +189,7 @@ export function HealthWorkspacePage({
                     aria-pressed={active}
                     onClick={() => setFilter(key)}
                     className={cn(
-                      'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors',
+                      'inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors',
                       active
                         ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-control bg-card text-foreground hover:bg-muted',
@@ -274,7 +278,7 @@ export function HealthWorkspacePage({
                       </Alert>
                     ) : (
                       <>
-                        <EmergencyHeaderCard detail={detailQuery.data} />
+                        <EmergencyHeaderCard detail={detailQuery.data} canReadRegistrations={canReadRegistrations} />
                         <HealthRecordSection
                           key={detailQuery.data.participant.id}
                           organisationId={organisationId}

@@ -1,4 +1,4 @@
-import { keepPreviousData, skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { partialMatchKey, skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { PreviewPriceBody } from '@repo/schema/camps';
 import type { SubmitRegistrationBody } from '@repo/schema/registrations';
@@ -32,7 +32,10 @@ export const usePricePreviewQuery = (slug: string, body: PreviewPriceBody | null
   useQuery({
     queryKey: registrationKeys.price(slug, body),
     queryFn: body === null ? skipToken : ({ signal }) => registrationService.price(slug, body, signal),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery !== undefined && partialMatchKey(previousQuery.queryKey, registrationKeys.camp(slug))
+        ? previousData
+        : undefined,
     retry: false,
   });
 
@@ -55,6 +58,7 @@ export const useSubmittedPrihlaskyQuery = (slug: string, idempotencyKey: string)
   useQuery({
     queryKey: registrationKeys.prihlasky(slug, idempotencyKey),
     queryFn: ({ signal }) => registrationService.submittedPrihlasky(slug, idempotencyKey, signal),
+    staleTime: 0,
     retry: false,
     refetchInterval: ({ state }) =>
       state.data?.participants.some(({ prihlaska }) => prihlaska === null) === true &&
@@ -78,6 +82,7 @@ export const useCardPaymentResultQuery = (transactionId: string) =>
     queryKey: registrationKeys.cardPayment(transactionId),
     queryFn: ({ signal }) => registrationService.cardPaymentResult(transactionId, signal),
     enabled: transactionId !== '',
+    staleTime: 0,
     retry: false,
     refetchInterval: ({ state }) =>
       state.data?.state === 'pending' && state.dataUpdateCount < RESULT_POLLS ? 3000 : false,

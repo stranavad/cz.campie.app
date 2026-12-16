@@ -20,6 +20,8 @@ const buttonStyles = cva(
         // An add-something placeholder: "+ Sourozenec", "+ Přidat turnus".
         dashed: 'border-dashed border-input bg-transparent text-foreground hover:bg-muted',
         link: 'h-auto rounded-sm px-0 font-semibold text-foreground underline underline-offset-4 hover:text-brand-text',
+        // A quiet eyebrow back link above a PageHeader ("← Přihlášky", "← Zpět na přehled").
+        back: 'min-h-11 gap-1 self-start rounded-md px-0 font-semibold text-muted-foreground hover:text-foreground sm:min-h-8',
       },
       size: {
         default: 'h-11 px-4 text-[15px]',
@@ -31,7 +33,10 @@ const buttonStyles = cva(
       },
     },
     // After the size, so it wins when merged: a link is as tall as its text.
-    compoundVariants: [{ variant: 'link', className: 'h-auto px-0 sm:h-auto' }],
+    compoundVariants: [
+      { variant: 'link', className: 'h-auto px-0 sm:h-auto' },
+      { variant: 'back', className: 'h-auto px-0 text-sm sm:h-auto' },
+    ],
     defaultVariants: {
       variant: 'default',
       size: 'default',

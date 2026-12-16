@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { czechDate } from '@repo/schema/shared';
 
 import { EmptyState } from '@/components/empty-state';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { Alert, AlertContent } from '@/components/ui/alert';
 import { SegmentedControl, SegmentedControlItem } from '@/components/ui/segmented-control';
+import { Skeleton } from '@/components/ui/skeleton';
 import { brandAttributes } from '@/core/branding';
 import { CampLetterComposer } from '@/features/portal/components/camp-letters/camp-letter-composer';
 import { CampLetterList } from '@/features/portal/components/camp-letters/camp-letter-list';
@@ -31,7 +33,15 @@ export function CampLettersPage({ registrationId, participantId }: CampLettersPa
   }
 
   if (query.isPending) {
-    return null;
+    return (
+      <PortalColumn className="gap-4">
+        <PortalBackHeader title={t('campLetters.title')} />
+        <PageSkeleton className="gap-4">
+          <Skeleton className="h-56 rounded-3xl" />
+          <Skeleton className="h-36 rounded-3xl" />
+        </PageSkeleton>
+      </PortalColumn>
+    );
   }
 
   const data = query.data;

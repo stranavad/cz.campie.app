@@ -9,4 +9,6 @@ export const participantsKeys = {
     [...participantsKeys.detail(organisationId, registrationId), 'history'] as const,
   turnusConfirmations: (organisationId: string, turnusId: string) =>
     [...participantsKeys.organisation(organisationId), 'turnus-confirmations', turnusId] as const,
+  newRegistrationPriceScope: (organisationId: string, campId: string) =>
+    [...participantsKeys.organisation(organisationId), 'new-registration-price', campId] as const,
 };

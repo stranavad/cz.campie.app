@@ -5,8 +5,10 @@ import { czechDate } from '@repo/schema/shared';
 
 import { EmptyState } from '@/components/empty-state';
 import { IconTile } from '@/components/icon-tile';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { Alert, AlertContent } from '@/components/ui/alert';
 import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { brandAttributes } from '@/core/branding';
 import { CampLetterComposer } from '@/features/portal/components/camp-letters/camp-letter-composer';
 import { CampLetterList } from '@/features/portal/components/camp-letters/camp-letter-list';
@@ -24,7 +26,14 @@ export function ShareLinkCampLettersPage({ token }: ShareLinkCampLettersPageProp
   const { query } = page;
 
   if (query.isPending) {
-    return null;
+    return (
+      <PortalColumn className="gap-4 py-6">
+        <PageSkeleton className="gap-4">
+          <Skeleton className="h-24 rounded-3xl" />
+          <Skeleton className="h-64 rounded-3xl" />
+        </PageSkeleton>
+      </PortalColumn>
+    );
   }
 
   if (query.isError) {

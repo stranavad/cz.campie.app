@@ -1,7 +1,11 @@
+import { LockIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { Alert } from '@/components/ui/alert';
+import { Skeleton } from '@/components/ui/skeleton';
 import { LoginRedirect } from '@/core/account';
 import { TotpEnrolment } from '@/core/two-step';
 import type { ConsoleSection } from '@/features/console/components/console-section.constant';
@@ -32,7 +36,10 @@ export function ConsolePage({ section }: ConsolePageProps) {
     return (
       <>
         {header}
-        <p className="text-muted-foreground">{t('loading')}</p>
+        <PageSkeleton className="gap-4">
+          <Skeleton className="h-11 w-full rounded-full" />
+          <Skeleton className="h-72 rounded-3xl" />
+        </PageSkeleton>
       </>
     );
   }
@@ -41,7 +48,7 @@ export function ConsolePage({ section }: ConsolePageProps) {
     return (
       <>
         {header}
-        <Alert>{t('notOperator')}</Alert>
+        <EmptyState icon={<LockIcon />} title={t('notOperator')} />
       </>
     );
   }

@@ -1,6 +1,6 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { accountKeys } from '@/core/account';
+import { transitionAccountSession } from '@/core/account';
 import { invitationKeys } from '@/features/invitation/api/invitation.keys';
 import { invitationService } from '@/features/invitation/api/invitation.service';
 
@@ -21,6 +21,6 @@ export const useAcceptInvitationMutation = () => {
 
   return useMutation({
     mutationFn: invitationService.accept,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: accountKeys.all }),
+    onSuccess: () => transitionAccountSession(queryClient),
   });
 };

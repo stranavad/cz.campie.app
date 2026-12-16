@@ -49,6 +49,7 @@
   },
   "emergency": {
     "eyebrow": "Nouzový přehled · 155",
+    "openRegistration": "Otevřít přihlášku",
     "birthNumber": "Rodné číslo",
     "insurer": "Pojišťovna",
     "birthDate": "Datum narození",

@@ -2,7 +2,9 @@ import { FileTextIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { EmptyState } from '@/components/empty-state';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { Alert } from '@/components/ui/alert';
+import { Skeleton } from '@/components/ui/skeleton';
 import { DownloadList } from '@/features/portal/components/documents/download-list';
 import { RequirementCard } from '@/features/portal/components/documents/requirement-card';
 import { RequirementRow } from '@/features/portal/components/documents/requirement-row';
@@ -30,7 +32,15 @@ export function DocumentsPage({ registrationId, participantId }: DocumentsPagePr
   }
 
   if (documents.isPending) {
-    return null;
+    return (
+      <PortalColumn className="gap-3">
+        <PortalBackHeader title={t('documents.title')} />
+        <PageSkeleton className="gap-3">
+          <Skeleton className="h-44 rounded-3xl" />
+          <Skeleton className="h-32 rounded-3xl" />
+        </PageSkeleton>
+      </PortalColumn>
+    );
   }
 
   if (documents.isError) {

@@ -1,6 +1,10 @@
+import { LockIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { EmptyState } from '@/components/empty-state';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { Alert } from '@/components/ui/alert';
+import { Skeleton } from '@/components/ui/skeleton';
 import { LoginRedirect } from '@/core/account';
 import { CampSettingsHeader } from '@/features/camps/components/camp-settings/camp-settings-header';
 import { CampSettingsSection } from '@/features/camps/components/camp-settings/camp-settings-section';
@@ -26,11 +30,17 @@ export function CampsPage({ campId, section, openStarter = false }: CampsPagePro
   }
 
   if (page.isLoading) {
-    return <p className="py-12 text-muted-foreground">{t('loading')}</p>;
+    return (
+      <PageSkeleton>
+        <Skeleton className="h-10 w-56" />
+        <Skeleton className="h-11 w-full rounded-full" />
+        <Skeleton className="h-64 rounded-3xl" />
+      </PageSkeleton>
+    );
   }
 
   if (page.hasNoAccess) {
-    return <Alert>{t('noAccess')}</Alert>;
+    return <EmptyState icon={<LockIcon />} title={t('noAccess')} />;
   }
 
   if (page.isError || page.selected === undefined) {

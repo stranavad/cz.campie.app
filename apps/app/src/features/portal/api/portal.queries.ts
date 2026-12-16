@@ -30,7 +30,18 @@ import { clearAllStoredHealthDrafts } from '@/features/portal/components/health-
 
 export const useRequestLoginLinkMutation = () => useMutation({ mutationFn: portalService.requestLink });
 
-export const useGuardianSignInMutation = () => useMutation({ mutationFn: portalService.signIn });
+export const useGuardianSignInMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: portalService.signIn,
+    // Drop any previous Guardian's cached portal data or drafts before opening the newly signed-in portal.
+    onSuccess: () => {
+      clearAllStoredHealthDrafts();
+      queryClient.removeQueries({ queryKey: portalKeys.all });
+    },
+  });
+};
 
 export const useGuardianSignOutMutation = () => {
   const queryClient = useQueryClient();

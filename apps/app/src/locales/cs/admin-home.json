@@ -158,6 +158,8 @@
     "areasLabel": "Vaše oblasti",
     "openHealth": "Otevřít Zdravotníka",
     "openOddily": "Otevřít Oddíly",
+    "openVedouci": "Otevřít Vedoucí",
+    "openPrintouts": "Otevřít Tisk",
     "areas": {
       "health": "Zdravotní údaje",
       "oddily": "Oddíly",

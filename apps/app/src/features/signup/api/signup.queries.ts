@@ -1,6 +1,6 @@
 import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { accountKeys } from '@/core/account';
+import { transitionAccountSession } from '@/core/account';
 import { signupKeys } from '@/features/signup/api/signup.keys';
 import { signupService } from '@/features/signup/api/signup.service';
 
@@ -10,7 +10,7 @@ export const useSignUpMutation = () => {
 
   return useMutation({
     mutationFn: signupService.signUp,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: accountKeys.all }),
+    onSuccess: () => transitionAccountSession(queryClient),
   });
 };
 

@@ -44,6 +44,8 @@ export function useVedouciDetailQuery(organisationId: string, vedouciId: string,
     queryKey: vedouciKeys.detail(organisationId, vedouciId),
     queryFn: ({ signal }) => vedouciService.get(organisationId, vedouciId, signal),
     enabled: enabled && organisationId !== '' && vedouciId !== '',
+    // Viewing detail reads encrypted rodné číslo and writes an audit entry.
+    staleTime: 0,
   });
 }
 
@@ -232,6 +234,7 @@ export function useVedouciExportQuery(organisationId: string, exportId: string |
       exportId === null || organisationId === ''
         ? skipToken
         : ({ signal }) => vedouciService.getExport(organisationId, exportId, signal),
+    staleTime: 0,
     refetchInterval: ({ state }) => {
       if (state.status === 'error' || state.data?.status === 'expired') {
         return false;

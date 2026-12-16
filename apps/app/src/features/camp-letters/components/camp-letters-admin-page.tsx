@@ -11,7 +11,6 @@ import { PageHeader } from '@/components/page-header';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TabNav, tabNavItemClassName } from '@/components/ui/tab-nav';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -208,45 +207,43 @@ export function CampLettersAdminPage() {
                     description={t('zeroLetters.allHaveLettersDescription')}
                   />
                 ) : (
-                  <Card className="gap-3 p-4 sm:p-5">
-                    <p className="text-sm text-muted-foreground">{t('zeroLetters.description')}</p>
-                    <div className="overflow-x-auto">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>{t('zeroLetters.columns.participant')}</TableHead>
-                            {data.oddilyEnabled ? <TableHead>{t('zeroLetters.columns.oddil')}</TableHead> : null}
-                            <TableHead className="text-right">{t('zeroLetters.columns.action')}</TableHead>
+                  <div className="flex flex-col gap-3">
+                    <p className="px-1 text-sm text-muted-foreground">{t('zeroLetters.description')}</p>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>{t('zeroLetters.columns.participant')}</TableHead>
+                          {data.oddilyEnabled ? <TableHead>{t('zeroLetters.columns.oddil')}</TableHead> : null}
+                          <TableHead className="text-right">{t('zeroLetters.columns.action')}</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {data.zeroLettersParticipants.map((participant) => (
+                          <TableRow key={participant.participantId}>
+                            <TableCell className="font-medium text-foreground">
+                              {`${participant.firstName} ${participant.lastName}`.trim()}
+                            </TableCell>
+                            {data.oddilyEnabled ? (
+                              <TableCell>
+                                <Badge variant={participant.oddilName === null ? 'neutral' : 'brand'}>
+                                  {participant.oddilName ?? t('card.noOddil')}
+                                </Badge>
+                              </TableCell>
+                            ) : null}
+                            <TableCell className="text-right">
+                              <Link
+                                to="/platform/prihlasky/$registrationId"
+                                params={{ registrationId: participant.registrationId }}
+                                className="text-sm font-semibold text-foreground underline underline-offset-4"
+                              >
+                                {t('card.openRegistration')}
+                              </Link>
+                            </TableCell>
                           </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {data.zeroLettersParticipants.map((participant) => (
-                            <TableRow key={participant.participantId}>
-                              <TableCell className="font-medium text-foreground">
-                                {`${participant.firstName} ${participant.lastName}`.trim()}
-                              </TableCell>
-                              {data.oddilyEnabled ? (
-                                <TableCell>
-                                  <Badge variant={participant.oddilName === null ? 'neutral' : 'brand'}>
-                                    {participant.oddilName ?? t('card.noOddil')}
-                                  </Badge>
-                                </TableCell>
-                              ) : null}
-                              <TableCell className="text-right">
-                                <Link
-                                  to="/platform/prihlasky/$registrationId"
-                                  params={{ registrationId: participant.registrationId }}
-                                  className="text-sm font-semibold text-foreground underline underline-offset-4"
-                                >
-                                  {t('card.openRegistration')}
-                                </Link>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </div>
-                  </Card>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
                 )
               ) : data.letters.length === 0 ? (
                 <EmptyState

@@ -155,6 +155,7 @@ export const useFullExportQuery = (organisationId: string, exportId: string | nu
       exportId === null || organisationId === ''
         ? skipToken
         : ({ signal }) => organisationSettingsService.getFullExport(organisationId, exportId, signal),
+    staleTime: 0,
     refetchInterval: ({ state }) => {
       if (state.status === 'error' || state.data?.status === 'expired' || state.data?.status === 'failed') {
         return false;

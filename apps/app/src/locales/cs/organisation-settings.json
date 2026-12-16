@@ -1,7 +1,6 @@
 {
   "title": "Organizace",
   "intro": "Údaje, vzhled, platby a bezpečnost pro všechny tábory organizace. Každá část se ukládá zvlášť.",
-  "loading": "Načítáme…",
   "error": "Nastavení se nepodařilo načíst. Zkuste stránku načíst znovu.",
   "notOwner": "Nastavení organizace upravují jen vlastníci.",
   "security": {

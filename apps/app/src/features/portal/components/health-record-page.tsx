@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { czechDate, czechDateTime } from '@repo/schema/shared';
 
 import { EmptyState } from '@/components/empty-state';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 import { HealthRecordForm } from '@/features/portal/components/health-record/health-record-form';
 import { HealthRecordReadonly } from '@/features/portal/components/health-record/health-record-readonly';
 import { useHealthRecordPage } from '@/features/portal/components/health-record/use-health-record-page.hook';
@@ -31,7 +33,15 @@ export function HealthRecordPage({ registrationId, participantId }: HealthRecord
   }
 
   if (query.isPending) {
-    return null;
+    return (
+      <PortalColumn className="gap-4">
+        <PortalBackHeader title={t('healthRecord.title')} />
+        <PageSkeleton className="gap-4">
+          <Skeleton className="h-56 rounded-3xl" />
+          <Skeleton className="h-44 rounded-3xl" />
+        </PageSkeleton>
+      </PortalColumn>
+    );
   }
 
   if (query.error instanceof HttpError && query.error.status === 403) {

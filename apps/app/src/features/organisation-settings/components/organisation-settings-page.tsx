@@ -1,8 +1,12 @@
+import { LockIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
+import { PageSkeleton } from '@/components/page-skeleton';
 import { SettingsSection } from '@/components/settings-section';
 import { Alert } from '@/components/ui/alert';
+import { Skeleton } from '@/components/ui/skeleton';
 import { LoginRedirect } from '@/core/account';
 import { LogoField } from '@/core/branding';
 import { BrandingForm } from '@/features/organisation-settings/components/branding-form/branding-form';
@@ -24,11 +28,17 @@ export function OrganisationSettingsPage() {
   }
 
   if (page.isLoading) {
-    return <p className="text-muted-foreground">{t('loading')}</p>;
+    return (
+      <PageSkeleton className="gap-6">
+        <Skeleton className="h-10 w-56" />
+        <Skeleton className="h-56 rounded-3xl" />
+        <Skeleton className="h-56 rounded-3xl" />
+      </PageSkeleton>
+    );
   }
 
   if (page.isNotOwner) {
-    return <Alert>{t('notOwner')}</Alert>;
+    return <EmptyState icon={<LockIcon />} title={t('notOwner')} />;
   }
 
   if (page.isError || page.settings === undefined) {
