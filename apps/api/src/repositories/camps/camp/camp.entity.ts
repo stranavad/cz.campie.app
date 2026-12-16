@@ -32,6 +32,7 @@ export class CampEntity {
   public readonly siblingDiscountAppliesTo: SiblingDiscountMode;
   public readonly notificationEmails: readonly string[];
   public readonly contactEditLockDate: string | null;
+  public readonly guardianRegistrationConfirmationEnabled: boolean;
   public readonly accentColour: string | null;
   public readonly logoFileId: string | null;
   public readonly photoFileId: string | null;
@@ -53,6 +54,7 @@ export class CampEntity {
     this.siblingDiscountAppliesTo = row.siblingDiscountAppliesTo;
     this.notificationEmails = row.notificationEmails;
     this.contactEditLockDate = row.contactEditLockDate;
+    this.guardianRegistrationConfirmationEnabled = row.guardianRegistrationConfirmationEnabled;
     this.accentColour = row.accentColour;
     this.logoFileId = row.logoFileId;
     this.photoFileId = row.photoFileId;
@@ -74,6 +76,7 @@ export class CampEntity {
       siblingDiscountAppliesTo: this.siblingDiscountAppliesTo,
       notificationEmails: [...this.notificationEmails],
       contactEditLockDate: this.contactEditLockDate,
+      guardianRegistrationConfirmationEnabled: this.guardianRegistrationConfirmationEnabled,
       wizardCompletedAt: this.wizardCompletedAt?.toISOString() ?? null,
     };
   }

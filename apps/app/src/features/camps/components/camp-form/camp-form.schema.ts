@@ -15,6 +15,7 @@ const campBasicsSchema = campFieldsSchema.pick({
   contactPhone: true,
   modules: true,
   contactEditLockDate: true,
+  guardianRegistrationConfirmationEnabled: true,
 });
 
 export const campFormSchema = campBasicsSchema.extend({ contactEditLockDate: z.string() });
@@ -48,6 +49,7 @@ export function campFormValues(camp: Camp): CampFormValues {
     contactPhone: camp.contactPhone ?? '',
     modules: camp.modules,
     contactEditLockDate: camp.contactEditLockDate ?? '',
+    guardianRegistrationConfirmationEnabled: camp.guardianRegistrationConfirmationEnabled,
   };
 }
 
@@ -71,6 +73,7 @@ const CAMP_FORM_BLANK: CampFormValues = {
     invoiceRequests: false,
   },
   contactEditLockDate: '',
+  guardianRegistrationConfirmationEnabled: true,
 };
 
 export const campFormOptions = formOptions({

@@ -26,6 +26,11 @@
       "replace_credentials": "Převzetí neověřeného účtu správce pozvánkou",
       "verify_email": "Ověření e-mailu správce"
     },
+    "attendance_confirmation": {
+      "delete": "Zrušení potvrzení o účasti účastníka",
+      "email": "Odeslání potvrzení o účasti rodičům e-mailem",
+      "upsert": "Vystavení nebo úprava potvrzení o účasti účastníka"
+    },
     "camp": {
       "complete_setup_wizard": "Dokončení průvodce nastavením tábora",
       "create": "Založení tábora",
@@ -317,6 +322,9 @@
     "medications": "Léky",
     "attachment": "Zdravotní příloha",
     "hasNote": "S poznámkou pro rodiče",
+    "fromDate": "Účast od",
+    "toDate": "Účast do",
+    "guardianRegistrationConfirmationEnabled": "Samoobslužné potvrzení o přihlášení a platbě",
     "guardianPosition": "Zákonný zástupce č.",
     "phone": "Telefon",
     "allowWrites": "Smí měnit údaje",
@@ -365,13 +373,16 @@
       "document_returned": "Vrácený dokument",
       "cancellation": "Zrušení přihlášky",
       "new_registration_notification": "Zpráva táboru o nové přihlášce",
-      "health_record_reopened": "Znovuotevřený zdravotní list"
+      "health_record_reopened": "Znovuotevřený zdravotní list",
+      "attendance_confirmation": "Potvrzení o účasti"
     },
     "discountCodeKind": { "percentage": "Procenta z ceny", "fixed": "Pevná částka" },
     "documentTypeKind": { "download": "Ke stažení", "requirement": "Vyžadovaný od rodičů" },
     "generatedDocumentTemplate": {
       "posudek": "Posudek o zdravotní způsobilosti",
-      "bezinfekcnost": "Prohlášení o bezinfekčnosti"
+      "bezinfekcnost": "Prohlášení o bezinfekčnosti",
+      "registration_confirmation": "Potvrzení o přihlášení a platbě",
+      "attendance_confirmation": "Potvrzení o účasti"
     },
     "documentSubmissionMode": {
       "anytime": "Kdykoli po přihlášení",

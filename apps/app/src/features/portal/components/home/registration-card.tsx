@@ -4,6 +4,7 @@ import { campTimeProgressOf, type GuardianRegistration } from '@repo/schema/port
 
 import { CampTimeCard } from '@/features/portal/components/home/camp-time-card';
 import { ChecklistCard } from '@/features/portal/components/home/checklist-card';
+import { ConfirmationsCard } from '@/features/portal/components/home/confirmations-card';
 import { GeneratedDocumentsCard } from '@/features/portal/components/home/generated-documents-card';
 import { InvoiceRequestCard } from '@/features/portal/components/home/invoice-request-card';
 import { PaymentCard } from '@/features/portal/components/home/payment-card';
@@ -32,6 +33,7 @@ export function RegistrationCard({ registration, now }: RegistrationCardProps) {
           </h3>
           <ChecklistCard registrationId={registration.id} />
           <GeneratedDocumentsCard registration={registration} />
+          <ConfirmationsCard registration={registration} />
           <PaymentCard registration={registration} />
           <InvoiceRequestCard registration={registration} />
           <RegistrationLinks registration={registration} />
@@ -45,6 +47,7 @@ export function RegistrationCard({ registration, now }: RegistrationCardProps) {
       <RegistrationSummary registration={registration} />
       <ChecklistCard registrationId={registration.id} />
       <GeneratedDocumentsCard registration={registration} />
+      <ConfirmationsCard registration={registration} />
       <PaymentCard registration={registration} />
       <InvoiceRequestCard registration={registration} />
       <RegistrationLinks registration={registration} />

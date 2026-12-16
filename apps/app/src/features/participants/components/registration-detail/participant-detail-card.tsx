@@ -3,7 +3,7 @@ import { HeartPulseIcon } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { RegistrationDetail } from '@repo/schema/registrations';
+import type { InvoiceRequest, RegistrationDetail } from '@repo/schema/registrations';
 import { czechDate } from '@repo/schema/shared';
 
 import { Avatar } from '@/components/ui/avatar';
@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
 import { DescriptionItem, DescriptionList } from '@/components/ui/description-list';
 import { AdminGeneratedDocumentButton } from '@/core/pdf-jobs';
+import { AttendanceConfirmationSection } from '@/features/participants/components/registration-detail/attendance-confirmation-section';
 import { ClaimedDiscounts } from '@/features/participants/components/registration-detail/claimed-discounts';
 import { useAnswerText } from '@/features/participants/components/registration-detail/use-answer-text.hook';
 
@@ -19,6 +20,11 @@ interface ParticipantDetailCardProps {
   organisationId: string;
   participant: RegistrationDetail['participants'][number];
   turnusId: string;
+  turnusStartDate: string;
+  turnusEndDate: string;
+  calculatedGuardianShareCzk: number;
+  guardianSharePaid: boolean;
+  invoiceRequest: InvoiceRequest | null;
   discounts: RegistrationDetail['claimedDiscounts'];
   // The child's checklist chips, shown folded too.
   checklist: ReactNode;
@@ -35,6 +41,11 @@ export function ParticipantDetailCard({
   organisationId,
   participant,
   turnusId,
+  turnusStartDate,
+  turnusEndDate,
+  calculatedGuardianShareCzk,
+  guardianSharePaid,
+  invoiceRequest,
   discounts,
   checklist,
   folded,
@@ -142,19 +153,33 @@ export function ParticipantDetailCard({
         </div>
       ) : null}
       {participant.status === 'registered' ? (
-        <div className="flex flex-wrap items-center gap-2 border-t border-border-subtle pt-3">
-          <span className="text-xs font-medium text-muted-foreground">{t('detail.generatedDocuments.label')}</span>
-          <AdminGeneratedDocumentButton
+        <>
+          <div className="flex flex-wrap items-center gap-2 border-t border-border-subtle pt-3">
+            <span className="text-xs font-medium text-muted-foreground">{t('detail.generatedDocuments.label')}</span>
+            <AdminGeneratedDocumentButton
+              organisationId={organisationId}
+              participantId={participant.id}
+              template="posudek"
+            />
+            <AdminGeneratedDocumentButton
+              organisationId={organisationId}
+              participantId={participant.id}
+              template="bezinfekcnost"
+            />
+          </div>
+          <AttendanceConfirmationSection
             organisationId={organisationId}
             participantId={participant.id}
-            template="posudek"
+            participantName={name}
+            turnusStartDate={turnusStartDate}
+            turnusEndDate={turnusEndDate}
+            calculatedGuardianShareCzk={calculatedGuardianShareCzk}
+            guardianSharePaid={guardianSharePaid}
+            invoiceRequest={invoiceRequest}
+            confirmation={participant.attendanceConfirmation}
+            canWrite={verifying.canWrite}
           />
-          <AdminGeneratedDocumentButton
-            organisationId={organisationId}
-            participantId={participant.id}
-            template="bezinfekcnost"
-          />
-        </div>
+        </>
       ) : null}
       {checklist}
     </Card>

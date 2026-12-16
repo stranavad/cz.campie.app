@@ -35,6 +35,7 @@ export const camps = p.snakeCase.table.withRLS(
       .notNull()
       .default(sql`'{}'`),
     contactEditLockDate: p.date({ mode: 'string' }),
+    guardianRegistrationConfirmationEnabled: p.boolean().notNull().default(true),
     accentColour: p.text(),
     // No foreign key to files, as on organisations: the logo and photo are replaced or removed through the Camp.
     logoFileId: p.uuid(),

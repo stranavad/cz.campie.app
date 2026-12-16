@@ -86,6 +86,7 @@ export class DocumentService {
       legalName: organisation.legalName,
       ico: organisation.ico,
       address: organisation.address,
+      statutoryRepresentative: organisation.statutoryRepresentative,
     };
   }
 

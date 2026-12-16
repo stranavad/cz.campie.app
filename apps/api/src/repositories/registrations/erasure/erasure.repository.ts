@@ -3,6 +3,7 @@ import { and, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
 
 import { UnitOfWork } from '../../../core/database/unit-of-work.ts';
 import {
+  attendanceConfirmations,
   claimedDiscountVerifications,
   consentSignatures,
   declarationAnswers,
@@ -80,6 +81,7 @@ export class ErasureRepository {
     let deletedPdfJobs: { fileId: string | null }[];
 
     if (ids.length > 0) {
+      await db.delete(attendanceConfirmations).where(inArray(attendanceConfirmations.participantId, ids));
       await db.delete(claimedDiscountVerifications).where(inArray(claimedDiscountVerifications.participantId, ids));
       await db.delete(documentUploads).where(inArray(documentUploads.participantId, ids));
       await db.delete(internalDocuments).where(inArray(internalDocuments.participantId, ids));

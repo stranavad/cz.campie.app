@@ -47,6 +47,8 @@ export interface EmailOptions {
   readonly sender: EmailSender;
   // Files of the current Organisation, attached under their stored names.
   readonly attachments?: readonly string[];
+  // In-memory generated attachments (such as freshly rendered PDFs) sent without persisting a stored file.
+  readonly rawAttachments?: readonly MailAttachment[];
   // Images the HTML shows as `cid:<contentId>`, such as a QR platba, sent along with the message.
   readonly inlineImages?: readonly InlineImage[];
 }
@@ -87,7 +89,7 @@ export class EmailService {
   public async send<Props extends object>(
     template: EmailTemplate<Props>,
     props: Props,
-    { to, sender, attachments = [], inlineImages = [] }: EmailOptions,
+    { to, sender, attachments = [], rawAttachments = [], inlineImages = [] }: EmailOptions,
   ): Promise<void> {
     const organisation = await this.organisations.getByIdOrThrow(this.unitOfWork.organisationId);
 
@@ -112,7 +114,11 @@ export class EmailService {
     await this.deliver(template, props, brand, {
       to: recipients,
       replyTo: sender.replyTo,
-      attachments: [...(await Promise.all(attachments.map((fileId) => this.attachment(fileId)))), ...inlineImages],
+      attachments: [
+        ...(await Promise.all(attachments.map((fileId) => this.attachment(fileId)))),
+        ...rawAttachments,
+        ...inlineImages,
+      ],
       organisationId: organisation.id,
     });
     // Counted after the send, so the Organisation's row of counts stays locked only until the job commits.

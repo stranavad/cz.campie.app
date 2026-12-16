@@ -29,6 +29,7 @@ import { AuditEntryRepository } from '../../../../repositories/audit/audit-entry
 import { CampRepository } from '../../../../repositories/camps/camp/camp.repository.ts';
 import { RegistrationFormRepository } from '../../../../repositories/camps/registration-form/registration-form.repository.ts';
 import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.repository.ts';
+import { AttendanceConfirmationRepository } from '../../../../repositories/documents/attendance-confirmation/attendance-confirmation.repository.ts';
 import { UndeliverableEmailRepository } from '../../../../repositories/emails/undeliverable-email/undeliverable-email.repository.ts';
 import { HealthFormRepository } from '../../../../repositories/health/health-form/health-form.repository.ts';
 import { HealthRecordRepository } from '../../../../repositories/health/health-record/health-record.repository.ts';
@@ -55,6 +56,7 @@ export class RegistrationDetailService {
     private readonly forms: RegistrationFormRepository,
     private readonly healthForms: HealthFormRepository,
     private readonly healthRecords: HealthRecordRepository,
+    private readonly attendanceConfirmations: AttendanceConfirmationRepository,
     private readonly verifications: ClaimedDiscountVerificationRepository,
     private readonly undeliverable: UndeliverableEmailRepository,
     private readonly ledgers: LedgerService,
@@ -110,6 +112,7 @@ export class RegistrationDetailService {
     const prihlasky = await this.files.links(
       participants.flatMap(({ prihlaskaFileId: id }) => (id === null ? [] : [id])),
     );
+    const confirmations = await this.attendanceConfirmations.listByParticipants(participants.map(({ id }) => id));
     const showHealthRecordStatus =
       admin.health.read &&
       camp.modules.includes('healthRecord') &&
@@ -152,6 +155,7 @@ export class RegistrationDetailService {
         ageOnStart: participant.birthDate === null ? null : ageOnStart(participant.birthDate, turnus.startDate),
         status: participant.status,
         prihlaska: participant.prihlaskaFileId === null ? null : (prihlasky.get(participant.prihlaskaFileId) ?? null),
+        attendanceConfirmation: confirmations.get(participant.id)?.toDto() ?? null,
         healthRecord:
           healthSummaries !== null && participant.status === 'registered'
             ? {

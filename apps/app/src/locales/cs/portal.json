@@ -365,5 +365,16 @@
       "requests_throttled": "Žádostí bylo v poslední době příliš mnoho. Zkuste to prosím později.",
       "unexpected": "Změnu se nepodařilo uložit. Zkuste to prosím znovu."
     }
+  },
+  "confirmations": {
+    "title": "Potvrzení pro pojišťovnu a zaměstnavatele (FKSP)",
+    "description": "Potvrzení o přihlášení a platbě si stáhnete po uhrazení svého podílu. Potvrzení o skutečné účasti vystavuje tábor.",
+    "registrationTitle": "Potvrzení o přihlášení a platbě",
+    "registrationShare": "Váš uhrazený podíl: {{amount}}",
+    "registrationUnpaid": "Potvrzení o přihlášení a platbě bude ke stažení po uhrazení vašeho podílu.",
+    "registrationFullInvoice": "Celou cenu přihlášky hradí firma na fakturu - podkladem pro zaměstnavatele je vystavená faktura.",
+    "attendanceTitle": "Potvrzení o účasti",
+    "attendanceSummary": "Účast {{from}} - {{to}} · {{amount}}",
+    "attendanceSummaryWithoutAmount": "Účast {{from}} - {{to}}"
   }
 }

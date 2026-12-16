@@ -17,7 +17,7 @@ export const INVOICE_TABS = ['all', ...INVOICE_FILTERS] as const;
 export type InvoiceTab = (typeof INVOICE_TABS)[number];
 
 // The tools opened under the page header, one at a time.
-export const PARTICIPANTS_PANELS = ['reminders', 'export', 'consents'] as const;
+export const PARTICIPANTS_PANELS = ['reminders', 'export', 'consents', 'confirmations'] as const;
 
 export type ParticipantsPanel = (typeof PARTICIPANTS_PANELS)[number];
 

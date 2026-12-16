@@ -7,14 +7,20 @@ import {
 import {
   addInternalDocumentEndpoint,
   approveDocumentEndpoint,
+  bulkIssueAttendanceConfirmationsEndpoint,
+  deleteAttendanceConfirmationEndpoint,
   downloadDocumentUploadEndpoint,
+  emailAttendanceConfirmationEndpoint,
   getRegistrationDocumentsEndpoint,
+  listTurnusAttendanceConfirmationsEndpoint,
   markDocumentOnPaperEndpoint,
   openInternalDocumentEndpoint,
   removeInternalDocumentEndpoint,
   returnDocumentEndpoint,
   uploadDocumentOnBehalfEndpoint,
+  upsertAttendanceConfirmationEndpoint,
   type ChildRequirementParams,
+  type UpsertAttendanceConfirmationBody,
 } from '@repo/schema/documents';
 import {
   addAccessEmailEndpoint,
@@ -174,4 +180,32 @@ export const participantsService = {
     apiClient.request(sendOpenItemsReminderEndpoint, { organisationId, params: { turnusId } }),
   erase: (organisationId: string, registrationId: string) =>
     apiClient.request(eraseRegistrationEndpoint, { organisationId, params: { registrationId } }),
+  turnusAttendanceConfirmations: (organisationId: string, turnusId: string, signal?: AbortSignal) =>
+    apiClient.request(listTurnusAttendanceConfirmationsEndpoint, { organisationId, params: { turnusId }, signal }),
+  bulkIssueAttendanceConfirmations: (organisationId: string, turnusId: string, participantIds: string[]) =>
+    apiClient.request(bulkIssueAttendanceConfirmationsEndpoint, {
+      organisationId,
+      params: { turnusId },
+      body: { participantIds },
+    }),
+  upsertAttendanceConfirmation: (
+    organisationId: string,
+    participantId: string,
+    body: UpsertAttendanceConfirmationBody,
+  ) =>
+    apiClient.request(upsertAttendanceConfirmationEndpoint, {
+      organisationId,
+      params: { participantId },
+      body,
+    }),
+  deleteAttendanceConfirmation: (organisationId: string, participantId: string) =>
+    apiClient.request(deleteAttendanceConfirmationEndpoint, {
+      organisationId,
+      params: { participantId },
+    }),
+  emailAttendanceConfirmation: (organisationId: string, participantId: string) =>
+    apiClient.request(emailAttendanceConfirmationEndpoint, {
+      organisationId,
+      params: { participantId },
+    }),
 };

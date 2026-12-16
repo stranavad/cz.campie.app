@@ -43,6 +43,9 @@ export const campSchema = z.object({
   notificationEmails: z.array(z.string()),
   // Until this Prague date, inclusive, guardians may edit contact details and fill new form fields.
   contactEditLockDate: z.iso.date().nullable(),
+  // Whether guardians may self-download Potvrzení o přihlášení a platbě once their share is paid in full
+  // (active only while the generatedDocuments module is enabled).
+  guardianRegistrationConfirmationEnabled: z.boolean(),
   // When the organiser completed Wave 1 of the Camp Setup Wizard; null until then.
   wizardCompletedAt: z.iso.datetime().nullable(),
 });

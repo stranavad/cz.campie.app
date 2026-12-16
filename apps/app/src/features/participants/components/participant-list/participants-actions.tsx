@@ -26,6 +26,7 @@ export function ParticipantsActions({ canWrite, hasTurnus, panel, onToggle }: Pa
   return (
     <>
       {hasTurnus && canWrite ? <Button {...tool('reminders')}>{t('actions.remind')}</Button> : null}
+      {hasTurnus && canWrite ? <Button {...tool('confirmations')}>{t('actions.confirmations')}</Button> : null}
       {hasTurnus ? <Button {...tool('export')}>{t('actions.export')}</Button> : null}
       {hasTurnus ? <Button {...tool('consents')}>{t('consents.title')}</Button> : null}
       {hasTurnus && canWrite ? (

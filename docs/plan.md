@@ -200,7 +200,7 @@ A free starter kit for camp organisers on the marketing website (`apps/web`): gu
 | #   | Issue                                                                    | Episode       | Status          | Blocked by          |
 | --- | ------------------------------------------------------------------------ | ------------- | --------------- | ------------------- |
 | 106 | Generated documents: async PDF job pipeline, Posudek and Bezinfekčnost   | E11 Documents | done            | 15, 56, 57, 99, 122 |
-| 107 | Generated documents: Potvrzení o přihlášení and admin Potvrzení o účasti | E11 Documents | ready-for-agent | 38, 81, 82, 106     |
+| 107 | Generated documents: Potvrzení o přihlášení and admin Potvrzení o účasti | E11 Documents | done            | 38, 81, 82, 106     |
 | 108 | Free-form Turnus messages and per-Organisation bulk mail throttling      | E11 Documents | ready-for-agent | 16, 42, 68, 104     |
 
 ## Stage 3 - camp-time operations and Táborová pošta

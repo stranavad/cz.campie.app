@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { priceLineSchema } from '@repo/schema/camps';
+import { guardianAttendanceConfirmationSchema } from '@repo/schema/documents';
 import { fileLinkSchema } from '@repo/schema/files';
 import { PAYMENT_STATUSES } from '@repo/schema/pricing';
 import {
@@ -29,6 +30,8 @@ export const guardianRegistrationSchema = z.object({
     consents: z.boolean(),
     documents: z.boolean(),
     generatedDocuments: z.boolean(),
+    // True when generatedDocuments is enabled AND the Camp permits self-service Potvrzení o přihlášení.
+    registrationConfirmationEnabled: z.boolean(),
     // True when the Camp's Health record module is on and a form version is published.
     healthRecord: z.boolean(),
     // Whether the guardian may add an Invoice request.
@@ -51,6 +54,8 @@ export const guardianRegistrationSchema = z.object({
       status: z.enum(PARTICIPANT_STATUSES),
       // A download link for a few minutes; null until the Přihláška is generated.
       prihlaska: fileLinkSchema.nullable(),
+      // Present once an admin issues Potvrzení o účasti for this Participant.
+      attendanceConfirmation: guardianAttendanceConfirmationSchema.nullable(),
     }),
   ),
   // Guardians' addresses the mail provider reported undeliverable, for the guardian to correct.

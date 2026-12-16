@@ -10,6 +10,7 @@ export interface Letterhead {
   readonly legalName: string;
   readonly ico: string;
   readonly address: string;
+  readonly statutoryRepresentative: string;
 }
 
 // Layout and font are fixed by the platform; only the letterhead varies. The neutrals are the frontend's

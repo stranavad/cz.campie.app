@@ -5,12 +5,14 @@
   "title": "Přihlášky",
   "actions": {
     "remind": "Připomenout",
-    "export": "Export"
+    "export": "Export",
+    "confirmations": "Potvrzení o účasti"
   },
   "panel": {
     "reminders": "Připomínky",
     "export": "Export do Excelu",
-    "consents": "Souhlasy celého turnusu"
+    "consents": "Souhlasy celého turnusu",
+    "confirmations": "Hromadné vystavení potvrzení o účasti"
   },
   "columns": {
     "participant": "Účastník",
@@ -117,6 +119,60 @@
     "prihlaska": "Přihláška (PDF)",
     "generatedDocuments": {
       "label": "Předvyplněné dokumenty:"
+    },
+    "confirmations": {
+      "label": "Potvrzení:",
+      "issued": "Vystaveno {{from}} - {{to}}",
+      "issuedWithAmount": "Vystaveno {{from}} - {{to}} · {{amount}}",
+      "issuedWithoutAmount": "Vystaveno {{from}} - {{to}} · bez částky",
+      "issue": "Vystavit potvrzení o účasti",
+      "edit": "Upravit potvrzení",
+      "revoke": "Zrušit potvrzení",
+      "revoking": "Rušíme…",
+      "email": "Poslat rodičům e-mailem",
+      "emailing": "Odesíláme…",
+      "emailed": "Potvrzení o účasti jsme zařadili k odeslání e-mailem oběma zákonným zástupcům.",
+      "dialogTitle": "Potvrzení o účasti - {{name}}",
+      "dialogDescription": "Termín účasti, částku i poznámku můžete libovolně upravit. Po uložení si potvrzení může rodič ihned stáhnout v portálu.",
+      "invoiceCalloutTitle": "Přihláška má žádost o fakturu na firmu ({{company}})",
+      "invoiceCalloutBody": "Firmě je fakturováno {{invoiced}}, vypočtený podíl rodiče za toto dítě je {{share}}. Částku můžete upravit nebo na potvrzení vůbec neuvádět.",
+      "unpaidCalloutTitle": "Podíl rodiče zatím není zcela uhrazen",
+      "unpaidCalloutBody": "Potvrzení můžete vystavit bez uvedení uhrazené částky, nebo částku doplnit ručně, pokud je platba vyřešena jinak.",
+      "fromDate": "Účast od",
+      "toDate": "Účast do",
+      "omitAmount": "Neuvádět částku na potvrzení (např. 100 % faktura na firmu)",
+      "amount": "Uhrazená částka (Kč)",
+      "note": "Poznámka na potvrzení (nepovinné)",
+      "notePlaceholder": "Např. zkrácená účast nebo upřesnění pro zaměstnavatele",
+      "save": "Uložit potvrzení",
+      "saving": "Ukládáme…",
+      "cancel": "Zrušit",
+      "dateOrderError": "Datum konce účasti nesmí být před datem začátku.",
+      "amountError": "Zadejte nezápornou částku v celých Kč.",
+      "emailDisabledError": "E-mail s potvrzením o účasti je v nastavení tábora vypnutý.",
+      "error": "Změnu se nepodařilo uložit. Zkuste to prosím znovu.",
+      "bulk": {
+        "intro": "Vyberte nevystavené aktivní přihlášené účastníky turnusu {{turnus}} ({{from}} - {{to}}). Každému vybranému dítěti vystavíme potvrzení na celý termín turnusu s vypočteným podílem rodiče (u neuhrazených přihlášek bez uvedení částky). Již vystavená potvrzení hromadné vystavení nepřepisuje.",
+        "empty": "V tomto turnusu nejsou žádní aktivní přihlášení účastníci.",
+        "selectPaidUnissued": "Uhrazené nevystavené",
+        "selectUnissued": "Všechny nevystavené",
+        "clear": "Zrušit výběr",
+        "alreadyIssued": "Vystaveno",
+        "notIssued": "Nevystaveno",
+        "unpaidTag": "Neuhrazeno",
+        "invoicedTag": "Faktura {{amount}}",
+        "rowSubtitle": "{{symbol}} · {{share}}",
+        "shareWithoutAmount": "bez částky (100 % faktura)",
+        "shareUnpaid": "bez částky (neuhrazeno)",
+        "issueSelected_one": "Vystavit potvrzení pro {{count}} dítě",
+        "issueSelected_few": "Vystavit potvrzení pro {{count}} děti",
+        "issueSelected_other": "Vystavit potvrzení pro {{count}} dětí",
+        "issuing": "Vystavujeme…",
+        "done_one": "Vystavili jsme potvrzení o účasti pro {{count}} dítě.",
+        "done_few": "Vystavili jsme potvrzení o účasti pro {{count}} děti.",
+        "done_other": "Vystavili jsme potvrzení o účasti pro {{count}} dětí.",
+        "error": "Hromadné vystavení se nepodařilo. Zkuste to prosím znovu."
+      }
     },
     "healthRecord": {
       "label": "Zdravotní list",

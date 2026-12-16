@@ -609,6 +609,10 @@
     "templates": {
       "posudek": "Posudek (PDF)",
       "bezinfekcnost": "Bezinfekčnost (PDF)"
+    },
+    "confirmations": {
+      "registration_confirmation": "Potvrzení o přihlášení (PDF)",
+      "attendance_confirmation": "Potvrzení o účasti (PDF)"
     }
   }
 }

@@ -1,6 +1,11 @@
 import { Module } from '@nestjs/common';
 
 import { CampsModule } from '../camps/camps.module.ts';
+import { RegistrationsModule } from '../registrations/registrations.module.ts';
+import { AdminConfirmationsController } from './confirmations/admin-confirmations.controller.ts';
+import { GuardianConfirmationsController } from './confirmations/guardian-confirmations.controller.ts';
+import { SendAttendanceConfirmationHandler } from './confirmations/send-attendance-confirmation.handler.ts';
+import { ConfirmationService } from './confirmations/services/confirmation.service.ts';
 import { DocumentTypeController } from './document-type/document-type.controller.ts';
 import { DocumentTypeService } from './document-type/services/document-type.service.ts';
 import { AdminGeneratedDocumentsController } from './generated/admin-generated-documents.controller.ts';
@@ -17,7 +22,7 @@ import { GuardianDocumentsController } from './upload/guardian-documents.control
 import { GuardianDocumentService } from './upload/services/guardian-document.service.ts';
 
 @Module({
-  imports: [CampsModule],
+  imports: [CampsModule, RegistrationsModule],
   controllers: [
     DocumentTypeController,
     GuardianDocumentsController,
@@ -26,6 +31,8 @@ import { GuardianDocumentService } from './upload/services/guardian-document.ser
     GuardianPdfJobsController,
     AdminGeneratedDocumentsController,
     GuardianGeneratedDocumentsController,
+    AdminConfirmationsController,
+    GuardianConfirmationsController,
   ],
   providers: [
     DocumentTypeService,
@@ -35,6 +42,8 @@ import { GuardianDocumentService } from './upload/services/guardian-document.ser
     GeneratedPdfJobService,
     GeneratePdfHandler,
     GeneratedDocumentService,
+    ConfirmationService,
+    SendAttendanceConfirmationHandler,
   ],
   exports: [DocumentTypeService, GeneratedPdfJobService],
 })

@@ -1,3 +1,4 @@
+import { confirmationSharesOf } from '@repo/schema/pricing';
 import type { RegistrationDetail } from '@repo/schema/registrations';
 
 import { ParticipantChecklist } from '@/features/participants/components/registration-detail/participant-checklist';
@@ -17,6 +18,13 @@ interface ParticipantCardsProps {
 // A card per child with its checklist; every child after the first starts folded.
 export function ParticipantCards({ organisationId, registrationId, detail, onVerify, ...rest }: ParticipantCardsProps) {
   const checklistOf = useParticipantChecklist(organisationId, registrationId);
+  const shares = confirmationSharesOf({
+    participants: detail.participants,
+    lines: detail.priceLines,
+    adjustments: detail.ledger.adjustments,
+    invoiced: detail.invoiceRequest?.amount ?? null,
+  });
+  const guardianSharePaid = detail.ledger.guardian.balance <= 0;
 
   return detail.participants.map((participant, index) => (
     <ParticipantDetailCard
@@ -24,6 +32,11 @@ export function ParticipantCards({ organisationId, registrationId, detail, onVer
       organisationId={organisationId}
       participant={participant}
       turnusId={detail.turnus.id}
+      turnusStartDate={detail.turnus.startDate}
+      turnusEndDate={detail.turnus.endDate}
+      calculatedGuardianShareCzk={shares.get(participant.position) ?? 0}
+      guardianSharePaid={guardianSharePaid}
+      invoiceRequest={detail.invoiceRequest}
       discounts={detail.claimedDiscounts.filter(({ participantId }) => participantId === participant.id)}
       checklist={<ParticipantChecklist checklist={checklistOf(participant)} />}
       folded={index > 0}

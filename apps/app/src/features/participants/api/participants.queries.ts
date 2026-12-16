@@ -1,5 +1,6 @@
 import { keepPreviousData, skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import type { UpsertAttendanceConfirmationBody } from '@repo/schema/documents';
 import type {
   AddParticipantBody,
   AddPriceAdjustmentBody,
@@ -343,3 +344,35 @@ export const useSendOpenItemsReminderMutation = (organisationId: string, turnusI
 
 export const useEraseRegistrationMutation = (organisationId: string, registrationId: string) =>
   useRegistrationChange(organisationId, () => participantsService.erase(organisationId, registrationId));
+
+export const useTurnusAttendanceConfirmationsQuery = (organisationId: string, turnusId: string, enabled: boolean) =>
+  useQuery({
+    queryKey: participantsKeys.turnusConfirmations(organisationId, turnusId),
+    queryFn: enabled
+      ? ({ signal }) => participantsService.turnusAttendanceConfirmations(organisationId, turnusId, signal)
+      : skipToken,
+  });
+
+export const useBulkIssueAttendanceConfirmationsMutation = (organisationId: string, turnusId: string) =>
+  useRegistrationChange(organisationId, (participantIds: string[]) =>
+    participantsService.bulkIssueAttendanceConfirmations(organisationId, turnusId, participantIds),
+  );
+
+export const useUpsertAttendanceConfirmationMutation = (organisationId: string, participantId: string) =>
+  useRegistrationChange(organisationId, (body: UpsertAttendanceConfirmationBody) =>
+    participantsService.upsertAttendanceConfirmation(organisationId, participantId, body),
+  );
+
+export const useDeleteAttendanceConfirmationMutation = (organisationId: string, participantId: string) =>
+  useRegistrationChange(organisationId, () =>
+    participantsService.deleteAttendanceConfirmation(organisationId, participantId),
+  );
+
+export const useEmailAttendanceConfirmationMutation = (organisationId: string, participantId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => participantsService.emailAttendanceConfirmation(organisationId, participantId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: participantsKeys.organisation(organisationId) }),
+  });
+};

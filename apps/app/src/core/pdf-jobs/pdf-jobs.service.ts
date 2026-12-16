@@ -1,8 +1,11 @@
 import {
   getAdminPdfJobEndpoint,
   getGuardianPdfJobEndpoint,
+  requestAdminConfirmationPdfEndpoint,
   requestAdminGeneratedDocumentEndpoint,
+  requestGuardianConfirmationPdfEndpoint,
   requestGuardianGeneratedDocumentEndpoint,
+  type ConfirmationDocumentKind,
   type GeneratedDocumentTemplate,
 } from '@repo/schema/documents';
 
@@ -13,6 +16,11 @@ export const pdfJobsService = {
     apiClient.request(requestAdminGeneratedDocumentEndpoint, {
       organisationId,
       params: { participantId, template },
+    }),
+  requestAdminConfirmation: (organisationId: string, participantId: string, kind: ConfirmationDocumentKind) =>
+    apiClient.request(requestAdminConfirmationPdfEndpoint, {
+      organisationId,
+      params: { participantId, kind },
     }),
   getAdminJob: (organisationId: string, jobId: string, signal?: AbortSignal) =>
     apiClient.request(getAdminPdfJobEndpoint, {
@@ -27,6 +35,10 @@ export const pdfJobsService = {
   ) =>
     apiClient.request(requestGuardianGeneratedDocumentEndpoint, {
       params: { registrationId, participantId, template },
+    }),
+  requestGuardianConfirmation: (registrationId: string, participantId: string, kind: ConfirmationDocumentKind) =>
+    apiClient.request(requestGuardianConfirmationPdfEndpoint, {
+      params: { registrationId, participantId, kind },
     }),
   getGuardianJob: (registrationId: string, jobId: string, signal?: AbortSignal) =>
     apiClient.request(getGuardianPdfJobEndpoint, {

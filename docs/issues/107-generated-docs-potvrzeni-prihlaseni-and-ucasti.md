@@ -1,6 +1,6 @@
 # 107 - Generated documents: Potvrzení o přihlášení and admin Potvrzení o účasti
 
-Status: ready-for-agent
+Status: done
 Stage: 2
 Episode: E11 Documents
 Blocked by: 38, 81, 82, 106
@@ -28,13 +28,23 @@ Implement the pure per-Participant share calculator and the two distinct confirm
 
 ## Acceptance criteria
 
-- [ ] Pure unit tests in `@repo/schema` verify all per-Participant share calculations (siblings, extras, discounts, adjustments, partial and 100% Invoice requests, Cancelled exclusion).
-- [ ] Guardian can download _Potvrzení o přihlášení_ as soon as the Guardian's own share is paid (even if company share is still unpaid), and gets 403 when unpaid, when 100% is invoiced to a company, when Participant is Cancelled, or when Camp switched `guardianRegistrationConfirmationEnabled` off.
-- [ ] Admin with `Registrations: write` can issue _Potvrzení o účasti_ with custom date range (e.g. 1 week), custom amount or omitted amount (100% invoice case), and custom note; Guardian can then download it in the portal; editing updates the generated PDF immediately.
-- [ ] Bulk issuance creates _Potvrzení o účasti_ for every selected Registered Participant in one call (skipping Cancelled and unselected ones) and writes an audit entry.
-- [ ] `Registrations: read` can download both PDFs (via `generated_pdf_jobs`) but gets 403 on issuing/editing/bulk/emailing; tenant and family isolation verified; `Erasure` deletes `attendance_confirmations` and scrubs all `attendance_confirmation.*` audit entries.
+- [x] Pure unit tests in `@repo/schema` verify all per-Participant share calculations (siblings, extras, discounts, adjustments, partial and 100% Invoice requests, Cancelled exclusion).
+- [x] Guardian can download _Potvrzení o přihlášení_ as soon as the Guardian's own share is paid (even if company share is still unpaid), and gets 403 when unpaid, when 100% is invoiced to a company, when Participant is Cancelled, or when Camp switched `guardianRegistrationConfirmationEnabled` off.
+- [x] Admin with `Registrations: write` can issue _Potvrzení o účasti_ with custom date range (e.g. 1 week), custom amount or omitted amount (100% invoice case), and custom note; Guardian can then download it in the portal; editing updates the generated PDF immediately.
+- [x] Bulk issuance creates _Potvrzení o účasti_ for every selected Registered Participant in one call (skipping Cancelled and unselected ones) and writes an audit entry.
+- [x] `Registrations: read` can download both PDFs (via `generated_pdf_jobs`) but gets 403 on issuing/editing/bulk/emailing; tenant and family isolation verified; `Erasure` deletes `attendance_confirmations` and scrubs all `attendance_confirmation.*` audit entries.
 
 ## Notes
 
 - Spec sections: Generated documents and printouts; Invoice requests; Pricing.
 - Port from Domino (layout inspiration only; wording and share calculation follow Campie's spec): `packages/printouts/src/printouts/PotvrzeniUcasti.tsx`.
+
+## Comments
+
+### 2026-12-16 - Shipped
+
+- Added pure `confirmationSharesOf()` calculator in `@repo/schema/pricing` with unit tests covering single child, unequal Paid extras, percentage/fixed Discount codes, Price adjustments, partial and 100% Invoice requests, negative-deficit redistribution, and Cancelled sibling exclusion.
+- Added migration `20261216050127_attendance-confirmations-and-registration-confirmation-toggle` (`attendance_confirmations` table with RLS, composite FK and date/amount CHECK constraints; `camps.guardian_registration_confirmation_enabled` boolean default true; `email_type` value `attendance_confirmation`), `AttendanceConfirmationRepository`, and `ErasureRepository.erase()` cleanup.
+- Implemented `ConfirmationService`, `AdminConfirmationsController`, `GuardianConfirmationsController`, `RegistrationConfirmationDocument`, `AttendanceConfirmationDocument`, and `SendAttendanceConfirmationHandler` (`documents.send-attendance-confirmation` BullMQ job sending per-guardian PDF attachments via `CampEmailService`). Extended `DocumentLayout` letterhead with `statutoryRepresentative` and `EmailService` with in-memory `rawAttachments`.
+- Built Camp settings toggle under `generatedDocuments`, admin per-Participant confirmation section (issue/edit/download/email/revoke with invoice & unpaid callouts), Turnus bulk issuance panel, and Guardian portal _"Potvrzení pro pojišťovnu a zaměstnavatele (FKSP)"_ card.
+- Review fixes: prevented bulk issuance from silently overwriting hand-edited confirmations (server skips existing rows unless explicit `overwrite: true`, UI disables already-issued rows and keys the panel by `turnusId`), prevented bulk issuance from certifying paid amounts on unpaid Registrations (added batched `guardianPaidInFull` to Turnus overview, bulk emits `amountCzk: null` when unpaid, UI defaults selection to paid unissued rows and shows unpaid warnings in both bulk and single-participant dialogs), re-checked `generatedDocuments` and `guardianRegistrationConfirmationEnabled` inside `renderRegistrationConfirmation` for queued guardian jobs, removed non-null assertion in `listForTurnus`, added try/catch error handling on revoke/bulk mutations, and expanded integration tests for unpaid bulk issuance, overwrite protection, toggle race, and read-only support access.

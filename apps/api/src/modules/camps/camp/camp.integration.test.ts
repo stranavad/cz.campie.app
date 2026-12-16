@@ -87,6 +87,7 @@ describe('camps', () => {
       siblingDiscountAppliesTo: 'every_child',
       notificationEmails: [],
       contactEditLockDate: null,
+      guardianRegistrationConfirmationEnabled: true,
       wizardCompletedAt: null,
     });
     expect(

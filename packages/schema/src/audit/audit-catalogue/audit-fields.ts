@@ -33,6 +33,12 @@ export const AUDIT_FIELDS = {
     firstName: text('firstName'),
     lastName: text('lastName'),
   },
+  attendance_confirmation: {
+    fromDate: date('fromDate'),
+    toDate: date('toDate'),
+    amountCzk: money('amount'),
+    hasNote: yesNo('hasNote'),
+  },
   camp: {
     name: text('name'),
     slug: text('slug'),
@@ -46,6 +52,7 @@ export const AUDIT_FIELDS = {
     siblingDiscountAppliesTo: oneOf('siblingDiscountAppliesTo', 'siblingDiscountMode'),
     notificationEmails: list('notificationEmails'),
     contactEditLockDate: date('contactEditLockDate'),
+    guardianRegistrationConfirmationEnabled: yesNo('guardianRegistrationConfirmationEnabled'),
     accentColour: text('accentColour'),
     wizardCompletedAt: datetime('wizardCompletedAt'),
   },

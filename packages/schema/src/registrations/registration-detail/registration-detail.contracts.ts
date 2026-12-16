@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { auditEntrySchema } from '@repo/schema/audit';
 import { priceLineSchema } from '@repo/schema/camps';
+import { attendanceConfirmationSchema } from '@repo/schema/documents';
 import { fileLinkSchema } from '@repo/schema/files';
 import { answerValueSchema, formDefinitionShape } from '@repo/schema/form-engine';
 import { HEALTH_RECORD_SOURCES, HEALTH_RECORD_STATUSES } from '@repo/schema/health';
@@ -72,6 +73,7 @@ export const registrationDetailSchema = z.object({
       ageOnStart: z.number().int().nullable(),
       status: z.enum(PARTICIPANT_STATUSES),
       prihlaska: fileLinkSchema.nullable(),
+      attendanceConfirmation: attendanceConfirmationSchema.nullable(),
       // Compact Health record status for admins with Health read when the Camp uses Health records; null otherwise.
       healthRecord: z
         .object({

@@ -14,8 +14,13 @@ export const GENERATED_PDF_ACTOR_KINDS = ['admin', 'guardian'] as const;
 
 export type GeneratedPdfActorKind = (typeof GENERATED_PDF_ACTOR_KINDS)[number];
 
+// Confirmation PDFs rendered per Participant through the shared async PDF job pipeline.
+export const CONFIRMATION_DOCUMENT_KINDS = ['registration_confirmation', 'attendance_confirmation'] as const;
+
+export type ConfirmationDocumentKind = (typeof CONFIRMATION_DOCUMENT_KINDS)[number];
+
 // Known async PDF job kinds (extended by E15 printouts and E16 Camp letter batches).
-export const GENERATED_PDF_JOB_KINDS = [...GENERATED_DOCUMENT_TEMPLATES] as const;
+export const GENERATED_PDF_JOB_KINDS = [...GENERATED_DOCUMENT_TEMPLATES, ...CONFIRMATION_DOCUMENT_KINDS] as const;
 
 export type GeneratedPdfJobKind = (typeof GENERATED_PDF_JOB_KINDS)[number];
 

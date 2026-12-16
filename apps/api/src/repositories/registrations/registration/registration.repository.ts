@@ -569,6 +569,42 @@ export class RegistrationRepository {
   }
 
   /**
+   * List price lines for a set of Registrations, grouped by Registration id.
+   * @param registrationIds Registration ids
+   */
+  public async listPriceLinesOf(registrationIds: readonly string[]): Promise<Map<string, PriceLineFields[]>> {
+    if (registrationIds.length === 0) {
+      return new Map();
+    }
+
+    const rows = await this.unitOfWork.db
+      .select({
+        registrationId: priceLines.registrationId,
+        kind: priceLines.kind,
+        participant: participants.position,
+        label: priceLines.label,
+        amount: priceLines.amount,
+      })
+      .from(priceLines)
+      .leftJoin(participants, eq(participants.id, priceLines.participantId))
+      .where(inArray(priceLines.registrationId, [...registrationIds]))
+      .orderBy(asc(priceLines.registrationId), asc(priceLines.position));
+    const grouped = new Map<string, PriceLineFields[]>();
+
+    for (const { registrationId, ...line } of rows) {
+      const list = grouped.get(registrationId);
+
+      if (list === undefined) {
+        grouped.set(registrationId, [line]);
+      } else {
+        list.push(line);
+      }
+    }
+
+    return grouped;
+  }
+
+  /**
    * List a Registration's declaration answers.
    * @param registrationId Registration id
    */

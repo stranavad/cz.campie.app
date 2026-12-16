@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
+import { BulkAttendanceConfirmations } from '@/features/participants/components/confirmations/bulk-attendance-confirmations';
 import { ParticipantExport } from '@/features/participants/components/export/participant-export';
 import type { ParticipantsPanel } from '@/features/participants/components/participants-search.constant';
 import { OpenItemsReminder } from '@/features/participants/components/reminders/open-items-reminder';
@@ -45,6 +46,9 @@ export function ParticipantsPanelCard({
         <ParticipantExport organisationId={organisationId} turnusId={turnusId} campId={campId} />
       ) : null}
       {panel === 'consents' ? <TurnusConsents organisationId={organisationId} turnusId={turnusId} /> : null}
+      {panel === 'confirmations' ? (
+        <BulkAttendanceConfirmations key={turnusId} organisationId={organisationId} turnusId={turnusId} />
+      ) : null}
     </Card>
   );
 }

@@ -123,7 +123,7 @@ describe('guardian portal Registrations', () => {
       ].sort(),
     );
     expect(Object.keys(shown.participants[0]).sort()).toEqual(
-      ['firstName', 'id', 'lastName', 'position', 'prihlaska', 'status'].sort(),
+      ['attendanceConfirmation', 'firstName', 'id', 'lastName', 'position', 'prihlaska', 'status'].sort(),
     );
   });
 

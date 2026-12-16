@@ -37,6 +37,7 @@ export const campFieldsSchema = z.object({
     .max(10)
     .refine((emails) => new Set(emails).size === emails.length, 'notification_email_duplicate'),
   contactEditLockDate: calendarDateSchema.nullable(),
+  guardianRegistrationConfirmationEnabled: z.boolean(),
 });
 
 export const createCampBodySchema = campFieldsSchema.omit({
@@ -46,6 +47,7 @@ export const createCampBodySchema = campFieldsSchema.omit({
   siblingDiscountAppliesTo: true,
   notificationEmails: true,
   contactEditLockDate: true,
+  guardianRegistrationConfirmationEnabled: true,
 });
 
 export type CreateCampBody = z.infer<typeof createCampBodySchema>;

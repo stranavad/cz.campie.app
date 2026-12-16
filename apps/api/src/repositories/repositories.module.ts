@@ -17,6 +17,7 @@ import { TurnusRepository } from './camps/turnus/turnus.repository.ts';
 import { ConsentSignatureRepository } from './consents/consent-signature/consent-signature.repository.ts';
 import { ConsentRepository } from './consents/consent/consent.repository.ts';
 import { ProblemReportRepository } from './console/problem-report/problem-report.repository.ts';
+import { AttendanceConfirmationRepository } from './documents/attendance-confirmation/attendance-confirmation.repository.ts';
 import { DocumentTypeRepository } from './documents/document-type/document-type.repository.ts';
 import { DocumentUploadRepository } from './documents/document-upload/document-upload.repository.ts';
 import { GeneratedPdfJobRepository } from './documents/pdf-job/generated-pdf-job.repository.ts';
@@ -54,6 +55,7 @@ const REPOSITORIES = [
   ErasureRepository,
   ConsentRepository,
   ConsentSignatureRepository,
+  AttendanceConfirmationRepository,
   DocumentTypeRepository,
   DocumentUploadRepository,
   GeneratedPdfJobRepository,

@@ -23,17 +23,38 @@ export const CampModulesCard = withForm({
         <fieldset disabled={!canWrite} className="flex min-w-0 flex-col">
           <legend className="sr-only">{t('modules.title')}</legend>
           {SWITCHABLE_MODULES.map((module) => (
-            <form.AppField key={module} name={`modules.${module}`}>
-              {(field) => (
-                <SettingSwitch
-                  label={t(`modules.${module}`)}
-                  description={t(`modules.descriptions.${module}`)}
-                  checked={field.state.value}
-                  onCheckedChange={field.handleChange}
-                  className="border-t border-border-subtle py-3"
-                />
-              )}
-            </form.AppField>
+            <div key={module} className="flex flex-col">
+              <form.AppField name={`modules.${module}`}>
+                {(field) => (
+                  <SettingSwitch
+                    label={t(`modules.${module}`)}
+                    description={t(`modules.descriptions.${module}`)}
+                    checked={field.state.value}
+                    onCheckedChange={field.handleChange}
+                    className="border-t border-border-subtle py-3"
+                  />
+                )}
+              </form.AppField>
+              {module === 'generatedDocuments' ? (
+                <form.Subscribe selector={(state) => state.values.modules.generatedDocuments}>
+                  {(generatedEnabled) =>
+                    generatedEnabled ? (
+                      <form.AppField name="guardianRegistrationConfirmationEnabled">
+                        {(field) => (
+                          <SettingSwitch
+                            label={t('modules.guardianRegistrationConfirmation.label')}
+                            description={t('modules.guardianRegistrationConfirmation.description')}
+                            checked={field.state.value}
+                            onCheckedChange={field.handleChange}
+                            className="ml-4 border-t border-border-subtle py-3 pl-3"
+                          />
+                        )}
+                      </form.AppField>
+                    ) : null
+                  }
+                </form.Subscribe>
+              ) : null}
+            </div>
           ))}
         </fieldset>
       </Card>

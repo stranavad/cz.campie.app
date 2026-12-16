@@ -79,6 +79,10 @@
       "generatedDocuments": "Rodiče si v portálu jedním kliknutím stáhnou předvyplněný Posudek o zdravotní způsobilosti a Prohlášení o bezinfekčnosti",
       "healthRecord": "Rodiče vyplní šifrovaný zdravotní list dítěte v portálu; zdravotní poznámka v konceptu přihlášky se při zapnutí automaticky vypne",
       "invoiceRequests": "Rodiče mohou požádat o fakturu na firmu za část nebo celou cenu; fakturu vystavíte ve svém účetním programu"
+    },
+    "guardianRegistrationConfirmation": {
+      "label": "Potvrzení o přihlášení a platbě v portálu",
+      "description": "Rodič si stáhne sám po zaplacení např. pro příspěvek zaměstnavatele před táborem. Potvrzení o skutečné účasti vystavujete ručně u jednotlivých dětí."
     }
   },
   "moduleBanner": {
@@ -339,7 +343,8 @@
       "document_returned": "Vrácený dokument",
       "cancellation": "Zrušení přihlášky",
       "new_registration_notification": "Zpráva táboru o nové přihlášce",
-      "health_record_reopened": "Znovuotevřený zdravotní list"
+      "health_record_reopened": "Znovuotevřený zdravotní list",
+      "attendance_confirmation": "Potvrzení o účasti"
     },
     "previewSubject": "Předmět: {{subject}}",
     "footerNote": "Patička s kontaktem tábora se přidá automaticky.",
@@ -355,7 +360,8 @@
       "document_returned": "Když vrátíte dokument k opravě",
       "cancellation": "Když zrušíte účast dítěte",
       "new_registration_notification": "Týmu tábora po každé nové přihlášce",
-      "health_record_reopened": "Když znovu otevřete dokončený zdravotní list"
+      "health_record_reopened": "Když znovu otevřete dokončený zdravotní list",
+      "attendance_confirmation": "Když správce pošle vystavené potvrzení o účasti rodičům e-mailem"
     },
     "sendTest": "Poslat zkušební e-mail mně",
     "testSent": "Zkušební e-mail jsme poslali na vaši adresu.",

@@ -8,6 +8,7 @@ import { UnitOfWork } from '../../../../core/database/unit-of-work.ts';
 import { FileService } from '../../../../core/files/file.service.ts';
 import { CampRepository } from '../../../../repositories/camps/camp/camp.repository.ts';
 import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.repository.ts';
+import { AttendanceConfirmationRepository } from '../../../../repositories/documents/attendance-confirmation/attendance-confirmation.repository.ts';
 import { UndeliverableEmailRepository } from '../../../../repositories/emails/undeliverable-email/undeliverable-email.repository.ts';
 import { HealthFormRepository } from '../../../../repositories/health/health-form/health-form.repository.ts';
 import { OrganisationRepository } from '../../../../repositories/organisations/organisation/organisation.repository.ts';
@@ -30,6 +31,7 @@ export class GuardianRegistrationService {
     private readonly turnusy: TurnusRepository,
     private readonly camps: CampRepository,
     private readonly healthForms: HealthFormRepository,
+    private readonly attendanceConfirmations: AttendanceConfirmationRepository,
     private readonly organisations: OrganisationRepository,
     private readonly ledgers: LedgerService,
     private readonly invoiceRequests: InvoiceRequestRepository,
@@ -96,6 +98,7 @@ export class GuardianRegistrationService {
     const prihlasky = await this.files.links(
       participants.flatMap(({ prihlaskaFileId: id }) => (id === null ? [] : [id])),
     );
+    const confirmations = await this.attendanceConfirmations.listByParticipants(participants.map(({ id }) => id));
     const ledger = await this.ledgers.get(registration.id);
     const guardians = await this.registrations.listGuardians(registration.id);
     const undeliverable = await this.undeliverable.listMarked(guardians.map(({ email: address }) => address));
@@ -117,6 +120,8 @@ export class GuardianRegistrationService {
         consents: camp.modules.includes('consents'),
         documents: camp.modules.includes('documents'),
         generatedDocuments: camp.modules.includes('generatedDocuments'),
+        registrationConfirmationEnabled:
+          camp.modules.includes('generatedDocuments') && camp.guardianRegistrationConfirmationEnabled,
         healthRecord: healthRecordActive,
         invoiceRequests: camp.modules.includes('invoiceRequests'),
       },
@@ -134,6 +139,8 @@ export class GuardianRegistrationService {
         lastName: participant.lastName,
         status: participant.status,
         prihlaska: participant.prihlaskaFileId === null ? null : (prihlasky.get(participant.prihlaskaFileId) ?? null),
+        attendanceConfirmation:
+          participant.status === 'registered' ? (confirmations.get(participant.id)?.toGuardianDto() ?? null) : null,
       })),
       undeliverableEmails: [...undeliverable],
       priceLines: await this.registrations.listPriceLines(registration.id),

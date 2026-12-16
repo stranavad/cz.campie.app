@@ -61,6 +61,7 @@ export interface CampEmailMessage {
   readonly payment?: CampEmailProps['payment'];
   readonly details?: CampEmailProps['details'];
   readonly attachments?: readonly string[];
+  readonly rawAttachments?: EmailOptions['rawAttachments'];
   readonly inlineImages?: EmailOptions['inlineImages'];
 }
 
@@ -286,7 +287,13 @@ export class CampEmailService {
         payment: message.payment,
         details: message.details,
       },
-      { to, sender, attachments: message.attachments, inlineImages: message.inlineImages },
+      {
+        to,
+        sender,
+        attachments: message.attachments,
+        rawAttachments: message.rawAttachments,
+        inlineImages: message.inlineImages,
+      },
     );
 
     return true;
@@ -372,7 +379,9 @@ export class CampEmailService {
         text: draft.text,
         values,
         payment,
-        ...(stream === 'auth' || type === 'health_record_reopened' ? { actionHref: '#' } : {}),
+        ...(stream === 'auth' || type === 'health_record_reopened' || type === 'attendance_confirmation'
+          ? { actionHref: '#' }
+          : {}),
       },
       sender,
       inlineImages,
