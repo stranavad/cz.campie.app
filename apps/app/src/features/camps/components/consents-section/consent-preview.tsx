@@ -17,7 +17,7 @@ export function ConsentPreview({ title, introduction, items, withdrawable, fileU
   const { t } = useTranslation('camps');
 
   return (
-    <article className="flex flex-col gap-4 rounded-[20px] border border-border bg-background p-4 sm:p-5">
+    <article className="flex flex-col gap-4 rounded-2xl border border-border bg-background p-4 sm:p-5">
       <h4 className="font-display text-lg leading-tight font-bold break-words">{title}</h4>
       {introduction === '' ? null : <p className="whitespace-pre-line">{introduction}</p>}
       {fileUrl === null ? null : (

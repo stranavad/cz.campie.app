@@ -27,7 +27,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
   return (
     <thead
       data-slot="table-header"
-      className={cn('text-left text-[13px] text-muted-foreground', className)}
+      className={cn('text-left text-xs font-semibold tracking-[0.02em] text-subtle-foreground', className)}
       {...props}
     />
   );
@@ -55,7 +55,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
     <th
       data-slot="table-head"
       scope="col"
-      className={cn('px-3 py-3.5 font-medium whitespace-nowrap first:pl-5 last:pr-5', className)}
+      className={cn('px-3 py-3.5 font-semibold whitespace-nowrap first:pl-5 last:pr-5', className)}
       {...props}
     />
   );
@@ -63,7 +63,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
 
 function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
   return (
-    <td data-slot="table-cell" className={cn('px-3 py-3 align-middle first:pl-5 last:pr-5', className)} {...props} />
+    <td data-slot="table-cell" className={cn('px-3 py-3.5 align-middle first:pl-5 last:pr-5', className)} {...props} />
   );
 }
 

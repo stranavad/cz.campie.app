@@ -20,7 +20,7 @@ export function ExportColumnPicker({ organisationId, turnusId, campId, exporting
   const { t } = useTranslation('participants');
 
   return (
-    <div className="flex flex-col gap-4 rounded-[20px] border border-border-subtle p-4 text-sm">
+    <div className="flex flex-col gap-4 rounded-2xl border border-border-subtle p-4 text-sm">
       {presets.length === 0 ? null : (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-muted-foreground">{t('export.presets')}</span>

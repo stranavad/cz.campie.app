@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
 import { Alert } from '@/components/ui/alert';
 import { LoginRedirect } from '@/core/account';
+import { useTurnusOptionLabel } from '@/core/selected-turnus';
 import { ParticipantFilters } from '@/features/participants/components/participant-list/participant-filters';
 import { ParticipantList } from '@/features/participants/components/participant-list/participant-list';
 import { ParticipantsActions } from '@/features/participants/components/participant-list/participants-actions';
@@ -22,6 +23,7 @@ interface ParticipantsPageProps {
 export function ParticipantsPage({ search, onSearch }: ParticipantsPageProps) {
   const { t } = useTranslation('participants');
   const page = useParticipantsPage(search, onSearch);
+  const turnusLabel = useTurnusOptionLabel();
 
   if (page.isSignedOut) {
     return <LoginRedirect />;
@@ -36,9 +38,10 @@ export function ParticipantsPage({ search, onSearch }: ParticipantsPageProps) {
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-5">
+    <div className="flex min-w-0 flex-col gap-6">
       <PageHeader
         title={t('title')}
+        description={page.selectedTurnus === undefined ? undefined : turnusLabel(page.selectedTurnus)}
         actions={
           <ParticipantsActions
             canWrite={page.canWrite}

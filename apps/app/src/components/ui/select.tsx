@@ -14,8 +14,11 @@ const triggerStyles = cva(
       variant: {
         // Looks like a text input: a form's choice.
         field: cn(controlClassName, 'h-12 font-normal data-popup-open:border-ring sm:h-11'),
-        // A page header's switch (the Selected Turnus).
+        // A page header's switch.
         pill: 'h-11 max-w-full rounded-full border border-control bg-card px-4 font-semibold transition-colors outline-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-popup-open:bg-muted',
+        // A context switch in the admin sidebar (the Selected Turnus).
+        sidebar:
+          'min-h-12 w-full rounded-2xl border border-border bg-background px-3 py-2 transition-colors outline-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-popup-open:bg-muted',
         // A small choice inside a list row.
         chip: 'h-11 shrink-0 rounded-full border border-control bg-card px-3 text-[13px] font-semibold transition-colors outline-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60 data-popup-open:bg-muted sm:h-9',
         // Text only, such as "switch Camp" above a title.
@@ -115,7 +118,7 @@ function Select<V extends string | number>({
           className="z-50 outline-none"
         >
           <SelectPrimitive.Popup className="min-w-(--anchor-width) origin-(--transform-origin) rounded-2xl border border-border bg-card text-foreground shadow-float outline-none transition-[scale,opacity] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
-            <SelectPrimitive.List className="max-h-[min(var(--available-height),22rem)] max-w-[calc(100vw-2rem)] scroll-py-1.5 overflow-y-auto p-1.5">
+            <SelectPrimitive.List className="max-h-[min(var(--available-height),22rem)] max-w-[min(var(--available-width),calc(100vw-2rem))] scroll-py-1.5 overflow-y-auto p-1.5">
               {options.map((option) => (
                 <SelectPrimitive.Item
                   key={option.value}

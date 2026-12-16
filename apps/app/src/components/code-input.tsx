@@ -40,7 +40,7 @@ export function CodeInput({ id, value, onValueChange, onBlur, className, 'aria-i
           // The first box is named by the label; the others say where they are.
           aria-label={index === 0 ? undefined : t('codeInput.digit', { position: index + 1, length: LENGTH })}
           aria-invalid={invalid}
-          className="h-14 w-full min-w-0 rounded-[14px] border border-input bg-input-background text-center text-[22px] font-bold text-foreground tabular-nums transition-colors duration-150 outline-none focus:border-2 focus:border-foreground aria-invalid:border-2 aria-invalid:border-danger-foreground"
+          className="h-14 w-full min-w-0 rounded-xl border border-input bg-input-background text-center text-[22px] font-bold text-foreground tabular-nums transition-colors duration-150 outline-none focus:border-2 focus:border-foreground aria-invalid:border-2 aria-invalid:border-danger-foreground"
         />
       ))}
     </OTPField.Root>

@@ -26,7 +26,7 @@ export function WaitingRow({ item }: WaitingRowProps) {
     <li className="flex flex-wrap items-center gap-x-3.5 gap-y-2 px-4 py-3.5">
       <span
         className={cn(
-          'flex h-10 min-w-10 shrink-0 items-center justify-center rounded-[14px] px-2.5 font-display text-lg font-bold tabular-nums',
+          'flex h-10 min-w-10 shrink-0 items-center justify-center rounded-xl px-2.5 font-display text-lg font-bold tabular-nums',
           TONE[item.tone],
         )}
       >

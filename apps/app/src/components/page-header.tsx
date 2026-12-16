@@ -19,13 +19,15 @@ interface PageHeaderProps {
 export function PageHeader({ title, description, eyebrow, actions, status, className }: PageHeaderProps) {
   return (
     <header className={cn('flex flex-wrap items-end gap-x-3 gap-y-4', className)}>
-      <div className="flex min-w-0 flex-[1_1_18rem] flex-col gap-1">
+      <div className="flex min-w-0 flex-[1_1_18rem] flex-col gap-1.5">
         {eyebrow}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <h1 className="text-title min-w-0">{title}</h1>
           {status}
         </div>
-        {description === undefined ? null : <p className="max-w-2xl text-muted-foreground">{description}</p>}
+        {description === undefined ? null : (
+          <p className="max-w-2xl text-[15px] text-muted-foreground">{description}</p>
+        )}
       </div>
       {actions === undefined ? null : <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>

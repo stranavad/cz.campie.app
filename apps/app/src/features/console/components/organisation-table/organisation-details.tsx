@@ -16,7 +16,7 @@ export function OrganisationDetails({ organisation, mail }: OrganisationDetailsP
   const { t } = useTranslation('console');
 
   return (
-    <DescriptionList className="rounded-[20px] bg-muted p-4">
+    <DescriptionList className="rounded-2xl bg-muted p-4">
       <DescriptionItem label={t('fields.legalName')}>{organisation.legalName}</DescriptionItem>
       <DescriptionItem label={t('fields.ico')}>
         {organisation.vatId === null

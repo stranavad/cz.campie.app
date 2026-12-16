@@ -18,13 +18,13 @@ export function OccupancyHero({ organisationId, turnus }: OccupancyHeroProps) {
   const { isPending, figures: hero } = useOccupancyHero(organisationId, turnus.id);
 
   if (hero === null) {
-    return isPending ? <Skeleton className="h-44 rounded-[28px]" /> : null;
+    return isPending ? <Skeleton className="h-44 rounded-3xl" /> : null;
   }
 
   return (
     <section
       aria-label={t('hero.label', { turnus: turnus.name })}
-      className="flex flex-wrap items-center gap-x-10 gap-y-6 rounded-[28px] bg-brand-soft p-5 sm:p-7"
+      className="flex flex-wrap items-center gap-x-10 gap-y-6 rounded-3xl bg-brand-soft p-5 sm:p-7"
     >
       <div className="flex min-w-0 flex-[1_1_16rem] flex-col gap-1.5">
         {hero.percent === null ? null : (

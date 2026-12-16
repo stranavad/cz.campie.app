@@ -28,7 +28,7 @@ export function EditForm({ registrationId, edit }: EditFormProps) {
     <>
       {edit.editable ? (
         edit.lockDate === null ? null : (
-          <p className="rounded-[18px] bg-muted px-3.5 py-3 text-sm text-muted-foreground">
+          <p className="rounded-2xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">
             {t('edit.until', { date: czechDate(edit.lockDate) })}
           </p>
         )

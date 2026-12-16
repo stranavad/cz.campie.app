@@ -17,7 +17,7 @@ export function OpeningCountdown({ opensAt }: OpeningCountdownProps) {
   const left = countdownOf(millisecondsLeft);
 
   return (
-    <div className="flex items-start gap-3 rounded-[20px] bg-brand-soft p-3 text-sm">
+    <div className="flex items-start gap-3 rounded-2xl bg-brand-soft p-3 text-sm">
       <ClockIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-soft-foreground" />
       {/* The page refetches the Turnusy each minute; until then the time up reads as opening, never as zeros. */}
       {millisecondsLeft <= 0 ? (

@@ -20,7 +20,7 @@ export function CampHero({ camp, turnusy }: CampHeroProps) {
   const chips = useCampHero(turnusy);
 
   return (
-    <section className="flex flex-col gap-3 overflow-hidden rounded-[32px] bg-brand px-5 pt-6 pb-5 text-brand-foreground sm:px-8 sm:pt-8 sm:pb-7">
+    <section className="flex flex-col gap-3 overflow-hidden rounded-3xl bg-brand px-5 pt-6 pb-5 text-brand-foreground sm:px-8 sm:pt-8 sm:pb-7">
       {camp.photoUrl === null ? null : (
         <img
           src={camp.photoUrl}

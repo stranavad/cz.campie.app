@@ -28,7 +28,7 @@ export function BrandPreview({ accentColour, campName, logoUrl, turnusy, classNa
       <span className="font-semibold">{t('branding.preview')}</span>
       <div
         {...brandAttributes(accentColour)}
-        className="flex flex-col gap-4 overflow-hidden rounded-[20px] border border-border bg-background pb-4"
+        className="flex flex-col gap-4 overflow-hidden rounded-2xl border border-border bg-background pb-4"
       >
         <div className="flex items-center justify-between gap-3 px-5 pt-3.5">
           <span className="flex min-w-0 items-center gap-2.5">
@@ -51,13 +51,13 @@ export function BrandPreview({ accentColour, campName, logoUrl, turnusy, classNa
             {t('branding.previewPortal')}
           </span>
         </div>
-        <div className="mx-4 rounded-[22px] bg-brand px-6 py-7 text-brand-foreground">
+        <div className="mx-4 rounded-2xl bg-brand px-6 py-7 text-brand-foreground">
           <p className="font-display text-3xl leading-none font-extrabold tracking-[-0.03em] break-words">{campName}</p>
         </div>
         <div className="grid gap-3 px-4 sm:grid-cols-2">
           {turnusy.length === 0 ? (
             // Without a Turnus yet, a blank card shows where they go.
-            <div className="flex flex-col gap-2.5 rounded-[18px] border border-border bg-card p-3.5">
+            <div className="flex flex-col gap-2.5 rounded-2xl border border-border bg-card p-3.5">
               <Skeleton className="h-4 w-20" />
               <Skeleton className="h-3 w-32" />
               <span className="flex h-9.5 items-center justify-center rounded-full bg-brand text-sm font-bold text-brand-foreground">

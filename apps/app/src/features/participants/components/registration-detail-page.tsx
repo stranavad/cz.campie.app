@@ -63,7 +63,7 @@ export function RegistrationDetailPage({ registrationId }: RegistrationDetailPag
   const shared = { organisationId: page.organisationId, registrationId };
 
   return (
-    <div className="flex min-w-0 flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-7">
       <PageHeader
         eyebrow={<BackToList turnus={detail.turnus.name} />}
         title={page.title}
@@ -105,8 +105,8 @@ export function RegistrationDetailPage({ registrationId }: RegistrationDetailPag
           <output>{t('controls.regenerating')}</output>
         </Alert>
       ) : null}
-      <div className="grid items-start gap-4 lg:grid-cols-5">
-        <div className="flex min-w-0 flex-col gap-4 lg:col-span-3">
+      <div className="grid items-start gap-6 lg:grid-cols-5">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-3">
           {page.canWrite && page.isEditing ? (
             <AdminActions organisationId={page.organisationId} detail={detail} canWriteHealth={page.canWriteHealth} />
           ) : !page.canWrite && page.canWriteHealth && page.isEditing ? (
@@ -129,7 +129,7 @@ export function RegistrationDetailPage({ registrationId }: RegistrationDetailPag
           />
           <DeclarationsCard declarations={detail.declarations} />
         </div>
-        <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
           <PaymentsCard {...shared} detail={detail} canWrite={page.canWrite} />
           <InvoiceRequestCard organisationId={page.organisationId} detail={detail} canWrite={page.canWrite} />
           <HistoryCard history={page.history} />

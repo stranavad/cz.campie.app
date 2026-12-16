@@ -10,7 +10,7 @@ interface UploadTilesProps {
   onChoose: (file: File) => void;
 }
 
-const TILE = 'h-22 w-full flex-col gap-1.5 rounded-[20px] px-2 text-center whitespace-normal [&_svg]:size-6';
+const TILE = 'h-22 w-full flex-col gap-1.5 rounded-2xl px-2 text-center whitespace-normal [&_svg]:size-6';
 
 // Handing a document in from a phone: a photo taken straight away, or a file already on it; the allowed
 // types and size under them.

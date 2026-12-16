@@ -26,12 +26,12 @@ export function ConsentList({ consents, openId, canWrite, onOpen, onStartNew }: 
         // The button stretches over the whole card; the meter sits beside it, as a button holds no meter.
         <div
           key={consent.id}
-          className="relative flex flex-col gap-3 rounded-[22px] border border-border bg-card px-4.5 py-4 transition-colors hover:bg-muted has-aria-pressed:border-foreground has-aria-pressed:ring-1 has-aria-pressed:ring-foreground"
+          className="relative flex flex-col gap-3 rounded-2xl border border-border bg-card px-4.5 py-4 transition-colors hover:bg-muted has-aria-pressed:border-foreground has-aria-pressed:ring-1 has-aria-pressed:ring-foreground"
         >
           <button
             type="button"
             aria-pressed={openId === consent.id}
-            className="flex cursor-pointer flex-col items-start gap-2 text-left after:absolute after:inset-0 after:rounded-[22px]"
+            className="flex cursor-pointer flex-col items-start gap-2 text-left after:absolute after:inset-0 after:rounded-2xl"
             onClick={() => onOpen(consent.id)}
           >
             <span className="font-display text-lg leading-tight font-bold break-words">{consent.title}</span>

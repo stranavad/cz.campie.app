@@ -11,7 +11,7 @@ export function HealthPanel({ children }: HealthPanelProps) {
   const { t } = useTranslation('registration');
 
   return (
-    <div className="flex flex-col gap-4 rounded-[20px] bg-muted p-4">
+    <div className="flex flex-col gap-4 rounded-2xl bg-muted p-4">
       <p className="flex items-start gap-2.5 leading-snug">
         <LockIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
         <span className="flex flex-col">

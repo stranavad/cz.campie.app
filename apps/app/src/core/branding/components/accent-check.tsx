@@ -17,7 +17,7 @@ export function AccentCheck({ accentColour }: AccentCheckProps) {
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-[18px] bg-muted px-4 py-3.5 text-sm">
+    <div className="flex flex-col gap-2 rounded-2xl bg-muted px-4 py-3.5 text-sm">
       <p className="flex flex-wrap items-center gap-x-2.5">
         <span className="flex flex-1 flex-wrap gap-x-1">
           {t('accentCheck.buttonText')}

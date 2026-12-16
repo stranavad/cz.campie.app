@@ -53,7 +53,7 @@ export function TurnusSection({ organisationId, campId, canWrite }: TurnusSectio
           </Alert>
         ) : null}
         {canWrite && section.editing === null ? (
-          <Button variant="dashed" size="lg" className="rounded-[20px]" onClick={section.add}>
+          <Button variant="dashed" size="lg" className="rounded-2xl" onClick={section.add}>
             <PlusIcon aria-hidden="true" />
             {t('turnus.add')}
           </Button>

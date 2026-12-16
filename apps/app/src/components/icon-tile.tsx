@@ -23,7 +23,7 @@ export function IconTile({ children, tone = 'neutral', className }: IconTileProp
     <span
       aria-hidden="true"
       className={cn(
-        'flex size-11 shrink-0 items-center justify-center rounded-[14px] [&>svg]:size-5.5',
+        'flex size-11 shrink-0 items-center justify-center rounded-xl [&>svg]:size-5.5',
         TONES[tone],
         className,
       )}

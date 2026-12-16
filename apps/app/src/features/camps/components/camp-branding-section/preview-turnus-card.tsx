@@ -20,7 +20,7 @@ export function PreviewTurnusCard({ turnus }: PreviewTurnusCardProps) {
   const isOpen = turnus.availability === 'open';
 
   return (
-    <div className="flex min-w-0 flex-col gap-2.5 rounded-[18px] border border-border bg-card p-3.5">
+    <div className="flex min-w-0 flex-col gap-2.5 rounded-2xl border border-border bg-card p-3.5">
       <span className="flex flex-wrap items-center justify-between gap-2">
         <strong className="min-w-0 break-words">{turnus.name}</strong>
         <Badge variant={isOpen ? (free <= LAST_PLACES ? 'warning' : 'success') : 'neutral'}>

@@ -73,7 +73,7 @@ export function PaymentSection(props: PaymentSectionProps) {
         />
       </Field>
       {props.codeMessage === null ? null : (
-        <output className="block rounded-[14px] bg-muted px-3 py-2.5 text-sm font-medium">{props.codeMessage}</output>
+        <output className="block rounded-xl bg-muted px-3 py-2.5 text-sm font-medium">{props.codeMessage}</output>
       )}
     </Card>
   );

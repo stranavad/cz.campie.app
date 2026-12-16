@@ -34,7 +34,7 @@ export function PaymentForm({ organisationId, registrationId, hasCompany }: Paym
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-[20px] border border-border-subtle p-4 text-sm"
+      className="flex flex-col gap-3 rounded-2xl border border-border-subtle p-4 text-sm"
       onSubmit={(event) => {
         event.preventDefault();
         const parsed = amountOf(amount, false);

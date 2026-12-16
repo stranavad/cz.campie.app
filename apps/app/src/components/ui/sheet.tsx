@@ -32,7 +32,7 @@ function SheetContent({ className, children, ...props }: SheetPrimitive.Popup.Pr
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         className={cn(
-          'fixed inset-x-0 bottom-0 z-50 flex max-h-[calc(100dvh-2rem)] flex-col gap-3 overflow-y-auto overscroll-contain rounded-t-[1.75rem] border-t border-border bg-card px-4 pt-2.5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-foreground shadow-float outline-none transition-[translate] duration-200 ease-out data-ending-style:translate-y-full data-starting-style:translate-y-full sm:mx-auto sm:max-w-lg',
+          'fixed inset-x-0 bottom-0 z-50 flex max-h-[calc(100dvh-2rem)] flex-col gap-3 overflow-y-auto overscroll-contain rounded-t-3xl border-t border-border bg-card px-4 pt-2.5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-foreground shadow-float outline-none transition-[translate] duration-200 ease-out data-ending-style:translate-y-full data-starting-style:translate-y-full sm:mx-auto sm:max-w-lg',
           className,
         )}
         {...props}

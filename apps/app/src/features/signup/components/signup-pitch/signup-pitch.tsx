@@ -11,7 +11,7 @@ export function SignupPitch() {
   const { t } = useTranslation('signup');
 
   return (
-    <section className="flex flex-col gap-5 rounded-[32px] bg-campie-soft p-6 sm:p-10 lg:sticky lg:top-6">
+    <section className="flex flex-col gap-5 rounded-3xl bg-campie-soft p-6 sm:p-10 lg:sticky lg:top-6">
       <h1 className="font-display text-4xl leading-none font-extrabold tracking-[-0.04em] sm:text-5xl">
         {t('pitch.title')}
       </h1>

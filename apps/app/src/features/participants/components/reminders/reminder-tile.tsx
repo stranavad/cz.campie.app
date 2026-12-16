@@ -25,7 +25,7 @@ export function ReminderTile(props: ReminderTileProps) {
   const { t } = useTranslation('participants');
 
   return (
-    <div className="flex flex-col gap-3 rounded-[20px] bg-muted p-4 text-sm">
+    <div className="flex flex-col gap-3 rounded-2xl bg-muted p-4 text-sm">
       <p className="text-[15px] font-semibold">{props.title}</p>
       {props.children}
       {props.switchedOff === null ? null : (

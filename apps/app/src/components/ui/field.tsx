@@ -171,7 +171,7 @@ function FieldError({
       role="alert"
       data-slot="field-error"
       className={cn(
-        'rounded-[14px] bg-danger px-3 py-2.5 text-sm leading-snug font-normal text-danger-foreground',
+        'rounded-xl bg-danger px-3 py-2.5 text-sm leading-snug font-normal text-danger-foreground',
         className,
       )}
       {...props}

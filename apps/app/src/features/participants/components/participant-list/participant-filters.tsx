@@ -43,7 +43,7 @@ export function ParticipantFilters(props: ParticipantFiltersProps) {
   const shown = TABS.filter((tab) => !RARE.includes(tab) || tab === props.tab || (props.countOf(tab) ?? 0) > 0);
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2.5">
       <SegmentedControl aria-label={t('paymentStatus')}>
         {shown.map((tab) => {
           const count = props.countOf(tab);

@@ -7,7 +7,7 @@ function DescriptionList({ className, ...props }: React.ComponentProps<'dl'>) {
   return (
     <dl
       data-slot="description-list"
-      className={cn('grid grid-cols-1 gap-x-4 gap-y-3 text-sm min-[400px]:grid-cols-2', className)}
+      className={cn('grid grid-cols-1 gap-x-5 gap-y-3.5 text-sm min-[400px]:grid-cols-2', className)}
       {...props}
     />
   );
@@ -23,8 +23,8 @@ function DescriptionItem({
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn('flex min-w-0 flex-col', className)}>
-      <dt className="text-muted-foreground">{label}</dt>
+    <div className={cn('flex min-w-0 flex-col gap-0.5', className)}>
+      <dt className="text-[13px] text-muted-foreground">{label}</dt>
       <dd className="font-semibold break-words">{children}</dd>
     </div>
   );

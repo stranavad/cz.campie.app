@@ -8,7 +8,7 @@ function Card({ className, ...props }: React.ComponentProps<'section'>) {
     <section
       data-slot="card"
       className={cn(
-        'flex min-w-0 flex-col gap-4 rounded-3xl border border-border bg-card p-5 text-card-foreground sm:p-6',
+        'flex min-w-0 flex-col gap-5 rounded-3xl border border-border bg-card p-5 text-card-foreground sm:p-6',
         className,
       )}
       {...props}

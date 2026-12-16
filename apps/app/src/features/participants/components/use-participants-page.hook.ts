@@ -35,8 +35,9 @@ export function useParticipantsPage(search: ParticipantsSearch, onSearch: (searc
   const organisationId = membership?.organisation.id ?? '';
   const canRead = membershipAllows(membership, 'registrations', 'read');
   const canWrite = membershipAllows(membership, 'registrations', 'write');
-  // The Turnus comes from the switcher in the page header.
+  // The Turnus comes from the switcher in the sidebar.
   const { turnusId, turnusy, isPending: isTurnusPending, isError: isTurnusError } = useSelectedTurnus();
+  const selectedTurnus = turnusy.find(({ id }) => id === turnusId);
   const [text, setText] = useState('');
   const tab = search.platba ?? 'all';
   const checks = search.kontrola ?? [];
@@ -63,7 +64,8 @@ export function useParticipantsPage(search: ParticipantsSearch, onSearch: (searc
     isTurnusError,
     hasNoTurnusy: !isTurnusError && turnusy.length === 0,
     turnusId,
-    campId: turnusy.find(({ id }) => id === turnusId)?.campId ?? null,
+    selectedTurnus,
+    campId: selectedTurnus?.campId ?? null,
     panel,
     togglePanel: (next: ParticipantsPanel | null) =>
       onSearch({ ...search, panel: next === panel || next === null ? undefined : next }),

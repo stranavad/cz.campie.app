@@ -45,18 +45,18 @@
   --scr-btn-fg: #ffffff;
 
   /* The admin and parent screens of the platform, in its own palette, with the demo camp's accent. */
-  --app-bg: #fafaf9;
+  --app-bg: #f7f6f4;
   --app-side: #ffffff;
   --app-surface: #ffffff;
-  --app-raised: #f5f5f4;
-  --app-border: #eceae7;
-  --app-line: #f5f5f4;
+  --app-raised: #f2f1ee;
+  --app-border: #e8e5e0;
+  --app-line: #f2f0ec;
   --app-text: #1c1917;
   --app-nav: #44403c;
   --app-muted: #57534e;
   --app-subtle: #736c66;
-  --app-chip: #f5f5f4;
-  --app-btn-border: #e7e5e4;
+  --app-chip: #f2f1ee;
+  --app-btn-border: #e2dfda;
   --app-input: #ffffff;
   --app-input-border: #d6d3d1;
   --app-primary: #1c1917;
@@ -71,7 +71,7 @@
   --app-warn-fg: #78350f;
   --app-bad: #fee2e2;
   --app-bad-fg: #991b1b;
-  --app-neutral: #f5f5f4;
+  --app-neutral: #f2f1ee;
   --app-neutral-fg: #44403c;
 
   /* A document of the starter kit is a sheet of paper: light in both themes, as it prints. Not
@@ -128,18 +128,18 @@
   --scr-btn: #eee8da;
   --scr-btn-fg: #16201a;
 
-  --app-bg: #151311;
+  --app-bg: #141210;
   --app-side: #1c1a17;
-  --app-surface: #1f1c19;
-  --app-raised: #2a2622;
-  --app-border: #2e2a26;
-  --app-line: #2a2622;
+  --app-surface: #1e1b18;
+  --app-raised: #282420;
+  --app-border: #2c2824;
+  --app-line: #25221e;
   --app-text: #f5f1ea;
   --app-nav: #d6d0c8;
   --app-muted: #b5ada3;
   --app-subtle: #a39b91;
-  --app-chip: #2a2622;
-  --app-btn-border: #3a3530;
+  --app-chip: #282420;
+  --app-btn-border: #38332e;
   --app-input: #1a1815;
   --app-input-border: #4a443d;
   --app-primary: #f5f1ea;
@@ -154,7 +154,7 @@
   --app-warn-fg: #fcd34d;
   --app-bad: #3b1515;
   --app-bad-fg: #fca5a5;
-  --app-neutral: #2a2622;
+  --app-neutral: #282420;
   --app-neutral-fg: #d6d0c8;
 
   --mark: #eee8da;
@@ -198,18 +198,18 @@
     --scr-btn: #eee8da;
     --scr-btn-fg: #16201a;
 
-    --app-bg: #151311;
+    --app-bg: #141210;
     --app-side: #1c1a17;
-    --app-surface: #1f1c19;
-    --app-raised: #2a2622;
-    --app-border: #2e2a26;
-    --app-line: #2a2622;
+    --app-surface: #1e1b18;
+    --app-raised: #282420;
+    --app-border: #2c2824;
+    --app-line: #25221e;
     --app-text: #f5f1ea;
     --app-nav: #d6d0c8;
     --app-muted: #b5ada3;
     --app-subtle: #a39b91;
-    --app-chip: #2a2622;
-    --app-btn-border: #3a3530;
+    --app-chip: #282420;
+    --app-btn-border: #38332e;
     --app-input: #1a1815;
     --app-input-border: #4a443d;
     --app-primary: #f5f1ea;
@@ -224,7 +224,7 @@
     --app-warn-fg: #fcd34d;
     --app-bad: #3b1515;
     --app-bad-fg: #fca5a5;
-    --app-neutral: #2a2622;
+    --app-neutral: #282420;
     --app-neutral-fg: #d6d0c8;
 
     --mark: #eee8da;

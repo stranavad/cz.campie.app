@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/page-header';
 import { Alert } from '@/components/ui/alert';
 import { buttonVariants } from '@/components/ui/button';
 import { LoginRedirect } from '@/core/account';
-import { TurnusSwitcher } from '@/core/selected-turnus';
+import { useTurnusOptionLabel } from '@/core/selected-turnus';
 import { OccupancyHero } from '@/features/admin-home/components/occupancy-hero';
 import { OrganisationStatusNotice } from '@/features/admin-home/components/organisation-status-notice';
 import { RecentRegistrations } from '@/features/admin-home/components/recent-registrations';
@@ -22,6 +22,7 @@ import { WaitingList } from '@/features/admin-home/components/waiting-list';
 export function AdminHomePage() {
   const { t } = useTranslation('adminHome');
   const page = useAdminHome();
+  const turnusLabel = useTurnusOptionLabel();
 
   if (page.isLoading) {
     return <p className="text-muted-foreground">{t('loading')}</p>;
@@ -61,27 +62,33 @@ export function AdminHomePage() {
     <>
       <PageHeader
         title={page.greetingName === null ? t('title') : t('greeting', { name: page.greetingName })}
+        description={page.selectedTurnus === undefined ? undefined : turnusLabel(page.selectedTurnus)}
         actions={
-          <>
-            <TurnusSwitcher />
-            {page.canWrite && page.turnus !== undefined ? (
-              <Link to="/platform/prihlasky/nova" className={buttonVariants()}>
-                <PlusIcon aria-hidden="true" />
-                {t('newRegistration')}
-              </Link>
-            ) : null}
-          </>
+          page.canWrite && page.turnus !== undefined ? (
+            <Link to="/platform/prihlasky/nova" className={buttonVariants()}>
+              <PlusIcon aria-hidden="true" />
+              {t('newRegistration')}
+            </Link>
+          ) : undefined
         }
       />
       <OrganisationStatusNotice organisation={page.organisation} />
       {page.canReadCamps ? <SetupSteps organisationId={page.organisationId} isOwner={page.isOwner} /> : null}
-      {page.turnus === undefined ? null : (
+      {page.turnus !== undefined ? (
         <>
           <OccupancyHero organisationId={page.organisationId} turnus={page.turnus} />
-          <WaitingList organisationId={page.organisationId} turnusId={page.turnus.id} canWrite={page.canWrite} />
+          <div className="grid items-start gap-6 lg:grid-cols-5">
+            <div className="min-w-0 lg:col-span-3">
+              <WaitingList organisationId={page.organisationId} turnusId={page.turnus.id} canWrite={page.canWrite} />
+            </div>
+            <div className="min-w-0 lg:col-span-2">
+              <RecentRegistrations organisationId={page.organisationId} />
+            </div>
+          </div>
         </>
-      )}
-      {page.canReadRegistrations ? <RecentRegistrations organisationId={page.organisationId} /> : null}
+      ) : page.canReadRegistrations ? (
+        <RecentRegistrations organisationId={page.organisationId} />
+      ) : null}
       {page.canReadCamps ? <TurnusyOccupancy organisationId={page.organisationId} /> : null}
       {!page.canReadRegistrations && page.specialistAreas.length > 0 ? (
         <SpecialistHomeCard

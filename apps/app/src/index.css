@@ -18,29 +18,29 @@
   color-scheme: light;
 
   /* The page behind cards, and the text on it. */
-  --background: #fafaf9;
+  --background: #f7f6f4;
   --foreground: #1c1917;
   /* Cards, the sidebar, dialogs. */
   --card: #ffffff;
   --card-foreground: #1c1917;
   /* Chips, raised rows, tracks, hover fills. */
-  --muted: #f5f5f4;
+  --muted: #f2f1ee;
   --muted-foreground: #57534e;
   /* Secondary text that still meets AA on cards: counts, hints, icons. */
   --subtle-foreground: #736c66;
   /* Inactive navigation text. */
   --nav-foreground: #44403c;
-  --accent: #f5f5f4;
+  --accent: #f2f1ee;
   --accent-foreground: #1c1917;
-  --secondary: #f5f5f4;
+  --secondary: #f2f1ee;
   --secondary-foreground: #1c1917;
   /* Card edges, and the lighter rules between table rows. */
-  --border: #eceae7;
-  --border-subtle: #f5f5f4;
+  --border: #e8e5e0;
+  --border-subtle: #f2f0ec;
   /* Outline buttons and pill controls. */
-  --control: #e7e5e4;
+  --control: #e2dfda;
   /* Form controls: their edge (3:1 against the page, as WCAG asks of a control's boundary) and fill. */
-  --input: #948d86;
+  --input: #8c857e;
   --input-background: #ffffff;
   /* The main action: near-black, so it reads beside any accent. */
   --primary: #1c1917;
@@ -60,29 +60,29 @@
   /* Behind an uploaded logo: logos are drawn for white paper, so they keep it in the dark theme too. */
   --logo-plate: #ffffff;
 
-  --radius: 1rem;
+  --radius: 0.75rem;
   --shadow-color: 28 25 23;
 }
 
 .dark {
   color-scheme: dark;
 
-  --background: #151311;
+  --background: #141210;
   --foreground: #f5f1ea;
-  --card: #1f1c19;
+  --card: #1e1b18;
   --card-foreground: #f5f1ea;
-  --muted: #2a2622;
+  --muted: #282420;
   --muted-foreground: #b5ada3;
   --subtle-foreground: #a39b91;
   --nav-foreground: #d6d0c8;
-  --accent: #2a2622;
+  --accent: #282420;
   --accent-foreground: #f5f1ea;
-  --secondary: #2a2622;
+  --secondary: #282420;
   --secondary-foreground: #f5f1ea;
-  --border: #2e2a26;
-  --border-subtle: #2a2622;
-  --control: #3a3530;
-  --input: #736a61;
+  --border: #2c2824;
+  --border-subtle: #25221e;
+  --control: #38332e;
+  --input: #786f66;
   --input-background: #1a1815;
   --primary: #f5f1ea;
   --primary-foreground: #1c1917;
@@ -180,11 +180,11 @@
   --color-ring: var(--ring);
 
   --radius-sm: calc(var(--radius) * 0.5);
-  --radius-md: calc(var(--radius) * 0.75);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.25);
-  --radius-2xl: calc(var(--radius) * 1.5);
-  --radius-3xl: calc(var(--radius) * 1.75);
+  --radius-md: calc(var(--radius) * 2 / 3);
+  --radius-lg: calc(var(--radius) * 5 / 6);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) * 7 / 6);
+  --radius-3xl: calc(var(--radius) * 5 / 3);
 
   /* One soft, cheap shadow for floating layers (menus, the mobile drawer); cards use a border instead. */
   --shadow-float: 0 12px 32px -12px rgb(var(--shadow-color) / 0.28);

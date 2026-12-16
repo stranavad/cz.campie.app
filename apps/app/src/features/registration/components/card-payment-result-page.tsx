@@ -18,7 +18,7 @@ const STATES = {
 } as const;
 
 const CARD =
-  'mt-6 mb-8 flex flex-col items-center gap-3 rounded-[28px] border border-border bg-card px-5.5 py-7 text-center sm:px-8';
+  'mt-6 mb-8 flex flex-col items-center gap-3 rounded-3xl border border-border bg-card px-5.5 py-7 text-center sm:px-8';
 
 interface CardPaymentResultPageProps {
   transactionId: string;

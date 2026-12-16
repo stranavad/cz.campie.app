@@ -18,7 +18,7 @@ export function ClaimedDiscounts({ discounts, canWrite, onVerify, isVerifying }:
   const { t } = useTranslation('participants');
 
   return (
-    <ul className="flex flex-col gap-2 rounded-[20px] bg-muted p-4 text-sm">
+    <ul className="flex flex-col gap-2 rounded-2xl bg-muted p-4 text-sm">
       {discounts.map((discount) => (
         <li key={`${discount.fieldId}-${discount.optionId ?? ''}`} className="flex flex-wrap items-center gap-3">
           <span className="min-w-0 flex-1">

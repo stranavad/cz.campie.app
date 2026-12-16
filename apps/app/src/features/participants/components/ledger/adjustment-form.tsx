@@ -22,7 +22,7 @@ export function AdjustmentForm({ organisationId, registrationId }: AdjustmentFor
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-[20px] border border-border-subtle p-4 text-sm"
+      className="flex flex-col gap-3 rounded-2xl border border-border-subtle p-4 text-sm"
       onSubmit={(event) => {
         event.preventDefault();
         const parsed = amountOf(amount, true);

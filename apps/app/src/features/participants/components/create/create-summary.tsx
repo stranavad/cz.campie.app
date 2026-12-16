@@ -85,7 +85,7 @@ export function CreateSummary({ page }: CreateSummaryProps) {
         />
       </Field>
       {page.codeCheck === null ? null : (
-        <output className="block rounded-[14px] bg-muted px-3 py-2.5 text-sm font-medium">
+        <output className="block rounded-xl bg-muted px-3 py-2.5 text-sm font-medium">
           {t(`create.codeChecks.${page.codeCheck}`)}
         </output>
       )}

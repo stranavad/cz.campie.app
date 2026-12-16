@@ -57,7 +57,7 @@ export function CreateRegistrationPage() {
                 />
               ))}
               {page.canAddChild ? (
-                <Button type="button" variant="dashed" size="lg" className="rounded-[20px]" onClick={page.addChild}>
+                <Button type="button" variant="dashed" size="lg" className="rounded-2xl" onClick={page.addChild}>
                   <PlusIcon aria-hidden="true" />
                   {t('create.addChild')}
                 </Button>

@@ -47,6 +47,12 @@
     },
     "nav": {
       "label": "Hlavní navigace",
+      "groups": {
+        "turnus": "Turnus",
+        "campsAndTeam": "Tábory a tým",
+        "organisation": "Organizace",
+        "platform": "Platforma"
+      },
       "home": "Přehled",
       "registrations": "Přihlášky",
       "camps": "Tábory",
@@ -66,7 +72,8 @@
     }
   },
   "selectedTurnus": {
-    "label": "Turnus",
+    "label": "Vybraný turnus",
+    "context": "{{camp}} · {{year}}",
     "option": "{{camp}} - {{turnus}} ({{date}})"
   },
   "notFound": {

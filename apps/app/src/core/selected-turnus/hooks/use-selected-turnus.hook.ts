@@ -13,6 +13,7 @@ export function useSelectedTurnus() {
   const select = useSelectTurnusMutation(organisationId);
 
   return {
+    hasAccess: canRead,
     isPending: canRead && selected.isPending,
     // Failed with nothing to show; a failed refetch keeps the Turnusy it had.
     isError: canRead && selected.isError && selected.data === undefined,

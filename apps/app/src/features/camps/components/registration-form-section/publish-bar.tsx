@@ -47,7 +47,7 @@ export function PublishBar({
     <div className="flex flex-col gap-2">
       <div
         className={cn(
-          'flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-[18px] px-4 py-3 text-sm',
+          'flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-2xl px-4 py-3 text-sm',
           hasChanges ? 'bg-warning text-warning-foreground' : 'bg-muted text-muted-foreground',
         )}
       >

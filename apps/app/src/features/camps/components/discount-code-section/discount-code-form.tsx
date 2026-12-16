@@ -20,7 +20,7 @@ export function DiscountCodeForm({ organisationId, campId, onClose }: DiscountCo
   return (
     <form
       noValidate
-      className="flex flex-col gap-5 rounded-[20px] border border-border p-4 sm:p-5"
+      className="flex flex-col gap-5 rounded-2xl border border-border p-4 sm:p-5"
       onSubmit={(event) => {
         event.preventDefault();
         void form.handleSubmit();

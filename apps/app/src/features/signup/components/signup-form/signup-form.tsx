@@ -14,7 +14,7 @@ export function SignupForm() {
   const { form, failure } = useSignupForm();
 
   return (
-    <Card className="gap-6 rounded-[32px] sm:gap-8 sm:p-8">
+    <Card className="gap-6 sm:gap-8 sm:p-8">
       <header className="flex flex-col gap-1">
         <h2 className="text-card-title">{t('title')}</h2>
         <p className="text-muted-foreground">{t('intro')}</p>

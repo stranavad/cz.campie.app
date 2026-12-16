@@ -41,7 +41,7 @@ export function InternalDocuments(props: InternalDocumentsProps) {
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-[20px] bg-muted p-4 text-sm">
+    <div className="flex flex-col gap-2 rounded-2xl bg-muted p-4 text-sm">
       <p className="flex items-center gap-2 font-semibold">
         <FileLockIcon aria-hidden="true" className="size-4 text-muted-foreground" />
         {t('documents.internal')}

@@ -23,7 +23,7 @@ export function CampCard({ camp }: CampCardProps) {
       <Link
         to="/organisation/$campSlug"
         params={{ campSlug: camp.slug }}
-        className="group flex h-full flex-col overflow-hidden rounded-[28px] border border-border bg-card transition-colors hover:border-control"
+        className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card transition-colors hover:border-control"
       >
         <CampCardPicture camp={camp} />
         <span className="flex flex-1 flex-col gap-2.5 p-4.5">

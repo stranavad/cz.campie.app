@@ -19,7 +19,7 @@ export function SetupStepRow({ step }: SetupStepRowProps) {
     <li className="flex flex-wrap items-center gap-x-3.5 gap-y-2 px-4 py-3.5">
       <span
         className={cn(
-          'flex size-10 shrink-0 items-center justify-center rounded-[14px]',
+          'flex size-10 shrink-0 items-center justify-center rounded-xl',
           step.done ? 'bg-success text-success-foreground' : 'bg-muted text-nav-foreground',
         )}
       >
