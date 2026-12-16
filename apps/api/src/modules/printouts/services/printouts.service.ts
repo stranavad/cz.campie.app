@@ -1,9 +1,10 @@
 import { BadRequestException, ForbiddenException, Injectable, type OnModuleInit } from '@nestjs/common';
 
-import type { GeneratedPdfJob, OperationalPrintoutKind } from '@repo/schema/documents';
+import type { GeneratedPdfJob, TurnusPrintoutKind } from '@repo/schema/documents';
 import type { FormDefinition } from '@repo/schema/form-engine';
 import { ageOnStart, PARTICIPANT_GENDERS, type ParticipantGender } from '@repo/schema/oddily';
 import {
+  buildBezinfekcnostVedoucich,
   buildKartaOddilu,
   buildNastupniListina,
   buildNesouhlasyOverview,
@@ -51,6 +52,7 @@ import {
 } from '../../documents/pdf-jobs/services/generated-pdf-job.service.ts';
 import { ChecklistService } from '../../registrations/checklist/services/checklist.service.ts';
 import { LedgerService } from '../../registrations/ledger/services/ledger.service.ts';
+import { BezinfekcnostVedoucichDocument } from '../templates/bezinfekcnost-vedoucich.document.tsx';
 import { KartaOddiluDocument } from '../templates/karta-oddilu.document.tsx';
 import { NastupniListinaDocument } from '../templates/nastupni-listina.document.tsx';
 import { NesouhlasyDocument } from '../templates/nesouhlasy.document.tsx';
@@ -182,6 +184,10 @@ export class PrintoutsService implements OnModuleInit {
       kind: 'karta_oddilu',
       render: (job) => this.renderKartaOddilu(job),
     });
+    this.pdfJobs.registerRenderer({
+      kind: 'bezinfekcnost_vedoucich',
+      render: (job) => this.renderBezinfekcnostVedoucich(job),
+    });
   }
 
   /**
@@ -194,10 +200,15 @@ export class PrintoutsService implements OnModuleInit {
     const camp = await this.camps.getByIdOrThrow(turnus.campId);
     const canReadRegistrations = allows(member, { area: 'registrations', level: 'read' });
     const canReadOddily = allows(member, { area: 'oddily', level: 'read' });
+    const canReadHealth = allows(member, { area: 'health', level: 'read' });
+    const canReadVedouci = allows(member, { area: 'vedouci', level: 'read' });
     const hasConsents = camp.modules.includes('consents');
     const hasOddily = camp.modules.includes('oddily');
+    const hasHealthRecord = camp.modules.includes('healthRecord');
+    const hasCampHealthLog = camp.modules.includes('campHealthLog');
+    const hasVedouci = camp.modules.includes('vedouci');
 
-    const availableKinds: OperationalPrintoutKind[] = [];
+    const availableKinds: TurnusPrintoutKind[] = [];
 
     if (canReadRegistrations) {
       availableKinds.push('nastupni_listina');
@@ -211,7 +222,32 @@ export class PrintoutsService implements OnModuleInit {
       availableKinds.push('oddily_overview', 'karta_oddilu');
     }
 
-    const oddilyCount = hasOddily && canReadOddily ? (await this.oddily.listByTurnus(turnus.id)).length : 0;
+    if (canReadHealth) {
+      availableKinds.push('health_summary_medic');
+
+      if (hasOddily) {
+        availableKinds.push('health_summary_oddily');
+      }
+
+      if (hasHealthRecord) {
+        availableKinds.push('medication_schedule');
+      }
+
+      if (hasCampHealthLog) {
+        availableKinds.push('health_log');
+      }
+    }
+
+    if ((canReadHealth || canReadVedouci) && hasVedouci) {
+      availableKinds.push('bezinfekcnost_vedoucich');
+    }
+
+    const oddilyCount =
+      hasOddily && (canReadOddily || canReadHealth) ? (await this.oddily.listByTurnus(turnus.id)).length : 0;
+    const vedouciCount =
+      hasVedouci && (canReadHealth || canReadVedouci)
+        ? (await this.vedouci.listTurnusVedouciSummary(turnus.id)).length
+        : 0;
 
     let transportEnabled = false;
     let boardingPlaces: PrintoutBoardingPlace[] = [];
@@ -239,8 +275,12 @@ export class PrintoutsService implements OnModuleInit {
       modules: {
         consents: hasConsents,
         oddily: hasOddily,
+        healthRecord: hasHealthRecord,
+        campHealthLog: hasCampHealthLog,
+        vedouci: hasVedouci,
       },
       oddilyCount,
+      vedouciCount,
       transportEnabled,
       boardingPlaces,
       availableKinds,
@@ -407,6 +447,39 @@ export class PrintoutsService implements OnModuleInit {
       action: 'printout.create',
       target: { type: 'turnus', id: turnus.id },
       change: { before: null, after: { kind: 'karta_oddilu', includeGuardianPhones } },
+    });
+
+    return job;
+  }
+
+  /**
+   * Enqueue an async Bezinfekčnost vedoucích PDF job for a Turnus while the Camp's Vedoucí module is on,
+   * accessible to Health: read or Vedoucí: read, audited.
+   * @param actor requesting admin or operator
+   * @param turnusId Turnus id
+   * @throws {ForbiddenException} printout_module_disabled when the Camp's vedouci module is off
+   */
+  public async requestBezinfekcnostVedoucich(actor: Actor, turnusId: string): Promise<GeneratedPdfJob> {
+    const adminId = this.requireAdminActor(actor);
+    const turnus = await this.turnusy.getByIdOrThrow(turnusId);
+    const camp = await this.camps.getByIdOrThrow(turnus.campId);
+
+    if (!camp.modules.includes('vedouci')) {
+      throw moduleDisabled('Vedoucí module is disabled for this Camp');
+    }
+
+    const job = await this.pdfJobs.enqueue({
+      kind: 'bezinfekcnost_vedoucich',
+      campId: camp.id,
+      turnusId: turnus.id,
+      requestedByActorKind: 'admin',
+      requestedByActorId: adminId,
+    });
+
+    await this.audit.record(actor, {
+      action: 'printout.create',
+      target: { type: 'turnus', id: turnus.id },
+      change: { before: null, after: { kind: 'bezinfekcnost_vedoucich' } },
     });
 
     return job;
@@ -788,6 +861,48 @@ export class PrintoutsService implements OnModuleInit {
 
     return {
       fileName: `karta-oddilu-${safeFileSlug(turnus.name)}.pdf`,
+      bytes,
+    };
+  }
+
+  /**
+   * Render portrait A4 Bezinfekčnost vedoucích PDF inside the background worker for the Turnus's assigned
+   * Vedoucí (printing Datum narození and never rodné číslo).
+   * @param job the pending PDF job row
+   */
+  private async renderBezinfekcnostVedoucich(job: GeneratedPdfJobRow): Promise<RenderedPdf | null> {
+    if (job.turnusId === null) {
+      return null;
+    }
+
+    const turnus = await this.turnusy.getById(job.turnusId);
+
+    if (turnus === null) {
+      return null;
+    }
+
+    const camp = await this.camps.getById(turnus.campId);
+
+    if (camp === null || !camp.modules.includes('vedouci')) {
+      return null;
+    }
+
+    const staff = await this.vedouci.listTurnusVedouciForBezinfekcnost(turnus.id);
+    const model = buildBezinfekcnostVedoucich(staff);
+    const organisation = await this.organisations.getByIdOrThrow(this.unitOfWork.organisationId);
+    const branding = { displayName: camp.name, ...effectiveBranding(camp, organisation) };
+    const bytes = await this.documents.render(
+      BezinfekcnostVedoucichDocument,
+      {
+        turnusName: turnus.name,
+        turnusDatesLabel: `${czechDate(turnus.startDate)} - ${czechDate(turnus.endDate)}`,
+        model,
+      },
+      branding,
+    );
+
+    return {
+      fileName: `bezinfekcnost-vedoucich-${safeFileSlug(turnus.name)}.pdf`,
       bytes,
     };
   }

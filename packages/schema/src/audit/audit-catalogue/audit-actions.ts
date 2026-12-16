@@ -77,6 +77,7 @@ export const AUDIT_ACTIONS = {
   'health_log.tick_cancel': { area: 'registrations', targets: ['participant'] },
   'health_log.tick_create': { area: 'registrations', targets: ['participant'] },
   'health_log.view': { area: 'registrations', targets: ['turnus', 'participant'] },
+  'health_printout.create': { area: 'documents', targets: ['turnus', 'participant'] },
   'health_record.attachment_add': { area: 'registrations', targets: ['participant'] },
   'health_record.attachment_remove': { area: 'registrations', targets: ['participant'] },
   'health_record.complete': { area: 'registrations', targets: ['participant'] },

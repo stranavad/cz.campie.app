@@ -52,9 +52,9 @@ const ODDILY_AND_REGISTRATIONS_READ: Permissions = {
 const NO_PRINTOUT_PERMISSIONS: Permissions = {
   registrations: 'none',
   campSettings: 'write',
-  health: 'write',
+  health: 'none',
   oddily: 'none',
-  vedouci: 'write',
+  vedouci: 'none',
 };
 
 describe('operational printouts (Nástupní listina, Nesouhlasy, Oddíly overview, Karta oddílu)', () => {

@@ -71,7 +71,7 @@ export function useAdminNav() {
           label: 'printouts',
           icon: PrinterIcon,
           exact: false,
-          shown: canReadRegistrations || canReadOddily,
+          shown: canReadRegistrations || canReadOddily || canReadHealth || (canReadVedouci && hasVedouci),
         },
       ],
     },

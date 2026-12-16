@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { generatedPdfJobSchema, OPERATIONAL_PRINTOUT_KINDS } from '@repo/schema/documents';
+import { generatedPdfJobSchema, TURNUS_PRINTOUT_KINDS } from '@repo/schema/documents';
 import { defineEndpoint } from '@repo/schema/shared';
 
 export const PRINTOUT_ERROR_CODES = ['printout_module_disabled', 'printout_boarding_place_invalid'] as const;
@@ -9,6 +9,10 @@ export type PrintoutErrorCode = (typeof PRINTOUT_ERROR_CODES)[number];
 
 export const OWN_BOARDING_PLACE_ID = 'own';
 export const UNSET_BOARDING_PLACE_ID = 'unset';
+
+export const CLINICAL_PRINTOUT_GROUP_BY = ['alphabetical', 'oddil'] as const;
+
+export type ClinicalPrintoutGroupBy = (typeof CLINICAL_PRINTOUT_GROUP_BY)[number];
 
 export const printoutBoardingPlaceSchema = z.object({
   id: z.string(),
@@ -27,12 +31,17 @@ export const turnusPrintoutsSchema = z.object({
   modules: z.object({
     consents: z.boolean(),
     oddily: z.boolean(),
+    healthRecord: z.boolean(),
+    campHealthLog: z.boolean(),
+    vedouci: z.boolean(),
   }),
   oddilyCount: z.number().int(),
+  // Populated when the Camp's Vedoucí module is on and the admin holds Health read or Vedoucí read; 0 otherwise.
+  vedouciCount: z.number().int(),
   // Populated only when the admin holds Registrations read; false/empty otherwise.
   transportEnabled: z.boolean(),
   boardingPlaces: z.array(printoutBoardingPlaceSchema),
-  availableKinds: z.array(z.enum(OPERATIONAL_PRINTOUT_KINDS)),
+  availableKinds: z.array(z.enum(TURNUS_PRINTOUT_KINDS)),
   // True when the requesting admin holds both Oddíly read and Registrations read.
   kartaOddiluIncludesGuardianPhones: z.boolean(),
 });
@@ -45,6 +54,12 @@ export const turnusPrintoutsParamsSchema = z.object({
 
 export type TurnusPrintoutsParams = z.infer<typeof turnusPrintoutsParamsSchema>;
 
+export const participantPrintoutParamsSchema = z.object({
+  participantId: z.uuid(),
+});
+
+export type ParticipantPrintoutParams = z.infer<typeof participantPrintoutParamsSchema>;
+
 export const requestNastupniListinaBodySchema = z.object({
   // Optional single boarding place filter: a configured option id, `own`, or `unset`. Omitted/null prints all.
   boardingPlaceId: z.string().trim().min(1).max(100).nullable().optional(),
@@ -52,8 +67,20 @@ export const requestNastupniListinaBodySchema = z.object({
 
 export type RequestNastupniListinaBody = z.infer<typeof requestNastupniListinaBodySchema>;
 
+export const requestGroupedClinicalPrintoutBodySchema = z.object({
+  groupBy: z.enum(CLINICAL_PRINTOUT_GROUP_BY).optional(),
+});
+
+export type RequestGroupedClinicalPrintoutBody = z.infer<typeof requestGroupedClinicalPrintoutBodySchema>;
+
+export const requestHealthLogPrintoutBodySchema = z.object({
+  includeCancelled: z.boolean().optional(),
+});
+
+export type RequestHealthLogPrintoutBody = z.infer<typeof requestHealthLogPrintoutBodySchema>;
+
 // Metadata and available printouts for the Selected Turnus, filtered by enabled Camp modules and the admin's
-// permissions; Registrations read or Oddíly read.
+// permissions; Registrations read, Oddíly read, Health read or Vedoucí read.
 export const getTurnusPrintoutsEndpoint = defineEndpoint({
   method: 'GET',
   path: '/turnusy/:turnusId/printouts',
@@ -91,6 +118,62 @@ export const requestOddilyOverviewPrintoutEndpoint = defineEndpoint({
 export const requestKartaOddiluPrintoutEndpoint = defineEndpoint({
   method: 'POST',
   path: '/turnusy/:turnusId/printouts/karta-oddilu',
+  params: turnusPrintoutsParamsSchema,
+  response: generatedPdfJobSchema,
+});
+
+// Enqueue Zdravotní přehled pro zdravotníka PDF for a Turnus; Health read; audited as health_printout.create.
+export const requestHealthSummaryMedicPrintoutEndpoint = defineEndpoint({
+  method: 'POST',
+  path: '/turnusy/:turnusId/printouts/health-summary-medic',
+  params: turnusPrintoutsParamsSchema,
+  body: requestGroupedClinicalPrintoutBodySchema,
+  response: generatedPdfJobSchema,
+});
+
+// Enqueue privacy-minimized Zdravotní přehled pro vedoucí oddílů PDF (1 section/page break per Oddíl);
+// Health read; requires oddily module on; audited as health_printout.create.
+export const requestHealthSummaryOddilyPrintoutEndpoint = defineEndpoint({
+  method: 'POST',
+  path: '/turnusy/:turnusId/printouts/health-summary-oddily',
+  params: turnusPrintoutsParamsSchema,
+  response: generatedPdfJobSchema,
+});
+
+// Enqueue landscape A4 Rozpis podávání léků PDF (only selfAdminister: false medications); Health read;
+// requires healthRecord module on; audited as health_printout.create.
+export const requestMedicationSchedulePrintoutEndpoint = defineEndpoint({
+  method: 'POST',
+  path: '/turnusy/:turnusId/printouts/medication-schedule',
+  params: turnusPrintoutsParamsSchema,
+  body: requestGroupedClinicalPrintoutBodySchema,
+  response: generatedPdfJobSchema,
+});
+
+// Enqueue Zdravotnický deník turnusu PDF (decrypted chronological Health incidents + Ticks + optional storno
+// appendix); Health read; requires campHealthLog module on; audited as health_printout.create.
+export const requestHealthLogPrintoutEndpoint = defineEndpoint({
+  method: 'POST',
+  path: '/turnusy/:turnusId/printouts/health-log',
+  params: turnusPrintoutsParamsSchema,
+  body: requestHealthLogPrintoutBodySchema,
+  response: generatedPdfJobSchema,
+});
+
+// Enqueue single-child Přehled klíšťat pro rodiče při odjezdu A4 slip with vector SVG body diagram;
+// Health read; requires campHealthLog module on; Registered Participants only; audited as health_printout.create.
+export const requestTickDepartureSlipPrintoutEndpoint = defineEndpoint({
+  method: 'POST',
+  path: '/participants/:participantId/printouts/tick-departure-slip',
+  params: participantPrintoutParamsSchema,
+  response: generatedPdfJobSchema,
+});
+
+// Enqueue portrait A4 Bezinfekčnost vedoucích sheet for Turnus-assigned Vedoucí (Datum narození only, never
+// rodné číslo); Health read or Vedoucí read; requires vedouci module on.
+export const requestBezinfekcnostVedoucichPrintoutEndpoint = defineEndpoint({
+  method: 'POST',
+  path: '/turnusy/:turnusId/printouts/bezinfekcnost-vedoucich',
   params: turnusPrintoutsParamsSchema,
   response: generatedPdfJobSchema,
 });

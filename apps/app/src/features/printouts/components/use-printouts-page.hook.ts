@@ -9,7 +9,9 @@ export function usePrintoutsPage() {
   const organisationId = membership?.organisation.id ?? '';
   const canReadRegistrations = membershipAllows(membership, 'registrations', 'read');
   const canReadOddily = membershipAllows(membership, 'oddily', 'read');
-  const canAccess = canReadRegistrations || canReadOddily;
+  const canReadHealth = membershipAllows(membership, 'health', 'read');
+  const canReadVedouci = membershipAllows(membership, 'vedouci', 'read');
+  const canAccess = canReadRegistrations || canReadOddily || canReadHealth || canReadVedouci;
   const selectedTurnus = turnusy.find((item) => item.id === turnusId);
   const printoutsQuery = useTurnusPrintoutsQuery(organisationId, turnusId, canAccess);
 

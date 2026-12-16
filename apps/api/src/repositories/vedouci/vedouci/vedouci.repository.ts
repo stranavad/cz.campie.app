@@ -330,6 +330,27 @@ export class VedouciRepository {
   }
 
   /**
+   * List Turnus-assigned Vedoucí with name and optional birthDate strictly for Bezinfekčnost vedoucích,
+   * deliberately never selecting encrypted rodné číslo or contact columns. Canonical Czech-locale sorting is
+   * performed by `buildBezinfekcnostVedoucich`.
+   * @param turnusId Turnus id
+   */
+  public async listTurnusVedouciForBezinfekcnost(
+    turnusId: string,
+  ): Promise<{ id: string; firstName: string; lastName: string; birthDate: string | null }[]> {
+    return this.unitOfWork.db
+      .select({
+        id: vedouci.id,
+        firstName: vedouci.firstName,
+        lastName: vedouci.lastName,
+        birthDate: vedouci.birthDate,
+      })
+      .from(vedouciTurnusy)
+      .innerJoin(vedouci, eq(vedouci.id, vedouciTurnusy.vedouciId))
+      .where(eq(vedouciTurnusy.turnusId, turnusId));
+  }
+
+  /**
    * List Leader documents of the given Vedoucí ordered oldest first.
    * @param vedouciIds Vedoucí ids
    */

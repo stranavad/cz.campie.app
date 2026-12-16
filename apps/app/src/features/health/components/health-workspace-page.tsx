@@ -23,6 +23,7 @@ import { HealthDocumentsSection } from '@/features/health/components/health-docu
 import { HealthRecordSection } from '@/features/health/components/health-record-section';
 import { HealthTriageList } from '@/features/health/components/health-triage-list';
 import { HealthLogSection } from '@/features/health/components/log/health-log-section';
+import { TickDepartureSlipCard } from '@/features/health/components/tick-departure-slip-card';
 import {
   matchesParticipantSearch,
   matchesTriageFilter,
@@ -290,6 +291,13 @@ export function HealthWorkspacePage({
                           canWrite={canWrite}
                           canGenerateDocuments={detailQuery.data.participant.status === 'registered'}
                         />
+                        {hasLogTab && detailQuery.data.participant.status === 'registered' ? (
+                          <TickDepartureSlipCard
+                            key={`tick-slip-${detailQuery.data.participant.id}`}
+                            organisationId={organisationId}
+                            participantId={detailQuery.data.participant.id}
+                          />
+                        ) : null}
                       </>
                     )}
                   </>

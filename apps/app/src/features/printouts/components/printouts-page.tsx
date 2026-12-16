@@ -1,4 +1,14 @@
-import { Columns3Icon, FileSpreadsheetIcon, LockIcon, PrinterIcon, ShieldAlertIcon } from 'lucide-react';
+import {
+  Columns3Icon,
+  FileCheck2Icon,
+  FileSpreadsheetIcon,
+  HeartPulseIcon,
+  LockIcon,
+  PillIcon,
+  PrinterIcon,
+  ShieldAlertIcon,
+  ShieldCheckIcon,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { czechDate } from '@repo/schema/shared';
@@ -9,6 +19,8 @@ import { Alert } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LoginRedirect } from '@/core/account';
 import { printoutsService } from '@/features/printouts/api/printouts.service';
+import { GroupedClinicalPrintoutCard } from '@/features/printouts/components/grouped-clinical-printout-card';
+import { HealthLogPrintoutCard } from '@/features/printouts/components/health-log-printout-card';
 import { NastupniListinaCard } from '@/features/printouts/components/nastupni-listina-card';
 import { PrintoutCard } from '@/features/printouts/components/printout-card';
 import { usePrintoutsPage } from '@/features/printouts/components/use-printouts-page.hook';
@@ -44,6 +56,8 @@ export function PrintoutsPage() {
   const data = page.printoutsQuery.data;
   const available = new Set(data?.availableKinds ?? []);
   const oddilyEmptyNote = data !== undefined && data.oddilyCount === 0 ? t('oddilyEmptyHint') : undefined;
+  const vedouciEmptyNote = data !== undefined && data.vedouciCount === 0 ? t('vedouciEmptyHint') : undefined;
+  const turnusId = page.turnusId;
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
@@ -77,9 +91,9 @@ export function PrintoutsPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {available.has('nastupni_listina') ? (
               <NastupniListinaCard
-                key={`nastupni-${page.turnusId}`}
+                key={`nastupni-${turnusId}`}
                 organisationId={page.organisationId}
-                turnusId={page.turnusId}
+                turnusId={turnusId}
                 transportEnabled={data.transportEnabled}
                 boardingPlaces={data.boardingPlaces}
               />
@@ -92,8 +106,8 @@ export function PrintoutsPage() {
                 description={t('cards.nesouhlasy.description')}
                 formatLabel={t('formats.landscapeA4')}
                 organisationId={page.organisationId}
-                scopeKey={['printout', page.organisationId, page.turnusId, 'nesouhlasy']}
-                start={() => printoutsService.requestNesouhlasy(page.organisationId, page.turnusId ?? '')}
+                scopeKey={['printout', page.organisationId, turnusId, 'nesouhlasy']}
+                start={() => printoutsService.requestNesouhlasy(page.organisationId, turnusId)}
               />
             ) : null}
 
@@ -104,8 +118,8 @@ export function PrintoutsPage() {
                 description={t('cards.oddily_overview.description')}
                 formatLabel={t('formats.landscapeA4')}
                 organisationId={page.organisationId}
-                scopeKey={['printout', page.organisationId, page.turnusId, 'oddily_overview']}
-                start={() => printoutsService.requestOddilyOverview(page.organisationId, page.turnusId ?? '')}
+                scopeKey={['printout', page.organisationId, turnusId, 'oddily_overview']}
+                start={() => printoutsService.requestOddilyOverview(page.organisationId, turnusId)}
                 note={oddilyEmptyNote}
               />
             ) : null}
@@ -121,9 +135,73 @@ export function PrintoutsPage() {
                 }
                 formatLabel={t('formats.oneSheetPerOddil')}
                 organisationId={page.organisationId}
-                scopeKey={['printout', page.organisationId, page.turnusId, 'karta_oddilu']}
-                start={() => printoutsService.requestKartaOddilu(page.organisationId, page.turnusId ?? '')}
+                scopeKey={['printout', page.organisationId, turnusId, 'karta_oddilu']}
+                start={() => printoutsService.requestKartaOddilu(page.organisationId, turnusId)}
                 note={oddilyEmptyNote}
+              />
+            ) : null}
+
+            {available.has('health_summary_medic') ? (
+              <GroupedClinicalPrintoutCard
+                key={`health-medic-${turnusId}`}
+                icon={<HeartPulseIcon className="size-5" />}
+                kind="health_summary_medic"
+                title={t('cards.health_summary_medic.title')}
+                description={t('cards.health_summary_medic.description')}
+                formatLabel={t('formats.portraitA4')}
+                organisationId={page.organisationId}
+                turnusId={turnusId}
+                oddilyEnabled={data.modules.oddily}
+                start={(groupBy) => printoutsService.requestHealthSummaryMedic(page.organisationId, turnusId, groupBy)}
+              />
+            ) : null}
+
+            {available.has('health_summary_oddily') ? (
+              <PrintoutCard
+                icon={<ShieldCheckIcon className="size-5" />}
+                title={t('cards.health_summary_oddily.title')}
+                description={t('cards.health_summary_oddily.description')}
+                formatLabel={t('formats.portraitPerOddil')}
+                organisationId={page.organisationId}
+                scopeKey={['printout', page.organisationId, turnusId, 'health_summary_oddily']}
+                start={() => printoutsService.requestHealthSummaryOddily(page.organisationId, turnusId)}
+                note={oddilyEmptyNote}
+              />
+            ) : null}
+
+            {available.has('medication_schedule') ? (
+              <GroupedClinicalPrintoutCard
+                key={`meds-${turnusId}`}
+                icon={<PillIcon className="size-5" />}
+                kind="medication_schedule"
+                title={t('cards.medication_schedule.title')}
+                description={t('cards.medication_schedule.description')}
+                formatLabel={t('formats.landscapeA4')}
+                organisationId={page.organisationId}
+                turnusId={turnusId}
+                oddilyEnabled={data.modules.oddily}
+                start={(groupBy) => printoutsService.requestMedicationSchedule(page.organisationId, turnusId, groupBy)}
+              />
+            ) : null}
+
+            {available.has('health_log') ? (
+              <HealthLogPrintoutCard
+                key={`health-log-${turnusId}`}
+                organisationId={page.organisationId}
+                turnusId={turnusId}
+              />
+            ) : null}
+
+            {available.has('bezinfekcnost_vedoucich') ? (
+              <PrintoutCard
+                icon={<FileCheck2Icon className="size-5" />}
+                title={t('cards.bezinfekcnost_vedoucich.title')}
+                description={t('cards.bezinfekcnost_vedoucich.description')}
+                formatLabel={t('formats.portraitA4')}
+                organisationId={page.organisationId}
+                scopeKey={['printout', page.organisationId, turnusId, 'bezinfekcnost_vedoucich']}
+                start={() => printoutsService.requestBezinfekcnostVedoucich(page.organisationId, turnusId)}
+                note={vedouciEmptyNote}
               />
             ) : null}
           </div>

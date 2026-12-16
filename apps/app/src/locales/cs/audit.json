@@ -94,6 +94,7 @@
       "tick_create": "Zápis klíštěte do zdravotnického deníku",
       "view": "Zobrazení zdravotnického deníku"
     },
+    "health_printout": { "create": "Vygenerování zdravotní tiskové sestavy" },
     "health_record": {
       "attachment_add": "Nahrání zdravotní přílohy účastníka",
       "attachment_remove": "Smazání zdravotní přílohy účastníka",
@@ -422,6 +423,8 @@
     "healthIncidentGuardianDescription": "Znění pro rodiče",
     "healthLogCancelReason": "Důvod stornování",
     "printoutKind": "Tisková sestava",
+    "printoutGroupBy": "Řazení účastníků",
+    "includeCancelled": "Včetně stornovaných záznamů",
     "boardingPlace": "Nástupní místo",
     "includeGuardianPhones": "Včetně telefonů na rodiče"
   },
@@ -509,11 +512,21 @@
       "exempt_health": "Výjimka - zdravotnický pracovník",
       "verified": "Ověřeno výpisem"
     },
+    "printoutGroupBy": {
+      "alphabetical": "Abecedně",
+      "oddil": "Podle oddílů"
+    },
     "printoutKind": {
       "nastupni_listina": "Nástupní listina",
       "nesouhlasy": "Přehled nesouhlasů",
       "oddily_overview": "Přehled oddílů",
-      "karta_oddilu": "Karta oddílu"
+      "karta_oddilu": "Karta oddílu",
+      "health_summary_medic": "Zdravotní přehled pro zdravotníka",
+      "health_summary_oddily": "Zdravotní přehled pro vedoucí oddílů",
+      "medication_schedule": "Rozpis podávání léků",
+      "health_log": "Zdravotnický deník turnusu",
+      "tick_departure_slip": "Přehled klíšťat pro rodiče",
+      "bezinfekcnost_vedoucich": "Bezinfekčnost vedoucích"
     }
   }
 }

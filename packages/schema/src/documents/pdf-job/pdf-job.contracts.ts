@@ -29,11 +29,41 @@ export const OPERATIONAL_PRINTOUT_KINDS = [
 
 export type OperationalPrintoutKind = (typeof OPERATIONAL_PRINTOUT_KINDS)[number];
 
+// Clinical printouts gated on Health: read and audited as health_printout.create.
+export const CLINICAL_PRINTOUT_KINDS = [
+  'health_summary_medic',
+  'health_summary_oddily',
+  'medication_schedule',
+  'health_log',
+  'tick_departure_slip',
+] as const;
+
+export type ClinicalPrintoutKind = (typeof CLINICAL_PRINTOUT_KINDS)[number];
+
+// Staff printouts gated on Health: read or Vedoucí: read.
+export const STAFF_PRINTOUT_KINDS = ['bezinfekcnost_vedoucich'] as const;
+
+export type StaffPrintoutKind = (typeof STAFF_PRINTOUT_KINDS)[number];
+
+// Turnus-scoped printouts listed on the Tisk screen (excludes the per-Participant Tick departure slip).
+export const TURNUS_PRINTOUT_KINDS = [
+  ...OPERATIONAL_PRINTOUT_KINDS,
+  'health_summary_medic',
+  'health_summary_oddily',
+  'medication_schedule',
+  'health_log',
+  ...STAFF_PRINTOUT_KINDS,
+] as const;
+
+export type TurnusPrintoutKind = (typeof TURNUS_PRINTOUT_KINDS)[number];
+
 // Known async PDF job kinds (extended by E15 printouts and E16 Camp letter batches).
 export const GENERATED_PDF_JOB_KINDS = [
   ...GENERATED_DOCUMENT_TEMPLATES,
   ...CONFIRMATION_DOCUMENT_KINDS,
   ...OPERATIONAL_PRINTOUT_KINDS,
+  ...CLINICAL_PRINTOUT_KINDS,
+  ...STAFF_PRINTOUT_KINDS,
 ] as const;
 
 export type GeneratedPdfJobKind = (typeof GENERATED_PDF_JOB_KINDS)[number];

@@ -31,6 +31,7 @@ import {
   type SaveAdminHealthRecordBody,
   type UploadHealthRecordAttachmentBody,
 } from '@repo/schema/health';
+import { requestTickDepartureSlipPrintoutEndpoint } from '@repo/schema/printouts';
 
 import { apiClient } from '@/lib/api';
 
@@ -99,4 +100,6 @@ export const healthService = {
     apiClient.request(createParticipantTickEndpoint, { organisationId, params: { turnusId }, body }),
   cancelParticipantTick: (organisationId: string, tickId: string, body: CancelHealthLogEntryBody) =>
     apiClient.request(cancelParticipantTickEndpoint, { organisationId, params: { tickId }, body }),
+  requestTickDepartureSlip: (organisationId: string, participantId: string) =>
+    apiClient.request(requestTickDepartureSlipPrintoutEndpoint, { organisationId, params: { participantId } }),
 };

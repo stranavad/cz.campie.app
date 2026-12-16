@@ -7,7 +7,9 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PdfJobButton, pdfJobsService } from '@/core/pdf-jobs';
 import { useTurnusHealthLogQuery } from '@/features/health/api/health.queries';
+import { healthService } from '@/features/health/api/health.service';
 import { TickBodyMap } from '@/features/health/components/log/tick-body-map';
 
 interface ParticipantTickMapDialogProps {
@@ -19,6 +21,7 @@ interface ParticipantTickMapDialogProps {
   participantName: string;
   initialSide?: TickSide;
   canWrite: boolean;
+  canPrintDepartureSlip: boolean;
   onAddTick?: (participantId: string) => void;
   onCancelTick?: (tick: ParticipantTickEntry) => void;
 }
@@ -34,6 +37,7 @@ export function ParticipantTickMapDialog({
   participantName,
   initialSide = 'front',
   canWrite,
+  canPrintDepartureSlip,
   onAddTick,
   onCancelTick,
 }: ParticipantTickMapDialogProps) {
@@ -86,7 +90,20 @@ export function ParticipantTickMapDialog({
           />
         )}
 
-        <div className="flex justify-end border-t border-border-subtle pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-3">
+          {canPrintDepartureSlip && participantId !== null ? (
+            <PdfJobButton
+              label={t('log.tick.departureSlip.button')}
+              variant="outline"
+              size="sm"
+              allowRegenerate
+              scopeKey={['tick-departure-slip', organisationId, participantId]}
+              start={() => healthService.requestTickDepartureSlip(organisationId, participantId)}
+              poll={(jobId, signal) => pdfJobsService.getAdminJob(organisationId, jobId, signal)}
+            />
+          ) : (
+            <span />
+          )}
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             {t('log.tick.closeMap')}
           </Button>

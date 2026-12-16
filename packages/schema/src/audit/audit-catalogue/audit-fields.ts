@@ -125,6 +125,11 @@ export const AUDIT_FIELDS = {
     note: text('note'),
     cancelReason: text('healthLogCancelReason'),
   },
+  health_printout: {
+    kind: oneOf('printoutKind', 'printoutKind'),
+    groupBy: oneOf('printoutGroupBy', 'printoutGroupBy'),
+    includeCancelled: yesNo('includeCancelled'),
+  },
   health_record: {
     status: oneOf('healthRecordStatus', 'healthRecordStatus'),
     source: oneOf('healthRecordSource', 'healthRecordSource'),

@@ -348,6 +348,9 @@ export function HealthLogSection({ organisationId, turnusId, participants, canWr
         participantName={mapDialog?.participantName ?? ''}
         initialSide={mapDialog?.initialSide}
         canWrite={canWrite}
+        canPrintDepartureSlip={
+          mapDialog !== null && participants.some((item) => item.participantId === mapDialog.participantId)
+        }
         onAddTick={canWrite ? (participantId) => openNewTick(participantId) : undefined}
         onCancelTick={canWrite ? (tick) => openCancelDialog({ kind: 'tick', entry: tick }) : undefined}
       />

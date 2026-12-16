@@ -1,7 +1,12 @@
 import { useRef, type KeyboardEvent, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { ParticipantTickEntry, TickSide } from '@repo/schema/health';
+import {
+  TICK_BODY_OUTLINE_PATH,
+  TICK_BODY_VIEWBOX,
+  type ParticipantTickEntry,
+  type TickSide,
+} from '@repo/schema/health';
 
 import { cn } from '@/lib/utils';
 
@@ -21,9 +26,6 @@ interface TickBodySvgProps {
   onPlacePin?: (side: TickSide, xPct: number, yPct: number) => void;
   onSelectTick?: (tickId: string) => void;
 }
-
-const BODY_OUTLINE_PATH =
-  'M 90 74 C 82 77 70 80 62 86 C 53 93 48 112 44 136 L 35 190 C 33 198 29 208 31 216 C 33 222 39 224 43 218 L 49 202 L 60 144 C 62 134 65 128 67 126 L 70 166 C 70 176 66 192 65 206 C 64 226 67 264 69 294 L 72 362 L 62 378 C 59 383 62 387 69 387 L 85 385 C 89 384 90 379 90 370 L 94 294 L 99 228 C 100 224 100 224 101 228 L 106 294 L 110 370 C 110 379 111 384 115 385 L 131 387 C 138 387 141 383 138 378 L 128 362 L 131 294 C 133 264 136 226 135 206 C 134 192 130 176 130 166 L 133 126 C 135 128 138 134 140 144 L 151 202 L 157 218 C 161 224 167 222 169 216 C 171 208 167 198 165 190 L 156 136 C 152 112 147 93 138 86 C 130 80 118 77 110 74 Z';
 
 function clampPct(value: number): number {
   return Math.round(Math.min(100, Math.max(0, value)) * 100) / 100;
@@ -105,14 +107,14 @@ export function TickBodySvg({
   }
 
   const silhouette = (
-    <svg viewBox="0 0 200 400" aria-hidden="true" className="pointer-events-none size-full">
+    <svg viewBox={TICK_BODY_VIEWBOX} aria-hidden="true" className="pointer-events-none size-full">
       {/* Head and neck */}
       <ellipse cx="100" cy="40" rx="20" ry="24" className="fill-muted stroke-input" strokeWidth="2" />
       <path d="M 90 61 L 90 76 L 110 76 L 110 61" className="fill-muted stroke-input" strokeWidth="2" />
 
       {/* Body outline */}
       <path
-        d={BODY_OUTLINE_PATH}
+        d={TICK_BODY_OUTLINE_PATH}
         className="fill-muted stroke-input"
         strokeWidth="2"
         strokeLinejoin="round"

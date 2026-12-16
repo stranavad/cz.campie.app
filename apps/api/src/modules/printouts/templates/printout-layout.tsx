@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { Letterhead } from '../../../core/documents/document-layout.tsx';
 
 export const PRINTOUT_COLORS = {
+  paper: '#ffffff',
   text: '#1c1917',
   muted: '#57534e',
   subtle: '#78716c',
@@ -10,6 +11,7 @@ export const PRINTOUT_COLORS = {
   borderStrong: '#44403c',
   rule: '#e7e5e4',
   softBg: '#f5f5f4',
+  silhouetteStroke: '#a8a29e',
   okBg: '#e4f4e6',
   okBorder: '#2e7d32',
   okText: '#1b5e20',
@@ -23,8 +25,9 @@ export const PRINTOUT_COLORS = {
   female: '#be185d',
 } as const;
 
-const BASE_LANDSCAPE_STYLES = `
-  @page { size: A4 landscape; margin: 9mm 10mm 10mm; }
+export const CONFIDENTIAL_HEALTH_STAMP = 'DŮVĚRNÉ - ZDRAVOTNÍ ÚDAJE · Po turnusu vrátit zdravotníkovi / skartovat';
+
+const BASE_SHARED_STYLES = `
   * { box-sizing: border-box; }
   html, body {
     margin: 0;
@@ -43,6 +46,16 @@ const BASE_LANDSCAPE_STYLES = `
   .tabular { font-variant-numeric: tabular-nums; }
 `;
 
+const BASE_LANDSCAPE_STYLES = `
+  @page { size: A4 landscape; margin: 9mm 10mm 10mm; }
+  ${BASE_SHARED_STYLES}
+`;
+
+const BASE_PORTRAIT_STYLES = `
+  @page { size: A4 portrait; margin: 11mm 12mm 12mm; }
+  ${BASE_SHARED_STYLES}
+`;
+
 export function LandscapePrintoutLayout({
   title,
   extraStyles,
@@ -58,6 +71,27 @@ export function LandscapePrintoutLayout({
         <meta charSet="utf-8" />
         <title>{title}</title>
         <style dangerouslySetInnerHTML={{ __html: `${BASE_LANDSCAPE_STYLES}${extraStyles ?? ''}` }} />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+
+export function PortraitPrintoutLayout({
+  title,
+  extraStyles,
+  children,
+}: {
+  title: string;
+  extraStyles?: string;
+  children: ReactNode;
+}) {
+  return (
+    <html lang="cs">
+      <head>
+        <meta charSet="utf-8" />
+        <title>{title}</title>
+        <style dangerouslySetInnerHTML={{ __html: `${BASE_PORTRAIT_STYLES}${extraStyles ?? ''}` }} />
       </head>
       <body>{children}</body>
     </html>

@@ -367,6 +367,11 @@
       "mapDialogTitle": "Mapa klíšťat - {{name}}",
       "mapDialogDescription": "Klepnutím na číslo na siluetě nebo v seznamu níže zvýrazníte konkrétní klíště.",
       "closeMap": "Zavřít",
+      "departureSlip": {
+        "title": "Přehled klíšťat pro rodiče při odjezdu",
+        "description": "Jednostránkový PDF lístek s mapkou aktivních klíšťat tohoto dítěte a doporučením sledovat místa po dobu 30 dnů. Klíšťata se v rodičovském portálu nezobrazují.",
+        "button": "Přehled klíšťat (PDF)"
+      },
       "validation": {
         "participantRequired": "Vyberte dítě.",
         "pinRequired": "Klepnutím na siluetu těla vyberte místo nálezu klíštěte.",

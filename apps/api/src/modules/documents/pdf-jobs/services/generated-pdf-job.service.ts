@@ -242,6 +242,14 @@ export class GeneratedPdfJobService {
         }
 
         return true;
+      case 'health_summary_medic':
+      case 'health_summary_oddily':
+      case 'medication_schedule':
+      case 'health_log':
+      case 'tick_departure_slip':
+        return allows(member, { area: 'health', level: 'read' });
+      case 'bezinfekcnost_vedoucich':
+        return allows(member, { area: 'health', level: 'read' }) || allows(member, { area: 'vedouci', level: 'read' });
     }
   }
 

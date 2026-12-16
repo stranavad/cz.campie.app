@@ -15,9 +15,19 @@
     "own": "Vlastní doprava",
     "unset": "Neuvedeno"
   },
+  "groupBy": {
+    "label": "Řazení účastníků",
+    "alphabetical": "Abecedně podle příjmení",
+    "oddil": "Podle oddílů"
+  },
+  "healthLog": {
+    "includeCancelled": "Připojit přílohu stornovaných záznamů"
+  },
   "formats": {
     "landscapeA4": "A4 na šířku",
-    "oneSheetPerOddil": "1 list A4 na oddíl"
+    "portraitA4": "A4 na výšku",
+    "oneSheetPerOddil": "1 list A4 na oddíl",
+    "portraitPerOddil": "A4 na výšku · po oddílech"
   },
   "cards": {
     "nastupni_listina": {
@@ -36,7 +46,28 @@
       "title": "Karta oddílu",
       "descriptionWithPhones": "Jeden list A4 pro každý oddíl se jmény vedoucích, věkem dětí, telefony na rodiče, příznakem Nefotit a mřížkou pro denní docházku nebo bodování.",
       "descriptionWithoutPhones": "Jeden list A4 pro každý oddíl se jmény vedoucích, věkem dětí, příznakem Nefotit a mřížkou pro denní docházku nebo bodování. Telefony na rodiče vyžadují oprávnění k přihláškám."
+    },
+    "health_summary_medic": {
+      "title": "Zdravotní přehled pro zdravotníka",
+      "description": "Na první straně přehled kritických stavů (CAVE, EpiPen, alergie, léky, diety, neplavci a počty nevyplněných listů), následovaný kompletními zdravotními kartami účastníků včetně rodného čísla, pojišťovny, lékaře a nouzových telefonů."
+    },
+    "health_summary_oddily": {
+      "title": "Zdravotní přehled pro vedoucí oddílů",
+      "description": "Minimalizovaný přehled po oddílech (každý oddíl na nové straně) s CAVE, EpiPenem, alergiemi, dietou, léky a plavectvím. Záměrně vynechává rodné číslo, pojišťovnu, lékaře, adresy i kontakty na rodiče."
+    },
+    "medication_schedule": {
+      "title": "Rozpis podávání léků",
+      "description": "Přehledná tabulka na šířku pouze pro děti s léky podávanými zdravotníkem (vynechává léky, které si dítě bere samo) s prázdnou mřížkou R / P / V / N pro odškrtávání po dnech turnusu."
+    },
+    "health_log": {
+      "title": "Zdravotnický deník turnusu",
+      "description": "Kompletní chronologický výpis zdravotních událostí (včetně označení revizí) a klíšťat z celého turnusu pro kontrolu KHS, převoz k lékaři nebo archivaci před skartací."
+    },
+    "bezinfekcnost_vedoucich": {
+      "title": "Bezinfekčnost vedoucích",
+      "description": "Podpisový arch prohlášení o bezinfekčnosti pro všechny vedoucí přiřazené k tomuto turnusu. Obsahuje datum narození (bez rodného čísla) a volné sloupce pro datum a vlastnoruční podpis."
     }
   },
-  "oddilyEmptyHint": "V tomto turnusu zatím nejsou vytvořené žádné oddíly."
+  "oddilyEmptyHint": "V tomto turnusu zatím nejsou vytvořené žádné oddíly.",
+  "vedouciEmptyHint": "K tomuto turnusu zatím nejsou přiřazeni žádní vedoucí."
 }

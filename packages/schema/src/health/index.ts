@@ -12,3 +12,4 @@ export * from './health-record/admin-health-record.resource.ts';
 export * from './health-record/admin-health-record.contracts.ts';
 export * from './health-log/health-log.resource.ts';
 export * from './health-log/health-log.contracts.ts';
+export * from './health-log/tick-body-geometry.ts';
