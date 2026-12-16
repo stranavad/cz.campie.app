@@ -34,7 +34,7 @@ export function OrganisationShell({ portalAction }: OrganisationShellProps) {
           portalAction={portalAction}
         />
       )}
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4">
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4">
         {/* Nothing below mounts before the Organisation is known, so a suspended one's pages never start. */}
         {shell.isPending ? null : shell.isSuspended ? (
           <ShellNotice kind="suspended" />

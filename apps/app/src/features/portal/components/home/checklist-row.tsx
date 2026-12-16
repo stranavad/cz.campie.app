@@ -15,6 +15,7 @@ interface ChecklistRowProps {
 // One open checklist item: a tappable row to where it is settled, or a plain one when it has no such place.
 export function ChecklistRow({ entry, registrationId }: ChecklistRowProps) {
   const Icon = CHECKLIST_ICONS[entry.item.kind];
+  const linkClassName = `${rowClassName} transition-colors hover:bg-muted`;
   const content = (
     <>
       <IconTile tone={entry.tone}>
@@ -27,18 +28,28 @@ export function ChecklistRow({ entry, registrationId }: ChecklistRowProps) {
     </>
   );
 
-  return entry.target === null ? (
-    <li className={rowClassName}>{content}</li>
-  ) : (
+  if (entry.target === null) {
+    return <li className={rowClassName}>{content}</li>;
+  }
+
+  return (
     <li>
-      <Link
-        to={entry.target}
-        params={{ registrationId }}
-        className={`${rowClassName} transition-colors hover:bg-muted`}
-      >
-        {content}
-        <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-subtle-foreground" />
-      </Link>
+      {entry.target === '/organisation/portal/$registrationId' ? (
+        <Link to={entry.target} params={{ registrationId }} className={linkClassName}>
+          {content}
+          <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-subtle-foreground" />
+        </Link>
+      ) : (
+        <Link
+          to={entry.target}
+          params={{ registrationId }}
+          search={{ dite: entry.participantId }}
+          className={linkClassName}
+        >
+          {content}
+          <ChevronRightIcon aria-hidden="true" className="size-5 shrink-0 text-subtle-foreground" />
+        </Link>
+      )}
     </li>
   );
 }

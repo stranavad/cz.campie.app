@@ -13,12 +13,13 @@ import { HttpError } from '@/lib/api';
 
 interface ConsentsPageProps {
   registrationId: string;
+  participantId?: string;
 }
 
 // The Consents of a Registration's children: the one to sign next open, the rest as rows.
-export function ConsentsPage({ registrationId }: ConsentsPageProps) {
+export function ConsentsPage({ registrationId, participantId }: ConsentsPageProps) {
   const { t } = useTranslation('portal');
-  const page = useConsentsPage(registrationId);
+  const page = useConsentsPage(registrationId, participantId);
   const { consents, selected } = page;
 
   if (consents.error instanceof HttpError && consents.error.status === 401) {

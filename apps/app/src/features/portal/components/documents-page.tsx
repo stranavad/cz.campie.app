@@ -15,13 +15,14 @@ import { HttpError } from '@/lib/api';
 
 interface DocumentsPageProps {
   registrationId: string;
+  participantId?: string;
 }
 
 // A Registration's documents: what each child still hands in, in full; the rest as rows; and what the camp
 // publishes to download.
-export function DocumentsPage({ registrationId }: DocumentsPageProps) {
+export function DocumentsPage({ registrationId, participantId }: DocumentsPageProps) {
   const { t } = useTranslation('portal');
-  const page = useDocumentsPage(registrationId);
+  const page = useDocumentsPage(registrationId, participantId);
   const { documents, selected } = page;
 
   if (documents.error instanceof HttpError && documents.error.status === 401) {

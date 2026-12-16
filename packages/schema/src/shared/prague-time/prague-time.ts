@@ -110,6 +110,16 @@ export function instantFromPragueLocal(local: string): Date {
 }
 
 /**
+ * Parse a YYYY-MM-DD calendar date into its UTC midnight timestamp.
+ * @param date YYYY-MM-DD
+ */
+function utcMidnightOf(date: string): number {
+  const [year, month, day] = date.split('-').map(Number) as [number, number, number];
+
+  return Date.UTC(year, month - 1, day);
+}
+
+/**
  * Move a calendar date by whole days.
  * @param date YYYY-MM-DD
  * @param days how many days, negative for earlier
@@ -119,4 +129,13 @@ export function addDays(date: string, days: number): string {
   const [year, month, day] = date.split('-').map(Number) as [number, number, number];
 
   return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+
+/**
+ * Count whole calendar days from `from` to `to` (negative when `to` is earlier).
+ * @param from YYYY-MM-DD
+ * @param to YYYY-MM-DD
+ */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((utcMidnightOf(to) - utcMidnightOf(from)) / DAY_MS);
 }

@@ -17,7 +17,7 @@ export function OrganisationFooter({ name, contact }: OrganisationFooterProps) {
   const { t } = useTranslation();
 
   return (
-    <footer className="mx-auto flex w-full max-w-2xl flex-col items-start gap-1.5 px-5 pt-6 pb-8 text-[13px] text-muted-foreground">
+    <footer className="mx-auto flex w-full max-w-3xl flex-col items-start gap-1.5 px-5 pt-6 pb-8 text-[13px] text-muted-foreground">
       {name === undefined ? null : <span className="font-bold text-foreground">{name}</span>}
       {contact === undefined ? null : (
         <span className="flex flex-wrap gap-x-4">

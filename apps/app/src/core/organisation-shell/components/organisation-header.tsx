@@ -23,7 +23,7 @@ export function OrganisationHeader({ organisation, kind, portalAction }: Organis
   const { t } = useTranslation();
 
   return (
-    <header className="mx-auto flex w-full max-w-2xl items-center gap-2 px-4 py-3.5">
+    <header className="mx-auto flex w-full max-w-3xl items-center gap-2 px-4 py-3.5">
       <Link to="/organisation" className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full">
         {organisation === undefined ? null : organisation.logoUrl === null ? (
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground">

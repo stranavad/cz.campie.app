@@ -8,3 +8,4 @@ export * from './guardian-edit/guardian-edit.contracts.ts';
 export * from './guardian-edit/guardian-edit.resource.ts';
 export * from './card-payment/portal-card-payment.contract.ts';
 export * from './invoice-request/invoice-request.contracts.ts';
+export * from './turnus-phase/portal-turnus-phase.ts';

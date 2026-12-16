@@ -7,7 +7,10 @@
   "participantSwitch": "Dítě",
   "datesAt": "{{dates}}, {{place}}",
   "paidOf": "Zaplaceno {{paid}} z {{total}}",
+  "paidSummary": "Zaplaceno · {{amount}}",
+  "paidSummaryZero": "Zaplaceno",
   "breakdown": "Rozpis ceny a plateb",
+  "breakdownShort": "Rozpis",
   "links": "Přihláška",
   "prihlaskaOf": "Přihláška (PDF) - {{participant}}",
   "login": {
@@ -209,6 +212,17 @@
   "left_few": "{{count}} zbývají",
   "left_other": "{{count}} zbývá",
   "allDone": "hotovo",
+  "archive": {
+    "title": "Archiv minulých táborů",
+    "count_one": "{{count}} přihláška",
+    "count_few": "{{count}} přihlášky",
+    "count_other": "{{count}} přihlášek"
+  },
+  "campTime": {
+    "title": "Tábor právě probíhá (Den {{day}} z {{total}})",
+    "progress": "Den {{day}} z {{total}}",
+    "setupSection": "Podklady a platba"
+  },
   "invoice": {
     "title": "Platba fakturou",
     "none": "Část ceny může zaplatit firma, například váš zaměstnavatel. Tábor jí vystaví fakturu a vy zaplatíte jen zbytek.",

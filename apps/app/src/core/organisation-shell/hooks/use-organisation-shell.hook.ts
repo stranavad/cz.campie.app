@@ -18,9 +18,7 @@ export function useOrganisationShell() {
       ? 'public'
       : routeId === '/organisation/portal/'
         ? 'portal'
-        : routeId === '/organisation/portal/$registrationId' ||
-            routeId === '/organisation/portal/$registrationId_/souhlasy' ||
-            routeId === '/organisation/portal/$registrationId_/dokumenty'
+        : routeId?.startsWith('/organisation/portal/$registrationId') === true
           ? 'none'
           : 'plain';
 

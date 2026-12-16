@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { addDays, instantFromPragueLocal, pragueDateOf, pragueLocalOf, pragueLocalSchema } from './prague-time.ts';
+import {
+  addDays,
+  daysBetween,
+  instantFromPragueLocal,
+  pragueDateOf,
+  pragueLocalOf,
+  pragueLocalSchema,
+} from './prague-time.ts';
 
 describe('pragueDateOf', () => {
   it('reads the calendar date in Prague, not in UTC, near midnight', () => {
@@ -59,5 +66,15 @@ describe('addDays', () => {
     expect(addDays('2027-12-25', 14)).toBe('2028-01-08');
     expect(addDays('2028-02-20', 10)).toBe('2028-03-01');
     expect(addDays('2027-03-01', -1)).toBe('2027-02-28');
+  });
+});
+
+describe('daysBetween', () => {
+  it('counts whole calendar days including zero, negative spans and leap years', () => {
+    expect(daysBetween('2027-07-04', '2027-07-04')).toBe(0);
+    expect(daysBetween('2027-07-04', '2027-07-17')).toBe(13);
+    expect(daysBetween('2027-07-17', '2027-07-04')).toBe(-13);
+    expect(daysBetween('2028-02-28', '2028-03-01')).toBe(2);
+    expect(daysBetween('2027-12-31', '2028-01-02')).toBe(2);
   });
 });

@@ -7,9 +7,9 @@ interface PortalColumnProps {
   className?: string;
 }
 
-// The portal's narrow column: a phone screen, centred on wider ones.
+// The portal's single centred column: full width on phones, breathing cleanly up to max-w-3xl on desktop.
 export function PortalColumn({ children, className }: PortalColumnProps) {
   return (
-    <section className={cn('mx-auto flex w-full max-w-xl flex-col gap-4 pt-2 pb-12', className)}>{children}</section>
+    <section className={cn('mx-auto flex w-full max-w-3xl flex-col gap-4 pt-2 pb-12', className)}>{children}</section>
   );
 }

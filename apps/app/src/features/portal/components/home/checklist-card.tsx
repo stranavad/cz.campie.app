@@ -18,7 +18,7 @@ export function ChecklistCard({ registrationId }: ChecklistCardProps) {
   }
 
   return (
-    <section className="flex flex-col gap-2.5 pt-2">
+    <section className="flex flex-col gap-2.5">
       <div className="flex items-baseline justify-between gap-3 px-1">
         <h3 className="text-heading">{t('checklist.title')}</h3>
         <span className="text-sm text-muted-foreground">

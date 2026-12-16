@@ -17,6 +17,16 @@ export function usePaymentCard(registration: GuardianRegistration) {
   // Under an Invoice request the guardian owes only their share: all of it outstanding, else what is due now.
   const owed =
     payment.invoiced === null ? Math.abs(registration.balance) : (payment.balance?.outstanding ?? payment.amount);
+  const hasActiveParticipant = registration.participants.some(({ status }) => status !== 'cancelled');
+  const isSettled = registration.status === 'paid' && payment.amount === 0;
+  const isCancelledZeroTotal = !hasActiveParticipant && registration.total === 0;
+  const display = !isSettled
+    ? 'full'
+    : !isCancelledZeroTotal
+      ? 'paid_summary'
+      : registration.payments.length > 0
+        ? 'settled_breakdown'
+        : 'hidden';
 
   return {
     amount: czk(owed),
@@ -30,6 +40,8 @@ export function usePaymentCard(registration: GuardianRegistration) {
             ? t('depositBy', { amount: czk(payment.amount), date: czechDate(payment.dueDate) })
             : t('payBy', { amount: czk(payment.amount), date: czechDate(payment.dueDate) }),
     paidLine: discount > 0 ? t('paidOfWithDiscount', { ...paidOf, discount: czk(discount) }) : t('paidOf', paidOf),
+    paidSummary: registration.total > 0 ? t('paidSummary', { amount: czk(registration.total) }) : t('paidSummaryZero'),
+    display,
     hasTotal: registration.total > 0,
     isOverdue: registration.overdue && payment.amount !== 0,
     hasSomethingToPay: payment.amount !== 0,

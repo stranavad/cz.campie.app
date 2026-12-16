@@ -8,6 +8,7 @@ import { CHECKLIST_TARGETS } from '@/features/portal/components/home/checklist.c
 
 export interface ChecklistEntry {
   key: string;
+  participantId: string;
   item: ChecklistItem;
   title: string;
   // Whose it is, its state and its due date, on one line.
@@ -34,6 +35,7 @@ export function useChecklistCard(registrationId: string) {
 
       return {
         key: `${participant.id}-${item.kind}-${item.key ?? ''}`,
+        participantId: participant.id,
         item,
         title: item.done
           ? t('checklist.doneOf', { item: titleOf(item), participant: participant.firstName })

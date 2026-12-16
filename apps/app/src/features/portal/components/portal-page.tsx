@@ -3,16 +3,17 @@ import { useTranslation } from 'react-i18next';
 
 import { EmptyState } from '@/components/empty-state';
 import { Alert } from '@/components/ui/alert';
+import { ArchivedRegistrations } from '@/features/portal/components/home/archived-registrations';
 import { RegistrationCard } from '@/features/portal/components/home/registration-card';
 import { usePortalPage } from '@/features/portal/components/home/use-portal-page.hook';
 import { PortalColumn } from '@/features/portal/components/shared/portal-column';
 import { PortalLoginRedirect } from '@/features/portal/components/shared/portal-login-redirect';
 
-// The signed-in guardian's Registrations in the subdomain's Organisation, past ones included. Signing out
-// sits in the shell's header.
+// The signed-in guardian's Registrations in the subdomain's Organisation, active ones prominent and past
+// seasons collapsed into an archive accordion. Signing out sits in the shell's header.
 export function PortalPage() {
   const { t } = useTranslation('portal');
-  const { portal, isSignedOut, greetingName } = usePortalPage();
+  const { portal, now, active, archived, isSignedOut, greetingName } = usePortalPage();
 
   if (isSignedOut) {
     return <PortalLoginRedirect />;
@@ -23,7 +24,7 @@ export function PortalPage() {
   }
 
   return (
-    <PortalColumn className="gap-6">
+    <PortalColumn className="gap-8">
       <h1 className="text-title -mb-3 px-1 pt-3">
         {greetingName === null ? t('title') : t('greeting', { name: greetingName })}
       </h1>
@@ -33,9 +34,10 @@ export function PortalPage() {
         </Alert>
       ) : null}
       {portal.data?.registrations.length === 0 ? <EmptyState icon={<InboxIcon />} title={t('none')} /> : null}
-      {portal.data?.registrations.map((registration) => (
-        <RegistrationCard key={registration.id} registration={registration} />
+      {active.map((registration) => (
+        <RegistrationCard key={registration.id} registration={registration} now={now} />
       ))}
+      <ArchivedRegistrations registrations={archived} />
     </PortalColumn>
   );
 }
