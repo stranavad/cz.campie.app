@@ -26,6 +26,8 @@ export const documentUploads = p.snakeCase.table.withRLS(
     uploadedByEmail: p.text(),
     uploadedByAdminId: p.uuid(),
     uploadedAt: p.timestamp({ withTimezone: true }).notNull(),
+    // Set when Post-Turnus cleanup deletes the stored file; requirement stays satisfied as 'cleared'.
+    clearedAt: p.timestamp({ withTimezone: true }),
   },
   (table) => [
     p

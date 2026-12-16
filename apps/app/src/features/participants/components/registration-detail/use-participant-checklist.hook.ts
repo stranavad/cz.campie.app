@@ -27,7 +27,9 @@ export function useParticipantChecklist(organisationId: string, registrationId: 
       documents: (documents.data?.requirements ?? []).flatMap((requirement) => {
         const status = uploads[requirement.id]?.[0]?.status ?? 'missing';
 
-        return status === 'approved' ? [] : [{ id: requirement.id, name: requirement.name, status }];
+        return status === 'approved' || status === 'cleared'
+          ? []
+          : [{ id: requirement.id, name: requirement.name, status }];
       }),
       unanswered: participant.answers
         .filter((row) => row.state === 'added' && isEmpty(row.value))

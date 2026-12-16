@@ -33,6 +33,7 @@ export const turnusy = p.snakeCase.table.withRLS(
     deposit: p.integer(),
     depositDueDays: p.integer().notNull().default(DEFAULT_DEPOSIT_DUE_DAYS),
     balanceDueDate: date(),
+    cleanupReminderSentAt: p.timestamp({ withTimezone: true }),
   },
   (table) => [
     p.unique('turnusy_organisation_id_id_key').on(table.organisationId, table.id),

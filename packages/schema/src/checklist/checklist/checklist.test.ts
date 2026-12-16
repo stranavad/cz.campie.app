@@ -45,8 +45,8 @@ describe('checklistOf', () => {
     );
   });
 
-  it('counts a signed or Withdrawn Consent done', () => {
-    for (const state of ['signed', 'withdrawn'] as const) {
+  it('counts a signed, Withdrawn or Cleared Consent done', () => {
+    for (const state of ['signed', 'withdrawn', 'cleared'] as const) {
       expect(summary({ ...INPUT, consents: [{ consentId: CONSENT, title: 'Souhlas', state }] })?.[1]).toBe(
         `consent:${state}:done`,
       );
@@ -75,15 +75,19 @@ describe('checklistOf', () => {
     expect(stateOf('pending')).toBe('document:pending:open');
   });
 
-  it('reports the Health record once it exists, with its soft deadline while open', () => {
+  it('reports the Health record once it exists, with its soft deadline while open, and Cleared after cleanup', () => {
     const open = checklistOf({ ...INPUT, healthRecord: { complete: false, dueDate: '2027-06-26' } });
     const done = checklistOf({ ...INPUT, healthRecord: { complete: true, dueDate: '2027-06-26' } });
+    const cleared = checklistOf({ ...INPUT, healthRecord: { complete: false, cleared: true, dueDate: '2027-06-26' } });
 
     expect(open).toContainEqual(
       expect.objectContaining({ kind: 'health_record', state: 'open', done: false, dueDate: '2027-06-26' }),
     );
     expect(done).toContainEqual(
       expect.objectContaining({ kind: 'health_record', state: 'done', done: true, dueDate: null }),
+    );
+    expect(cleared).toContainEqual(
+      expect.objectContaining({ kind: 'health_record', state: 'cleared', done: true, dueDate: null }),
     );
   });
 

@@ -174,7 +174,8 @@
       "pending": "Ke kontrole",
       "approved": "Schváleno",
       "returned": "Vráceno k opravě",
-      "paper": "Na papíře"
+      "paper": "Na papíře",
+      "cleared": "Vymazáno po táboře"
     },
     "uploadedAt": "Nahráno {{date}}",
     "byAdmin": "Zadal správce",

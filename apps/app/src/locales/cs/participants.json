@@ -427,7 +427,8 @@
       "missing": "Neodevzdáno",
       "pending": "Čeká na kontrolu",
       "approved": "Schváleno",
-      "returned": "Vráceno"
+      "returned": "Vráceno",
+      "cleared": "Vymazáno po táboře"
     },
     "approve": "Schválit",
     "return": "Vrátit",

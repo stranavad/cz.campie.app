@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { and, count, desc, eq, inArray, isNull, type InferInsertModel, type InferSelectModel } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, isNull, sql, type InferInsertModel, type InferSelectModel } from 'drizzle-orm';
+
+import type { UploadDisplayStatus } from '@repo/schema/documents';
 
 import { UnitOfWork } from '../../../core/database/unit-of-work.ts';
 import { documentUploads, internalDocuments, participants, registrations, turnusy } from '../../../db/schema.ts';
@@ -48,17 +50,19 @@ export class DocumentUploadRepository {
   }
 
   /**
-   * Count, per requirement and status, the newest documents of the Registered Participants of every Turnus
-   * of a Camp, in one query; Erased Registrations left out.
+   * Count, per requirement and display status (with cleared uploads mapped to 'cleared'), the newest
+   * documents of the Registered Participants of every Turnus of a Camp, in one query; Erased Registrations
+   * left out.
    * @param campId Camp id
    */
   public async countNewestInCamp(
     campId: string,
-  ): Promise<{ documentTypeId: string; status: UploadStatus; count: number }[]> {
+  ): Promise<{ documentTypeId: string; status: UploadDisplayStatus; count: number }[]> {
     const newest = this.unitOfWork.db
       .selectDistinctOn([documentUploads.participantId, documentUploads.documentTypeId], {
         documentTypeId: documentUploads.documentTypeId,
         status: documentUploads.status,
+        cleared: sql<boolean>`${documentUploads.clearedAt} IS NOT NULL`.as('cleared'),
       })
       .from(documentUploads)
       .innerJoin(participants, eq(participants.id, documentUploads.participantId))
@@ -73,15 +77,36 @@ export class DocumentUploadRepository {
       )
       .as('newest');
 
-    return this.unitOfWork.db
-      .select({ documentTypeId: newest.documentTypeId, status: newest.status, count: count() })
+    const rows = await this.unitOfWork.db
+      .select({
+        documentTypeId: newest.documentTypeId,
+        status: newest.status,
+        cleared: newest.cleared,
+        count: count(),
+      })
       .from(newest)
-      .groupBy(newest.documentTypeId, newest.status);
+      .groupBy(newest.documentTypeId, newest.status, newest.cleared);
+
+    const totals = new Map<string, { documentTypeId: string; status: UploadDisplayStatus; count: number }>();
+
+    for (const row of rows) {
+      const displayStatus: UploadDisplayStatus = row.cleared ? 'cleared' : row.status;
+      const key = `${row.documentTypeId}:${displayStatus}`;
+      const existing = totals.get(key);
+
+      if (existing === undefined) {
+        totals.set(key, { documentTypeId: row.documentTypeId, status: displayStatus, count: row.count });
+      } else {
+        existing.count += row.count;
+      }
+    }
+
+    return [...totals.values()];
   }
 
   /**
    * Count the documents of Participants waiting for review, in one query: each requirement's newest only, as
-   * one handed in over a waiting document leaves that one for good.
+   * one handed in over a waiting document leaves that one for good, excluding cleared uploads.
    * @param participantIds Participant ids
    */
   public async countPendingOf(participantIds: readonly string[]): Promise<number> {
@@ -92,6 +117,7 @@ export class DocumentUploadRepository {
     const newest = this.unitOfWork.db
       .selectDistinctOn([documentUploads.participantId, documentUploads.documentTypeId], {
         status: documentUploads.status,
+        clearedAt: documentUploads.clearedAt,
       })
       .from(documentUploads)
       .where(inArray(documentUploads.participantId, [...participantIds]))
@@ -105,7 +131,7 @@ export class DocumentUploadRepository {
     const [row] = await this.unitOfWork.db
       .select({ pending: count() })
       .from(newest)
-      .where(eq(newest.status, 'pending'));
+      .where(and(eq(newest.status, 'pending'), isNull(newest.clearedAt)));
 
     return row?.pending ?? 0;
   }

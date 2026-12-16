@@ -24,6 +24,7 @@ export { healthRecordFormVersions } from './health/health-record-form-versions.t
 export { healthRecordForms } from './health/health-record-forms.ts';
 export { healthRecordSource, healthRecordStatus, healthRecords } from './health/health-records.ts';
 export { participantTicks, tickRemovalStatus, tickSide } from './health/participant-ticks.ts';
+export { turnusCleanups } from './camps/turnus-cleanups.ts';
 export { turnusy } from './camps/turnusy.ts';
 export { files } from './files/files.ts';
 export { appRole } from './helpers/organisation.ts';

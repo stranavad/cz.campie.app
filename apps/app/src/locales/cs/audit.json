@@ -201,7 +201,12 @@
       "leave": "Odchod podpory platformy",
       "revoke": "Odebrání přístupu podpoře platformy"
     },
-    "turnus": { "create": "Založení turnusu", "remove": "Smazání turnusu", "update": "Úprava turnusu" },
+    "turnus": {
+      "cleanup": "Vyčištění dat turnusu po táboře",
+      "create": "Založení turnusu",
+      "remove": "Smazání turnusu",
+      "update": "Úprava turnusu"
+    },
     "turnus_message": { "send": "Rozeslání zprávy účastníkům turnusu" },
     "undeliverable_email": {
       "clear": "Zrušení označení nedoručitelného e-mailu",
@@ -416,6 +421,7 @@
     "earlyBirdLastDay": "Včasné přihlášení do",
     "deposit": "Záloha za dítě",
     "depositDueDays": "Splatnost zálohy (dní)",
+    "cleanupCategories": "Vyčištěné kategorie",
     "audienceStatus": "Příjemci",
     "recipientCount": "Počet příjemců",
     "skippedUndeliverableCount": "Přeskočené nedoručitelné e-maily",
@@ -466,6 +472,18 @@
       "oddily": "Oddíly",
       "vedouci": "Vedoucí",
       "campLetters": "Táborová pošta"
+    },
+    "cleanupCategory": {
+      "camp_letters": "Táborová pošta",
+      "vedouci_vypis_scans": "Skeny výpisů vedoucích",
+      "health_records": "Zdravotní listy a přílohy",
+      "registration_health_note": "Zdravotní údaje v přihlášce",
+      "guardian_uploads": "Nahrané dokumenty rodičů",
+      "internal_documents": "Interní dokumenty",
+      "prihlasky": "PDF přihlášky",
+      "birth_numbers": "Rodná čísla účastníků",
+      "camp_health_log": "Zdravotnický deník a klíšťata",
+      "signed_consents": "Podepsané souhlasy"
     },
     "campLetterStatus": {
       "pending": "Čeká na tisk",

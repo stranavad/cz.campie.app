@@ -132,6 +132,24 @@ export function addDays(date: string, days: number): string {
 }
 
 /**
+ * Move a calendar date by whole calendar months, clamping to the last day of the target month when the
+ * starting day does not exist in it (matching Czech civil law § 605 odst. 2 OZ).
+ * @param date YYYY-MM-DD
+ * @param months how many months, negative for earlier
+ * @returns YYYY-MM-DD
+ */
+export function addMonths(date: string, months: number): string {
+  const [year, month, day] = date.split('-').map(Number) as [number, number, number];
+  const totalMonths = year * 12 + (month - 1) + months;
+  const targetYear = Math.floor(totalMonths / 12);
+  const targetMonthIndex = ((totalMonths % 12) + 12) % 12;
+  const lastDayOfMonth = new Date(Date.UTC(targetYear, targetMonthIndex + 1, 0)).getUTCDate();
+  const clampedDay = Math.min(day, lastDayOfMonth);
+
+  return new Date(Date.UTC(targetYear, targetMonthIndex, clampedDay)).toISOString().slice(0, 10);
+}
+
+/**
  * Count whole calendar days from `from` to `to` (negative when `to` is earlier).
  * @param from YYYY-MM-DD
  * @param to YYYY-MM-DD

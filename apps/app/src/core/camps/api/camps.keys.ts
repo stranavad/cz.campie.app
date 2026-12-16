@@ -22,4 +22,6 @@ export const campsKeys = {
     [...campsKeys.detail(organisationId, campId), 'consents'] as const,
   consent: (organisationId: string, campId: string, consentId: string) =>
     [...campsKeys.consents(organisationId, campId), consentId] as const,
+  turnusCleanup: (organisationId: string, turnusId: string) =>
+    [...campsKeys.organisation(organisationId), 'turnus-cleanup', turnusId] as const,
 };

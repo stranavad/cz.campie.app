@@ -28,7 +28,9 @@ export function DocumentUploadLine({ upload, canOpenHealth, onOpenUpload, isOpen
       <span>{t(`documents.statuses.${upload.status}`)}</span>
       {upload.note === null ? null : <span className="text-foreground">{upload.note}</span>}
       {!upload.hasFile ? (
-        <span>{t('documents.onPaper')}</span>
+        upload.status === 'cleared' ? null : (
+          <span>{t('documents.onPaper')}</span>
+        )
       ) : upload.file !== null ? (
         <a href={upload.file.url} target="_blank" rel="noreferrer" className="font-semibold text-foreground underline">
           {t('documents.open')}

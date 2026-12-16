@@ -10,6 +10,7 @@ import { GuardianEmailChangeRepository } from '../../../repositories/registratio
 import { AdminSessionRepository } from '../../../repositories/sessions/admin-session/admin-session.repository.ts';
 import { GuardianLoginLinkRepository } from '../../../repositories/sessions/guardian-login-link/guardian-login-link.repository.ts';
 import { GuardianSessionRepository } from '../../../repositories/sessions/guardian-session/guardian-session.repository.ts';
+import { TurnusCleanupService } from '../../camps/cleanup/services/turnus-cleanup.service.ts';
 import { GeneratedPdfJobService } from '../../documents/pdf-jobs/services/generated-pdf-job.service.ts';
 import { ParticipantExportService } from '../../registrations/participant-export/services/participant-export.service.ts';
 import { VedouciExportService } from '../../vedouci/export/services/vedouci-export.service.ts';
@@ -41,6 +42,7 @@ export class HousekeepingService {
     private readonly exports: ParticipantExportService,
     private readonly vedouciExports: VedouciExportService,
     private readonly pdfJobs: GeneratedPdfJobService,
+    private readonly turnusCleanup: TurnusCleanupService,
     private readonly jobs: JobQueue,
     private readonly clock: Clock,
   ) {}
@@ -83,5 +85,6 @@ export class HousekeepingService {
     await this.exports.expireOld();
     await this.vedouciExports.expireOld();
     await this.pdfJobs.expireOld();
+    await this.turnusCleanup.sendDueCleanupReminders();
   }
 }

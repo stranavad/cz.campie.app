@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/empty-state';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { TurnusCleanupCard } from '@/features/camps/components/turnus-section/turnus-cleanup-card';
 import { TurnusForm } from '@/features/camps/components/turnus-section/turnus-form';
 import { TurnusRow } from '@/features/camps/components/turnus-section/turnus-row';
 import { useTurnusSection } from '@/features/camps/components/turnus-section/use-turnus-section.hook';
@@ -13,10 +14,11 @@ interface TurnusSectionProps {
   organisationId: string;
   campId: string;
   canWrite: boolean;
+  isOwner: boolean;
 }
 
 // A Camp's Turnusy as cards with their places and availability; one is edited at a time, beside the list.
-export function TurnusSection({ organisationId, campId, canWrite }: TurnusSectionProps) {
+export function TurnusSection({ organisationId, campId, canWrite, isOwner }: TurnusSectionProps) {
   const { t } = useTranslation('camps');
   const section = useTurnusSection(organisationId, campId);
 
@@ -66,15 +68,24 @@ export function TurnusSection({ organisationId, campId, canWrite }: TurnusSectio
               {t('turnus.pick')}
             </p>
           ) : (
-            <TurnusForm
-              key={section.editing.turnusId ?? 'new'}
-              organisationId={organisationId}
-              campId={campId}
-              turnusId={section.editing.turnusId}
-              turnus={section.edited}
-              removal={section.removalOf(section.editing.turnusId)}
-              onDone={section.close}
-            />
+            <div className="flex flex-col gap-4">
+              <TurnusForm
+                key={section.editing.turnusId ?? 'new'}
+                organisationId={organisationId}
+                campId={campId}
+                turnusId={section.editing.turnusId}
+                turnus={section.edited}
+                removal={section.removalOf(section.editing.turnusId)}
+                onDone={section.close}
+              />
+              {isOwner && section.editing.turnusId !== null ? (
+                <TurnusCleanupCard
+                  key={section.editing.turnusId}
+                  organisationId={organisationId}
+                  turnusId={section.editing.turnusId}
+                />
+              ) : null}
+            </div>
           )}
         </div>
       ) : null}

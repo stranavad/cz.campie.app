@@ -124,7 +124,7 @@ export class GuardianDocumentService {
               typeId,
               own.map((upload): GuardianUpload => ({
                 id: upload.id,
-                status: upload.status,
+                status: upload.clearedAt !== null ? 'cleared' : upload.status,
                 note: upload.note,
                 uploadedAt: upload.uploadedAt.toISOString(),
                 file: linkOf(upload.fileId),
@@ -285,7 +285,7 @@ export class GuardianDocumentService {
       throw new NotFoundException();
     }
 
-    if (document.status !== 'pending' || document.fileId === null) {
+    if (document.status !== 'pending' || document.fileId === null || document.clearedAt !== null) {
       const code: UploadErrorCode = 'document_upload_not_pending';
 
       throw new ConflictException({ code, message: 'The document was reviewed already' });
@@ -366,8 +366,8 @@ export class GuardianDocumentService {
    * @param newest the newest document handed in, or null
    * @throws {ConflictException} document_upload_not_needed
    */
-  private refuseUnneeded(newest: { status: string } | null): void {
-    if (newest !== null && newest.status !== 'returned') {
+  private refuseUnneeded(newest: { status: string; clearedAt: Date | null } | null): void {
+    if (newest !== null && (newest.clearedAt !== null || newest.status !== 'returned')) {
       const code: UploadErrorCode = 'document_upload_not_needed';
 
       throw new ConflictException({ code, message: 'The requirement takes no document now' });

@@ -22,6 +22,7 @@ interface CampSettingsSectionContentProps {
   organisationId: string;
   camp: CampSummary;
   canWrite: boolean;
+  isOwner: boolean;
   openStarter?: boolean;
 }
 
@@ -31,6 +32,7 @@ export function CampSettingsSectionContent({
   organisationId,
   camp,
   canWrite,
+  isOwner,
   openStarter = false,
 }: CampSettingsSectionContentProps) {
   const props = { organisationId, campId: camp.id, canWrite };
@@ -43,7 +45,7 @@ export function CampSettingsSectionContent({
     case 'vzhled':
       return <CampBrandingSection {...props} campName={camp.name} />;
     case 'turnusy':
-      return <TurnusSection {...props} />;
+      return <TurnusSection {...props} isOwner={isOwner} />;
     case 'formular':
       return (
         <>

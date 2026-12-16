@@ -22,7 +22,7 @@ export function RequirementUploads(props: RequirementUploadsProps) {
   const { t } = useTranslation('portal');
   const { newest, canUpload, replacing, isUploading, tooLarge, choose, failure } = useRequirementUploads(props);
   const closedNotice =
-    props.uploadOpen || newest?.status === 'approved'
+    props.uploadOpen || newest?.status === 'approved' || newest?.status === 'cleared'
       ? null
       : props.submissionMode === 'paper_at_checkin'
         ? t('documents.paperAtCheckinNotice')
@@ -58,7 +58,9 @@ export function RequirementUploads(props: RequirementUploadsProps) {
                 {t('documents.handedIn', { date: czechDateTime(handedIn.uploadedAt) })}
               </span>
               {handedIn.file === null ? (
-                <span className="text-muted-foreground">{t('documents.onPaper')}</span>
+                <span className="text-muted-foreground">
+                  {handedIn.status === 'cleared' ? t('documents.statuses.cleared') : t('documents.onPaper')}
+                </span>
               ) : (
                 <a
                   href={handedIn.file.url}

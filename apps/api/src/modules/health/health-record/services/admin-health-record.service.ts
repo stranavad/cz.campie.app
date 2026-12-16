@@ -136,7 +136,7 @@ function healthDocumentApplies(documentType: DocumentTypeRow, turnusId: string):
 function shownHealthUpload(upload: DocumentUploadRow): AdminUpload {
   return {
     id: upload.id,
-    status: upload.status,
+    status: upload.clearedAt !== null ? 'cleared' : upload.status,
     note: upload.note,
     uploadedAt: upload.uploadedAt.toISOString(),
     uploadedBy: upload.uploadedByEmail,
@@ -300,8 +300,12 @@ export class AdminHealthRecordService {
             documentTypeId: docType.id,
             name: docType.name,
             dueDate: docType.dueDate,
-            status: newest?.status ?? 'missing',
-            onPaper: newest !== undefined && newest.status === 'approved' && newest.fileId === null,
+            status: newest === undefined ? 'missing' : newest.clearedAt !== null ? 'cleared' : newest.status,
+            onPaper:
+              newest !== undefined &&
+              newest.clearedAt === null &&
+              newest.status === 'approved' &&
+              newest.fileId === null,
           };
         });
 

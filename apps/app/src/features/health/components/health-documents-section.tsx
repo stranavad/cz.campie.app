@@ -222,7 +222,7 @@ export function HealthDocumentsSection({
                     </Button>
                   ) : null}
 
-                  {canWrite && newest !== undefined && newest.status !== 'returned' ? (
+                  {canWrite && newest !== undefined && newest.status !== 'returned' && newest.status !== 'cleared' ? (
                     <Button
                       type="button"
                       variant="outline"
@@ -237,7 +237,7 @@ export function HealthDocumentsSection({
                     </Button>
                   ) : null}
 
-                  {canWrite && newest?.status !== 'approved' ? (
+                  {canWrite && newest?.status !== 'approved' && newest?.status !== 'cleared' ? (
                     <>
                       <Button
                         type="button"

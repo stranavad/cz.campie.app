@@ -61,6 +61,7 @@ export function CampsPage({ campId, section, openStarter = false }: CampsPagePro
         organisationId={page.organisationId}
         camp={page.selected}
         canWrite={page.canWrite}
+        isOwner={page.isOwner}
         openStarter={openStarter}
       />
     </>

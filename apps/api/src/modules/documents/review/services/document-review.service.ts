@@ -378,7 +378,7 @@ export class DocumentReviewService {
     await this.registrations.lockParticipantOrThrow(upload.participantId);
     const newest = await this.uploads.getNewest(upload.participantId, upload.documentTypeId);
 
-    if (newest?.id !== upload.id) {
+    if (newest?.id !== upload.id || upload.clearedAt !== null) {
       throw stale();
     }
 
@@ -466,8 +466,10 @@ export class DocumentReviewService {
 
     await this.registrations.lockParticipantOrThrow(participant.id);
 
-    // A second click from a page not yet refreshed adds nothing to an approved requirement.
-    if ((await this.uploads.getNewest(participant.id, requirement.id))?.status === 'approved') {
+    // A second click from a page not yet refreshed adds nothing to an approved or cleared requirement.
+    const newest = await this.uploads.getNewest(participant.id, requirement.id);
+
+    if (newest !== null && (newest.status === 'approved' || newest.clearedAt !== null)) {
       throw stale();
     }
 
@@ -532,7 +534,7 @@ export class DocumentReviewService {
 function shownUpload(upload: DocumentUploadRow, links: ReadonlyMap<string, FileLink>, hideNote: boolean): AdminUpload {
   return {
     id: upload.id,
-    status: upload.status,
+    status: upload.clearedAt !== null ? 'cleared' : upload.status,
     note: hideNote ? null : upload.note,
     uploadedAt: upload.uploadedAt.toISOString(),
     uploadedBy: upload.uploadedByEmail,

@@ -134,19 +134,21 @@ export function columnCatalogue(versions: readonly FormDefinition[], catalogue: 
  * @param latest the Camp's latest version
  * @param catalogue the standard fields the platform knows
  * @param answers the Registration's and the child's answers
+ * @param ignoredKeys keys excluded because Post-Turnus cleanup already stripped them
  */
 export function missingNewAnswers(
   version: FormDefinition,
   latest: FormDefinition,
   catalogue: StandardFieldCatalogue,
   answers: { readonly registration: Answers; readonly participant: Answers },
+  ignoredKeys?: ReadonlySet<string>,
 ): number {
   const added = new Set(diffVersions(version, latest).added);
 
   return (['registration', 'participant'] as const)
     .flatMap((scope) =>
       formFields(latest, catalogue, scope)
-        .filter(({ key, required }) => required && added.has(key))
+        .filter(({ key, required }) => required && added.has(key) && ignoredKeys?.has(key) !== true)
         .map(({ key }) => answers[scope][key]),
     )
     .filter((answer) => isEmpty(answer)).length;

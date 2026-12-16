@@ -4,7 +4,13 @@ import type { AdminUpload } from '@repo/schema/documents';
 
 import { Badge } from '@/components/ui/badge';
 
-const VARIANT = { missing: 'danger', pending: 'warning', approved: 'success', returned: 'danger' } as const;
+const VARIANT = {
+  missing: 'danger',
+  pending: 'warning',
+  approved: 'success',
+  returned: 'danger',
+  cleared: 'neutral',
+} as const;
 
 interface DocumentStatusBadgeProps {
   status: AdminUpload['status'] | 'missing';

@@ -152,7 +152,8 @@
       "missing": "Zatím neodevzdáno",
       "pending": "Čeká na kontrolu",
       "approved": "Schváleno",
-      "returned": "Vráceno k opravě"
+      "returned": "Vráceno k opravě",
+      "cleared": "Vymazáno po táboře"
     },
     "handedIn": "Odevzdáno {{date}}",
     "onPaper": "v papírové podobě",

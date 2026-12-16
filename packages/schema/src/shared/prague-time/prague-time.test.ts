@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   addDays,
+  addMonths,
   daysBetween,
   instantFromPragueLocal,
   pragueDateOf,
@@ -66,6 +67,16 @@ describe('addDays', () => {
     expect(addDays('2027-12-25', 14)).toBe('2028-01-08');
     expect(addDays('2028-02-20', 10)).toBe('2028-03-01');
     expect(addDays('2027-03-01', -1)).toBe('2027-02-28');
+  });
+});
+
+describe('addMonths', () => {
+  it('adds whole calendar months and clamps month-end days across leap and non-leap years', () => {
+    expect(addMonths('2027-07-15', 6)).toBe('2028-01-15');
+    expect(addMonths('2027-08-31', 6)).toBe('2028-02-29');
+    expect(addMonths('2026-08-31', 6)).toBe('2027-02-28');
+    expect(addMonths('2027-03-31', -1)).toBe('2027-02-28');
+    expect(addMonths('2028-01-31', 1)).toBe('2028-02-29');
   });
 });
 

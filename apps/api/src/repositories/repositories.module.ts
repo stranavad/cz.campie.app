@@ -15,6 +15,7 @@ import { CampEmailTextRepository } from './camps/camp-email-text/camp-email-text
 import { CampRepository } from './camps/camp/camp.repository.ts';
 import { DiscountCodeRepository } from './camps/discount-code/discount-code.repository.ts';
 import { RegistrationFormRepository } from './camps/registration-form/registration-form.repository.ts';
+import { TurnusCleanupRepository } from './camps/turnus-cleanup/turnus-cleanup.repository.ts';
 import { TurnusRepository } from './camps/turnus/turnus.repository.ts';
 import { ConsentSignatureRepository } from './consents/consent-signature/consent-signature.repository.ts';
 import { ConsentRepository } from './consents/consent/consent.repository.ts';
@@ -88,6 +89,7 @@ const REPOSITORIES = [
   CampEmailTextRepository,
   CampLetterRepository,
   CampLetterShareLinkRepository,
+  TurnusCleanupRepository,
   TurnusRepository,
   DiscountCodeRepository,
   RegistrationFormRepository,

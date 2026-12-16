@@ -5,7 +5,7 @@ import { UnitOfWork } from '../../../core/database/unit-of-work.ts';
 import { turnusy } from '../../../db/schema.ts';
 import { TurnusEntity, type TurnusInsertModel } from './turnus.entity.ts';
 
-export type TurnusFields = Omit<TurnusInsertModel, 'id' | 'organisationId' | 'campId'>;
+export type TurnusFields = Omit<TurnusInsertModel, 'id' | 'organisationId' | 'campId' | 'cleanupReminderSentAt'>;
 
 @Injectable()
 export class TurnusRepository {

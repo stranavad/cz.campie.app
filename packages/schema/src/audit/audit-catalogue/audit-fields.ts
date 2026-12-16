@@ -291,6 +291,7 @@ export const AUDIT_FIELDS = {
     deposit: money('deposit'),
     depositDueDays: text('depositDueDays'),
     balanceDueDate: date('balanceDueDate'),
+    categories: list('cleanupCategories', 'cleanupCategory'),
   },
   turnus_message: {
     subject: text('subject'),

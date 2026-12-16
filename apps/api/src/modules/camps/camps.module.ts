@@ -12,6 +12,9 @@ import { CampPhotoService } from './camp-photo/services/camp-photo.service.ts';
 import { CampController } from './camp/camp.controller.ts';
 import { PublicCampController } from './camp/public-camp.controller.ts';
 import { CampService } from './camp/services/camp.service.ts';
+import { TurnusCleanupService } from './cleanup/services/turnus-cleanup.service.ts';
+import { TurnusCleanupReminderHandler } from './cleanup/turnus-cleanup-reminder.handler.ts';
+import { TurnusCleanupController } from './cleanup/turnus-cleanup.controller.ts';
 import { DiscountCodeController } from './discount-code/discount-code.controller.ts';
 import { DiscountCodeService } from './discount-code/services/discount-code.service.ts';
 import { PublicRegistrationFormController } from './registration-form/public-registration-form.controller.ts';
@@ -30,6 +33,7 @@ import { TurnusController } from './turnus/turnus.controller.ts';
     CampPhotoController,
     PublicCampPhotoController,
     TurnusController,
+    TurnusCleanupController,
     DiscountCodeController,
     RegistrationFormController,
     PublicRegistrationFormController,
@@ -40,6 +44,8 @@ import { TurnusController } from './turnus/turnus.controller.ts';
     CampBrandingService,
     CampPhotoService,
     TurnusService,
+    TurnusCleanupService,
+    TurnusCleanupReminderHandler,
     DiscountCodeService,
     RegistrationFormService,
     CampEmailService,
@@ -50,6 +56,7 @@ import { TurnusController } from './turnus/turnus.controller.ts';
     CampService,
     CampBrandingService,
     TurnusService,
+    TurnusCleanupService,
     DiscountCodeService,
     RegistrationFormService,
     CampEmailService,

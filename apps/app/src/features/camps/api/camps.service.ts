@@ -2,15 +2,18 @@ import {
   createCampEndpoint,
   createDiscountCodeEndpoint,
   getRegistrationFormVersionEndpoint,
+  getTurnusCleanupEndpoint,
   listDiscountCodesEndpoint,
   removeCampLogoEndpoint,
   removeDiscountCodeEndpoint,
   removeTurnusEndpoint,
+  runTurnusCleanupEndpoint,
   saveRegistrationFormDraftEndpoint,
   setCampLogoEndpoint,
   updateDiscountCodeEndpoint,
   type CreateCampBody,
   type CreateDiscountCodeBody,
+  type RunTurnusCleanupBody,
   type SaveRegistrationFormDraftBody,
   type UpdateDiscountCodeBody,
 } from '@repo/schema/camps';
@@ -74,6 +77,10 @@ export const campsService = {
     apiClient.request(saveRegistrationFormDraftEndpoint, { organisationId, params: { campId }, body }),
   removeTurnus: (organisationId: string, turnusId: string) =>
     apiClient.request(removeTurnusEndpoint, { organisationId, params: { turnusId } }),
+  getTurnusCleanup: (organisationId: string, turnusId: string, signal?: AbortSignal) =>
+    apiClient.request(getTurnusCleanupEndpoint, { organisationId, params: { turnusId }, signal }),
+  runTurnusCleanup: (organisationId: string, turnusId: string, body: RunTurnusCleanupBody) =>
+    apiClient.request(runTurnusCleanupEndpoint, { organisationId, params: { turnusId }, body }),
   consents: (organisationId: string, campId: string, signal?: AbortSignal) =>
     apiClient.request(listConsentsEndpoint, { organisationId, params: { campId }, signal }),
   consent: (organisationId: string, campId: string, consentId: string, signal?: AbortSignal) =>

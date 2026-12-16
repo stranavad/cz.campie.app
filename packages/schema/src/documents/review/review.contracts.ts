@@ -4,11 +4,11 @@ import { fileLinkSchema } from '@repo/schema/files';
 import { calendarDateSchema, defineEndpoint } from '@repo/schema/shared';
 
 import { DOCUMENT_SUBMISSION_MODES, GENERATED_DOCUMENT_TEMPLATES } from '../document-type/document-timing.ts';
-import { UPLOAD_STATUSES } from '../upload/upload.contracts.ts';
+import { UPLOAD_DISPLAY_STATUSES } from '../upload/upload.contracts.ts';
 
 export const adminUploadSchema = z.object({
   id: z.uuid(),
-  status: z.enum(UPLOAD_STATUSES),
+  status: z.enum(UPLOAD_DISPLAY_STATUSES),
   note: z.string().nullable(),
   uploadedAt: z.iso.datetime(),
   // The guardian's email, or null when an admin handed it in.

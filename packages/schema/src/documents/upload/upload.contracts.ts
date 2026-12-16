@@ -10,9 +10,15 @@ export const UPLOAD_STATUSES = ['pending', 'approved', 'returned'] as const;
 
 export type UploadStatus = (typeof UPLOAD_STATUSES)[number];
 
+// Display states of a handed-in document in DTOs: review states plus 'cleared' once Post-Turnus cleanup
+// removes its stored file. Never accepted as a review/upload input.
+export const UPLOAD_DISPLAY_STATUSES = [...UPLOAD_STATUSES, 'cleared'] as const;
+
+export type UploadDisplayStatus = (typeof UPLOAD_DISPLAY_STATUSES)[number];
+
 export const guardianUploadSchema = z.object({
   id: z.uuid(),
-  status: z.enum(UPLOAD_STATUSES),
+  status: z.enum(UPLOAD_DISPLAY_STATUSES),
   // Why it was returned.
   note: z.string().nullable(),
   uploadedAt: z.iso.datetime(),

@@ -180,7 +180,79 @@
       "balanceDueDate": "Doplatek zaplatit do",
       "closedManually": "Přihlašování ručně uzavřít"
     },
-    "priceNote": "Změna ceny se týká jen nových přihlášek. Už přihlášeným cenu upravíte v detailu přihlášky."
+    "priceNote": "Změna ceny se týká jen nových přihlášek. Už přihlášeným cenu upravíte v detailu přihlášky.",
+    "cleanup": {
+      "title": "Vyčištění dat po turnusu",
+      "subtitle": "Turnus skončil {{endDate}}. Citlivé údaje můžete smazat po částech nebo všechny najednou.",
+      "loadError": "Přehled dat k vyčištění se nepodařilo načíst.",
+      "reassurance": "Platby, faktury a celkové přehledy zůstanou zachované.",
+      "immediateTitle": "Bezpečné smazat hned po turnusu",
+      "statutoryTitle": "Chráněno zákonnou lhůtou 6 měsíců (do {{date}})",
+      "statutoryWarning": "Zákonná lhůta 6 měsíců běží do {{date}} (§ 11 odst. 1 písm. e) zákona č. 258/2000 Sb.). Tyto kategorie jsou proto ve výchozím nastavení odškrtnuté.",
+      "statutoryElapsed": "Zákonná lhůta 6 měsíců uplynula {{date}}. Kromě podepsaných souhlasů jsou všechny zbývající kategorie připravené ke smazání.",
+      "nothingLeft": "Všechny kategorie pro tento turnus jsou už vyčištěné.",
+      "count_zero": "0 položek",
+      "count_one": "1 položka",
+      "count_few": "{{count}} položky",
+      "count_many": "{{count}} položky",
+      "count_other": "{{count}} položek",
+      "submit": "Vyčistit vybrané ({{count}})",
+      "running": "Mažeme vybraná data…",
+      "done": "Vybrané kategorie byly úspěšně vyčištěny.",
+      "failed": "Vyčištění se nepodařilo dokončit. Zkuste to prosím znovu.",
+      "notFinished": "Vyčištění lze spustit až po skončení turnusu.",
+      "unknownAdmin": "Smazaný správce",
+      "confirmTitle": "Opravdu vyčistit vybraná data?",
+      "confirmIntro": "Tato akce je nevratná. Trvale smaže vybrané kategorie pro turnus {{turnus}}:",
+      "confirmItem": "{{label}} ({{count}})",
+      "confirmEarlyWarning": "Vybrali jste kategorie, u kterých stále běží zákonná 6měsíční lhůta do {{date}}. Pokračujte jen tehdy, pokud máte zákonnou archivaci vyřešenou jinde.",
+      "confirmCancel": "Zrušit",
+      "confirmRun": "Trvale vyčistit",
+      "historyTitle": "Historie vyčištění",
+      "historyEntry": "{{date}} · {{by}}",
+      "categories": {
+        "camp_letters": {
+          "label": "Táborová pošta",
+          "description": "Dopisy, přiložené fotky a sdílené odkazy pro příbuzné."
+        },
+        "vedouci_vypis_scans": {
+          "label": "Skeny výpisů z rejstříku trestů",
+          "description": "Nahrané soubory výpisů vedoucích tohoto turnusu. Záznam o ověření a datum kontroly zůstanou zachované."
+        },
+        "health_records": {
+          "label": "Zdravotní listy a přílohy",
+          "description": "Vyplněné digitální zdravotní listy, léky a nahrané lékařské přílohy."
+        },
+        "registration_health_note": {
+          "label": "Zdravotní údaje v přihlášce",
+          "description": "Zdravotní poznámka a vlastní zdravotní otázky v přihlášce (rodná čísla zůstanou nedotčená)."
+        },
+        "guardian_uploads": {
+          "label": "Nahrané dokumenty rodičů",
+          "description": "Soubory posudků a bezinfekčnosti. Stav požadavků se přepne na Vymazáno po táboře."
+        },
+        "internal_documents": {
+          "label": "Interní dokumenty",
+          "description": "Interní soubory nahrané správci k účastníkům."
+        },
+        "prihlasky": {
+          "label": "Vygenerované PDF přihlášky",
+          "description": "Uložené PDF soubory přihlášek účastníků."
+        },
+        "birth_numbers": {
+          "label": "Rodná čísla účastníků",
+          "description": "Šifrovaná rodná čísla z přihlášek účastníků."
+        },
+        "camp_health_log": {
+          "label": "Zdravotnický deník a klíšťata",
+          "description": "Veškeré záznamy o ošetření, jejich revize a záznamy o klíšťatech."
+        },
+        "signed_consents": {
+          "label": "Podepsané souhlasy (volitelné)",
+          "description": "Podepsané souhlasy, jejich PDF a odvolání. Slouží jako právní doklad - vždy odškrtnuté."
+        }
+      }
+    }
   },
   "siblingDiscount": {
     "title": "Sourozenecká sleva",

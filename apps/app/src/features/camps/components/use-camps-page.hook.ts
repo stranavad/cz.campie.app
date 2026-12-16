@@ -8,6 +8,7 @@ export function useCampsPage(selectedId: string | undefined) {
   const organisationId = membership?.organisation.id ?? '';
   const canRead = membershipAllows(membership, 'campSettings', 'read');
   const canWrite = membershipAllows(membership, 'campSettings', 'write');
+  const isOwner = membership?.owner === true;
   const camps = useCampsQuery(organisationId, canRead);
   const [isCreating, setCreating] = useState(false);
   const list = camps.data ?? [];
@@ -21,6 +22,7 @@ export function useCampsPage(selectedId: string | undefined) {
     isLoading: isLoading || (canRead && camps.isPending),
     isError: isError || (camps.isError && camps.data === undefined),
     canWrite,
+    isOwner,
     camps: list,
     selected,
     isCreating,

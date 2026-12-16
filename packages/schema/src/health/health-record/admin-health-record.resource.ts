@@ -17,7 +17,7 @@ import {
 
 const healthAnswersSchema = z.record(z.string().max(100), answerValueSchema);
 
-export const HEALTH_DOCUMENT_SUMMARY_STATUSES = ['missing', ...UPLOAD_STATUSES] as const;
+export const HEALTH_DOCUMENT_SUMMARY_STATUSES = ['missing', ...UPLOAD_STATUSES, 'cleared'] as const;
 
 export type HealthDocumentSummaryStatus = (typeof HEALTH_DOCUMENT_SUMMARY_STATUSES)[number];
 

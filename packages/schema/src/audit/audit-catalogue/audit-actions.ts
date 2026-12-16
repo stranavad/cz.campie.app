@@ -157,6 +157,7 @@ export const AUDIT_ACTIONS = {
   'support_access.grant': { area: 'organisation', targets: ['organisation'] },
   'support_access.leave': { area: 'organisation', targets: ['organisation'] },
   'support_access.revoke': { area: 'organisation', targets: ['organisation'] },
+  'turnus.cleanup': { area: 'turnusy', targets: ['turnus'] },
   'turnus.create': { area: 'turnusy', targets: ['turnus'] },
   'turnus.remove': { area: 'turnusy', targets: ['turnus'] },
   'turnus.update': { area: 'turnusy', targets: ['turnus'] },

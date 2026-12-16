@@ -1,6 +1,12 @@
 import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { CampBranding, CreateCampBody, CreateDiscountCodeBody, UpdateDiscountCodeBody } from '@repo/schema/camps';
+import type {
+  CampBranding,
+  CreateCampBody,
+  CreateDiscountCodeBody,
+  RunTurnusCleanupBody,
+  UpdateDiscountCodeBody,
+} from '@repo/schema/camps';
 import type { ConsentContent } from '@repo/schema/consents';
 import type { DocumentTypeBody } from '@repo/schema/documents';
 import type { CampEmailTextBody, EmailType } from '@repo/schema/emails';
@@ -68,6 +74,31 @@ export const useRemoveTurnusMutation = (organisationId: string, campId: string) 
   return useMutation({
     mutationFn: (turnusId: string) => campsService.removeTurnus(organisationId, turnusId),
     onSuccess: () => invalidateCampTurnusy(queryClient, organisationId, campId),
+  });
+};
+
+export const useTurnusCleanupQuery = (organisationId: string, turnusId: string | null) =>
+  useQuery({
+    queryKey: campsKeys.turnusCleanup(organisationId, turnusId ?? ''),
+    queryFn:
+      turnusId === null ? skipToken : ({ signal }) => campsService.getTurnusCleanup(organisationId, turnusId, signal),
+  });
+
+export const useRunTurnusCleanupMutation = (organisationId: string, turnusId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: RunTurnusCleanupBody) => campsService.runTurnusCleanup(organisationId, turnusId, body),
+    onSuccess: (preview) => {
+      const cleanupKey = campsKeys.turnusCleanup(organisationId, turnusId);
+
+      queryClient.setQueryData(cleanupKey, preview);
+      void queryClient.invalidateQueries({
+        predicate: ({ queryKey }) =>
+          queryKey[1] === organisationId &&
+          !(queryKey[0] === cleanupKey[0] && queryKey[2] === cleanupKey[2] && queryKey[3] === cleanupKey[3]),
+      });
+    },
   });
 };
 

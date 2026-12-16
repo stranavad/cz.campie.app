@@ -44,7 +44,7 @@ export function DocumentRequirement({
   const { t } = useTranslation('participants');
   const [isReturning, setReturning] = useState(false);
   const [newest] = uploads;
-  const canReview = canWrite && newest !== undefined;
+  const canReview = canWrite && newest !== undefined && newest.status !== 'cleared';
 
   return (
     <li className="flex flex-col gap-2.5 py-3 first:pt-0 last:pb-0">
@@ -102,7 +102,7 @@ export function DocumentRequirement({
           }
         />
       ) : null}
-      {canWrite && newest?.status !== 'approved' ? (
+      {canWrite && newest?.status !== 'approved' && newest?.status !== 'cleared' ? (
         <div className="flex flex-wrap gap-2">
           <FileButton
             size="sm"

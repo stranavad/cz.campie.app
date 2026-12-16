@@ -6,6 +6,7 @@ import type {
   DocumentTypeErrorCode,
   DocumentTypeListItem,
   RequirementProgress,
+  UploadDisplayStatus,
 } from '@repo/schema/documents';
 import type { AccessErrorCode } from '@repo/schema/shared';
 
@@ -21,10 +22,7 @@ import {
   DocumentTypeRepository,
   type DocumentTypeRow,
 } from '../../../../repositories/documents/document-type/document-type.repository.ts';
-import {
-  DocumentUploadRepository,
-  type UploadStatus,
-} from '../../../../repositories/documents/document-upload/document-upload.repository.ts';
+import { DocumentUploadRepository } from '../../../../repositories/documents/document-upload/document-upload.repository.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
 
 // A Camp's Document types: downloads it publishes, optionally for chosen Turnusy, and requirements each
@@ -67,11 +65,11 @@ export class DocumentTypeService {
   private async progressOf(campId: string): Promise<(documentTypeId: string) => RequirementProgress> {
     const registered = await this.registrations.countRegisteredInCamp(campId);
     const counts = await this.uploads.countNewestInCamp(campId);
-    const countOf = (documentTypeId: string, status: UploadStatus) =>
+    const countOf = (documentTypeId: string, status: UploadDisplayStatus) =>
       counts.find((row) => row.documentTypeId === documentTypeId && row.status === status)?.count ?? 0;
 
     return (documentTypeId) => {
-      const approved = countOf(documentTypeId, 'approved');
+      const approved = countOf(documentTypeId, 'approved') + countOf(documentTypeId, 'cleared');
       const toReview = countOf(documentTypeId, 'pending');
 
       return { approved, toReview, missing: registered - approved - toReview };

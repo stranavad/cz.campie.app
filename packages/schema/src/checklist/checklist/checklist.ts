@@ -46,10 +46,18 @@ export interface ChecklistInput {
   readonly payment: { readonly amountDue: number; readonly dueDate: string | null };
   // Required answers the child still owes to fields added in later versions of the form.
   readonly missingAnswers: number;
-  readonly consents: readonly { readonly consentId: string; readonly title: string; readonly state: ConsentState }[];
-  // Whether the Health record is complete and its optional soft deadline; null when no Health record form
-  // version has been published yet.
-  readonly healthRecord: { readonly complete: boolean; readonly dueDate?: string | null } | null;
+  readonly consents: readonly {
+    readonly consentId: string;
+    readonly title: string;
+    readonly state: ConsentState | 'cleared';
+  }[];
+  // Whether the Health record is complete (or cleared by Post-Turnus cleanup) and its optional soft deadline;
+  // null when no Health record form version has been published yet.
+  readonly healthRecord: {
+    readonly complete: boolean;
+    readonly cleared?: boolean;
+    readonly dueDate?: string | null;
+  } | null;
   readonly requirements: readonly {
     readonly documentTypeId: string;
     readonly name: string;
@@ -107,14 +115,15 @@ export function checklistOf(input: ChecklistInput): ChecklistItem[] | null {
   }
 
   if (input.modules.healthRecord && input.healthRecord !== null) {
-    const { complete, dueDate = null } = input.healthRecord;
+    const { complete, cleared = false, dueDate = null } = input.healthRecord;
+    const done = complete || cleared;
 
     items.push(
       item({
         kind: 'health_record',
-        state: complete ? 'done' : 'open',
-        done: complete,
-        dueDate: complete ? null : dueDate,
+        state: cleared ? 'cleared' : complete ? 'done' : 'open',
+        done,
+        dueDate: done ? null : dueDate,
       }),
     );
   }

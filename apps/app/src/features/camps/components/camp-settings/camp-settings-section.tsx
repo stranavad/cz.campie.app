@@ -10,6 +10,7 @@ interface CampSettingsSectionProps {
   organisationId: string;
   camp: CampSummary;
   canWrite: boolean;
+  isOwner: boolean;
   openStarter?: boolean;
 }
 

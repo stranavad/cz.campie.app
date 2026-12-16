@@ -29,6 +29,7 @@ export class TurnusEntity {
   public readonly deposit: number | null;
   public readonly depositDueDays: number;
   public readonly balanceDueDate: string | null;
+  public readonly cleanupReminderSentAt: Date | null;
 
   constructor(row: TurnusSelectModel) {
     this.id = row.id;
@@ -50,6 +51,7 @@ export class TurnusEntity {
     this.deposit = row.deposit;
     this.depositDueDays = row.depositDueDays;
     this.balanceDueDate = row.balanceDueDate;
+    this.cleanupReminderSentAt = row.cleanupReminderSentAt;
   }
 
   toDto(registered: number, availability: TurnusAvailability): Turnus {

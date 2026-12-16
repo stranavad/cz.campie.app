@@ -1,6 +1,6 @@
 # 119 - Post-Turnus cleanup (6-month retention, immediate scan/letter cleanup and reminder)
 
-Status: ready-for-agent
+Status: done
 Stage: After the season
 Episode: E18 Post-season
 Blocked by: 11, 58, 105, 111, 113, 117
@@ -31,15 +31,24 @@ Build Owner-only Post-Turnus data cleanup respecting Czech statutory 6-month ret
 
 ## Acceptance criteria
 
-- [ ] Only `Owner` can view cleanup preview and run cleanup (non-Owner admins with write permissions get 403); tenant isolation verified.
-- [ ] Running `vedouci_vypis_scans` removes Turnus 1's stored scan object while preserving `vypis_status`, `vypis_issue_date`, `vypis_checked_at`, and leaving Turnus 2's copied scan intact.
-- [ ] Running `guardian_uploads` deletes stored upload files and sets `cleared_at` so requirements transition to `Cleared` (checklist stays done).
-- [ ] Running `signed_consents` and `camp_health_log` succeeds cleanly under the `campie_app` DB role via `cleanup_turnus_protected()` scoped to `app.organisation_id`, leaving `invoice_files`, payment ledger, price lines and Participant names intact.
-- [ ] Cleanup is repeatable across multiple runs and logs every run in `turnus_cleanups` and `audit_entries`.
-- [ ] Clock-tested reminder job sends nothing at 3 or 5 months, sends exactly once to all Owners at 6 months when data remains, and sends nothing if already cleaned.
+- [x] Only `Owner` can view cleanup preview and run cleanup (non-Owner admins with write permissions get 403); tenant isolation verified.
+- [x] Running `vedouci_vypis_scans` removes Turnus 1's stored scan object while preserving `vypis_status`, `vypis_issue_date`, `vypis_checked_at`, and leaving Turnus 2's copied scan intact.
+- [x] Running `guardian_uploads` deletes stored upload files and sets `cleared_at` so requirements transition to `Cleared` (checklist stays done).
+- [x] Running `signed_consents` and `camp_health_log` succeeds cleanly under the `campie_app` DB role via `cleanup_turnus_protected()` scoped to `app.organisation_id`, leaving `invoice_files`, payment ledger, price lines and Participant names intact.
+- [x] Cleanup is repeatable across multiple runs and logs every run in `turnus_cleanups` and `audit_entries`.
+- [x] Clock-tested reminder job sends nothing at 3 or 5 months, sends exactly once to all Owners at 6 months when data remains, and sends nothing if already cleaned.
 
 ## Notes
 
 - Spec sections: Post-Turnus cleanup; Removing a Registration; Files.
 - Legal reference: `apps/web/src/content/kit/guides/poradatel.ts` (§ 11 odst. 1 písm. e) zákona č. 258/2000 Sb.) and `vypis.ts`.
 - Codebase seams: `apps/api/src/modules/housekeeping/`, `packages/schema/src/checklist/checklist/checklist.ts` (`REQUIREMENT_STATES`).
+
+## Comments
+
+### 2026-12-16 - Implementation and review fixes
+
+- Shipped Owner-only Post-Turnus cleanup (`GET/POST /turnusy/:turnusId/cleanup`), `turnus_cleanups` history table with RLS and append-only `REVOKE`, `document_uploads.cleared_at` (`UPLOAD_DISPLAY_STATUSES` kept separate from `UPLOAD_STATUSES`), `turnusy.cleanup_reminder_sent_at`, and `cleanup_turnus_protected()` (`SECURITY DEFINER`, scoped to `app.organisation_id`).
+- Implemented all 2 immediate (`camp_letters`, `vedouci_vypis_scans`) and 8 statutory 6-month categories (`health_records`, `registration_health_note`, `guardian_uploads`, `internal_documents`, `prihlasky`, `birth_numbers`, `camp_health_log`, `signed_consents`) while keeping `invoice_files`, payments, price lines, Price adjustments, and Participant names untouched.
+- Added the 6-month Owner reminder email and housekeeping hook (`sendDueCleanupReminders`), plus the Owner-only Turnus wrap-up card separated into immediate vs 6-month statutory categories with confirmation dialog and history.
+- Review hardening: enforced `turnus_not_finished` (409) before `Turnus.endDate` passes in Europe/Prague; scrubbed `consent.sign` and `consent.withdraw` audit entries inside `cleanup_turnus_protected()`; kept `ChecklistService` reporting `cleared` / done for cleaned `health_records`, `signed_consents`, and stripped required answers; made `markReminderSent` atomic (`WHERE cleanup_reminder_sent_at IS NULL`) with SQL cutoff + cheap-count short-circuiting and stamping already-clean Turnusy; added `FOR UPDATE` locks during answer stripping and a share-link cascade guard for moved Participants; switched history join to `leftJoin` for deleted admins; deduplicated frontend default selection via `defaultCleanupSelection`, removed unhandled rejection on mutation failure, and invalidated organisation-scoped queries after cleanup; split integration tests with Turnus-2 survival and direct `campie_app` security assertions.

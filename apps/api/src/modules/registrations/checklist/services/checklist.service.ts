@@ -18,6 +18,7 @@ import { Clock } from '../../../../core/ports/clock/clock.port.ts';
 import { CampRepository } from '../../../../repositories/camps/camp/camp.repository.ts';
 import type { RegistrationFormVersionEntity } from '../../../../repositories/camps/registration-form/registration-form.entity.ts';
 import { RegistrationFormRepository } from '../../../../repositories/camps/registration-form/registration-form.repository.ts';
+import { TurnusCleanupRepository } from '../../../../repositories/camps/turnus-cleanup/turnus-cleanup.repository.ts';
 import type { TurnusEntity } from '../../../../repositories/camps/turnus/turnus.entity.ts';
 import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.repository.ts';
 import { ConsentSignatureRepository } from '../../../../repositories/consents/consent-signature/consent-signature.repository.ts';
@@ -69,6 +70,7 @@ export class ChecklistService {
     private readonly uploads: DocumentUploadRepository,
     private readonly healthForms: HealthFormRepository,
     private readonly healthRecords: HealthRecordRepository,
+    private readonly turnusCleanups: TurnusCleanupRepository,
     private readonly ledger: LedgerService,
     private readonly encryption: EncryptionService,
     private readonly clock: Clock,
@@ -161,14 +163,33 @@ export class ChecklistService {
     const camp = await this.camps.getByIdOrThrow(turnus.campId);
     const participants = children.filter(({ status }) => status === 'registered');
     const childIds = participants.map(({ id }) => id);
-    const consentStates = await this.consentStatesOf(camp.id, childIds);
+    const cleaned = await this.turnusCleanups.listCleanedCategories(turnus.id);
+    const consentStates = await this.consentStatesOf(camp.id, childIds, cleaned.has('signed_consents'));
     const requirementStates = await this.requirementStatesOf(camp.id, childIds);
     const registrationOf = new Map(registrations.map((registration) => [registration.id, registration]));
     // Whether a required field added later is answered counts the encrypted answers too, so they are opened
-    // here only to tell that: only of Registrations whose fields added since include a sensitive one.
+    // here only to tell that: only of Registrations whose fields added since include a sensitive one not
+    // already stripped by Post-Turnus cleanup.
     const sensitive = sensitiveKeys(latest === null ? [] : [latest.definition], REGISTRATION_FIELD_CATALOGUE);
+    const ignoredAnswerKeys = new Set<string>();
+
+    if (cleaned.has('birth_numbers')) {
+      ignoredAnswerKeys.add('birthNumber');
+    }
+
+    if (cleaned.has('registration_health_note')) {
+      for (const [key, level] of sensitive) {
+        if (level === 'health') {
+          ignoredAnswerKeys.add(key);
+        }
+      }
+    }
+
     const addedSensitive = (version: RegistrationFormVersionEntity) =>
-      latest !== null && diffVersions(version.definition, latest.definition).added.some((key) => sensitive.has(key));
+      latest !== null &&
+      diffVersions(version.definition, latest.definition).added.some(
+        (key) => sensitive.has(key) && !ignoredAnswerKeys.has(key),
+      );
     const owesSensitive = new Set([...versions.values()].filter(addedSensitive).map(({ id }) => id));
     const sealedRegistrations = registrations.filter(({ formVersionId }) => owesSensitive.has(formVersionId));
     const sealedIds = new Set(sealedRegistrations.map(({ id }) => id));
@@ -209,16 +230,24 @@ export class ChecklistService {
               missingAnswers:
                 version === undefined || latest === null
                   ? 0
-                  : missingNewAnswers(version.definition, latest.definition, REGISTRATION_FIELD_CATALOGUE, {
-                      registration: openedRegistrations.get(registration.id) ?? {},
-                      participant: answersOf(participant, participant.registrationId),
-                    }),
+                  : missingNewAnswers(
+                      version.definition,
+                      latest.definition,
+                      REGISTRATION_FIELD_CATALOGUE,
+                      {
+                        registration: openedRegistrations.get(registration.id) ?? {},
+                        participant: answersOf(participant, participant.registrationId),
+                      },
+                      ignoredAnswerKeys,
+                    ),
               consents: consentStates.get(participant.id) ?? [],
               healthRecord:
                 healthRecordState === null
                   ? null
                   : {
                       complete: healthRecordState.statuses.get(participant.id) === 'filled',
+                      cleared:
+                        cleaned.has('health_records') && healthRecordState.statuses.get(participant.id) !== 'filled',
                       dueDate: healthRecordState.dueDate,
                     },
               requirements: requirementStates.get(participant.id) ?? [],
@@ -274,14 +303,17 @@ export class ChecklistService {
   }
 
   /**
-   * Find each child's state of every Consent of a Camp, by the newest signature.
+   * Find each child's state of every Consent of a Camp, by the newest signature (or `'cleared'` when
+   * Post-Turnus cleanup already deleted signed Consents for this Turnus).
    * @param campId Camp id
    * @param childIds Participant ids
+   * @param consentsCleared whether `signed_consents` has been cleaned on this Turnus
    */
   private async consentStatesOf(
     campId: string,
     childIds: readonly string[],
-  ): Promise<Map<string, { consentId: string; title: string; state: ConsentState }[]>> {
+    consentsCleared: boolean,
+  ): Promise<Map<string, { consentId: string; title: string; state: ConsentState | 'cleared' }[]>> {
     const consents = await this.consents.listByCamp(campId);
     const newestVersions = await this.consents.listNewestVersionsOf(consents.map(({ id }) => id));
     const signed = await this.signatures.listNewestOf(childIds);
@@ -295,8 +327,14 @@ export class ChecklistService {
         childId,
         newestVersions.map(({ consentId, title }) => {
           const signature = signatureOf.get(`${childId}:${consentId}`);
-          const state: ConsentState =
-            signature === undefined ? 'unsigned' : withdrawn.has(signature.id) ? 'withdrawn' : 'signed';
+          const state: ConsentState | 'cleared' =
+            signature === undefined
+              ? consentsCleared
+                ? 'cleared'
+                : 'unsigned'
+              : withdrawn.has(signature.id)
+                ? 'withdrawn'
+                : 'signed';
 
           return { consentId, title, state };
         }),
@@ -333,7 +371,7 @@ export class ChecklistService {
       const key = `${upload.participantId}:${upload.documentTypeId}`;
 
       if (!newest.has(key)) {
-        newest.set(key, upload.status);
+        newest.set(key, upload.clearedAt !== null ? 'cleared' : upload.status);
       }
     }
 
