@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { and, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
 
 import { UnitOfWork } from '../../../core/database/unit-of-work.ts';
 import {
@@ -73,14 +73,25 @@ export class ErasureRepository {
    * Delete and blank a Registration's personal data, leaving its tombstone; the protected tables are erased
    * by the database function made for it.
    * @param registrationId Registration id
+   * @param turnusId the Registration's Turnus id (also sweeps Turnus-level printouts that could hold this family)
    * @param participantIds its Participant ids
    * @param erasedAt when
    * @returns file ids of deleted PDF jobs (collected atomically under DELETE row locks so an in-flight
    * PDF worker racing this erasure cannot leave an orphaned file behind)
    */
-  public async erase(registrationId: string, participantIds: readonly string[], erasedAt: Date): Promise<string[]> {
+  public async erase(
+    registrationId: string,
+    turnusId: string,
+    participantIds: readonly string[],
+    erasedAt: Date,
+  ): Promise<string[]> {
     const db = this.unitOfWork.db;
     const ids = [...participantIds];
+    const turnusPrintouts = and(eq(generatedPdfJobs.turnusId, turnusId), isNull(generatedPdfJobs.participantId));
+    const guardianJobs = and(
+      eq(generatedPdfJobs.requestedByActorKind, 'guardian'),
+      eq(generatedPdfJobs.requestedByActorId, registrationId),
+    );
     let deletedPdfJobs: { fileId: string | null }[];
 
     if (ids.length > 0) {
@@ -96,25 +107,12 @@ export class ErasureRepository {
       await db.delete(oddilNotes).where(inArray(oddilNotes.participantId, ids));
       deletedPdfJobs = await db
         .delete(generatedPdfJobs)
-        .where(
-          or(
-            inArray(generatedPdfJobs.participantId, ids),
-            and(
-              eq(generatedPdfJobs.requestedByActorKind, 'guardian'),
-              eq(generatedPdfJobs.requestedByActorId, registrationId),
-            ),
-          ),
-        )
+        .where(or(inArray(generatedPdfJobs.participantId, ids), guardianJobs, turnusPrintouts))
         .returning({ fileId: generatedPdfJobs.fileId });
     } else {
       deletedPdfJobs = await db
         .delete(generatedPdfJobs)
-        .where(
-          and(
-            eq(generatedPdfJobs.requestedByActorKind, 'guardian'),
-            eq(generatedPdfJobs.requestedByActorId, registrationId),
-          ),
-        )
+        .where(or(guardianJobs, turnusPrintouts))
         .returning({ fileId: generatedPdfJobs.fileId });
     }
 

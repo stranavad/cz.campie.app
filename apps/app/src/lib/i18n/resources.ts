@@ -16,6 +16,7 @@ import organisationSettings from '@/locales/cs/organisation-settings.json';
 import participants from '@/locales/cs/participants.json';
 import passwordReset from '@/locales/cs/password-reset.json';
 import portal from '@/locales/cs/portal.json';
+import printouts from '@/locales/cs/printouts.json';
 import registration from '@/locales/cs/registration.json';
 import setupWizard from '@/locales/cs/setup-wizard.json';
 import signup from '@/locales/cs/signup.json';
@@ -49,5 +50,6 @@ export const resources = {
     turnusMessages,
     oddily,
     vedouci,
+    printouts,
   },
 };

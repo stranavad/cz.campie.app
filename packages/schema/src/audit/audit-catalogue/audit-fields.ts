@@ -218,6 +218,11 @@ export const AUDIT_FIELDS = {
   payment_gateway: { merchantId: text('merchantId'), secret: text('secret') },
   payment_reminder: { overdueOnly: yesNo('overdueOnly'), reminded: text('reminded') },
   price_adjustment: { amount: money('amount'), note: text('note') },
+  printout: {
+    kind: oneOf('printoutKind', 'printoutKind'),
+    boardingPlace: text('boardingPlace'),
+    includeGuardianPhones: yesNo('includeGuardianPhones'),
+  },
   registration: {
     variableSymbol: text('variableSymbol'),
     turnus: text('turnus'),

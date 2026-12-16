@@ -1,0 +1,42 @@
+{
+  "title": "Tisk",
+  "subtitle": "{{camp}} - {{turnus}} (od {{start}})",
+  "noAccess": "K tiskovým sestavám tohoto turnusu nemáte přístup.",
+  "noTurnusy": "Zatím není vypsaný žádný turnus",
+  "noTurnusyDescription": "Jakmile vytvoříte turnus, objeví se tu tiskové sestavy pro nástup a provoz tábora.",
+  "loadError": "Tiskové sestavy se nepodařilo načíst. Zkuste to prosím znovu.",
+  "emptyTitle": "Pro tento turnus nejsou k dispozici žádné tiskové sestavy",
+  "emptyDescription": "Dostupné sestavy se řídí zapnutými moduly tábora a vašimi oprávněními.",
+  "expiryHint": "Připravená PDF jsou šifrovaná a odkaz ke stažení platí 1 hodinu od vygenerování.",
+  "generate": "Připravit PDF",
+  "boardingPlace": {
+    "label": "Nástupní místo",
+    "all": "Všechna nástupní místa (každé na nové stránce)",
+    "own": "Vlastní doprava",
+    "unset": "Neuvedeno"
+  },
+  "formats": {
+    "landscapeA4": "A4 na šířku",
+    "oneSheetPerOddil": "1 list A4 na oddíl"
+  },
+  "cards": {
+    "nastupni_listina": {
+      "title": "Nástupní listina",
+      "description": "Seznam přihlášených dětí podle nástupních míst s kontrolou platby, souhlasů, zdravotního listu a dokumentů, oddílem, telefonem na rodiče a políčky pro ruční odškrtnutí při nástupu."
+    },
+    "nesouhlasy": {
+      "title": "Přehled nesouhlasů",
+      "description": "Odvolané souhlasy, nepodepsané souhlasy a odmítnuté položky (např. focení) seřazené od nejčastějších, včetně oddílu každého dítěte."
+    },
+    "oddily_overview": {
+      "title": "Přehled oddílů",
+      "description": "Rozdělení účastníků do oddílů v pořadí z nástěnky, přiřazení vedoucí, počty chlapců a dívek, věkové rozpětí a průměrný věk. Nad 6 oddílů se přehledně zalomí na další strany."
+    },
+    "karta_oddilu": {
+      "title": "Karta oddílu",
+      "descriptionWithPhones": "Jeden list A4 pro každý oddíl se jmény vedoucích, věkem dětí, telefony na rodiče, příznakem Nefotit a mřížkou pro denní docházku nebo bodování.",
+      "descriptionWithoutPhones": "Jeden list A4 pro každý oddíl se jmény vedoucích, věkem dětí, příznakem Nefotit a mřížkou pro denní docházku nebo bodování. Telefony na rodiče vyžadují oprávnění k přihláškám."
+    }
+  },
+  "oddilyEmptyHint": "V tomto turnusu zatím nejsou vytvořené žádné oddíly."
+}

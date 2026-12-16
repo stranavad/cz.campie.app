@@ -153,6 +153,7 @@
     "payment_gateway": { "remove": "Odpojení platební brány", "update": "Nastavení platební brány" },
     "payment_reminder": { "send": "Rozeslání připomínek platby turnusu" },
     "price_adjustment": { "create": "Úprava ceny přihlášky" },
+    "printout": { "create": "Vygenerování tiskové sestavy turnusu" },
     "registration": {
       "answer": "Doplnění odpovědí přihlášky",
       "create": "Založení přihlášky",
@@ -419,7 +420,10 @@
     "healthIncidentProcedure": "Provedený zákrok",
     "healthIncidentSignature": "Podpis zdravotníka",
     "healthIncidentGuardianDescription": "Znění pro rodiče",
-    "healthLogCancelReason": "Důvod stornování"
+    "healthLogCancelReason": "Důvod stornování",
+    "printoutKind": "Tisková sestava",
+    "boardingPlace": "Nástupní místo",
+    "includeGuardianPhones": "Včetně telefonů na rodiče"
   },
   "values": {
     "campModule": {
@@ -504,6 +508,12 @@
       "exempt_pedagogical": "Výjimka - pedagogický pracovník",
       "exempt_health": "Výjimka - zdravotnický pracovník",
       "verified": "Ověřeno výpisem"
+    },
+    "printoutKind": {
+      "nastupni_listina": "Nástupní listina",
+      "nesouhlasy": "Přehled nesouhlasů",
+      "oddily_overview": "Přehled oddílů",
+      "karta_oddilu": "Karta oddílu"
     }
   }
 }

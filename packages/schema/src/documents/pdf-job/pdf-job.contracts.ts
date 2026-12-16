@@ -19,8 +19,22 @@ export const CONFIRMATION_DOCUMENT_KINDS = ['registration_confirmation', 'attend
 
 export type ConfirmationDocumentKind = (typeof CONFIRMATION_DOCUMENT_KINDS)[number];
 
+// Non-clinical operational printouts rendered per Turnus through the shared async PDF job pipeline.
+export const OPERATIONAL_PRINTOUT_KINDS = [
+  'nastupni_listina',
+  'nesouhlasy',
+  'oddily_overview',
+  'karta_oddilu',
+] as const;
+
+export type OperationalPrintoutKind = (typeof OPERATIONAL_PRINTOUT_KINDS)[number];
+
 // Known async PDF job kinds (extended by E15 printouts and E16 Camp letter batches).
-export const GENERATED_PDF_JOB_KINDS = [...GENERATED_DOCUMENT_TEMPLATES, ...CONFIRMATION_DOCUMENT_KINDS] as const;
+export const GENERATED_PDF_JOB_KINDS = [
+  ...GENERATED_DOCUMENT_TEMPLATES,
+  ...CONFIRMATION_DOCUMENT_KINDS,
+  ...OPERATIONAL_PRINTOUT_KINDS,
+] as const;
 
 export type GeneratedPdfJobKind = (typeof GENERATED_PDF_JOB_KINDS)[number];
 

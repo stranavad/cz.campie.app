@@ -30,6 +30,7 @@ import { HousekeepingModule } from './modules/housekeeping/housekeeping.module.t
 import { OddilyModule } from './modules/oddily/oddily.module.ts';
 import { OrganisationsModule } from './modules/organisations/organisations.module.ts';
 import { PortalModule } from './modules/portal/portal.module.ts';
+import { PrintoutsModule } from './modules/printouts/printouts.module.ts';
 import { RegistrationsModule } from './modules/registrations/registrations.module.ts';
 import { VedouciModule } from './modules/vedouci/vedouci.module.ts';
 import { RepositoriesModule } from './repositories/repositories.module.ts';
@@ -71,6 +72,7 @@ export class AppModule {
         CampHealthModule,
         OddilyModule,
         VedouciModule,
+        PrintoutsModule,
         ConsoleModule,
         MailNotificationsModule,
         TurnusMessagesModule,

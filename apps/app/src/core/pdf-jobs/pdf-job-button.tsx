@@ -1,4 +1,4 @@
-import { ExternalLinkIcon, FileDownIcon, LoaderCircleIcon } from 'lucide-react';
+import { ExternalLinkIcon, FileDownIcon, LoaderCircleIcon, RotateCwIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import type { GeneratedPdfJob } from '@repo/schema/documents';
@@ -14,6 +14,7 @@ export interface PdfJobButtonProps {
   poll: (jobId: string, signal?: AbortSignal) => Promise<GeneratedPdfJob>;
   variant?: 'default' | 'outline' | 'secondary';
   size?: 'default' | 'sm';
+  allowRegenerate?: boolean;
   className?: string;
 }
 
@@ -31,6 +32,7 @@ function PdfJobButtonInner({
   poll,
   variant = 'outline',
   size = 'sm',
+  allowRegenerate = false,
   className,
 }: PdfJobButtonProps) {
   const { t } = useTranslation('common');
@@ -39,19 +41,27 @@ function PdfJobButtonInner({
   return (
     <div className={cn('flex flex-wrap items-center gap-2', className)}>
       {file !== null ? (
-        <a
-          href={file.url}
-          target="_blank"
-          rel="noreferrer"
-          className={buttonVariants({
-            variant: 'default',
-            size,
-            className: 'min-h-11 bg-primary in-data-[actions=brand]:bg-brand',
-          })}
-        >
-          <ExternalLinkIcon aria-hidden="true" className="size-4" />
-          {t('pdfJob.open')}
-        </a>
+        <>
+          <a
+            href={file.url}
+            target="_blank"
+            rel="noreferrer"
+            className={buttonVariants({
+              variant: 'default',
+              size,
+              className: 'min-h-11 bg-primary in-data-[actions=brand]:bg-brand',
+            })}
+          >
+            <ExternalLinkIcon aria-hidden="true" className="size-4" />
+            {t('pdfJob.open')}
+          </a>
+          {allowRegenerate ? (
+            <Button type="button" variant="outline" size={size} onClick={request} className="min-h-11">
+              <RotateCwIcon aria-hidden="true" className="size-4" />
+              {t('pdfJob.regenerate')}
+            </Button>
+          ) : null}
+        </>
       ) : (
         <Button type="button" variant={variant} size={size} disabled={isWorking} onClick={request} className="min-h-11">
           {isWorking ? (

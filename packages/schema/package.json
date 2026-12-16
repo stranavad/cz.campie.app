@@ -80,6 +80,10 @@
     "./vedouci": {
       "types": "./dist/vedouci/index.d.ts",
       "default": "./dist/vedouci/index.js"
+    },
+    "./printouts": {
+      "types": "./dist/printouts/index.d.ts",
+      "default": "./dist/printouts/index.js"
     }
   },
   "scripts": {

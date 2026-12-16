@@ -1,7 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 
 import type { GeneratedPdfActorKind, GeneratedPdfJob, GeneratedPdfJobKind } from '@repo/schema/documents';
+import type { AccessErrorCode } from '@repo/schema/shared';
 
+import { allows, type MemberAccess } from '../../../../core/access/permission.ts';
 import { FileService } from '../../../../core/files/file.service.ts';
 import { JobQueue } from '../../../../core/jobs/job-queue.ts';
 import { Clock } from '../../../../core/ports/clock/clock.port.ts';
@@ -90,17 +92,25 @@ export class GeneratedPdfJobService {
   }
 
   /**
-   * Poll a PDF job owned by the requesting admin, returning a 5-minute signed download link strictly while
-   * now < expiresAt.
+   * Poll a PDF job owned by the requesting admin, re-checking the permission for its kind and returning a
+   * 5-minute signed download link strictly while now < expiresAt.
    * @param adminId requesting admin id
+   * @param member requesting admin's current membership access
    * @param jobId job id
    * @throws {NotFoundException} when no such job belongs to this admin
+   * @throws {ForbiddenException} permission_denied when the membership no longer holds the permission for this job
    */
-  public async getForAdmin(adminId: string, jobId: string): Promise<GeneratedPdfJob> {
+  public async getForAdmin(adminId: string, member: MemberAccess, jobId: string): Promise<GeneratedPdfJob> {
     const job = await this.pdfJobs.getById(jobId);
 
     if (job === null || job.requestedByActorKind !== 'admin' || job.requestedByActorId !== adminId) {
       throw new NotFoundException();
+    }
+
+    if (!this.memberCanAccessJob(member, job)) {
+      const code: AccessErrorCode = 'permission_denied';
+
+      throw new ForbiddenException({ code, message: 'The membership lacks the permission this PDF job requires' });
     }
 
     return this.present(job);
@@ -197,6 +207,41 @@ export class GeneratedPdfJobService {
 
     for (const fileId of new Set(fileIds)) {
       await this.files.remove(fileId);
+    }
+  }
+
+  /**
+   * Verify that the requesting admin's current membership still holds the permission required to read this job.
+   * @param member requesting admin's current membership access
+   * @param job the job row
+   */
+  private memberCanAccessJob(member: MemberAccess, job: GeneratedPdfJobRow): boolean {
+    switch (job.kind) {
+      case 'posudek':
+      case 'bezinfekcnost':
+        return (
+          allows(member, { area: 'registrations', level: 'read' }) || allows(member, { area: 'health', level: 'read' })
+        );
+      case 'registration_confirmation':
+      case 'attendance_confirmation':
+      case 'nastupni_listina':
+        return allows(member, { area: 'registrations', level: 'read' });
+      case 'nesouhlasy':
+        return (
+          allows(member, { area: 'registrations', level: 'read' }) || allows(member, { area: 'oddily', level: 'read' })
+        );
+      case 'oddily_overview':
+        return allows(member, { area: 'oddily', level: 'read' });
+      case 'karta_oddilu':
+        if (!allows(member, { area: 'oddily', level: 'read' })) {
+          return false;
+        }
+
+        if (job.params.includeGuardianPhones === true) {
+          return allows(member, { area: 'registrations', level: 'read' });
+        }
+
+        return true;
     }
   }
 

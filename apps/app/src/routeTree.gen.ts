@@ -28,6 +28,7 @@ import { Route as PlatformPrihlaskyRouteImport } from './routes/platform/prihlas
 import { Route as PlatformPruvodceRouteImport } from './routes/platform/pruvodce'
 import { Route as PlatformRegistraceOrganizaceRouteImport } from './routes/platform/registrace-organizace'
 import { Route as PlatformTaboryRouteImport } from './routes/platform/tabory'
+import { Route as PlatformTiskRouteImport } from './routes/platform/tisk'
 import { Route as PlatformUcetRouteImport } from './routes/platform/ucet'
 import { Route as PlatformUzivateleRouteImport } from './routes/platform/uzivatele'
 import { Route as PlatformVedouciRouteImport } from './routes/platform/vedouci'
@@ -147,6 +148,11 @@ const PlatformRegistraceOrganizaceRoute =
 const PlatformTaboryRoute = PlatformTaboryRouteImport.update({
   id: '/tabory',
   path: '/tabory',
+  getParentRoute: () => PlatformRouteRoute,
+} as any)
+const PlatformTiskRoute = PlatformTiskRouteImport.update({
+  id: '/tisk',
+  path: '/tisk',
   getParentRoute: () => PlatformRouteRoute,
 } as any)
 const PlatformUcetRoute = PlatformUcetRouteImport.update({
@@ -299,6 +305,7 @@ export interface FileRoutesByFullPath {
   '/platform/pruvodce': typeof PlatformPruvodceRoute
   '/platform/registrace-organizace': typeof PlatformRegistraceOrganizaceRoute
   '/platform/tabory': typeof PlatformTaboryRoute
+  '/platform/tisk': typeof PlatformTiskRoute
   '/platform/ucet': typeof PlatformUcetRoute
   '/platform/uzivatele': typeof PlatformUzivateleRoute
   '/platform/vedouci': typeof PlatformVedouciRoute
@@ -342,6 +349,7 @@ export interface FileRoutesByTo {
   '/platform/pruvodce': typeof PlatformPruvodceRoute
   '/platform/registrace-organizace': typeof PlatformRegistraceOrganizaceRoute
   '/platform/tabory': typeof PlatformTaboryRoute
+  '/platform/tisk': typeof PlatformTiskRoute
   '/platform/ucet': typeof PlatformUcetRoute
   '/platform/uzivatele': typeof PlatformUzivateleRoute
   '/platform/vedouci': typeof PlatformVedouciRoute
@@ -388,6 +396,7 @@ export interface FileRoutesById {
   '/platform/pruvodce': typeof PlatformPruvodceRoute
   '/platform/registrace-organizace': typeof PlatformRegistraceOrganizaceRoute
   '/platform/tabory': typeof PlatformTaboryRoute
+  '/platform/tisk': typeof PlatformTiskRoute
   '/platform/ucet': typeof PlatformUcetRoute
   '/platform/uzivatele': typeof PlatformUzivateleRoute
   '/platform/vedouci': typeof PlatformVedouciRoute
@@ -435,6 +444,7 @@ export interface FileRouteTypes {
     | '/platform/pruvodce'
     | '/platform/registrace-organizace'
     | '/platform/tabory'
+    | '/platform/tisk'
     | '/platform/ucet'
     | '/platform/uzivatele'
     | '/platform/vedouci'
@@ -478,6 +488,7 @@ export interface FileRouteTypes {
     | '/platform/pruvodce'
     | '/platform/registrace-organizace'
     | '/platform/tabory'
+    | '/platform/tisk'
     | '/platform/ucet'
     | '/platform/uzivatele'
     | '/platform/vedouci'
@@ -523,6 +534,7 @@ export interface FileRouteTypes {
     | '/platform/pruvodce'
     | '/platform/registrace-organizace'
     | '/platform/tabory'
+    | '/platform/tisk'
     | '/platform/ucet'
     | '/platform/uzivatele'
     | '/platform/vedouci'
@@ -690,6 +702,13 @@ declare module '@tanstack/react-router' {
       path: '/tabory'
       fullPath: '/platform/tabory'
       preLoaderRoute: typeof PlatformTaboryRouteImport
+      parentRoute: typeof PlatformRouteRoute
+    }
+    '/platform/tisk': {
+      id: '/platform/tisk'
+      path: '/tisk'
+      fullPath: '/platform/tisk'
+      preLoaderRoute: typeof PlatformTiskRouteImport
       parentRoute: typeof PlatformRouteRoute
     }
     '/platform/ucet': {
@@ -913,6 +932,7 @@ interface PlatformRouteRouteChildren {
   PlatformPruvodceRoute: typeof PlatformPruvodceRoute
   PlatformRegistraceOrganizaceRoute: typeof PlatformRegistraceOrganizaceRoute
   PlatformTaboryRoute: typeof PlatformTaboryRoute
+  PlatformTiskRoute: typeof PlatformTiskRoute
   PlatformUcetRoute: typeof PlatformUcetRoute
   PlatformUzivateleRoute: typeof PlatformUzivateleRoute
   PlatformVedouciRoute: typeof PlatformVedouciRoute
@@ -945,6 +965,7 @@ const PlatformRouteRouteChildren: PlatformRouteRouteChildren = {
   PlatformPruvodceRoute: PlatformPruvodceRoute,
   PlatformRegistraceOrganizaceRoute: PlatformRegistraceOrganizaceRoute,
   PlatformTaboryRoute: PlatformTaboryRoute,
+  PlatformTiskRoute: PlatformTiskRoute,
   PlatformUcetRoute: PlatformUcetRoute,
   PlatformUzivateleRoute: PlatformUzivateleRoute,
   PlatformVedouciRoute: PlatformVedouciRoute,

@@ -1,6 +1,6 @@
 # 115 - Printouts: Nástupní listina, Nesouhlasy, Oddíly and Karta oddílu
 
-Status: ready-for-agent
+Status: done
 Stage: 3
 Episode: E15 Printouts
 Blocked by: 55, 104, 106, 109, 111
@@ -29,14 +29,23 @@ Build the `Tisk` admin screen and the four non-clinical operational PDF printout
 
 ## Acceptance criteria
 
-- [ ] Requesting any printout reuses `generated_pdf_jobs` (issue 106), renders asynchronously, stores an encrypted PDF via `FileService`, refuses download past `expires_at` (1h), and sweeps files via housekeeping.
-- [ ] _Nástupní listina_ groups by boarding place with page breaks, filters to one place when requested, renders dynamic columns up to 5 and switches cleanly to compact `"Chybí"` above 5, includes Oddíl, Guardian phone and blank check-in boxes, and excludes Cancelled Participants.
-- [ ] _Přehled nesouhlasů_ is accessible to `oddily: read` (even with `registrations: none`), renders Withdrawn, Unsigned, and declined `yes_no` blocks with each child's Oddíl.
-- [ ] _Přehled oddílů_ includes assigned Vedoucí names and wraps >6 Oddíly cleanly; _Karta oddílu_ renders 1 sheet per Oddíl with _Nefotit_ flags and Turnus-day grid, including Guardian phones only when the admin holds `registrations: read`.
-- [ ] Permissions enforced per printout kind (`none` -> 403); tenant isolation and audit entries verified.
+- [x] Requesting any printout reuses `generated_pdf_jobs` (issue 106), renders asynchronously, stores an encrypted PDF via `FileService`, refuses download past `expires_at` (1h), and sweeps files via housekeeping.
+- [x] _Nástupní listina_ groups by boarding place with page breaks, filters to one place when requested, renders dynamic columns up to 5 and switches cleanly to compact `"Chybí"` above 5, includes Oddíl, Guardian phone and blank check-in boxes, and excludes Cancelled Participants.
+- [x] _Přehled nesouhlasů_ is accessible to `oddily: read` (even with `registrations: none`), renders Withdrawn, Unsigned, and declined `yes_no` blocks with each child's Oddíl.
+- [x] _Přehled oddílů_ includes assigned Vedoucí names and wraps >6 Oddíly cleanly; _Karta oddílu_ renders 1 sheet per Oddíl with _Nefotit_ flags and Turnus-day grid, including Guardian phones only when the admin holds `registrations: read`.
+- [x] Permissions enforced per printout kind (`none` -> 403); tenant isolation and audit entries verified.
 
 ## Notes
 
 - Spec sections: Generated documents and printouts; Oddíly and Vedoucí.
 - Port from Domino (layout inspiration; Campie generalizes boarding places, Consents, dynamic checklist columns, and async rendering): `packages/printouts/src/printouts/NastupniListina.tsx`, `NesouhlasyOverview.tsx`, `OddilyOverview.tsx`.
 - Note: Do NOT port Domino's bulk child _Bezinfekčnost_ bus sheet (`BezinfekcnostOverview.tsx`) in v1; individual pre-filled _Bezinfekčnost_ lives in issue 106.
+
+## Comments
+
+Shipped the `Tisk` admin screen (`/platform/tisk` under the Turnus sidebar group) and all four non-clinical operational Turnus PDF printouts on top of the shared asynchronous `generated_pdf_jobs` pipeline (encrypted via `FileService`, 1-hour expiry cutoff, hourly housekeeping sweep, and `printout.create` audit entries):
+
+- **Shared schema & pure builders (`@repo/schema/printouts`)**: contracts for `GET /turnusy/:turnusId/printouts` and the four `POST /turnusy/:turnusId/printouts/*` endpoints plus pure domain builders (`buildNastupniListina`, `buildNesouhlasyOverview`, `buildOddilyOverview`, `buildKartaOddilu`, `chunkOddilyPages`, `turnusDateColumns`) with 6 unit test suites.
+- **API (`apps/api/src/modules/printouts/`)**: `PrintoutsController`, `PrintoutsService`, and landscape A4 React templates for _Nástupní listina_ (boarding-place page breaks, optional single-place filter, <=5 dynamic checklist columns with compact `"Chybí"` fallback, Oddíl, Guardian phone, check-in boxes, zero clinical text), _Přehled nesouhlasů_ (`registrations: read` or `oddily: read`, Withdrawn/Unsigned/declined `yes_no` blocks with Oddíl), _Přehled oddílů_ (assigned Vedoucí, gender/age stats, >6 Oddíly page wrap), and _Karta oddílu_ (1 sheet per Oddíl, `Nefotit` badge, Turnus daily grid, Guardian phones strictly gated by `registrations: read`).
+- **Frontend (`apps/app/src/features/printouts/`)**: `/platform/tisk` page with per-printout cards, independent async PDF job buttons with explicit `"Otevřít PDF"` + `"Vygenerovat znovu"` controls, and boarding-place picker for _Nástupní listina_.
+- **Review fixes**: extended `ErasureRepository.erase` to wipe Turnus-level `generated_pdf_jobs` (`turnus_id = ? AND participant_id IS NULL`) and their encrypted objects on Registration Erasure while preserving other Participants' individual PDF jobs; added exhaustive per-kind permission re-checks to `GeneratedPdfJobService.getForAdmin` (including `includeGuardianPhones` requiring `registrations: read`); fixed compact `"Chybí"` React key uniqueness and surfaced withdrawal dates in _Přehled nesouhlasů_; expanded integration tests for cross-area denials, revoked-permission polling, per-kind audit payloads, and Erasure cleanup.

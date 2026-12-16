@@ -124,6 +124,7 @@ export const AUDIT_ACTIONS = {
   'payment_gateway.update': { area: 'organisation', targets: ['organisation'] },
   'payment_reminder.send': { area: 'payments', targets: ['turnus'] },
   'price_adjustment.create': { area: 'payments', targets: ['registration'] },
+  'printout.create': { area: 'documents', targets: ['turnus'] },
   'registration.answer': { area: 'registrations', targets: ['registration'] },
   'registration.create': { area: 'registrations', targets: ['registration'] },
   'registration.edit': { area: 'registrations', targets: ['registration'] },

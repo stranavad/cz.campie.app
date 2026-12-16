@@ -58,6 +58,7 @@
       "messages": "Zprávy",
       "oddily": "Oddíly",
       "health": "Zdravotník",
+      "printouts": "Tisk",
       "camps": "Tábory",
       "vedouci": "Vedoucí",
       "team": "Tým",
@@ -606,6 +607,7 @@
   "pdfJob": {
     "generating": "Připravujeme PDF…",
     "open": "Otevřít PDF",
+    "regenerate": "Vygenerovat znovu",
     "failed": "PDF se nepodařilo připravit. Zkuste to prosím znovu.",
     "expired": "Platnost odkazu vypršela. Vygenerujte dokument znovu.",
     "slow": "Příprava trvá déle než obvykle. Zkuste to prosím za chvíli znovu.",

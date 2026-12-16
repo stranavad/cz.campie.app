@@ -48,7 +48,7 @@ export class ErasureService {
     // in-flight worker racing this erasure cannot leave an orphaned file behind. Each file is removed through
     // the file service, which deletes its stored object once this commits.
     const participantFileIds = await this.erasure.listFilesOf(ids);
-    const pdfJobFileIds = await this.erasure.erase(registration.id, ids, this.clock.now());
+    const pdfJobFileIds = await this.erasure.erase(registration.id, registration.turnusId, ids, this.clock.now());
     const fileIds = [...new Set([...participantFileIds, ...pdfJobFileIds])];
 
     for (const fileId of fileIds) {

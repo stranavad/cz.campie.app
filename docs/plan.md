@@ -220,7 +220,7 @@ A free starter kit for camp organisers on the marketing website (`apps/web`): gu
 | --- | -------------------------------------------------------------------------------- | -------------- | --------------- | ---------------------- |
 | 113 | Camp health log: append-only Health incidents, Ticks and Guardian portal sharing | E14 Health log | done            | 105, 122               |
 | 114 | Camp health log: mobile zdravotník UI and thumb-friendly SVG Tick map            | E14 Health log | done            | 109, 113               |
-| 115 | Printouts: Nástupní listina, Nesouhlasy, Oddíly and Karta oddílu                 | E15 Printouts  | ready-for-agent | 55, 104, 106, 109, 111 |
+| 115 | Printouts: Nástupní listina, Nesouhlasy, Oddíly and Karta oddílu                 | E15 Printouts  | done            | 55, 104, 106, 109, 111 |
 | 116 | Printouts: clinical PDFs (health summaries, meds, log, ticks) and staff sheet    | E15 Printouts  | ready-for-agent | 111, 113, 115          |
 
 ### E16 Táborová pošta (Camp letters)
