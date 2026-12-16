@@ -11,6 +11,7 @@ import { calendarDateSchema, defineEndpoint } from '@repo/schema/shared';
 
 import { invoiceFileSchema, invoiceRequestSchema } from '../invoice-request/invoice-request.resource.ts';
 import { ledgerSchema, registrationParamsSchema } from '../ledger/ledger.resource.ts';
+import { participantOddilSchema } from '../participant-list/participant-list.contracts.ts';
 import { PARTICIPANT_STATUSES } from '../registration/participant-status.ts';
 import { REGISTRATION_SOURCES } from '../registration/registration-source.ts';
 
@@ -81,6 +82,8 @@ export const registrationDetailSchema = z.object({
           source: z.enum(HEALTH_RECORD_SOURCES).nullable(),
         })
         .nullable(),
+      // Assigned Oddíl when the Camp has the Oddíly module enabled and the child is Registered; null otherwise.
+      oddil: participantOddilSchema.nullable(),
       answers: z.array(answerRowSchema),
     }),
   ),

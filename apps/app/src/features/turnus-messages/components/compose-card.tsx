@@ -25,6 +25,7 @@ export function ComposeCard({ organisationId, turnusId }: ComposeCardProps) {
   const subjectId = useId();
   const bodyId = useId();
   const boardingId = useId();
+  const oddilId = useId();
   const state = useComposeMessage(organisationId, turnusId);
 
   return (
@@ -60,16 +61,31 @@ export function ComposeCard({ organisationId, turnusId }: ComposeCardProps) {
         </div>
       </fieldset>
 
-      {state.boardingPlaceOptions.length > 0 ? (
-        <Field className="max-w-sm">
-          <FieldLabel htmlFor={boardingId}>{t('compose.boardingPlaceLabel')}</FieldLabel>
-          <Select
-            id={boardingId}
-            value={state.boardingPlaceValue}
-            onValueChange={state.handleBoardingPlaceChange}
-            options={state.boardingPlaceOptions}
-          />
-        </Field>
+      {state.boardingPlaceOptions.length > 0 || state.oddilOptions.length > 0 ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {state.boardingPlaceOptions.length > 0 ? (
+            <Field>
+              <FieldLabel htmlFor={boardingId}>{t('compose.boardingPlaceLabel')}</FieldLabel>
+              <Select
+                id={boardingId}
+                value={state.boardingPlaceValue}
+                onValueChange={state.handleBoardingPlaceChange}
+                options={state.boardingPlaceOptions}
+              />
+            </Field>
+          ) : null}
+          {state.oddilOptions.length > 0 ? (
+            <Field>
+              <FieldLabel htmlFor={oddilId}>{t('compose.oddilLabel')}</FieldLabel>
+              <Select
+                id={oddilId}
+                value={state.oddilValue}
+                onValueChange={state.handleOddilChange}
+                options={state.oddilOptions}
+              />
+            </Field>
+          ) : null}
+        </div>
       ) : null}
 
       <div className="flex flex-col gap-3">

@@ -38,6 +38,13 @@ export const turnusMessageBoardingPlaceSchema = z.object({
 
 export type TurnusMessageBoardingPlace = z.infer<typeof turnusMessageBoardingPlaceSchema>;
 
+export const turnusMessageOddilSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+});
+
+export type TurnusMessageOddil = z.infer<typeof turnusMessageOddilSchema>;
+
 export const turnusMessageSchema = z.object({
   id: z.uuid(),
   turnusId: z.uuid(),
@@ -45,6 +52,7 @@ export const turnusMessageSchema = z.object({
   sentByAdminName: z.string().nullable(),
   audienceFilter: turnusMessageAudienceFilterSchema,
   boardingPlaceLabel: z.string().nullable(),
+  oddilName: z.string().nullable(),
   subject: z.string(),
   body: z.string(),
   recipientCount: z.number().int().nonnegative(),

@@ -1,6 +1,6 @@
 # 110 - Oddíly: board UI with desktop/tablet drag-and-drop and phone pickers
 
-Status: ready-for-agent
+Status: done
 Stage: 3
 Episode: E12 Oddíly
 Blocked by: 100, 108, 109
@@ -27,13 +27,24 @@ Build the responsive Oddíly board UI and wire Oddíl filtering into the Partici
 
 ## Acceptance criteria
 
-- [ ] Board renders cleanly in light and dark themes at 390px (pickers-only), tablet, and 1440px (drag-and-drop + quick pickers), with zero raw colours or native pickers.
-- [ ] `oddily: read` views the board, friend links, notes, Vedoucí names and non-clinical Consent warning without edit controls; `health: none` sees the calm 1-line notice and zero clinical data.
-- [ ] Optimistic move updates friend badges (`✓` / `⚠`) immediately and rolls back cleanly on API error.
-- [ ] `pnpm --filter app check-types`, `lint` and `build` pass.
+- [x] Board renders cleanly in light and dark themes at 390px (pickers-only), tablet, and 1440px (drag-and-drop + quick pickers), with zero raw colours or native pickers.
+- [x] `oddily: read` views the board, friend links, notes, Vedoucí names (assigned Vedoucí chips deferred to issue 111 once `oddil_vedouci` exists) and non-clinical Consent warning without edit controls; `health: none` sees the calm 1-line notice and zero clinical data.
+- [x] Optimistic move updates friend badges (`✓` / `⚠`) immediately and rolls back cleanly on API error.
+- [x] `pnpm --filter app check-types`, `lint` and `build` pass.
 
 ## Notes
 
 - Spec sections: Oddíly and Vedoucí.
 - Port from Domino (UX reference): `apps/portal/src/pages/admin/Oddily.vue`.
 - Keep DnD lightweight (native HTML5 drag events or a minimal pointer helper gated behind `>= md`, avoiding heavy dependencies).
+
+## Comments
+
+### 2026-12-16 - Shipped
+
+- Added `/platform/oddily` board UI (`apps/app/src/features/oddily/`), sidebar navigation entry under Turnus (`oddily: read` + Organisation `hasOddily`), and specialist admin home shortcut.
+- Implemented desktop/tablet (`>= md`) horizontal board with pinned `Nezařazení` column, lightweight HTML5 drag-and-drop for Participants and column reordering, 1-click move pickers on every card, stats bar (`X♂ / Y♀`, age range, average age), non-clinical Consent warning pill, sibling indicator, `campFriend` preview + `Vyřízeno` toggle, friend badges (`✓` / `⚠`), and Participant detail dialog (friend autocomplete, note editor, move with optional `"Přesunout i s kamarády"`).
+- Implemented phone (`< md`) stacked collapsible pickers-only view without drag-and-drop, read-only mode (`oddily: read`), `health: none` calm notice, and amber `genderFieldEnabled === false` notice.
+- Wired Oddíl badges and filtering into `ParticipantList`, `RegistrationDetailPage`, `SelectedTurnus` (`hasOddily` and Turnus `oddily` list), and E11 free-form Turnus messages (compose filter + history badge), with API integration tests.
+- Deferred assigned Vedoucí chips in Oddíl column headers to issue 111 (where `vedouci` and `oddil_vedouci` are introduced, matching issue 109's design); tracked in `docs/issues/111-vedouci-roster-vypis-2027-and-documents.md`.
+- Review fixes: gated `/platform/oddily` with an empty state when the Selected Turnus's Camp has `oddily` switched off; switched optimistic assign/note rollback to surgical per-participant/per-field restoration with in-flight mutation gating; cleared drag state on drop and pinned `Nezařazení` with `sticky left-0`; persisted unsaved friend edits before `"Přesunout i s kamarády"`; exposed Turnus `oddily` on `SelectedTurnus` so `ParticipantList` lists empty Oddíly in board order and displays `"neznámý oddíl"` for stale URL filters; cleared stale `oddilValue` in Turnus message compose; removed type assertions and `text/plain` drag payload fallback.

@@ -20,6 +20,7 @@ export function useSelectedTurnus() {
     turnusy: selected.data?.turnusy ?? [],
     turnusId: selected.data?.turnusId ?? selected.data?.turnusy[0]?.id ?? null,
     hasHealthFeatures: selected.data?.hasHealthFeatures ?? false,
+    hasOddily: selected.data?.hasOddily ?? false,
     selectTurnus: (turnusId: string) => select.mutate(turnusId),
   };
 }

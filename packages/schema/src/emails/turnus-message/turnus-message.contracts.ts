@@ -7,6 +7,7 @@ import {
   TURNUS_MESSAGE_SUBJECT_MAX_LENGTH,
   turnusMessageAudienceFilterSchema,
   turnusMessageBoardingPlaceSchema,
+  turnusMessageOddilSchema,
   turnusMessageSchema,
   undeliverableParticipantSchema,
 } from './turnus-message.resource.ts';
@@ -33,10 +34,12 @@ export const turnusMessagePreviewSchema = z.object({
   skippedUndeliverableCount: z.number().int().nonnegative(),
   undeliverableParticipants: z.array(undeliverableParticipantSchema),
   boardingPlaces: z.array(turnusMessageBoardingPlaceSchema),
+  oddily: z.array(turnusMessageOddilSchema),
   availableFilters: z.object({
     consents: z.boolean(),
     documents: z.boolean(),
     healthRecord: z.boolean(),
+    oddily: z.boolean(),
   }),
 });
 

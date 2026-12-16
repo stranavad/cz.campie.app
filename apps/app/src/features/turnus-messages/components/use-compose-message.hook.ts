@@ -18,23 +18,37 @@ import { HttpError } from '@/lib/api';
 import { readErrorResponse } from '@/lib/api/error-response.helper';
 
 const ALL_BOARDING_PLACES = '__all__';
+const ALL_ODDILY = '__all__';
 
 export function useComposeMessage(organisationId: string, turnusId: string) {
   const { t } = useTranslation('turnusMessages');
   const [status, setStatus] = useState<TurnusMessageAudienceStatus>('all');
   const [boardingPlaceValue, setBoardingPlaceValue] = useState<string>(ALL_BOARDING_PLACES);
+  const [oddilValue, setOddilValue] = useState<string>(ALL_ODDILY);
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   const [submittedOnce, setSubmittedOnce] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [sentCount, setSentCount] = useState<number | null>(null);
 
-  const filter: TurnusMessageAudienceFilter =
-    boardingPlaceValue === ALL_BOARDING_PLACES ? { status } : { status, boardingPlaceId: boardingPlaceValue };
+  const filter: TurnusMessageAudienceFilter = {
+    status,
+    ...(boardingPlaceValue === ALL_BOARDING_PLACES ? {} : { boardingPlaceId: boardingPlaceValue }),
+    ...(oddilValue === ALL_ODDILY ? {} : { oddilId: oddilValue }),
+  };
 
   const preview = useTurnusMessagePreviewQuery(organisationId, turnusId, filter, true);
   const sendMutation = useSendTurnusMessageMutation(organisationId, turnusId);
   const testMutation = useSendTestTurnusMessageMutation(organisationId, turnusId);
+
+  // Drop a stale Oddíl filter if the module was turned off or the Oddíl was deleted.
+  if (
+    preview.data !== undefined &&
+    oddilValue !== ALL_ODDILY &&
+    (!preview.data.availableFilters.oddily || !preview.data.oddily.some((oddil) => oddil.id === oddilValue))
+  ) {
+    setOddilValue(ALL_ODDILY);
+  }
 
   const trimmedSubject = subject.trim();
   const trimmedBody = body.trim();
@@ -88,6 +102,17 @@ export function useComposeMessage(organisationId: string, turnusId: string) {
           })),
         ];
 
+  const oddilOptions =
+    preview.data === undefined || !preview.data.availableFilters.oddily || preview.data.oddily.length === 0
+      ? []
+      : [
+          { value: ALL_ODDILY, label: t('compose.oddilAll') },
+          ...preview.data.oddily.map((oddil) => ({
+            value: oddil.id,
+            label: oddil.name,
+          })),
+        ];
+
   const sendCode =
     sendMutation.error instanceof HttpError ? readErrorResponse(sendMutation.error.details)?.code : undefined;
   const sendFailure = !sendMutation.isError
@@ -121,6 +146,12 @@ export function useComposeMessage(organisationId: string, turnusId: string) {
 
   const handleBoardingPlaceChange = (next: string) => {
     setBoardingPlaceValue(next);
+    setSentCount(null);
+    sendMutation.reset();
+  };
+
+  const handleOddilChange = (next: string) => {
+    setOddilValue(next);
     setSentCount(null);
     sendMutation.reset();
   };
@@ -170,6 +201,8 @@ export function useComposeMessage(organisationId: string, turnusId: string) {
     availableStatuses,
     boardingPlaceValue,
     boardingPlaceOptions,
+    oddilValue,
+    oddilOptions,
     subject,
     body,
     setSubject: (value: string) => {
@@ -195,6 +228,7 @@ export function useComposeMessage(organisationId: string, turnusId: string) {
     canSend: recipientCount > 0 && !preview.isPending && !sendMutation.isPending,
     handleStatusChange,
     handleBoardingPlaceChange,
+    handleOddilChange,
     handleTestSend,
     handleOpenConfirm,
     handleConfirmSend,

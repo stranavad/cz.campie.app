@@ -42,14 +42,18 @@ export function useParticipantsPage(search: ParticipantsSearch, onSearch: (searc
   const tab = search.platba ?? 'all';
   const checks = search.kontrola ?? [];
   const invoice = search.faktura ?? 'all';
+  const oddilFilter = search.oddil ?? 'all';
   // A link may name a tool the admin can't use; it stays closed.
   const panel = search.panel === undefined || (!canWrite && WRITE_PANELS.includes(search.panel)) ? null : search.panel;
   const settledText = useDebouncedValue(text.trim(), 300);
+  const showOddilFilter = selectedTurnus?.hasOddily === true;
+  const oddilOptions = showOddilFilter ? (selectedTurnus?.oddily ?? []) : [];
   const participants = useParticipantsQuery(organisationId, turnusId, {
     ...(settledText === '' ? {} : { search: settledText }),
     ...(tab === 'all' ? {} : tab === 'overdue' ? { overdue: true } : { paymentStatus: tab }),
     ...checks.reduce<ParticipantListQuery>((query, check) => ({ ...query, ...CHECK_QUERY[check] }), {}),
     ...(invoice === 'all' ? {} : { invoice }),
+    ...(showOddilFilter && oddilFilter !== 'all' ? { oddilId: oddilFilter } : {}),
   });
   // The whole Turnus, unfiltered, for the tabs' counts; the same entry as the list without filters.
   const everyone = useParticipantsQuery(organisationId, turnusId, {});
@@ -82,6 +86,10 @@ export function useParticipantsPage(search: ParticipantsSearch, onSearch: (searc
     },
     invoice,
     setInvoice: (next: InvoiceTab) => onSearch({ ...search, faktura: next === 'all' ? undefined : next }),
+    showOddilFilter,
+    oddilOptions,
+    oddilFilter,
+    setOddilFilter: (next: string) => onSearch({ ...search, oddil: next === 'all' ? undefined : next }),
     rows: participants.data ?? [],
     isListLoading: turnusId !== null && participants.isPending,
     isEmpty: participants.data?.length === 0,

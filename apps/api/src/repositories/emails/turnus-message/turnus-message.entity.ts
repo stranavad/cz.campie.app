@@ -32,7 +32,7 @@ export class TurnusMessageEntity {
     this.sentAt = row.sentAt;
   }
 
-  toDto(sentByAdminName: string | null, boardingPlaceLabel: string | null): TurnusMessage {
+  toDto(sentByAdminName: string | null, boardingPlaceLabel: string | null, oddilName: string | null): TurnusMessage {
     return {
       id: this.id,
       turnusId: this.turnusId,
@@ -40,6 +40,7 @@ export class TurnusMessageEntity {
       sentByAdminName,
       audienceFilter: this.audienceFilter,
       boardingPlaceLabel,
+      oddilName,
       subject: this.subject,
       body: this.body,
       recipientCount: this.recipientCount,

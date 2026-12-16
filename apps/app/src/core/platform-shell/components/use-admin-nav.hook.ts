@@ -1,6 +1,7 @@
 import {
   Building2Icon,
   ClipboardListIcon,
+  Columns3Icon,
   HeartPulseIcon,
   HistoryIcon,
   HouseIcon,
@@ -19,9 +20,10 @@ import { useTurnusOverviewQuery } from '@/core/turnus-overview';
 export function useAdminNav() {
   const account = useAccountQuery();
   const { membership } = useCurrentMembership();
-  const { turnusId, hasAccess: hasTurnusScope, hasHealthFeatures } = useSelectedTurnus();
+  const { turnusId, hasAccess: hasTurnusScope, hasHealthFeatures, hasOddily } = useSelectedTurnus();
   const canReadRegistrations = membershipAllows(membership, 'registrations', 'read');
   const canReadHealth = membershipAllows(membership, 'health', 'read');
+  const canReadOddily = membershipAllows(membership, 'oddily', 'read');
   const overview = useTurnusOverviewQuery(membership?.organisation.id, turnusId, canReadRegistrations);
   const isOwner = membership?.owner === true;
 
@@ -46,6 +48,13 @@ export function useAdminNav() {
           icon: MailIcon,
           exact: false,
           shown: canReadRegistrations,
+        },
+        {
+          to: '/platform/oddily',
+          label: 'oddily',
+          icon: Columns3Icon,
+          exact: false,
+          shown: canReadOddily && hasOddily,
         },
         {
           to: '/platform/zdravotnik',

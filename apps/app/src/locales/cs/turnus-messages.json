@@ -12,6 +12,8 @@
     "boardingPlaceLabel": "Nástupní místo",
     "boardingPlaceAll": "Všechna nástupní místa",
     "ownTransport": "Vlastní doprava",
+    "oddilLabel": "Oddíl",
+    "oddilAll": "Všechny oddíly",
     "statuses": {
       "all": "Všichni přihlášení",
       "unpaid": "Nezaplaceno",
@@ -99,6 +101,8 @@
     "skipped_few": "{{count}} přeskočené nedoručitelné",
     "skipped_many": "{{count}} přeskočených nedoručitelných",
     "skipped_other": "{{count}} přeskočených nedoručitelných",
-    "boardingPlace": "Nástupní místo: {{place}}"
+    "boardingPlace": "Nástupní místo: {{place}}",
+    "oddil": "Oddíl: {{name}}",
+    "oddilDeleted": "smazaný oddíl"
   }
 }

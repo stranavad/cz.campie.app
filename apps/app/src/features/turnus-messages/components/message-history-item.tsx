@@ -19,6 +19,8 @@ export function MessageHistoryItem({ message }: MessageHistoryItemProps) {
       : placeId === 'own'
         ? t('compose.ownTransport')
         : (message.boardingPlaceLabel ?? placeId);
+  const oddilLabel =
+    message.audienceFilter.oddilId === undefined ? null : (message.oddilName ?? t('history.oddilDeleted'));
   const sender =
     message.sentByAdminName === null
       ? t('history.sentByUnknown')
@@ -38,6 +40,7 @@ export function MessageHistoryItem({ message }: MessageHistoryItemProps) {
           {placeLabel === null ? null : (
             <Badge variant="outline">{t('history.boardingPlace', { place: placeLabel })}</Badge>
           )}
+          {oddilLabel === null ? null : <Badge variant="outline">{t('history.oddil', { name: oddilLabel })}</Badge>}
           <Badge variant="neutral">{t('history.recipients', { count: message.recipientCount })}</Badge>
           {message.skippedUndeliverableCount > 0 ? (
             <Badge variant="warning">{t('history.skipped', { count: message.skippedUndeliverableCount })}</Badge>

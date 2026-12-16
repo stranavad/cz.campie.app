@@ -299,6 +299,7 @@ describe('participant list signals', () => {
       'invoice',
       'lastName',
       'missingAnswers',
+      'oddil',
       'overdue',
       'participantId',
       'paymentStatus',

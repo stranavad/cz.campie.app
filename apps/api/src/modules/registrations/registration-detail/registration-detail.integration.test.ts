@@ -190,6 +190,34 @@ describe('registration detail', () => {
     expect(JSON.stringify(body)).not.toContain('203.0.113.7');
   });
 
+  it('exposes the assigned Oddíl on each Participant only while the Oddíly module is enabled', async () => {
+    expect((await detail()).body.participants[0]?.oddil).toBeNull();
+
+    const turnusId = (await detail()).body.turnus.id as string;
+    const campDetail = (await http().get(`/api/camps/${campId}`).set(owner)).body as { modules: object };
+    await http()
+      .patch(`/api/camps/${campId}`)
+      .set(owner)
+      .send({ modules: { ...campDetail.modules, oddily: true } });
+
+    const oddil = (await http().post(`/api/turnusy/${turnusId}/oddily`).set(owner).send({ name: 'Veverky' })).body as {
+      id: string;
+    };
+    await http()
+      .put(`/api/turnusy/${turnusId}/oddily/participants/${participantId}/assignment`)
+      .set(owner)
+      .send({ oddilId: oddil.id });
+
+    expect((await detail()).body.participants[0]?.oddil).toEqual({ id: oddil.id, name: 'Veverky' });
+
+    await http()
+      .patch(`/api/camps/${campId}`)
+      .set(owner)
+      .send({ modules: { ...campDetail.modules, oddily: false } });
+
+    expect((await detail()).body.participants[0]?.oddil).toBeNull();
+  });
+
   it('takes Registrations read to see and write to confirm', async () => {
     await expectPermission(['registrations', 'read'], organisationId, (headers) => detail(headers));
     await expectPermission(['registrations', 'read'], organisationId, (headers) =>

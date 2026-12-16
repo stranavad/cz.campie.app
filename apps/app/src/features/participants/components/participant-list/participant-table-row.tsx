@@ -42,6 +42,11 @@ export function ParticipantTableRow({ row }: ParticipantTableRowProps) {
                 ? t('row.ageCancelled', { age: t('age', { count: row.ageOnStart }) })
                 : t('age', { count: row.ageOnStart })}
             </span>
+            {row.oddil === null ? null : (
+              <Badge variant="brand" className="mt-1 h-6 self-start px-2 text-xs">
+                {row.oddil.name}
+              </Badge>
+            )}
             {row.missingAnswers ? (
               <span className="text-[13px] font-medium text-warning-foreground">{t('filters.missingAnswers')}</span>
             ) : null}

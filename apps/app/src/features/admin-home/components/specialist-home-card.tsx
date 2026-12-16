@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { HeartPulseIcon } from 'lucide-react';
+import { Columns3Icon, HeartPulseIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import type { SelectedTurnus } from '@repo/schema/registrations';
@@ -22,8 +22,9 @@ interface SpecialistHomeCardProps {
 // Selected Turnus and accessible areas without financial tiles or registration waiting lists.
 export function SpecialistHomeCard({ areas, turnus, isTurnusPending }: SpecialistHomeCardProps) {
   const { t } = useTranslation('adminHome');
-  const { hasHealthFeatures } = useSelectedTurnus();
+  const { hasHealthFeatures, hasOddily } = useSelectedTurnus();
   const canOpenHealth = areas.includes('health') && hasHealthFeatures;
+  const canOpenOddily = areas.includes('oddily') && hasOddily;
 
   return (
     <Card>
@@ -33,11 +34,24 @@ export function SpecialistHomeCard({ areas, turnus, isTurnusPending }: Specialis
             <CardTitle>{t('specialist.title')}</CardTitle>
             <CardDescription>{t('specialist.intro')}</CardDescription>
           </div>
-          {canOpenHealth ? (
-            <Link to="/platform/zdravotnik" className={buttonVariants({ variant: 'default', size: 'sm' })}>
-              <HeartPulseIcon aria-hidden="true" className="size-4" />
-              {t('specialist.openHealth')}
-            </Link>
+          {canOpenHealth || canOpenOddily ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {canOpenOddily ? (
+                <Link to="/platform/oddily" className={buttonVariants({ variant: 'default', size: 'sm' })}>
+                  <Columns3Icon aria-hidden="true" className="size-4" />
+                  {t('specialist.openOddily')}
+                </Link>
+              ) : null}
+              {canOpenHealth ? (
+                <Link
+                  to="/platform/zdravotnik"
+                  className={buttonVariants({ variant: canOpenOddily ? 'outline' : 'default', size: 'sm' })}
+                >
+                  <HeartPulseIcon aria-hidden="true" className="size-4" />
+                  {t('specialist.openHealth')}
+                </Link>
+              ) : null}
+            </div>
           ) : null}
         </div>
       </CardHeader>

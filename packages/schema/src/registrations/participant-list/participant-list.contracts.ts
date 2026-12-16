@@ -8,6 +8,16 @@ import { PARTICIPANT_STATUSES } from '../registration/participant-status.ts';
 
 // The Turnus an admin looks at, remembered per admin and Organisation, and the Turnusy to switch between.
 // A viewing choice, not a business state.
+// Filter value matching Registered Participants without an assigned Oddíl.
+export const UNASSIGNED_ODDIL_FILTER = 'unassigned' as const;
+
+export const participantOddilSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+});
+
+export type ParticipantOddil = z.infer<typeof participantOddilSchema>;
+
 export const selectedTurnusSchema = z.object({
   turnusId: z.uuid().nullable(),
   turnusy: z.array(
@@ -18,11 +28,16 @@ export const selectedTurnusSchema = z.object({
       name: z.string(),
       startDate: calendarDateSchema,
       hasHealthFeatures: z.boolean(),
+      hasOddily: z.boolean(),
+      oddily: z.array(participantOddilSchema),
     }),
   ),
   // True when at least one Camp of the Organisation has healthRecord/campHealthLog enabled or a health-flagged
   // Document type, so sidebar navigation shows Zdravotník without needing Camp settings permission.
   hasHealthFeatures: z.boolean(),
+  // True when at least one Camp of the Organisation has the Oddíly module enabled, so sidebar navigation
+  // shows Oddíly without needing Camp settings permission.
+  hasOddily: z.boolean(),
 });
 
 export type SelectedTurnus = z.infer<typeof selectedTurnusSchema>;
@@ -73,6 +88,7 @@ export const participantListQuerySchema = z.object({
   missingDocument: flag,
   missingAnswers: flag,
   invoice: z.enum(INVOICE_FILTERS).optional(),
+  oddilId: z.union([z.uuid(), z.literal(UNASSIGNED_ODDIL_FILTER)]).optional(),
 });
 
 export type ParticipantListQuery = z.output<typeof participantListQuerySchema>;
@@ -112,6 +128,8 @@ export const participantRowSchema = z.object({
   missingAnswers: z.boolean(),
   // The Registration's Invoice request: its state and what the company has left to pay; null without one.
   invoice: z.object({ state: z.enum(INVOICE_STATES), companyBalance: z.number().int() }).nullable(),
+  // Assigned Oddíl when the Camp has the Oddíly module enabled and the child is Registered; null otherwise.
+  oddil: participantOddilSchema.nullable(),
 });
 
 export type ParticipantRow = z.infer<typeof participantRowSchema>;

@@ -199,6 +199,81 @@ describe('participant list', () => {
     expect((await http().put('/api/selected-turnus').set(campSettingsOnly).send({ turnusId })).status).toBe(403);
   });
 
+  it('shows Oddíl badges, reports hasOddily on Selected Turnus, and filters by oddilId or unassigned', async () => {
+    expect((await http().get('/api/selected-turnus').set(owner)).body).toMatchObject({
+      hasOddily: false,
+      turnusy: [{ id: turnusId, hasOddily: false, oddily: [] }],
+    });
+
+    const campDetail = (await http().get(`/api/camps/${campId}`).set(owner)).body as { modules: object };
+    await http()
+      .patch(`/api/camps/${campId}`)
+      .set(owner)
+      .send({ modules: { ...campDetail.modules, oddily: true } });
+
+    expect((await http().get('/api/selected-turnus').set(owner)).body).toMatchObject({
+      hasOddily: true,
+      turnusy: [{ id: turnusId, hasOddily: true, oddily: [] }],
+    });
+
+    const foxes = (await http().post(`/api/turnusy/${turnusId}/oddily`).set(owner).send({ name: 'Lišky' })).body as {
+      id: string;
+    };
+    const bears = (await http().post(`/api/turnusy/${turnusId}/oddily`).set(owner).send({ name: 'Medvědi' })).body as {
+      id: string;
+    };
+
+    // Selected Turnus exposes all Turnus Oddíly (including empty ones) in display order.
+    expect((await http().get('/api/selected-turnus').set(owner)).body).toMatchObject({
+      hasOddily: true,
+      turnusy: [
+        {
+          id: turnusId,
+          hasOddily: true,
+          oddily: [
+            { id: foxes.id, name: 'Lišky' },
+            { id: bears.id, name: 'Medvědi' },
+          ],
+        },
+      ],
+    });
+
+    const rowsBefore = (await list()).body as { participantId: string; firstName: string; oddil: unknown }[];
+    const adam = rowsBefore.find(({ firstName }) => firstName === 'Adam');
+    expect(adam).toBeDefined();
+    expect(adam?.oddil).toBeNull();
+
+    await http()
+      .put(`/api/turnusy/${turnusId}/oddily/participants/${adam!.participantId}/assignment`)
+      .set(owner)
+      .send({ oddilId: foxes.id });
+
+    const byFoxes = (await list({ oddilId: foxes.id })).body as {
+      firstName: string;
+      oddil: { id: string; name: string } | null;
+    }[];
+    expect(byFoxes).toEqual([expect.objectContaining({ firstName: 'Adam', oddil: { id: foxes.id, name: 'Lišky' } })]);
+
+    const byEmptyBears = (await list({ oddilId: bears.id })).body as unknown[];
+    expect(byEmptyBears).toEqual([]);
+
+    const unassigned = (await list({ oddilId: 'unassigned' })).body as { firstName: string; oddil: unknown }[];
+    expect(unassigned.map(({ firstName }) => firstName)).toEqual(['Ida', 'Žofie']);
+    expect(unassigned.every(({ oddil }) => oddil === null)).toBe(true);
+
+    // Switching Oddíly module off hides Oddíl badges and Selected Turnus options again while keeping assignments stored.
+    await http()
+      .patch(`/api/camps/${campId}`)
+      .set(owner)
+      .send({ modules: { ...campDetail.modules, oddily: false } });
+    const afterOff = (await list()).body as { oddil: unknown }[];
+    expect(afterOff.every(({ oddil }) => oddil === null)).toBe(true);
+    expect((await http().get('/api/selected-turnus').set(owner)).body).toMatchObject({
+      hasOddily: false,
+      turnusy: [{ id: turnusId, hasOddily: false, oddily: [] }],
+    });
+  });
+
   it("keeps another Organisation's admins away from the Turnus", async () => {
     const otherId = await createOrganisation(app());
     const asOther = (await createAdmin(app(), { memberOf: [otherId], owner: true })).headers(otherId);

@@ -43,6 +43,7 @@ export function ParticipantCard({ row }: ParticipantCardProps) {
           <span className="-mt-1.5 truncate text-[13px] text-muted-foreground">{row.guardianEmail}</span>
           <span className="flex flex-wrap items-center gap-1.5">
             {isCancelled ? <Badge>{t('cancelled')}</Badge> : null}
+            {row.oddil === null ? null : <Badge variant="brand">{row.oddil.name}</Badge>}
             <PaymentStatusBadge status={row.paymentStatus} />
             <DueLine amount={row.amountDue.amount} overdue={row.overdue} />
             {row.invoice === null ? null : <InvoiceCell invoice={row.invoice} />}

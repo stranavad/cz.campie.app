@@ -80,6 +80,10 @@ export function ParticipantsPage({ search, onSearch }: ParticipantsPageProps) {
             onToggleCheck={page.toggleCheck}
             invoice={page.invoice}
             onInvoice={page.setInvoice}
+            showOddilFilter={page.showOddilFilter}
+            oddilOptions={page.oddilOptions}
+            oddilFilter={page.oddilFilter}
+            onOddilFilter={page.setOddilFilter}
           />
           <ParticipantList
             rows={page.rows}

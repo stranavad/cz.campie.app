@@ -26,5 +26,6 @@ export interface ParticipantsSearch {
   platba?: PaymentTab;
   kontrola?: readonly CheckFilter[];
   faktura?: InvoiceTab;
+  oddil?: string;
   panel?: ParticipantsPanel;
 }

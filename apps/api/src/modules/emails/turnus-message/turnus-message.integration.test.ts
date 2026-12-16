@@ -244,7 +244,8 @@ describe('turnus messages', () => {
         { id: BRNO, label: 'Brno, hlavní nádraží' },
         { id: 'own', label: null },
       ],
-      availableFilters: { consents: true, documents: true, healthRecord: true },
+      oddily: [],
+      availableFilters: { consents: true, documents: true, healthRecord: true, oddily: false },
     });
 
     // Unpaid: Reg 1 (mama.spolecna, tata.praha) + Reg 4 (bounced.rodic) = 3; Reg 2 is paid.
@@ -261,6 +262,67 @@ describe('turnus messages', () => {
     expect((await preview({ status: 'unsigned_consents' })).body.recipientCount).toBe(3);
     expect((await preview({ status: 'missing_documents' })).body.recipientCount).toBe(3);
     expect((await preview({ status: 'unfinished_health_record' })).body.recipientCount).toBe(3);
+  });
+
+  it('filters preview and sends by oddilId when the Oddíly module is enabled and records oddilName in history', async () => {
+    const campDetail = (await http().get(`/api/camps/${campId}`).set(owner)).body as { modules: object };
+    await http()
+      .patch(`/api/camps/${campId}`)
+      .set(owner)
+      .send({ modules: { ...campDetail.modules, oddily: true } });
+
+    const foxes = (await http().post(`/api/turnusy/${turnusId}/oddily`).set(owner).send({ name: 'Lišky' })).body as {
+      id: string;
+    };
+    const bears = (await http().post(`/api/turnusy/${turnusId}/oddily`).set(owner).send({ name: 'Medvědi' })).body as {
+      id: string;
+    };
+    const board = (await http().get(`/api/turnusy/${turnusId}/oddily`).set(owner)).body as {
+      participants: { id: string; firstName: string }[];
+    };
+    const jan = board.participants.find(({ firstName }) => firstName === 'Jan');
+    const lucka = board.participants.find(({ firstName }) => firstName === 'Lucka');
+
+    expect(jan).toBeDefined();
+    expect(lucka).toBeDefined();
+
+    await http()
+      .put(`/api/turnusy/${turnusId}/oddily/participants/${jan!.id}/assignment`)
+      .set(owner)
+      .send({ oddilId: foxes.id });
+    await http()
+      .put(`/api/turnusy/${turnusId}/oddily/participants/${lucka!.id}/assignment`)
+      .set(owner)
+      .send({ oddilId: bears.id });
+
+    const previewFoxes = await preview({ status: 'all', oddilId: foxes.id });
+    expect(previewFoxes.status).toBe(200);
+    expect(previewFoxes.body).toMatchObject({
+      recipientCount: 1,
+      oddily: [
+        { id: foxes.id, name: 'Lišky' },
+        { id: bears.id, name: 'Medvědi' },
+      ],
+      availableFilters: { oddily: true },
+    });
+
+    const sent = await send({
+      audienceFilter: { status: 'all', oddilId: foxes.id },
+      subject: 'Zpráva pro Lišky',
+      body: 'Vezměte si baterku.',
+    });
+    expect(sent.status).toBe(201);
+    expect(sent.body).toMatchObject({
+      recipientCount: 1,
+      oddilName: 'Lišky',
+      audienceFilter: { status: 'all', oddilId: foxes.id },
+    });
+
+    await jobs().drain();
+    expect(mail().sent.map(({ to }) => to)).toEqual([['mama.spolecna@example.com']]);
+
+    const items = (await history()).body as { subject: string; oddilName: string | null }[];
+    expect(items[0]).toMatchObject({ subject: 'Zpráva pro Lišky', oddilName: 'Lišky' });
   });
 
   it('sends one paced job per unique deliverable guardian, preserves paragraphs, escapes HTML, persists history and audits', async () => {

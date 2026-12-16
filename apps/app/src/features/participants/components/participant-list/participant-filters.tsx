@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
+import { UNASSIGNED_ODDIL_FILTER, type ParticipantOddil } from '@repo/schema/registrations';
+
 import { SearchInput } from '@/components/search-input';
 import { SegmentedControl, SegmentedControlCount, SegmentedControlItem } from '@/components/ui/segmented-control';
 import { Select } from '@/components/ui/select';
@@ -23,6 +25,10 @@ interface ParticipantFiltersProps {
   onToggleCheck: (check: CheckFilter) => void;
   invoice: InvoiceTab;
   onInvoice: (invoice: InvoiceTab) => void;
+  showOddilFilter: boolean;
+  oddilOptions: readonly ParticipantOddil[];
+  oddilFilter: string;
+  onOddilFilter: (value: string) => void;
 }
 
 // In the design's order; a rare status shows only when someone has it.
@@ -71,6 +77,29 @@ export function ParticipantFilters(props: ParticipantFiltersProps) {
       >
         {t('invoiceFilter.chosen', { value: t(`invoiceFilter.${props.invoice}`) })}
       </Select>
+      {props.showOddilFilter ? (
+        <Select
+          variant="chip"
+          aria-label={t('oddilFilter.label')}
+          value={props.oddilFilter}
+          onValueChange={props.onOddilFilter}
+          options={[
+            { value: 'all', label: t('oddilFilter.all') },
+            { value: UNASSIGNED_ODDIL_FILTER, label: t('oddilFilter.unassigned') },
+            ...props.oddilOptions.map((oddil) => ({ value: oddil.id, label: oddil.name })),
+          ]}
+        >
+          {t('oddilFilter.chosen', {
+            value:
+              props.oddilFilter === 'all'
+                ? t('oddilFilter.all')
+                : props.oddilFilter === UNASSIGNED_ODDIL_FILTER
+                  ? t('oddilFilter.unassigned')
+                  : (props.oddilOptions.find((oddil) => oddil.id === props.oddilFilter)?.name ??
+                    t('oddilFilter.unknown')),
+          })}
+        </Select>
+      ) : null}
       <SearchInput
         className="w-full sm:ml-auto sm:w-80"
         placeholder={t('search')}

@@ -5,6 +5,7 @@ import type { ChecklistItem } from '@repo/schema/checklist';
 import type { PaymentStatus } from '@repo/schema/pricing';
 import {
   invoiceStateOf,
+  UNASSIGNED_ODDIL_FILTER,
   type InvoiceFilter,
   type ParticipantListQuery,
   type ParticipantRow,
@@ -20,6 +21,7 @@ import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.r
 import { DocumentTypeRepository } from '../../../../repositories/documents/document-type/document-type.repository.ts';
 import { DocumentUploadRepository } from '../../../../repositories/documents/document-upload/document-upload.repository.ts';
 import { UndeliverableEmailRepository } from '../../../../repositories/emails/undeliverable-email/undeliverable-email.repository.ts';
+import { OddilRepository } from '../../../../repositories/oddily/oddil/oddil.repository.ts';
 import { ClaimedDiscountVerificationRepository } from '../../../../repositories/registrations/claimed-discount-verification/claimed-discount-verification.repository.ts';
 import { InvoiceRequestRepository } from '../../../../repositories/registrations/invoice-request/invoice-request.repository.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
@@ -112,6 +114,7 @@ export class ParticipantListService {
     private readonly documentTypes: DocumentTypeRepository,
     private readonly uploads: DocumentUploadRepository,
     private readonly invoiceRequests: InvoiceRequestRepository,
+    private readonly oddily: OddilRepository,
   ) {}
 
   /**
@@ -127,8 +130,28 @@ export class ParticipantListService {
       camp.modules.includes('healthRecord') ||
       camp.modules.includes('campHealthLog') ||
       campsWithHealthDocs.has(camp.id);
-    const campInfo = new Map(allCamps.map((camp) => [camp.id, { name: camp.name, hasHealth: campHasHealth(camp) }]));
+    const campHasOddily = (camp: (typeof allCamps)[number]) => camp.modules.includes('oddily');
+    const campInfo = new Map(
+      allCamps.map((camp) => [
+        camp.id,
+        { name: camp.name, hasHealth: campHasHealth(camp), hasOddily: campHasOddily(camp) },
+      ]),
+    );
     const selected = await this.memberships.getSelectedTurnusId(adminId);
+    const oddilyTurnusIds = turnusy
+      .filter(({ campId }) => campInfo.get(campId)?.hasOddily === true)
+      .map(({ id }) => id);
+    const oddilyByTurnus = new Map<string, { id: string; name: string }[]>();
+
+    for (const oddil of await this.oddily.listByTurnusIds(oddilyTurnusIds)) {
+      const bucket = oddilyByTurnus.get(oddil.turnusId);
+
+      if (bucket === undefined) {
+        oddilyByTurnus.set(oddil.turnusId, [{ id: oddil.id, name: oddil.name }]);
+      } else {
+        bucket.push({ id: oddil.id, name: oddil.name });
+      }
+    }
 
     return {
       turnusId: turnusy.some(({ id }) => id === selected) ? selected : null,
@@ -142,9 +165,12 @@ export class ParticipantListService {
           campId,
           campName: info?.name ?? '',
           hasHealthFeatures: info?.hasHealth ?? false,
+          hasOddily: info?.hasOddily ?? false,
+          oddily: oddilyByTurnus.get(id) ?? [],
         };
       }),
       hasHealthFeatures: allCamps.some(campHasHealth),
+      hasOddily: allCamps.some(campHasOddily),
     };
   }
 
@@ -225,6 +251,13 @@ export class ParticipantListService {
     const verifications = await this.verifications.listOf(participants.map(({ id }) => id));
     const latest = await this.forms.getLatestVersion(turnus.campId);
     const latestDefinition = latest?.definition;
+    const oddilyEnabled = camp.modules.includes('oddily');
+    const oddilById = oddilyEnabled
+      ? new Map((await this.oddily.listByTurnus(turnusId)).map((oddil) => [oddil.id, oddil]))
+      : new Map<string, { id: string; name: string }>();
+    const oddilAssignments = oddilyEnabled
+      ? await this.oddily.listAssignmentsOf(participants.map(({ id }) => id))
+      : new Map<string, string>();
     const words = searchable(query.search ?? '')
       .split(/\s+/)
       .filter((word) => word !== '');
@@ -281,6 +314,10 @@ export class ParticipantListService {
               verifications,
             );
 
+      const assignedOddilId =
+        oddilyEnabled && participant.status === 'registered' ? (oddilAssignments.get(participant.id) ?? null) : null;
+      const assignedOddil = assignedOddilId === null ? undefined : oddilById.get(assignedOddilId);
+
       return [
         {
           participantId: participant.id,
@@ -303,6 +340,7 @@ export class ParticipantListService {
             invoice === undefined
               ? null
               : { state: invoiceStateOf(invoice), companyBalance: balance.company?.balance ?? 0 },
+          oddil: assignedOddil === undefined ? null : { id: assignedOddil.id, name: assignedOddil.name },
         },
       ];
     });
@@ -313,7 +351,11 @@ export class ParticipantListService {
           (query.overdue !== true || row.overdue) &&
           (query.unverifiedClaimedDiscount !== true || row.unverifiedClaimedDiscount) &&
           (query.missingAnswers !== true || row.missingAnswers) &&
-          (query.invoice === undefined || invoiceMatches(row.invoice, query.invoice)),
+          (query.invoice === undefined || invoiceMatches(row.invoice, query.invoice)) &&
+          (query.oddilId === undefined ||
+            (query.oddilId === UNASSIGNED_ODDIL_FILTER
+              ? row.status === 'registered' && row.oddil === null
+              : row.oddil?.id === query.oddilId)),
       )
       .sort(
         (one, other) =>

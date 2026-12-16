@@ -157,6 +157,7 @@
     "turnusValue": "{{camp}} · {{turnus}} (od {{start}})",
     "areasLabel": "Vaše oblasti",
     "openHealth": "Otevřít Zdravotníka",
+    "openOddily": "Otevřít Oddíly",
     "areas": {
       "health": "Zdravotní údaje",
       "oddily": "Oddíly",

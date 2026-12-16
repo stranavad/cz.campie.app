@@ -40,6 +40,24 @@ export class OddilRepository {
   }
 
   /**
+   * List Oddíly across several Turnusy in display order.
+   * @param turnusIds Turnus ids to read
+   */
+  public async listByTurnusIds(turnusIds: readonly string[]): Promise<OddilEntity[]> {
+    if (turnusIds.length === 0) {
+      return [];
+    }
+
+    const rows = await this.unitOfWork.db
+      .select()
+      .from(oddily)
+      .where(inArray(oddily.turnusId, [...turnusIds]))
+      .orderBy(asc(oddily.position), asc(oddily.createdAt), asc(oddily.id));
+
+    return rows.map((row) => new OddilEntity(row));
+  }
+
+  /**
    * Get an Oddíl within a Turnus, or null when missing.
    * @param turnusId Turnus id
    * @param id Oddíl id

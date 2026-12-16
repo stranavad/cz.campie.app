@@ -33,6 +33,7 @@ Build the Camp-scoped Vedoucí staff module, per-Turnus assignments (replacing D
 4. **Admin UI (`Vedoucí` under Tábory a tým sidebar group).**
    - Roster filterable by Selected Turnus (default) or "Všichni vedoucí tábora", showing clear compliance badges for the 2027 _výpis_ (`Ověřeno`, `Výjimka`, `Starší než 3 měsíce`, `Chybí`).
    - Detail screen with personal fields (short GDPR hint next to optional `Rodné číslo`), Turnus checkboxes, _výpis_ verification card (with 1-click carryover button and encrypted scan upload + clear note that scans are stored encrypted and can be cleaned right after Turnus), and Leader documents list (upload, rename, download, confirm hard-delete).
+   - Wire assigned Vedoucí chips (and assign/unassign controls for `oddily: write`, read-only names for `oddily: read`) into the Oddíly board column headers when the `vedouci` module is on (deferred from issue 110).
 
 ## Acceptance criteria
 

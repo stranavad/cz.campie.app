@@ -34,6 +34,7 @@ import { RegistrationFormRepository } from '../../../../repositories/camps/regis
 import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.repository.ts';
 import { TurnusMessageRepository } from '../../../../repositories/emails/turnus-message/turnus-message.repository.ts';
 import { UndeliverableEmailRepository } from '../../../../repositories/emails/undeliverable-email/undeliverable-email.repository.ts';
+import { OddilRepository } from '../../../../repositories/oddily/oddil/oddil.repository.ts';
 import { OrganisationRepository } from '../../../../repositories/organisations/organisation/organisation.repository.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
 import { CampEmailService } from '../../../camps/camp-email/services/camp-email.service.ts';
@@ -103,6 +104,7 @@ export class TurnusMessageService {
     private readonly forms: RegistrationFormRepository,
     private readonly registrations: RegistrationRepository,
     private readonly undeliverable: UndeliverableEmailRepository,
+    private readonly oddily: OddilRepository,
     private readonly admins: AdminRepository,
     private readonly organisations: OrganisationRepository,
     private readonly ledger: LedgerService,
@@ -146,11 +148,22 @@ export class TurnusMessageService {
       }
     }
 
+    const needsOddilNames = rows.some(({ audienceFilter: { oddilId } }) => oddilId !== undefined);
+    const oddilNames = needsOddilNames
+      ? new Map((await this.oddily.listByTurnus(turnusId)).map(({ id, name }) => [id, name]))
+      : new Map<string, string>();
+
     return rows.map((row) => {
       const placeId = row.audienceFilter.boardingPlaceId;
       const placeLabel = placeId === undefined || placeId === 'own' ? null : (placeLabels.get(placeId) ?? null);
+      const oddilId = row.audienceFilter.oddilId;
+      const oddilName = oddilId === undefined ? null : (oddilNames.get(oddilId) ?? null);
 
-      return row.toDto(row.sentByAdminId === null ? null : displayNameOf(people.get(row.sentByAdminId)), placeLabel);
+      return row.toDto(
+        row.sentByAdminId === null ? null : displayNameOf(people.get(row.sentByAdminId)),
+        placeLabel,
+        oddilName,
+      );
     });
   }
 
@@ -168,6 +181,7 @@ export class TurnusMessageService {
       skippedUndeliverableCount: resolved.audience.skippedUndeliverableCount,
       undeliverableParticipants: [...resolved.audience.undeliverableParticipants],
       boardingPlaces: resolved.boardingPlaces,
+      oddily: resolved.oddily,
       availableFilters: resolved.availableFilters,
     };
   }
@@ -234,7 +248,7 @@ export class TurnusMessageService {
   public async send(actor: Actor, turnusId: string, body: SendTurnusMessageBody): Promise<TurnusMessage> {
     await this.assertNotSuspended();
 
-    const { audience, boardingPlaces } = await this.resolveAudience(turnusId, body.audienceFilter);
+    const { audience, boardingPlaces, oddily } = await this.resolveAudience(turnusId, body.audienceFilter);
 
     if (audience.recipients.length === 0) {
       const code: TurnusMessageErrorCode = 'turnus_message_no_recipients';
@@ -284,8 +298,14 @@ export class TurnusMessageService {
       placeId === undefined || placeId === 'own'
         ? null
         : (boardingPlaces.find(({ id }) => id === placeId)?.label ?? null);
+    const oddilId = body.audienceFilter.oddilId;
+    const oddilName = oddilId === undefined ? null : (oddily.find(({ id }) => id === oddilId)?.name ?? null);
 
-    return message.toDto(sentByAdminId === null ? null : displayNameOf(people.get(sentByAdminId)), placeLabel);
+    return message.toDto(
+      sentByAdminId === null ? null : displayNameOf(people.get(sentByAdminId)),
+      placeLabel,
+      oddilName,
+    );
   }
 
   /**
@@ -365,6 +385,11 @@ export class TurnusMessageService {
       ),
     );
     const registrationById = new Map(registrations.map((registration) => [registration.id, registration]));
+    const oddilyEnabled = camp.modules.includes('oddily');
+    const turnusOddily = oddilyEnabled ? await this.oddily.listByTurnus(turnusId) : [];
+    const oddilAssignments = oddilyEnabled
+      ? await this.oddily.listAssignmentsOf(participants.map(({ id }) => id))
+      : new Map<string, string>();
 
     const inputs: AudienceParticipantInput[] = participants.flatMap((participant) => {
       const registration = registrationById.get(participant.registrationId);
@@ -395,8 +420,7 @@ export class TurnusMessageService {
           ),
           hasUnfinishedHealthRecord: items.some(({ kind, done }) => kind === 'health_record' && !done),
           boardingPlaceId: typeof transport === 'string' && transport !== '' ? transport : null,
-          // Wired to participant.oddilId once E12 ships.
-          oddilId: null,
+          oddilId: oddilyEnabled ? (oddilAssignments.get(participant.id) ?? null) : null,
         },
       ];
     });
@@ -410,10 +434,12 @@ export class TurnusMessageService {
     return {
       audience,
       boardingPlaces,
+      oddily: turnusOddily.map(({ id, name }) => ({ id, name })),
       availableFilters: {
         consents: camp.modules.includes('consents'),
         documents: camp.modules.includes('documents'),
         healthRecord: camp.modules.includes('healthRecord'),
+        oddily: oddilyEnabled,
       },
     };
   }

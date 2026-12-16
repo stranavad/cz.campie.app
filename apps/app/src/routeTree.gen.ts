@@ -19,6 +19,7 @@ import { Route as PlatformKonzoleRouteImport } from './routes/platform/konzole'
 import { Route as PlatformNastaveniRouteImport } from './routes/platform/nastaveni'
 import { Route as PlatformNoveHesloRouteImport } from './routes/platform/nove-heslo'
 import { Route as PlatformOchranaUdajuRouteImport } from './routes/platform/ochrana-udaju'
+import { Route as PlatformOddilyRouteImport } from './routes/platform/oddily'
 import { Route as PlatformOvereniEmailuRouteImport } from './routes/platform/overeni-emailu'
 import { Route as PlatformPodminkyRouteImport } from './routes/platform/podminky'
 import { Route as PlatformPozvankaRouteImport } from './routes/platform/pozvanka'
@@ -98,6 +99,11 @@ const PlatformNoveHesloRoute = PlatformNoveHesloRouteImport.update({
 const PlatformOchranaUdajuRoute = PlatformOchranaUdajuRouteImport.update({
   id: '/ochrana-udaju',
   path: '/ochrana-udaju',
+  getParentRoute: () => PlatformRouteRoute,
+} as any)
+const PlatformOddilyRoute = PlatformOddilyRouteImport.update({
+  id: '/oddily',
+  path: '/oddily',
   getParentRoute: () => PlatformRouteRoute,
 } as any)
 const PlatformOvereniEmailuRoute = PlatformOvereniEmailuRouteImport.update({
@@ -271,6 +277,7 @@ export interface FileRoutesByFullPath {
   '/platform/nastaveni': typeof PlatformNastaveniRoute
   '/platform/nove-heslo': typeof PlatformNoveHesloRoute
   '/platform/ochrana-udaju': typeof PlatformOchranaUdajuRoute
+  '/platform/oddily': typeof PlatformOddilyRoute
   '/platform/overeni-emailu': typeof PlatformOvereniEmailuRoute
   '/platform/podminky': typeof PlatformPodminkyRoute
   '/platform/pozvanka': typeof PlatformPozvankaRoute
@@ -311,6 +318,7 @@ export interface FileRoutesByTo {
   '/platform/nastaveni': typeof PlatformNastaveniRoute
   '/platform/nove-heslo': typeof PlatformNoveHesloRoute
   '/platform/ochrana-udaju': typeof PlatformOchranaUdajuRoute
+  '/platform/oddily': typeof PlatformOddilyRoute
   '/platform/overeni-emailu': typeof PlatformOvereniEmailuRoute
   '/platform/podminky': typeof PlatformPodminkyRoute
   '/platform/pozvanka': typeof PlatformPozvankaRoute
@@ -354,6 +362,7 @@ export interface FileRoutesById {
   '/platform/nastaveni': typeof PlatformNastaveniRoute
   '/platform/nove-heslo': typeof PlatformNoveHesloRoute
   '/platform/ochrana-udaju': typeof PlatformOchranaUdajuRoute
+  '/platform/oddily': typeof PlatformOddilyRoute
   '/platform/overeni-emailu': typeof PlatformOvereniEmailuRoute
   '/platform/podminky': typeof PlatformPodminkyRoute
   '/platform/pozvanka': typeof PlatformPozvankaRoute
@@ -398,6 +407,7 @@ export interface FileRouteTypes {
     | '/platform/nastaveni'
     | '/platform/nove-heslo'
     | '/platform/ochrana-udaju'
+    | '/platform/oddily'
     | '/platform/overeni-emailu'
     | '/platform/podminky'
     | '/platform/pozvanka'
@@ -438,6 +448,7 @@ export interface FileRouteTypes {
     | '/platform/nastaveni'
     | '/platform/nove-heslo'
     | '/platform/ochrana-udaju'
+    | '/platform/oddily'
     | '/platform/overeni-emailu'
     | '/platform/podminky'
     | '/platform/pozvanka'
@@ -480,6 +491,7 @@ export interface FileRouteTypes {
     | '/platform/nastaveni'
     | '/platform/nove-heslo'
     | '/platform/ochrana-udaju'
+    | '/platform/oddily'
     | '/platform/overeni-emailu'
     | '/platform/podminky'
     | '/platform/pozvanka'
@@ -590,6 +602,13 @@ declare module '@tanstack/react-router' {
       path: '/ochrana-udaju'
       fullPath: '/platform/ochrana-udaju'
       preLoaderRoute: typeof PlatformOchranaUdajuRouteImport
+      parentRoute: typeof PlatformRouteRoute
+    }
+    '/platform/oddily': {
+      id: '/platform/oddily'
+      path: '/oddily'
+      fullPath: '/platform/oddily'
+      preLoaderRoute: typeof PlatformOddilyRouteImport
       parentRoute: typeof PlatformRouteRoute
     }
     '/platform/overeni-emailu': {
@@ -846,6 +865,7 @@ interface PlatformRouteRouteChildren {
   PlatformNastaveniRoute: typeof PlatformNastaveniRoute
   PlatformNoveHesloRoute: typeof PlatformNoveHesloRoute
   PlatformOchranaUdajuRoute: typeof PlatformOchranaUdajuRoute
+  PlatformOddilyRoute: typeof PlatformOddilyRoute
   PlatformOvereniEmailuRoute: typeof PlatformOvereniEmailuRoute
   PlatformPodminkyRoute: typeof PlatformPodminkyRoute
   PlatformPozvankaRoute: typeof PlatformPozvankaRoute
@@ -875,6 +895,7 @@ const PlatformRouteRouteChildren: PlatformRouteRouteChildren = {
   PlatformNastaveniRoute: PlatformNastaveniRoute,
   PlatformNoveHesloRoute: PlatformNoveHesloRoute,
   PlatformOchranaUdajuRoute: PlatformOchranaUdajuRoute,
+  PlatformOddilyRoute: PlatformOddilyRoute,
   PlatformOvereniEmailuRoute: PlatformOvereniEmailuRoute,
   PlatformPodminkyRoute: PlatformPodminkyRoute,
   PlatformPozvankaRoute: PlatformPozvankaRoute,

@@ -109,6 +109,7 @@
     "guardianName": "{{first}} {{last}}",
     "birthDate": "Datum narození",
     "ageLine": "{{age}} v den začátku turnusu",
+    "oddil": "Oddíl: {{name}}",
     "unanswered": "nevyplněno",
     "yes": "Ano",
     "no": "Ne",
@@ -460,6 +461,13 @@
     "to_invoice": "k vyfakturování",
     "invoiced": "vyfakturováno",
     "company_open": "firma nedoplatila"
+  },
+  "oddilFilter": {
+    "label": "Oddíl",
+    "chosen": "Oddíl: {{value}}",
+    "all": "vše",
+    "unassigned": "Nezařazení",
+    "unknown": "neznámý oddíl"
   },
   "invoiceState": {
     "to_invoice": "K vyfakturování",

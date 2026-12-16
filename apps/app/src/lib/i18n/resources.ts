@@ -11,6 +11,7 @@ import invitation from '@/locales/cs/invitation.json';
 import legal from '@/locales/cs/legal.json';
 import login from '@/locales/cs/login.json';
 import members from '@/locales/cs/members.json';
+import oddily from '@/locales/cs/oddily.json';
 import organisationSettings from '@/locales/cs/organisation-settings.json';
 import participants from '@/locales/cs/participants.json';
 import passwordReset from '@/locales/cs/password-reset.json';
@@ -45,5 +46,6 @@ export const resources = {
     console: consoleTexts,
     setupWizard,
     turnusMessages,
+    oddily,
   },
 };

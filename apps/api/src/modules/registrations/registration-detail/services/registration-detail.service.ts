@@ -33,6 +33,7 @@ import { AttendanceConfirmationRepository } from '../../../../repositories/docum
 import { UndeliverableEmailRepository } from '../../../../repositories/emails/undeliverable-email/undeliverable-email.repository.ts';
 import { HealthFormRepository } from '../../../../repositories/health/health-form/health-form.repository.ts';
 import { HealthRecordRepository } from '../../../../repositories/health/health-record/health-record.repository.ts';
+import { OddilRepository } from '../../../../repositories/oddily/oddil/oddil.repository.ts';
 import { ClaimedDiscountVerificationRepository } from '../../../../repositories/registrations/claimed-discount-verification/claimed-discount-verification.repository.ts';
 import { InvoiceRequestRepository } from '../../../../repositories/registrations/invoice-request/invoice-request.repository.ts';
 import {
@@ -56,6 +57,7 @@ export class RegistrationDetailService {
     private readonly forms: RegistrationFormRepository,
     private readonly healthForms: HealthFormRepository,
     private readonly healthRecords: HealthRecordRepository,
+    private readonly oddily: OddilRepository,
     private readonly attendanceConfirmations: AttendanceConfirmationRepository,
     private readonly verifications: ClaimedDiscountVerificationRepository,
     private readonly undeliverable: UndeliverableEmailRepository,
@@ -122,6 +124,13 @@ export class RegistrationDetailService {
           participants.filter(({ status }) => status === 'registered').map(({ id }) => id),
         )
       : null;
+    const oddilyEnabled = camp.modules.includes('oddily');
+    const oddilById = oddilyEnabled
+      ? new Map((await this.oddily.listByTurnus(turnus.id)).map((oddil) => [oddil.id, oddil]))
+      : new Map<string, { id: string; name: string }>();
+    const oddilAssignments = oddilyEnabled
+      ? await this.oddily.listAssignmentsOf(participants.map(({ id }) => id))
+      : new Map<string, string>();
 
     if (healthShown) {
       await this.audit.record(admin.actor, {
@@ -163,6 +172,16 @@ export class RegistrationDetailService {
                 source: healthSummaries.get(participant.id)?.source ?? null,
               }
             : null,
+        oddil: (() => {
+          if (!oddilyEnabled || participant.status !== 'registered') {
+            return null;
+          }
+
+          const oddilId = oddilAssignments.get(participant.id);
+          const oddil = oddilId === undefined ? undefined : oddilById.get(oddilId);
+
+          return oddil === undefined ? null : { id: oddil.id, name: oddil.name };
+        })(),
         answers: rowsOf('participant', participantAnswers.get(participant.id) ?? {}),
       })),
       registrationAnswers: rowsOf('registration', registrationAnswers),

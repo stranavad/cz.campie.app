@@ -87,6 +87,9 @@ export function ParticipantDetailCard({
             </span>
           )}
         </div>
+        {participant.oddil === null ? null : (
+          <Badge variant="brand">{t('detail.oddil', { name: participant.oddil.name })}</Badge>
+        )}
         {participant.status === 'cancelled' ? <Badge>{t('cancelled')}</Badge> : null}
         {folded && hasBody ? (
           <Button
