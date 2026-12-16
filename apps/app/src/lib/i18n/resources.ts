@@ -20,6 +20,7 @@ import registration from '@/locales/cs/registration.json';
 import setupWizard from '@/locales/cs/setup-wizard.json';
 import signup from '@/locales/cs/signup.json';
 import turnusMessages from '@/locales/cs/turnus-messages.json';
+import vedouci from '@/locales/cs/vedouci.json';
 
 export const defaultNamespace = 'common';
 
@@ -47,5 +48,6 @@ export const resources = {
     setupWizard,
     turnusMessages,
     oddily,
+    vedouci,
   },
 };

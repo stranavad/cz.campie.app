@@ -7,6 +7,7 @@ import { membershipAllows, useCurrentMembership } from '@/core/account';
 import { useSelectedTurnus } from '@/core/selected-turnus';
 import {
   useAssignParticipantMutation,
+  useAssignVedouciMutation,
   useCreateOddilMutation,
   useDeleteOddilMutation,
   useOddilyBoardQuery,
@@ -38,6 +39,7 @@ export function useOddilyPage() {
   const reorderMutation = useReorderOddilyMutation(organisationId, turnusId ?? '');
   const deleteMutation = useDeleteOddilMutation(organisationId, turnusId ?? '');
   const assignMutation = useAssignParticipantMutation(organisationId, turnusId ?? '');
+  const assignVedouciMutation = useAssignVedouciMutation(organisationId, turnusId ?? '');
 
   const [syncedTurnusId, setSyncedTurnusId] = useState<string | null>(turnusId);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
@@ -93,6 +95,18 @@ export function useOddilyPage() {
     setDraggingParticipantId(null);
     setDraggingColumnId(null);
     setDragOverColumnKey(null);
+  };
+
+  const handleAssignVedouci = (vedouciId: string, oddilId: string | null) => {
+    setActionError(null);
+    assignVedouciMutation.mutate(
+      { vedouciId, body: { oddilId } },
+      {
+        onError: (error) => {
+          setActionError(translateError(error));
+        },
+      },
+    );
   };
 
   const handleMoveParticipant = (participantId: string, oddilId: string | null) => {
@@ -277,6 +291,7 @@ export function useOddilyPage() {
     onDragLeaveColumn: (columnKey: string) =>
       setDragOverColumnKey((current) => (current === columnKey ? null : current)),
     handleMoveParticipant,
+    handleAssignVedouci,
     handleShiftOrder,
     handleDropColumn,
     handleCreateOddil,

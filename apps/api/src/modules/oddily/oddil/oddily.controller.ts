@@ -2,6 +2,7 @@ import { Controller } from '@nestjs/common';
 
 import {
   assignParticipantToOddilEndpoint,
+  assignVedouciToOddilEndpoint,
   createOddilEndpoint,
   deleteOddilEndpoint,
   getOddilyBoardEndpoint,
@@ -11,6 +12,8 @@ import {
   updateOddilNoteEndpoint,
   type AssignParticipantBody,
   type AssignParticipantResponse,
+  type AssignVedouciBody,
+  type AssignVedouciResponse,
   type CreateOddilBody,
   type Oddil,
   type OddilBoard,
@@ -18,6 +21,7 @@ import {
   type OddilParams,
   type OddilParticipantParams,
   type OddilTurnusParams,
+  type OddilVedouciParams,
   type ReorderOddilyBody,
   type ReorderOddilyResponse,
   type SetParticipantFriendsBody,
@@ -112,5 +116,15 @@ export class OddilyController {
     @EndpointBody(updateOddilNoteEndpoint) body: UpdateOddilNoteBody,
   ): Promise<OddilNote> {
     return this.oddily.updateNote(actor, turnusId, participantId, body);
+  }
+
+  @Endpoint(assignVedouciToOddilEndpoint)
+  @Requires('oddily', 'write')
+  public assignVedouci(
+    @RequestActor() actor: Actor,
+    @EndpointParams(assignVedouciToOddilEndpoint) { turnusId, vedouciId }: OddilVedouciParams,
+    @EndpointBody(assignVedouciToOddilEndpoint) body: AssignVedouciBody,
+  ): Promise<AssignVedouciResponse> {
+    return this.oddily.assignVedouci(actor, turnusId, vedouciId, body);
   }
 }

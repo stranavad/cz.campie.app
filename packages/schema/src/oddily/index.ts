@@ -7,6 +7,13 @@ export {
   type AssignParticipantBody,
   type AssignParticipantResponse,
 } from './oddil/assign-participant.contract.ts';
+export {
+  assignVedouciBodySchema,
+  assignVedouciResponseSchema,
+  assignVedouciToOddilEndpoint,
+  type AssignVedouciBody,
+  type AssignVedouciResponse,
+} from './oddil/assign-vedouci.contract.ts';
 export { createOddilBodySchema, createOddilEndpoint, type CreateOddilBody } from './oddil/create-oddil.contract.ts';
 export { deleteOddilEndpoint } from './oddil/delete-oddil.contract.ts';
 export { getOddilyBoardEndpoint } from './oddil/get-oddily-board.contract.ts';
@@ -20,6 +27,9 @@ export {
   oddilParticipantSchema,
   oddilSchema,
   oddilTurnusParamsSchema,
+  oddilTurnusVedouciSchema,
+  oddilVedouciParamsSchema,
+  oddilVedouciSummarySchema,
   type Oddil,
   type OddilBoard,
   type OddilErrorCode,
@@ -27,6 +37,9 @@ export {
   type OddilParticipant,
   type OddilParticipantParams,
   type OddilTurnusParams,
+  type OddilTurnusVedouci,
+  type OddilVedouciParams,
+  type OddilVedouciSummary,
 } from './oddil/oddil.resource.ts';
 export {
   reorderOddilyBodySchema,

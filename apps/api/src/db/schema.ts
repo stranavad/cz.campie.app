@@ -72,3 +72,7 @@ export { friendPreferences } from './oddily/friend-preferences.ts';
 export { oddilAssignments } from './oddily/oddil-assignments.ts';
 export { oddilNotes } from './oddily/oddil-notes.ts';
 export { oddily } from './oddily/oddily.ts';
+export { oddilVedouci } from './vedouci/oddil-vedouci.ts';
+export { vedouciDocuments } from './vedouci/vedouci-documents.ts';
+export { vedouciTurnusy, vypisStatus } from './vedouci/vedouci-turnusy.ts';
+export { vedouci } from './vedouci/vedouci.ts';

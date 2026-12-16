@@ -73,6 +73,7 @@
     "generatedDocuments": "Předvyplněné dokumenty (PDF)",
     "healthRecord": "Zdravotní list",
     "oddily": "Oddíly",
+    "vedouci": "Vedoucí",
     "invoiceRequests": "Platba fakturou",
     "descriptions": {
       "consents": "Rodiče podepíší souhlasy v portálu",
@@ -80,6 +81,7 @@
       "generatedDocuments": "Rodiče si v portálu jedním kliknutím stáhnou předvyplněný Posudek o zdravotní způsobilosti a Prohlášení o bezinfekčnosti",
       "healthRecord": "Rodiče vyplní šifrovaný zdravotní list dítěte v portálu; zdravotní poznámka v konceptu přihlášky se při zapnutí automaticky vypne",
       "oddily": "Rozřazení dětí do oddílů, hlídání vyváženosti a kamarádských vazeb",
+      "vedouci": "Evidence vedoucích, přiřazení k turnusům a oddílům, ověření výpisu a dokumenty",
       "invoiceRequests": "Rodiče mohou požádat o fakturu na firmu za část nebo celou cenu; fakturu vystavíte ve svém účetním programu"
     },
     "oddilyGenderWarning": "Pro správné vyvážení oddílů zapněte v přihlašovacím formuláři pole Pohlaví.",

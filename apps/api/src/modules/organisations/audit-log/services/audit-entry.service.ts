@@ -25,6 +25,7 @@ import {
   registrations,
   turnusy,
   undeliverableEmails,
+  vedouci,
 } from '../../../../db/schema.ts';
 import { AdminRepository } from '../../../../repositories/admins/admin/admin.repository.ts';
 import type { AuditEntryRow } from '../../../../repositories/audit/audit-entry/audit-entry.repository.ts';
@@ -174,6 +175,13 @@ export class AuditEntryService {
     const labels: Record<string, (ids: string[]) => Promise<{ id: string; label: string }[]>> = {
       turnus: (ids) => db.select({ id: turnusy.id, label: turnusy.name }).from(turnusy).where(inArray(turnusy.id, ids)),
       oddil: (ids) => db.select({ id: oddily.id, label: oddily.name }).from(oddily).where(inArray(oddily.id, ids)),
+      vedouci: async (ids) =>
+        (
+          await db
+            .select({ id: vedouci.id, firstName: vedouci.firstName, lastName: vedouci.lastName })
+            .from(vedouci)
+            .where(inArray(vedouci.id, ids))
+        ).map(({ id, firstName, lastName }) => ({ id, label: `${firstName} ${lastName}` })),
       membership: (ids) =>
         db
           .select({ id: memberships.id, label: admins.email })
@@ -367,7 +375,9 @@ export class AuditEntryService {
         .filter((field) => healthRead || sensitive.get(field) !== 'health')
         .map((field) => {
           if (registrationId === undefined) {
-            return { field, label: null, labelKey: null };
+            return field === 'birthNumber'
+              ? { field, label: null, labelKey: REGISTRATION_FIELD_CATALOGUE.birthNumber.labelKey }
+              : { field, label: null, labelKey: null };
           }
 
           if (isRegistrationFieldKey(field)) {

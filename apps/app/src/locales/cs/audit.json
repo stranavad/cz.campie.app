@@ -125,6 +125,7 @@
     },
     "oddil": {
       "assign_participant": "Zařazení účastníka do oddílu",
+      "assign_vedouci": "Přiřazení vedoucího k oddílu",
       "create": "Založení oddílu",
       "remove": "Smazání oddílu",
       "reorder": "Změna pořadí oddílů",
@@ -179,6 +180,24 @@
     "undeliverable_email": {
       "clear": "Zrušení označení nedoručitelného e-mailu",
       "mark": "Označení nedoručitelného e-mailu"
+    },
+    "vedouci": {
+      "carryover_vypis": "Přenesení výpisu z jiného turnusu",
+      "create": "Přidání vedoucího",
+      "remove": "Smazání vedoucího",
+      "remove_vypis_scan": "Smazání skenu výpisu vedoucího",
+      "update": "Úprava údajů vedoucího",
+      "update_turnusy": "Úprava přiřazení vedoucího k turnusům",
+      "update_vypis": "Úprava ověření výpisu vedoucího",
+      "upload_vypis_scan": "Nahrání skenu výpisu vedoucího",
+      "view_birth_number": "Zobrazení rodného čísla vedoucího",
+      "view_vypis_scan": "Zobrazení skenu výpisu vedoucího"
+    },
+    "vedouci_document": {
+      "create": "Nahrání dokumentu vedoucího",
+      "remove": "Smazání dokumentu vedoucího",
+      "rename": "Přejmenování dokumentu vedoucího",
+      "view": "Zobrazení dokumentu vedoucího"
     }
   },
   "targets": {
@@ -204,7 +223,8 @@
     "registration_form_file": "Příloha formuláře",
     "registration_form_version": "Verze formuláře",
     "turnus": "Turnus",
-    "undeliverable_email": "Nedoručitelný e-mail"
+    "undeliverable_email": "Nedoručitelný e-mail",
+    "vedouci": "Vedoucí"
   },
   "areas": {
     "camps": "Tábory",
@@ -216,6 +236,7 @@
     "emails": "E-maily",
     "exports": "Exporty",
     "oddily": "Oddíly",
+    "vedouci": "Vedoucí",
     "members": "Členové",
     "organisation": "Nastavení organizace"
   },
@@ -368,7 +389,14 @@
     "oddilCleared": "Vymazáno zařazení v oddílech",
     "hasOddilNote": "S poznámkou k oddílům",
     "friendCount": "Počet kamarádů",
-    "campFriendHandled": "Kamarád z přihlášky vyřízen"
+    "campFriendHandled": "Kamarád z přihlášky vyřízen",
+    "vedouciRole": "Funkce",
+    "turnusy": "Turnusy",
+    "sourceTurnus": "Zdrojový turnus",
+    "vypisStatus": "Stav výpisu",
+    "vypisIssueDate": "Datum vydání výpisu",
+    "hasVypisScan": "Přiložený sken výpisu",
+    "copiedVypisScan": "Zkopírovaný sken výpisu"
   },
   "values": {
     "campModule": {
@@ -439,6 +467,12 @@
       "missing_documents": "Chybějící dokumenty",
       "unfinished_health_record": "Nedokončený zdravotní list"
     },
-    "undeliverableReason": { "bounce": "Nedoručitelná adresa", "complaint": "Označeno jako nevyžádaná pošta" }
+    "undeliverableReason": { "bounce": "Nedoručitelná adresa", "complaint": "Označeno jako nevyžádaná pošta" },
+    "vypisStatus": {
+      "missing": "Chybí",
+      "exempt_pedagogical": "Výjimka - pedagogický pracovník",
+      "exempt_health": "Výjimka - zdravotnický pracovník",
+      "verified": "Ověřeno výpisem"
+    }
   }
 }

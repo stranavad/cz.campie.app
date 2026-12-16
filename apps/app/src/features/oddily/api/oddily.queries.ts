@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type {
   AssignParticipantBody,
+  AssignVedouciBody,
   CreateOddilBody,
   OddilBoard,
   ReorderOddilyBody,
@@ -265,6 +266,19 @@ export function useUpdateOddilNoteMutation(organisationId: string, turnusId: str
       if (queryClient.isMutating({ mutationKey }) <= 1) {
         await queryClient.invalidateQueries({ queryKey: boardKey });
       }
+    },
+  });
+}
+
+export function useAssignVedouciMutation(organisationId: string, turnusId: string) {
+  const queryClient = useQueryClient();
+  const boardKey = oddilyKeys.board(organisationId, turnusId);
+
+  return useMutation({
+    mutationFn: ({ vedouciId, body }: { vedouciId: string; body: AssignVedouciBody }) =>
+      oddilyService.assignVedouci(organisationId, turnusId, vedouciId, body),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: boardKey });
     },
   });
 }

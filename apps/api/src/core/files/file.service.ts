@@ -257,6 +257,29 @@ export class FileService {
   }
 
   /**
+   * Copy a file of the current Organisation into a new encrypted file record and stored object, so removing
+   * either copy later leaves the other intact.
+   * @param fileId the source file's id
+   */
+  public async copy(fileId: string): Promise<string> {
+    const { name, contentType, bytes } = await this.read(fileId);
+    const cipher = await this.encryption.cipher();
+
+    const duplicate = await this.files.create({
+      contentType,
+      name: cipher.encrypt(name),
+      size: bytes.length,
+    });
+    const key = objectKey(this.unitOfWork.organisationId, duplicate.id);
+
+    this.unitOfWork.afterRollback(() => this.deleteOrphan(key, duplicate.id));
+    const ciphertext = await buffer(Readable.from([bytes]).pipe(cipher.encryptStream()));
+    await this.storage.put(key, Readable.from([ciphertext]), ciphertext.length);
+
+    return duplicate.id;
+  }
+
+  /**
    * Remove a file record of the current Organisation; its stored object follows once the removal commits.
    * @param fileId the file's id
    */

@@ -260,6 +260,26 @@ export const AUDIT_FIELDS = {
     reason: oneOf('undeliverableReason', 'undeliverableReason'),
     markedAt: datetime('markedAt'),
   },
+  vedouci: {
+    firstName: text('firstName'),
+    lastName: text('lastName'),
+    role: text('vedouciRole'),
+    birthDate: date('birthDate'),
+    address: text('address'),
+    email: email('email'),
+    phone: text('phone'),
+    bankAccount: text('bankAccount'),
+    turnusy: list('turnusy'),
+    turnus: text('turnus'),
+    sourceTurnus: text('sourceTurnus'),
+    vypisStatus: oneOf('vypisStatus', 'vypisStatus'),
+    vypisIssueDate: date('vypisIssueDate'),
+    hasScan: yesNo('hasVypisScan'),
+    copiedScan: yesNo('copiedVypisScan'),
+  },
+  vedouci_document: {
+    name: text('name'),
+  },
 } as const satisfies Partial<Record<AuditSubject, Readonly<Record<string, FieldSpec>>>>;
 
 type AuditFields = typeof AUDIT_FIELDS;

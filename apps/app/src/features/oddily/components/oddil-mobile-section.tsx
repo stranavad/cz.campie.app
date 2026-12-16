@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import type { Oddil, OddilParticipant } from '@repo/schema/oddily';
+import type { Oddil, OddilParticipant, OddilTurnusVedouci } from '@repo/schema/oddily';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import type { SelectOption } from '@/components/ui/select';
 import { OddilStatsBar } from '@/features/oddily/components/oddil-stats-bar';
+import { OddilVedouciBar } from '@/features/oddily/components/oddil-vedouci-bar';
 import { ParticipantCard } from '@/features/oddily/components/participant-card';
 import { cn } from '@/lib/utils';
 
@@ -41,6 +42,10 @@ interface OddilMobileSectionProps {
   onRename?: (oddil: Oddil) => void;
   onDelete?: (oddil: Oddil) => void;
   onShiftOrder?: (oddilId: string, direction: -1 | 1) => void;
+  vedouciEnabled?: boolean;
+  turnusVedouci?: readonly OddilTurnusVedouci[];
+  oddilNameById?: ReadonlyMap<string, string>;
+  onAssignVedouci?: (vedouciId: string, oddilId: string | null) => void;
 }
 
 // Phone (< md) stacked collapsible section: pickers-only, zero drag-and-drop.
@@ -60,6 +65,10 @@ export function OddilMobileSection({
   onRename,
   onDelete,
   onShiftOrder,
+  vedouciEnabled = false,
+  turnusVedouci = [],
+  oddilNameById,
+  onAssignVedouci,
 }: OddilMobileSectionProps) {
   const { t } = useTranslation('oddily');
   const title = oddil?.name ?? t('unassigned');
@@ -132,6 +141,18 @@ export function OddilMobileSection({
           </DropdownMenu>
         ) : null}
       </header>
+
+      {vedouciEnabled && oddil !== null && oddilNameById !== undefined && onAssignVedouci !== undefined ? (
+        <div className="px-4 pb-3">
+          <OddilVedouciBar
+            oddil={oddil}
+            turnusVedouci={turnusVedouci}
+            oddilNameById={oddilNameById}
+            canWrite={canWrite}
+            onAssignVedouci={onAssignVedouci}
+          />
+        </div>
+      ) : null}
 
       {isCollapsed ? null : (
         <div className="flex flex-col gap-2.5 border-t border-border-subtle p-3">

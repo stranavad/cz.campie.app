@@ -76,6 +76,10 @@
     "./oddily": {
       "types": "./dist/oddily/index.d.ts",
       "default": "./dist/oddily/index.js"
+    },
+    "./vedouci": {
+      "types": "./dist/vedouci/index.d.ts",
+      "default": "./dist/vedouci/index.js"
     }
   },
   "scripts": {

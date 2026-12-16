@@ -1,5 +1,6 @@
 import {
   assignParticipantToOddilEndpoint,
+  assignVedouciToOddilEndpoint,
   createOddilEndpoint,
   deleteOddilEndpoint,
   getOddilyBoardEndpoint,
@@ -8,6 +9,7 @@ import {
   updateOddilEndpoint,
   updateOddilNoteEndpoint,
   type AssignParticipantBody,
+  type AssignVedouciBody,
   type CreateOddilBody,
   type ReorderOddilyBody,
   type SetParticipantFriendsBody,
@@ -82,6 +84,14 @@ export const oddilyService = {
     return apiClient.request(updateOddilNoteEndpoint, {
       organisationId,
       params: { turnusId, participantId },
+      body,
+    });
+  },
+
+  assignVedouci(organisationId: string, turnusId: string, vedouciId: string, body: AssignVedouciBody) {
+    return apiClient.request(assignVedouciToOddilEndpoint, {
+      organisationId,
+      params: { turnusId, vedouciId },
       body,
     });
   },

@@ -30,6 +30,7 @@ import { Route as PlatformRegistraceOrganizaceRouteImport } from './routes/platf
 import { Route as PlatformTaboryRouteImport } from './routes/platform/tabory'
 import { Route as PlatformUcetRouteImport } from './routes/platform/ucet'
 import { Route as PlatformUzivateleRouteImport } from './routes/platform/uzivatele'
+import { Route as PlatformVedouciRouteImport } from './routes/platform/vedouci'
 import { Route as PlatformZapomenuteHesloRouteImport } from './routes/platform/zapomenute-heslo'
 import { Route as PlatformZdravotnikRouteImport } from './routes/platform/zdravotnik'
 import { Route as PlatformZmenaEmailuRouteImport } from './routes/platform/zmena-emailu'
@@ -47,6 +48,7 @@ import { Route as PlatformKonzoleNahledRouteImport } from './routes/platform/kon
 import { Route as PlatformPrihlaskyRegistrationIdRouteImport } from './routes/platform/prihlasky_.$registrationId'
 import { Route as PlatformPrihlaskyNovaRouteImport } from './routes/platform/prihlasky_.nova'
 import { Route as PlatformTaboryNahledRouteImport } from './routes/platform/tabory_.nahled'
+import { Route as PlatformVedouciVedouciIdRouteImport } from './routes/platform/vedouci_.$vedouciId'
 import { Route as OrganisationPortalRegistrationIdDokumentyRouteImport } from './routes/organisation/portal/$registrationId_.dokumenty'
 import { Route as OrganisationPortalRegistrationIdSouhlasyRouteImport } from './routes/organisation/portal/$registrationId_.souhlasy'
 import { Route as OrganisationPortalRegistrationIdZdravotniListRouteImport } from './routes/organisation/portal/$registrationId_.zdravotni-list'
@@ -157,6 +159,11 @@ const PlatformUzivateleRoute = PlatformUzivateleRouteImport.update({
   path: '/uzivatele',
   getParentRoute: () => PlatformRouteRoute,
 } as any)
+const PlatformVedouciRoute = PlatformVedouciRouteImport.update({
+  id: '/vedouci',
+  path: '/vedouci',
+  getParentRoute: () => PlatformRouteRoute,
+} as any)
 const PlatformZapomenuteHesloRoute = PlatformZapomenuteHesloRouteImport.update({
   id: '/zapomenute-heslo',
   path: '/zapomenute-heslo',
@@ -249,6 +256,12 @@ const PlatformTaboryNahledRoute = PlatformTaboryNahledRouteImport.update({
   path: '/tabory/nahled',
   getParentRoute: () => PlatformRouteRoute,
 } as any)
+const PlatformVedouciVedouciIdRoute =
+  PlatformVedouciVedouciIdRouteImport.update({
+    id: '/vedouci_/$vedouciId',
+    path: '/vedouci/$vedouciId',
+    getParentRoute: () => PlatformRouteRoute,
+  } as any)
 const OrganisationPortalRegistrationIdDokumentyRoute =
   OrganisationPortalRegistrationIdDokumentyRouteImport.update({
     id: '/portal/$registrationId_/dokumenty',
@@ -288,6 +301,7 @@ export interface FileRoutesByFullPath {
   '/platform/tabory': typeof PlatformTaboryRoute
   '/platform/ucet': typeof PlatformUcetRoute
   '/platform/uzivatele': typeof PlatformUzivateleRoute
+  '/platform/vedouci': typeof PlatformVedouciRoute
   '/platform/zapomenute-heslo': typeof PlatformZapomenuteHesloRoute
   '/platform/zdravotnik': typeof PlatformZdravotnikRoute
   '/platform/zmena-emailu': typeof PlatformZmenaEmailuRoute
@@ -305,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/platform/prihlasky/$registrationId': typeof PlatformPrihlaskyRegistrationIdRoute
   '/platform/prihlasky/nova': typeof PlatformPrihlaskyNovaRoute
   '/platform/tabory/nahled': typeof PlatformTaboryNahledRoute
+  '/platform/vedouci/$vedouciId': typeof PlatformVedouciVedouciIdRoute
   '/organisation/$campSlug/': typeof OrganisationCampSlugIndexRoute
   '/organisation/portal/': typeof OrganisationPortalIndexRoute
   '/organisation/portal/$registrationId/dokumenty': typeof OrganisationPortalRegistrationIdDokumentyRoute
@@ -329,6 +344,7 @@ export interface FileRoutesByTo {
   '/platform/tabory': typeof PlatformTaboryRoute
   '/platform/ucet': typeof PlatformUcetRoute
   '/platform/uzivatele': typeof PlatformUzivateleRoute
+  '/platform/vedouci': typeof PlatformVedouciRoute
   '/platform/zapomenute-heslo': typeof PlatformZapomenuteHesloRoute
   '/platform/zdravotnik': typeof PlatformZdravotnikRoute
   '/platform/zmena-emailu': typeof PlatformZmenaEmailuRoute
@@ -346,6 +362,7 @@ export interface FileRoutesByTo {
   '/platform/prihlasky/$registrationId': typeof PlatformPrihlaskyRegistrationIdRoute
   '/platform/prihlasky/nova': typeof PlatformPrihlaskyNovaRoute
   '/platform/tabory/nahled': typeof PlatformTaboryNahledRoute
+  '/platform/vedouci/$vedouciId': typeof PlatformVedouciVedouciIdRoute
   '/organisation/$campSlug': typeof OrganisationCampSlugIndexRoute
   '/organisation/portal': typeof OrganisationPortalIndexRoute
   '/organisation/portal/$registrationId/dokumenty': typeof OrganisationPortalRegistrationIdDokumentyRoute
@@ -373,6 +390,7 @@ export interface FileRoutesById {
   '/platform/tabory': typeof PlatformTaboryRoute
   '/platform/ucet': typeof PlatformUcetRoute
   '/platform/uzivatele': typeof PlatformUzivateleRoute
+  '/platform/vedouci': typeof PlatformVedouciRoute
   '/platform/zapomenute-heslo': typeof PlatformZapomenuteHesloRoute
   '/platform/zdravotnik': typeof PlatformZdravotnikRoute
   '/platform/zmena-emailu': typeof PlatformZmenaEmailuRoute
@@ -390,6 +408,7 @@ export interface FileRoutesById {
   '/platform/prihlasky_/$registrationId': typeof PlatformPrihlaskyRegistrationIdRoute
   '/platform/prihlasky_/nova': typeof PlatformPrihlaskyNovaRoute
   '/platform/tabory_/nahled': typeof PlatformTaboryNahledRoute
+  '/platform/vedouci_/$vedouciId': typeof PlatformVedouciVedouciIdRoute
   '/organisation/$campSlug/': typeof OrganisationCampSlugIndexRoute
   '/organisation/portal/': typeof OrganisationPortalIndexRoute
   '/organisation/portal/$registrationId_/dokumenty': typeof OrganisationPortalRegistrationIdDokumentyRoute
@@ -418,6 +437,7 @@ export interface FileRouteTypes {
     | '/platform/tabory'
     | '/platform/ucet'
     | '/platform/uzivatele'
+    | '/platform/vedouci'
     | '/platform/zapomenute-heslo'
     | '/platform/zdravotnik'
     | '/platform/zmena-emailu'
@@ -435,6 +455,7 @@ export interface FileRouteTypes {
     | '/platform/prihlasky/$registrationId'
     | '/platform/prihlasky/nova'
     | '/platform/tabory/nahled'
+    | '/platform/vedouci/$vedouciId'
     | '/organisation/$campSlug/'
     | '/organisation/portal/'
     | '/organisation/portal/$registrationId/dokumenty'
@@ -459,6 +480,7 @@ export interface FileRouteTypes {
     | '/platform/tabory'
     | '/platform/ucet'
     | '/platform/uzivatele'
+    | '/platform/vedouci'
     | '/platform/zapomenute-heslo'
     | '/platform/zdravotnik'
     | '/platform/zmena-emailu'
@@ -476,6 +498,7 @@ export interface FileRouteTypes {
     | '/platform/prihlasky/$registrationId'
     | '/platform/prihlasky/nova'
     | '/platform/tabory/nahled'
+    | '/platform/vedouci/$vedouciId'
     | '/organisation/$campSlug'
     | '/organisation/portal'
     | '/organisation/portal/$registrationId/dokumenty'
@@ -502,6 +525,7 @@ export interface FileRouteTypes {
     | '/platform/tabory'
     | '/platform/ucet'
     | '/platform/uzivatele'
+    | '/platform/vedouci'
     | '/platform/zapomenute-heslo'
     | '/platform/zdravotnik'
     | '/platform/zmena-emailu'
@@ -519,6 +543,7 @@ export interface FileRouteTypes {
     | '/platform/prihlasky_/$registrationId'
     | '/platform/prihlasky_/nova'
     | '/platform/tabory_/nahled'
+    | '/platform/vedouci_/$vedouciId'
     | '/organisation/$campSlug/'
     | '/organisation/portal/'
     | '/organisation/portal/$registrationId_/dokumenty'
@@ -681,6 +706,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformUzivateleRouteImport
       parentRoute: typeof PlatformRouteRoute
     }
+    '/platform/vedouci': {
+      id: '/platform/vedouci'
+      path: '/vedouci'
+      fullPath: '/platform/vedouci'
+      preLoaderRoute: typeof PlatformVedouciRouteImport
+      parentRoute: typeof PlatformRouteRoute
+    }
     '/platform/zapomenute-heslo': {
       id: '/platform/zapomenute-heslo'
       path: '/zapomenute-heslo'
@@ -800,6 +832,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformTaboryNahledRouteImport
       parentRoute: typeof PlatformRouteRoute
     }
+    '/platform/vedouci_/$vedouciId': {
+      id: '/platform/vedouci_/$vedouciId'
+      path: '/vedouci/$vedouciId'
+      fullPath: '/platform/vedouci/$vedouciId'
+      preLoaderRoute: typeof PlatformVedouciVedouciIdRouteImport
+      parentRoute: typeof PlatformRouteRoute
+    }
     '/organisation/portal/$registrationId_/dokumenty': {
       id: '/organisation/portal/$registrationId_/dokumenty'
       path: '/portal/$registrationId/dokumenty'
@@ -876,6 +915,7 @@ interface PlatformRouteRouteChildren {
   PlatformTaboryRoute: typeof PlatformTaboryRoute
   PlatformUcetRoute: typeof PlatformUcetRoute
   PlatformUzivateleRoute: typeof PlatformUzivateleRoute
+  PlatformVedouciRoute: typeof PlatformVedouciRoute
   PlatformZapomenuteHesloRoute: typeof PlatformZapomenuteHesloRoute
   PlatformZdravotnikRoute: typeof PlatformZdravotnikRoute
   PlatformZmenaEmailuRoute: typeof PlatformZmenaEmailuRoute
@@ -887,6 +927,7 @@ interface PlatformRouteRouteChildren {
   PlatformPrihlaskyRegistrationIdRoute: typeof PlatformPrihlaskyRegistrationIdRoute
   PlatformPrihlaskyNovaRoute: typeof PlatformPrihlaskyNovaRoute
   PlatformTaboryNahledRoute: typeof PlatformTaboryNahledRoute
+  PlatformVedouciVedouciIdRoute: typeof PlatformVedouciVedouciIdRoute
 }
 
 const PlatformRouteRouteChildren: PlatformRouteRouteChildren = {
@@ -906,6 +947,7 @@ const PlatformRouteRouteChildren: PlatformRouteRouteChildren = {
   PlatformTaboryRoute: PlatformTaboryRoute,
   PlatformUcetRoute: PlatformUcetRoute,
   PlatformUzivateleRoute: PlatformUzivateleRoute,
+  PlatformVedouciRoute: PlatformVedouciRoute,
   PlatformZapomenuteHesloRoute: PlatformZapomenuteHesloRoute,
   PlatformZdravotnikRoute: PlatformZdravotnikRoute,
   PlatformZmenaEmailuRoute: PlatformZmenaEmailuRoute,
@@ -917,6 +959,7 @@ const PlatformRouteRouteChildren: PlatformRouteRouteChildren = {
   PlatformPrihlaskyRegistrationIdRoute: PlatformPrihlaskyRegistrationIdRoute,
   PlatformPrihlaskyNovaRoute: PlatformPrihlaskyNovaRoute,
   PlatformTaboryNahledRoute: PlatformTaboryNahledRoute,
+  PlatformVedouciVedouciIdRoute: PlatformVedouciVedouciIdRoute,
 }
 
 const PlatformRouteRouteWithChildren = PlatformRouteRoute._addFileChildren(

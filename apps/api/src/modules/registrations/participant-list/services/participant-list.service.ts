@@ -131,10 +131,16 @@ export class ParticipantListService {
       camp.modules.includes('campHealthLog') ||
       campsWithHealthDocs.has(camp.id);
     const campHasOddily = (camp: (typeof allCamps)[number]) => camp.modules.includes('oddily');
+    const campHasVedouci = (camp: (typeof allCamps)[number]) => camp.modules.includes('vedouci');
     const campInfo = new Map(
       allCamps.map((camp) => [
         camp.id,
-        { name: camp.name, hasHealth: campHasHealth(camp), hasOddily: campHasOddily(camp) },
+        {
+          name: camp.name,
+          hasHealth: campHasHealth(camp),
+          hasOddily: campHasOddily(camp),
+          hasVedouci: campHasVedouci(camp),
+        },
       ]),
     );
     const selected = await this.memberships.getSelectedTurnusId(adminId);
@@ -166,11 +172,13 @@ export class ParticipantListService {
           campName: info?.name ?? '',
           hasHealthFeatures: info?.hasHealth ?? false,
           hasOddily: info?.hasOddily ?? false,
+          hasVedouci: info?.hasVedouci ?? false,
           oddily: oddilyByTurnus.get(id) ?? [],
         };
       }),
       hasHealthFeatures: allCamps.some(campHasHealth),
       hasOddily: allCamps.some(campHasOddily),
+      hasVedouci: allCamps.some(campHasVedouci),
     };
   }
 

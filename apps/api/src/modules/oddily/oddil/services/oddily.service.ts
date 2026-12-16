@@ -5,11 +5,15 @@ import {
   PARTICIPANT_GENDERS,
   type AssignParticipantBody,
   type AssignParticipantResponse,
+  type AssignVedouciBody,
+  type AssignVedouciResponse,
   type CreateOddilBody,
   type Oddil,
   type OddilBoard,
   type OddilErrorCode,
   type OddilNote,
+  type OddilTurnusVedouci,
+  type OddilVedouciSummary,
   type ParticipantGender,
   type ReorderOddilyBody,
   type SetParticipantFriendsBody,
@@ -26,6 +30,7 @@ import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.r
 import { OddilRepository } from '../../../../repositories/oddily/oddil/oddil.repository.ts';
 import type { ParticipantEntity } from '../../../../repositories/registrations/participant/participant.entity.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
+import { VedouciRepository } from '../../../../repositories/vedouci/vedouci/vedouci.repository.ts';
 import { RegistrationFormService } from '../../../camps/registration-form/services/registration-form.service.ts';
 import { ConsentSignatureService } from '../../../consents/signature/services/consent-signature.service.ts';
 
@@ -56,6 +61,7 @@ export class OddilyService {
     private readonly turnusy: TurnusRepository,
     private readonly camps: CampRepository,
     private readonly registrations: RegistrationRepository,
+    private readonly vedouci: VedouciRepository,
     private readonly consentSignatures: ConsentSignatureService,
     private readonly registrationForms: RegistrationFormService,
     private readonly audit: AuditService,
@@ -99,11 +105,16 @@ export class OddilyService {
     const consentFlags = camp.modules.includes('consents')
       ? await this.consentSignatures.hasDeclinedOrMissingOf(camp.id, activeIds)
       : new Map<string, boolean>();
+    const vedouciEnabled = camp.modules.includes('vedouci');
+    const { byOddil, turnusVedouci } = vedouciEnabled
+      ? await this.loadTurnusVedouci(turnusId)
+      : { byOddil: new Map<string, OddilVedouciSummary[]>(), turnusVedouci: [] };
 
     return {
       turnusId,
       genderFieldEnabled,
-      oddily: groups.map((oddil) => oddil.toDto()),
+      vedouciEnabled,
+      oddily: groups.map((oddil) => oddil.toDto(byOddil.get(oddil.id) ?? [])),
       participants: active.map((participant) => {
         const noteRow = notes.get(participant.id);
 
@@ -122,6 +133,7 @@ export class OddilyService {
           hasDeclinedOrMissingConsent: consentFlags.get(participant.id) ?? false,
         };
       }),
+      turnusVedouci,
     };
   }
 
@@ -159,7 +171,8 @@ export class OddilyService {
    * @param body new name
    */
   public async rename(actor: Actor, turnusId: string, oddilId: string, body: UpdateOddilBody): Promise<Oddil> {
-    await this.turnusy.getByIdOrThrow(turnusId);
+    const turnus = await this.turnusy.getByIdOrThrow(turnusId);
+    const camp = await this.camps.getByIdOrThrow(turnus.campId);
     const before = await this.oddily.getByIdInTurnusOrThrow(turnusId, oddilId);
     const after = await this.oddily.rename(turnusId, oddilId, body.name);
 
@@ -171,7 +184,11 @@ export class OddilyService {
       });
     }
 
-    return after.toDto();
+    const assignedVedouci = camp.modules.includes('vedouci')
+      ? ((await this.loadTurnusVedouci(turnusId)).byOddil.get(after.id) ?? [])
+      : [];
+
+    return after.toDto(assignedVedouci);
   }
 
   /**
@@ -210,7 +227,13 @@ export class OddilyService {
       });
     }
 
-    return (await this.oddily.listByTurnus(turnusId)).map((oddil) => oddil.toDto());
+    const turnus = await this.turnusy.getByIdOrThrow(turnusId);
+    const camp = await this.camps.getByIdOrThrow(turnus.campId);
+    const byOddil = camp.modules.includes('vedouci')
+      ? (await this.loadTurnusVedouci(turnusId)).byOddil
+      : new Map<string, OddilVedouciSummary[]>();
+
+    return (await this.oddily.listByTurnus(turnusId)).map((oddil) => oddil.toDto(byOddil.get(oddil.id) ?? []));
   }
 
   /**
@@ -430,6 +453,94 @@ export class OddilyService {
     }
 
     return { participantId, note: nextNote, campFriendHandled: nextHandled };
+  }
+
+  /**
+   * Assign or unassign a Turnus-assigned Vedoucí to an Oddíl within the Turnus, audited.
+   * Requires only Oddíly write permission; never requires Vedoucí read.
+   * @param actor who makes the assignment
+   * @param turnusId Turnus id
+   * @param vedouciId Vedoucí id
+   * @param body target Oddíl id (or null to unassign)
+   * @throws {NotFoundException} when the Turnus or target Oddíl does not exist in the current Organisation
+   * @throws {BadRequestException} oddil_vedouci_not_in_turnus when the Vedoucí is not assigned to this Turnus
+   */
+  public async assignVedouci(
+    actor: Actor,
+    turnusId: string,
+    vedouciId: string,
+    body: AssignVedouciBody,
+  ): Promise<AssignVedouciResponse> {
+    await this.lockTurnusOrThrow(turnusId);
+    const turnusAssignment = await this.vedouci.getAssignment(vedouciId, turnusId);
+
+    if (turnusAssignment === null) {
+      throw refused('oddil_vedouci_not_in_turnus', 'Vedoucí must be assigned to this Turnus first');
+    }
+
+    const targetOddil =
+      body.oddilId === null ? null : await this.oddily.getByIdInTurnusForShare(turnusId, body.oddilId);
+
+    if (body.oddilId !== null && targetOddil === null) {
+      throw new NotFoundException();
+    }
+
+    const current = await this.vedouci.getOddilAssignment(turnusId, vedouciId);
+    const beforeOddilId = current?.oddilId ?? null;
+
+    if (beforeOddilId !== body.oddilId) {
+      const groups = await this.oddily.listByTurnus(turnusId);
+      const groupById = new Map(groups.map((oddil) => [oddil.id, oddil]));
+
+      if (body.oddilId === null) {
+        await this.vedouci.removeOddilAssignment(turnusId, vedouciId);
+      } else {
+        await this.vedouci.upsertOddilAssignment(turnusId, vedouciId, body.oddilId, this.clock.now());
+      }
+
+      const beforeOddilName = beforeOddilId === null ? null : (groupById.get(beforeOddilId)?.name ?? null);
+      const targetOddilName = targetOddil?.name ?? null;
+
+      await this.audit.record(actor, {
+        action: 'oddil.assign_vedouci',
+        target: { type: 'vedouci', id: vedouciId },
+        change: { before: { oddil: beforeOddilName }, after: { oddil: targetOddilName } },
+      });
+    }
+
+    return { vedouciId, oddilId: body.oddilId };
+  }
+
+  /**
+   * Load Turnus-assigned Vedoucí (minimal identity only) and group them by Oddíl for the board.
+   * @param turnusId Turnus id
+   */
+  private async loadTurnusVedouci(turnusId: string): Promise<{
+    byOddil: Map<string, OddilVedouciSummary[]>;
+    turnusVedouci: OddilTurnusVedouci[];
+  }> {
+    const staff = await this.vedouci.listTurnusVedouciSummary(turnusId);
+    const assignments = await this.vedouci.listOddilAssignmentsByTurnus(turnusId);
+    const oddilByVedouci = new Map(assignments.map(({ vedouciId, oddilId }) => [vedouciId, oddilId]));
+    const byOddil = new Map<string, OddilVedouciSummary[]>();
+
+    const turnusVedouci = staff.map((person) => {
+      const oddilId = oddilByVedouci.get(person.id) ?? null;
+
+      if (oddilId !== null) {
+        const bucket = byOddil.get(oddilId);
+
+        if (bucket === undefined) {
+          byOddil.set(oddilId, [person]);
+        } else {
+          bucket.push(person);
+        }
+      }
+
+      return { ...person, oddilId };
+    });
+
+    return { byOddil, turnusVedouci };
   }
 
   /**

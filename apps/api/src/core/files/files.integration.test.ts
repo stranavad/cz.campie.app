@@ -38,6 +38,18 @@ class TestFilesController {
     return this.files.link(id);
   }
 
+  @Post(':id/copy')
+  public async copy(@Param('id') id: string) {
+    return { id: await this.files.copy(id) };
+  }
+
+  @Post(':id/copy-failing')
+  public async copyThenFail(@Param('id') id: string) {
+    await this.files.copy(id);
+
+    throw new ConflictException();
+  }
+
   @Delete(':id')
   @HttpCode(204)
   public remove(@Param('id') id: string) {
@@ -304,5 +316,44 @@ describe('files', () => {
     expect(response.status).toBe(409);
     expect(await countFileRecords()).toBe(0);
     expect(files().objects.size).toBe(0);
+  });
+
+  it('copies a file into an independent encrypted object, cleans up on rollback, and isolates across Organisations', async () => {
+    const organisationA = await createOrganisation(app());
+    const organisationB = await createOrganisation(app());
+    const sourceId = await upload(organisationA, PDF, 'vypis.pdf');
+
+    const copyResponse = await http()
+      .post(`/api/test-files/${sourceId}/copy`)
+      .set(await asAdminOf(organisationA));
+    expect(copyResponse.status).toBe(201);
+    const copyId = (copyResponse.body as { id: string }).id;
+    expect(copyId).not.toBe(sourceId);
+    expect(files().objects.size).toBe(2);
+
+    // Deleting the source leaves the copied object intact and downloadable.
+    await http()
+      .delete(`/api/test-files/${sourceId}`)
+      .set(await asAdminOf(organisationA))
+      .expect(204);
+    expect(await jobs().drain()).toEqual([{ job: 'files.delete-stored', outcome: 'completed' }]);
+    expect(files().objects.size).toBe(1);
+
+    const download = await http()
+      .get((await requestLink(organisationA, copyId)).url)
+      .buffer(true);
+    expect(download.status).toBe(200);
+    expect(download.body).toEqual(PDF);
+
+    // Rolled-back copy leaves no orphan object behind.
+    const failedCopy = await http()
+      .post(`/api/test-files/${copyId}/copy-failing`)
+      .set(await asAdminOf(organisationA));
+    expect(failedCopy.status).toBe(409);
+    expect(files().objects.size).toBe(1);
+
+    // Another Organisation cannot copy Organisation A's file.
+    const asB = await asAdminOf(organisationB);
+    await expectIsolated(() => http().post(`/api/test-files/${copyId}/copy`).set(asB));
   });
 });

@@ -31,6 +31,7 @@ import { OddilyModule } from './modules/oddily/oddily.module.ts';
 import { OrganisationsModule } from './modules/organisations/organisations.module.ts';
 import { PortalModule } from './modules/portal/portal.module.ts';
 import { RegistrationsModule } from './modules/registrations/registrations.module.ts';
+import { VedouciModule } from './modules/vedouci/vedouci.module.ts';
 import { RepositoriesModule } from './repositories/repositories.module.ts';
 
 @Module({})
@@ -69,6 +70,7 @@ export class AppModule {
         CampDocumentsModule,
         CampHealthModule,
         OddilyModule,
+        VedouciModule,
         ConsoleModule,
         MailNotificationsModule,
         TurnusMessagesModule,

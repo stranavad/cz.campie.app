@@ -23,6 +23,7 @@ interface OddilyBoardContentProps {
 
 export function OddilyBoardContent({ page, board, index, turnusId }: OddilyBoardContentProps) {
   const { t } = useTranslation('oddily');
+  const oddilNameById = new Map(board.oddily.map(({ id, name }) => [id, name]));
 
   return (
     <>
@@ -89,6 +90,10 @@ export function OddilyBoardContent({ page, board, index, turnusId }: OddilyBoard
             onRename={page.openRename}
             onDelete={page.openDelete}
             onShiftOrder={page.handleShiftOrder}
+            vedouciEnabled={board.vedouciEnabled}
+            turnusVedouci={board.turnusVedouci}
+            oddilNameById={oddilNameById}
+            onAssignVedouci={page.handleAssignVedouci}
           />
         ))}
 
@@ -140,6 +145,10 @@ export function OddilyBoardContent({ page, board, index, turnusId }: OddilyBoard
             onRename={page.openRename}
             onDelete={page.openDelete}
             onShiftOrder={page.handleShiftOrder}
+            vedouciEnabled={board.vedouciEnabled}
+            turnusVedouci={board.turnusVedouci}
+            oddilNameById={oddilNameById}
+            onAssignVedouci={page.handleAssignVedouci}
           />
         ))}
 

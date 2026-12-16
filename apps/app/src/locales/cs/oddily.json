@@ -57,6 +57,14 @@
     "moveDown": "Posunout dolů",
     "delete": "Smazat oddíl"
   },
+  "vedouci": {
+    "label": "Vedoucí oddílu",
+    "add": "Přidat vedoucího",
+    "remove": "Odebrat vedoucího {{name}} z oddílu",
+    "noneAssigned": "Bez vedoucího",
+    "noneAvailable": "Žádní další vedoucí na turnusu",
+    "inOtherOddil": "{{name}} ({{oddil}})"
+  },
   "formDialog": {
     "createTitle": "Nový oddíl",
     "renameTitle": "Přejmenovat oddíl",
@@ -124,6 +132,7 @@
     "oddil_reorder_mismatch": "Seznam oddílů se mezitím změnil. Stránku jsme obnovili, zkuste to prosím znovu.",
     "oddil_friend_invalid": "Kamarádem může být jen jiný aktivní účastník stejného turnusu.",
     "oddil_note_change_empty": "Nebyla provedena žádná změna poznámky.",
+    "oddil_vedouci_not_in_turnus": "Vedoucí není přiřazen k tomuto turnusu.",
     "unexpected": "Změnu se nepodařilo uložit. Zkuste to prosím znovu."
   }
 }

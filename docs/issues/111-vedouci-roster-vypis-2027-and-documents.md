@@ -1,6 +1,6 @@
 # 111 - Vedoucí: Camp roster, Turnus & Oddíl assignment, 2027 výpis check and encrypted documents
 
-Status: ready-for-agent
+Status: done
 Stage: 3
 Episode: E13 Vedoucí
 Blocked by: 12, 99, 100, 109
@@ -37,15 +37,24 @@ Build the Camp-scoped Vedoucí staff module, per-Turnus assignments (replacing D
 
 ## Acceptance criteria
 
-- [ ] Pure unit tests verify 2027 _výpis_ 3-month validity anchored to `Turnus.startDate` (valid on exact boundary, expired 1 day earlier, stable when `today` is months after camp).
-- [ ] `birthNumber`, _výpis_ scans, and Leader documents are stored strictly encrypted; deleting a Leader document or Vedoucí removes stored objects from `FileStorage` immediately.
-- [ ] Carryover from Turnus 1 to Turnus 2 uses `FileService.copy()` to create an independent stored file copy so deleting Turnus 1's scan leaves Turnus 2's scan intact; deleting a Vedoucí, Leader document or Turnus assignment removes all associated stored files via `FileService.remove()` with zero orphans in `FileStorage`.
-- [ ] Removing a Vedoucí from a Turnus removes their `oddil_vedouci` assignment in that Turnus automatically; assigning a Vedoucí to an Oddíl of a Turnus they do not work at is rejected.
-- [ ] `vedouci: read` views roster and downloads documents, gets 403 on mutations; `vedouci: none` gets 403 (while `oddily: read` still sees only `{ id, firstName, lastName, role }` on the Oddíly board).
-- [ ] Tenant isolation and audit entries verified; encrypted `birthNumber` values never appear in audit payloads.
+- [x] Pure unit tests verify 2027 _výpis_ 3-month validity anchored to `Turnus.startDate` (valid on exact boundary, expired 1 day earlier, stable when `today` is months after camp).
+- [x] `birthNumber`, _výpis_ scans, and Leader documents are stored strictly encrypted; deleting a Leader document or Vedoucí removes stored objects from `FileStorage` immediately.
+- [x] Carryover from Turnus 1 to Turnus 2 uses `FileService.copy()` to create an independent stored file copy so deleting Turnus 1's scan leaves Turnus 2's scan intact; deleting a Vedoucí, Leader document or Turnus assignment removes all associated stored files via `FileService.remove()` with zero orphans in `FileStorage`.
+- [x] Removing a Vedoucí from a Turnus removes their `oddil_vedouci` assignment in that Turnus automatically; assigning a Vedoucí to an Oddíl of a Turnus they do not work at is rejected.
+- [x] `vedouci: read` views roster and downloads documents, gets 403 on mutations; `vedouci: none` gets 403 (while `oddily: read` still sees only `{ id, firstName, lastName, role }` on the Oddíly board).
+- [x] Tenant isolation and audit entries verified; encrypted `birthNumber` values never appear in audit payloads.
 
 ## Notes
 
 - Spec sections: Oddíly and Vedoucí; Encryption; Files.
 - Legal reference: `apps/web/src/content/kit/guides/vypis.ts` (§ 10 odst. 4 zákona č. 258/2000 Sb., effective 2027-01-01).
 - Port from Domino: `apps/api/src/camp-leader/camp-leader.controller.ts`, `camp-leader.service.ts` (drop `wage`, `active`, and DPP/volunteer contracts which are Out of Scope).
+
+## Comments
+
+### 2026-12-16 - Shipped
+
+- Added RLS-protected tables `vedouci`, `vedouci_turnusy`, `vedouci_documents`, and `oddil_vedouci` with composite Organisation-scoped foreign keys (cascading `oddil_vedouci` when a Vedoucí is removed from a Turnus) and a custom `SECURITY DEFINER` migration (`scrub_vedouci_audit_entries`) to scrub personal data from append-only `audit_entries` on hard deletion.
+- Added pure 2027 _výpis_ validity helpers in `@repo/schema/vedouci` anchored strictly to `Turnus.startDate` (3 calendar months) and `FileService.copy()` for independent encrypted scan carryover across Turnusy.
+- Built the Vedoucí API (`apps/api/src/modules/vedouci/`), extended `GET /turnusy/:turnusId/oddily` and `PUT /turnusy/:turnusId/oddily/vedouci/:vedouciId/assignment` under `oddily` permissions (exposing only `{ id, firstName, lastName, role }`), and wired the `vedouci` module switch, Selected Turnus flag, Admin UI roster/detail pages, and Oddíly board Vedoucí chips.
+- Review fixes applied before commit: switched `PATCH /vedouci/:id` to true partial updates so omitted fields never wipe `birthNumber` or contacts; added `scrub_vedouci_audit_entries` on Vedoucí deletion; locked the Turnus row and used atomic `DELETE ... RETURNING vypis_file_id` in `TurnusService.remove` to prevent orphaned scans; locked the Vedoucí row on document mutations; changed `PUT /vedouci/:id/turnusy` to return assignments without decrypting `birthNumber` and updated detail query cache in-place to avoid spurious `view_birth_number` audit entries; removed checker email and Platform operator admin id from `vypisCheckedBy`; added future-date and exemption issue-date validation; expanded permission and tenant-isolation tests.

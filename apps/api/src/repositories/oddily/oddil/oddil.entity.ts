@@ -1,6 +1,6 @@
 import type { InferSelectModel } from 'drizzle-orm';
 
-import type { Oddil } from '@repo/schema/oddily';
+import type { Oddil, OddilVedouciSummary } from '@repo/schema/oddily';
 
 import type { oddily } from '../../../db/schema.ts';
 
@@ -23,12 +23,13 @@ export class OddilEntity {
     this.createdAt = row.createdAt;
   }
 
-  toDto(): Oddil {
+  toDto(vedouci: OddilVedouciSummary[] = []): Oddil {
     return {
       id: this.id,
       turnusId: this.turnusId,
       name: this.name,
       position: this.position,
+      vedouci,
     };
   }
 }

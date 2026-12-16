@@ -11,7 +11,7 @@ import {
 import type { DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { Oddil, OddilParticipant } from '@repo/schema/oddily';
+import type { Oddil, OddilParticipant, OddilTurnusVedouci } from '@repo/schema/oddily';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import type { SelectOption } from '@/components/ui/select';
 import { OddilStatsBar } from '@/features/oddily/components/oddil-stats-bar';
+import { OddilVedouciBar } from '@/features/oddily/components/oddil-vedouci-bar';
 import { ParticipantCard } from '@/features/oddily/components/participant-card';
 import { readDragPayload, writeDragPayload } from '@/features/oddily/helpers/oddily.helper';
 import { cn } from '@/lib/utils';
@@ -54,6 +55,10 @@ interface OddilColumnProps {
   onRename?: (oddil: Oddil) => void;
   onDelete?: (oddil: Oddil) => void;
   onShiftOrder?: (oddilId: string, direction: -1 | 1) => void;
+  vedouciEnabled?: boolean;
+  turnusVedouci?: readonly OddilTurnusVedouci[];
+  oddilNameById?: ReadonlyMap<string, string>;
+  onAssignVedouci?: (vedouciId: string, oddilId: string | null) => void;
 }
 
 export function OddilColumn({
@@ -82,6 +87,10 @@ export function OddilColumn({
   onRename,
   onDelete,
   onShiftOrder,
+  vedouciEnabled = false,
+  turnusVedouci = [],
+  oddilNameById,
+  onAssignVedouci,
 }: OddilColumnProps) {
   const { t } = useTranslation('oddily');
   const columnKey = oddil?.id ?? '__unassigned__';
@@ -230,6 +239,16 @@ export function OddilColumn({
         </div>
 
         <OddilStatsBar members={members} />
+
+        {vedouciEnabled && oddil !== null && oddilNameById !== undefined && onAssignVedouci !== undefined ? (
+          <OddilVedouciBar
+            oddil={oddil}
+            turnusVedouci={turnusVedouci}
+            oddilNameById={oddilNameById}
+            canWrite={canWrite}
+            onAssignVedouci={onAssignVedouci}
+          />
+        ) : null}
       </header>
 
       {isCollapsed ? null : (

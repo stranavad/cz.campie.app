@@ -29,6 +29,7 @@ export const selectedTurnusSchema = z.object({
       startDate: calendarDateSchema,
       hasHealthFeatures: z.boolean(),
       hasOddily: z.boolean(),
+      hasVedouci: z.boolean(),
       oddily: z.array(participantOddilSchema),
     }),
   ),
@@ -38,6 +39,9 @@ export const selectedTurnusSchema = z.object({
   // True when at least one Camp of the Organisation has the Oddíly module enabled, so sidebar navigation
   // shows Oddíly without needing Camp settings permission.
   hasOddily: z.boolean(),
+  // True when at least one Camp of the Organisation has the Vedoucí module enabled, so sidebar navigation
+  // shows Vedoucí without needing Camp settings permission.
+  hasVedouci: z.boolean(),
 });
 
 export type SelectedTurnus = z.infer<typeof selectedTurnusSchema>;

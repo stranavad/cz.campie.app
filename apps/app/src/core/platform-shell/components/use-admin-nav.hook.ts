@@ -8,6 +8,7 @@ import {
   MailIcon,
   ShieldCheckIcon,
   TentIcon,
+  UserCheckIcon,
   UsersIcon,
 } from 'lucide-react';
 
@@ -20,10 +21,11 @@ import { useTurnusOverviewQuery } from '@/core/turnus-overview';
 export function useAdminNav() {
   const account = useAccountQuery();
   const { membership } = useCurrentMembership();
-  const { turnusId, hasAccess: hasTurnusScope, hasHealthFeatures, hasOddily } = useSelectedTurnus();
+  const { turnusId, hasAccess: hasTurnusScope, hasHealthFeatures, hasOddily, hasVedouci } = useSelectedTurnus();
   const canReadRegistrations = membershipAllows(membership, 'registrations', 'read');
   const canReadHealth = membershipAllows(membership, 'health', 'read');
   const canReadOddily = membershipAllows(membership, 'oddily', 'read');
+  const canReadVedouci = membershipAllows(membership, 'vedouci', 'read');
   const overview = useTurnusOverviewQuery(membership?.organisation.id, turnusId, canReadRegistrations);
   const isOwner = membership?.owner === true;
 
@@ -75,6 +77,13 @@ export function useAdminNav() {
           icon: TentIcon,
           exact: false,
           shown: membershipAllows(membership, 'campSettings', 'read'),
+        },
+        {
+          to: '/platform/vedouci',
+          label: 'vedouci',
+          icon: UserCheckIcon,
+          exact: false,
+          shown: canReadVedouci && hasVedouci,
         },
         { to: '/platform/uzivatele', label: 'team', icon: UsersIcon, exact: false, shown: isOwner },
       ],

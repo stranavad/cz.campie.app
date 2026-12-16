@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 import {
   turnusAvailability,
@@ -15,11 +15,13 @@ import { instantFromPragueLocal, pragueDateOf } from '@repo/schema/shared';
 import type { Actor } from '../../../../core/audit/actor.ts';
 import { AuditService } from '../../../../core/audit/audit.service.ts';
 import { violatedConstraint } from '../../../../core/database/constraint-violation.ts';
+import { FileService } from '../../../../core/files/file.service.ts';
 import { Clock } from '../../../../core/ports/clock/clock.port.ts';
 import { CampRepository } from '../../../../repositories/camps/camp/camp.repository.ts';
 import type { TurnusEntity } from '../../../../repositories/camps/turnus/turnus.entity.ts';
 import { TurnusRepository, type TurnusFields } from '../../../../repositories/camps/turnus/turnus.repository.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
+import { VedouciRepository } from '../../../../repositories/vedouci/vedouci/vedouci.repository.ts';
 
 // What a Camp's card on the landing page tells of its Turnusy.
 export type TurnusySummary = Pick<PublicCampCard, 'dates' | 'lowestPrice'>;
@@ -34,6 +36,8 @@ export class TurnusService {
     private readonly turnusy: TurnusRepository,
     private readonly camps: CampRepository,
     private readonly registrations: RegistrationRepository,
+    private readonly vedouci: VedouciRepository,
+    private readonly files: FileService,
     private readonly audit: AuditService,
     private readonly clock: Clock,
   ) {}
@@ -143,9 +147,23 @@ export class TurnusService {
    * Remove a Turnus no Registration was submitted to, audited.
    * @param actor who does it
    * @param id Turnus id
+   * @throws {NotFoundException} when no Turnus with this id exists in the current Organisation
    */
   public async remove(actor: Actor, id: string): Promise<void> {
+    // Lock the Turnus row so no concurrent Vedoucí assignment can slip in, then atomically delete
+    // vedouci_turnusy returning every attached výpis scan file id before removing the Turnus.
+    const locked = await this.turnusy.lockById(id);
+
+    if (locked === null) {
+      throw new NotFoundException();
+    }
+
+    const vypisFileIds = await this.vedouci.removeAssignmentsByTurnus(id);
     const removed = await this.removeUnregistered(id);
+
+    for (const fileId of vypisFileIds) {
+      await this.files.remove(fileId);
+    }
 
     await this.audit.record(actor, {
       action: 'turnus.remove',

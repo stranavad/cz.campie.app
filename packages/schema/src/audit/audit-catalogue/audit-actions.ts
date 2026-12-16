@@ -9,6 +9,7 @@ export const AUDIT_AREAS = [
   'emails',
   'exports',
   'oddily',
+  'vedouci',
   'members',
   'organisation',
 ] as const;
@@ -98,6 +99,7 @@ export const AUDIT_ACTIONS = {
   'membership.remove': { area: 'members', targets: ['membership'] },
   'membership.update': { area: 'members', targets: ['membership'] },
   'oddil.assign_participant': { area: 'oddily', targets: ['participant'] },
+  'oddil.assign_vedouci': { area: 'oddily', targets: ['vedouci'] },
   'oddil.create': { area: 'oddily', targets: ['oddil'] },
   'oddil.remove': { area: 'oddily', targets: ['oddil'] },
   'oddil.reorder': { area: 'oddily', targets: ['turnus'] },
@@ -142,6 +144,20 @@ export const AUDIT_ACTIONS = {
   'turnus_message.send': { area: 'emails', targets: ['turnus'] },
   'undeliverable_email.clear': { area: 'emails', targets: ['undeliverable_email'] },
   'undeliverable_email.mark': { area: 'emails', targets: ['undeliverable_email'] },
+  'vedouci.carryover_vypis': { area: 'vedouci', targets: ['vedouci'] },
+  'vedouci.create': { area: 'vedouci', targets: ['vedouci'] },
+  'vedouci.remove': { area: 'vedouci', targets: ['vedouci'] },
+  'vedouci.remove_vypis_scan': { area: 'vedouci', targets: ['vedouci'] },
+  'vedouci.update': { area: 'vedouci', targets: ['vedouci'] },
+  'vedouci.update_turnusy': { area: 'vedouci', targets: ['vedouci'] },
+  'vedouci.update_vypis': { area: 'vedouci', targets: ['vedouci'] },
+  'vedouci.upload_vypis_scan': { area: 'vedouci', targets: ['vedouci'] },
+  'vedouci.view_birth_number': { area: 'vedouci', targets: ['vedouci'] },
+  'vedouci.view_vypis_scan': { area: 'vedouci', targets: ['vedouci'] },
+  'vedouci_document.create': { area: 'vedouci', targets: ['vedouci'] },
+  'vedouci_document.remove': { area: 'vedouci', targets: ['vedouci'] },
+  'vedouci_document.rename': { area: 'vedouci', targets: ['vedouci'] },
+  'vedouci_document.view': { area: 'vedouci', targets: ['vedouci'] },
 } as const satisfies Record<`${string}.${string}`, AuditActionEntry>;
 
 export type AuditAction = keyof typeof AUDIT_ACTIONS;

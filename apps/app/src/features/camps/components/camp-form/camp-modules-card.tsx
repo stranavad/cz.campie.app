@@ -9,7 +9,7 @@ import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { withForm } from '@/core/form';
 import { campFormOptions } from '@/features/camps/components/camp-form/camp-form.schema';
 
-// The modules whose features exist so far; the others (health log, Vedoucí)
+// The modules whose features exist so far; the others (health log)
 // come with their stages and stay as saved until then.
 const SWITCHABLE_MODULES = [
   'consents',
@@ -17,6 +17,7 @@ const SWITCHABLE_MODULES = [
   'generatedDocuments',
   'healthRecord',
   'oddily',
+  'vedouci',
   'invoiceRequests',
 ] as const;
 
