@@ -65,10 +65,15 @@ export const AUDIT_FIELDS = {
     enabled: yesNo('enabled'),
   },
   camp_letter: {
+    status: oneOf('campLetterStatus', 'campLetterStatus'),
     targetDeliveryDate: date('targetDeliveryDate'),
     writerKind: oneOf('campLetterWriterKind', 'campLetterWriterKind'),
     hasPhoto: yesNo('hasPhoto'),
     payload: text('campLetterPayload'),
+    declineReason: text('campLetterDeclineReason'),
+    printMode: oneOf('campLetterPrintMode', 'campLetterPrintMode'),
+    letterCount: text('campLetterCount'),
+    markPrinted: yesNo('campLetterMarkPrinted'),
   },
   camp_letter_share_link: {
     deletedPendingLetters: text('deletedPendingLetters'),

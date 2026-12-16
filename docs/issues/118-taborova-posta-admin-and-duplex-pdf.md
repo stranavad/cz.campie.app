@@ -1,6 +1,6 @@
 # 118 - Táborová pošta: admin moderation cockpit and 2x A5 duplex stationery PDF
 
-Status: ready-for-agent
+Status: done
 Stage: 3
 Episode: E16 Pošta
 Blocked by: 106, 109, 117
@@ -38,13 +38,26 @@ Build the camp-side **Táborová pošta** admin moderation cockpit and realistic
 
 ## Acceptance criteria
 
-- [ ] Default queue `due_today` returns `pending` letters with `targetDeliveryDate <= today` (including late letters from previous days) and excludes Cancelled Participants.
-- [ ] Printing with `markPrinted: true` marks only the exact snapshotted `letterIds[]` as `printed` even if a new letter arrives concurrently.
-- [ ] Rendered HTML/PDF places 2x A5 landscape fronts on A4 portrait, resolves current Oddíl at print time, includes paired blank back halves for odd counts / no-photo letters in duplex mode, and **never contains `writer_email` anywhere in the rendered HTML**.
-- [ ] `Registrations: read` can list (seeing `writer_email`), print, re-print, and mark printed, and receives 403 on decline/restore; `Registrations: write` can decline (sending zero emails to Guardians) and restore (`declined -> pending`).
-- [ ] `zero_letters` returns Registered Participants with zero non-declined letters; tenant isolation and audit entries verified.
+- [x] Default queue `due_today` returns `pending` letters with `targetDeliveryDate <= today` (including late letters from previous days) and excludes Cancelled Participants.
+- [x] Printing with `markPrinted: true` marks only the exact snapshotted `letterIds[]` as `printed` even if a new letter arrives concurrently.
+- [x] Rendered HTML/PDF places 2x A5 landscape fronts on A4 portrait, resolves current Oddíl at print time, includes paired blank back halves for odd counts / no-photo letters in duplex mode, and **never contains `writer_email` anywhere in the rendered HTML**.
+- [x] `Registrations: read` can list (seeing `writer_email`), print, re-print, and mark printed, and receives 403 on decline/restore; `Registrations: write` can decline (sending zero emails to Guardians) and restore (`declined -> pending`).
+- [x] `zero_letters` returns Registered Participants with zero non-declined letters; tenant isolation and audit entries verified.
 
 ## Notes
 
 - Spec sections: Camp letters (Táborová pošta); Generated documents and printouts.
 - Codebase seams: `apps/api/src/modules/documents/pdf-jobs/` (issue 106 shared async PDF pipeline), `apps/api/src/core/documents/document.service.ts`.
+
+## Comments
+
+- Shipped the **Táborová pošta** admin moderation cockpit and 2x A5 duplex stationery PDF pipeline:
+  - Added nullable `print_batch_id` (indexed with `turnus_id`) on `camp_letters`, `camp_letters_batch` / `camp_letters_test_sheet` async PDF job kinds in `GeneratedPdfJobService`, and `hasCampLetters` on `SelectedTurnus` so the `Pošta` sidebar entry appears without needing Camp settings permission.
+  - Added admin endpoints (`GET /turnusy/:turnusId/camp-letters`, `POST /turnusy/:turnusId/camp-letters/print`, `POST /camps/:campId/camp-letters/test-sheet`, `POST /camp-letters/:id/decline`, `POST /camp-letters/:id/restore`) with row-locked exact `letterIds[]` snapshotting, encrypted internal decline reasons (sending zero Guardian emails), `zero_letters` homesick view, and `camp_letter.print` / `camp_letter.decline` / `camp_letter.restore` audit entries (logging only encrypted field names, never plaintext).
+  - Built `CampLettersStationeryDocument` rendering 2x A5 landscape letters per A4 portrait sheet with long-edge duplex alignment, decorative stamp, Camp postmark with Oddíl resolved at print time, paired blank back halves for odd counts or no-photo letters, micro-caption back checks, and type-level exclusion of `writerEmail`.
+  - Built the `/platform/posta` admin UI with queue tabs, pre-print sheet/photo summary bar, one-click split duplex/single-sided/front-only print actions, 2-sample duplex test sheet button, batch and single re-print, and internal decline/restore controls.
+- Notable decisions and independent review fixes:
+  - `outOfTurnusDates` flags pending letters outside `Turnus.startDate..Turnus.endDate` (such as after Turnus date edits); Registration Move already removes pending Camp letters and their photos per issue 117.
+  - Replaced the per-sheet `<div>` wrapper in `CampLettersStationeryDocument` with `<Fragment>` so `.sheet-page + .sheet-page` breaks cleanly between every sheet in multi-sheet batches.
+  - Kept snapshotted `printed` letters in `renderBatch` even if a Participant is Cancelled before the worker runs so the generated PDF and `printed` status stay 1-to-1.
+  - Capped PDF batches at `CAMP_LETTER_MAX_PRINT_BATCH_SIZE` (40 letters, sorted deterministically by Oddíl + surname so leftover due letters stay pending), validated PDF job params with Zod, switched the UI print bar to reuse `summarizeCampLetterPrintBatch` and send the exact displayed `letterIds[]`, separated the active PDF banner from the due-today print bar, removed the dead legacy batch branch, and added integration tests for multi-sheet page-break structure, post-snapshot cancellation consistency, and read-only support access (`403 support_read_only`).

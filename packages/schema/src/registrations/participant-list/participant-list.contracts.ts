@@ -30,6 +30,7 @@ export const selectedTurnusSchema = z.object({
       hasHealthFeatures: z.boolean(),
       hasOddily: z.boolean(),
       hasVedouci: z.boolean(),
+      hasCampLetters: z.boolean(),
       oddily: z.array(participantOddilSchema),
     }),
   ),
@@ -42,6 +43,9 @@ export const selectedTurnusSchema = z.object({
   // True when at least one Camp of the Organisation has the Vedoucí module enabled, so sidebar navigation
   // shows Vedoucí without needing Camp settings permission.
   hasVedouci: z.boolean(),
+  // True when at least one Camp of the Organisation has the Táborová pošta module enabled, so sidebar
+  // navigation shows Pošta without needing Camp settings permission.
+  hasCampLetters: z.boolean(),
 });
 
 export type SelectedTurnus = z.infer<typeof selectedTurnusSchema>;

@@ -22,6 +22,7 @@ import { Route as PlatformOchranaUdajuRouteImport } from './routes/platform/ochr
 import { Route as PlatformOddilyRouteImport } from './routes/platform/oddily'
 import { Route as PlatformOvereniEmailuRouteImport } from './routes/platform/overeni-emailu'
 import { Route as PlatformPodminkyRouteImport } from './routes/platform/podminky'
+import { Route as PlatformPostaRouteImport } from './routes/platform/posta'
 import { Route as PlatformPozvankaRouteImport } from './routes/platform/pozvanka'
 import { Route as PlatformPrihlaseniRouteImport } from './routes/platform/prihlaseni'
 import { Route as PlatformPrihlaskyRouteImport } from './routes/platform/prihlasky'
@@ -119,6 +120,11 @@ const PlatformOvereniEmailuRoute = PlatformOvereniEmailuRouteImport.update({
 const PlatformPodminkyRoute = PlatformPodminkyRouteImport.update({
   id: '/podminky',
   path: '/podminky',
+  getParentRoute: () => PlatformRouteRoute,
+} as any)
+const PlatformPostaRoute = PlatformPostaRouteImport.update({
+  id: '/posta',
+  path: '/posta',
   getParentRoute: () => PlatformRouteRoute,
 } as any)
 const PlatformPozvankaRoute = PlatformPozvankaRouteImport.update({
@@ -312,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/platform/oddily': typeof PlatformOddilyRoute
   '/platform/overeni-emailu': typeof PlatformOvereniEmailuRoute
   '/platform/podminky': typeof PlatformPodminkyRoute
+  '/platform/posta': typeof PlatformPostaRoute
   '/platform/pozvanka': typeof PlatformPozvankaRoute
   '/platform/prihlaseni': typeof PlatformPrihlaseniRoute
   '/platform/prihlasky': typeof PlatformPrihlaskyRoute
@@ -358,6 +365,7 @@ export interface FileRoutesByTo {
   '/platform/oddily': typeof PlatformOddilyRoute
   '/platform/overeni-emailu': typeof PlatformOvereniEmailuRoute
   '/platform/podminky': typeof PlatformPodminkyRoute
+  '/platform/posta': typeof PlatformPostaRoute
   '/platform/pozvanka': typeof PlatformPozvankaRoute
   '/platform/prihlaseni': typeof PlatformPrihlaseniRoute
   '/platform/prihlasky': typeof PlatformPrihlaskyRoute
@@ -407,6 +415,7 @@ export interface FileRoutesById {
   '/platform/oddily': typeof PlatformOddilyRoute
   '/platform/overeni-emailu': typeof PlatformOvereniEmailuRoute
   '/platform/podminky': typeof PlatformPodminkyRoute
+  '/platform/posta': typeof PlatformPostaRoute
   '/platform/pozvanka': typeof PlatformPozvankaRoute
   '/platform/prihlaseni': typeof PlatformPrihlaseniRoute
   '/platform/prihlasky': typeof PlatformPrihlaskyRoute
@@ -457,6 +466,7 @@ export interface FileRouteTypes {
     | '/platform/oddily'
     | '/platform/overeni-emailu'
     | '/platform/podminky'
+    | '/platform/posta'
     | '/platform/pozvanka'
     | '/platform/prihlaseni'
     | '/platform/prihlasky'
@@ -503,6 +513,7 @@ export interface FileRouteTypes {
     | '/platform/oddily'
     | '/platform/overeni-emailu'
     | '/platform/podminky'
+    | '/platform/posta'
     | '/platform/pozvanka'
     | '/platform/prihlaseni'
     | '/platform/prihlasky'
@@ -551,6 +562,7 @@ export interface FileRouteTypes {
     | '/platform/oddily'
     | '/platform/overeni-emailu'
     | '/platform/podminky'
+    | '/platform/posta'
     | '/platform/pozvanka'
     | '/platform/prihlaseni'
     | '/platform/prihlasky'
@@ -685,6 +697,13 @@ declare module '@tanstack/react-router' {
       path: '/podminky'
       fullPath: '/platform/podminky'
       preLoaderRoute: typeof PlatformPodminkyRouteImport
+      parentRoute: typeof PlatformRouteRoute
+    }
+    '/platform/posta': {
+      id: '/platform/posta'
+      path: '/posta'
+      fullPath: '/platform/posta'
+      preLoaderRoute: typeof PlatformPostaRouteImport
       parentRoute: typeof PlatformRouteRoute
     }
     '/platform/pozvanka': {
@@ -970,6 +989,7 @@ interface PlatformRouteRouteChildren {
   PlatformOddilyRoute: typeof PlatformOddilyRoute
   PlatformOvereniEmailuRoute: typeof PlatformOvereniEmailuRoute
   PlatformPodminkyRoute: typeof PlatformPodminkyRoute
+  PlatformPostaRoute: typeof PlatformPostaRoute
   PlatformPozvankaRoute: typeof PlatformPozvankaRoute
   PlatformPrihlaseniRoute: typeof PlatformPrihlaseniRoute
   PlatformPrihlaskyRoute: typeof PlatformPrihlaskyRoute
@@ -1003,6 +1023,7 @@ const PlatformRouteRouteChildren: PlatformRouteRouteChildren = {
   PlatformOddilyRoute: PlatformOddilyRoute,
   PlatformOvereniEmailuRoute: PlatformOvereniEmailuRoute,
   PlatformPodminkyRoute: PlatformPodminkyRoute,
+  PlatformPostaRoute: PlatformPostaRoute,
   PlatformPozvankaRoute: PlatformPozvankaRoute,
   PlatformPrihlaseniRoute: PlatformPrihlaseniRoute,
   PlatformPrihlaskyRoute: PlatformPrihlaskyRoute,

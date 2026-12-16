@@ -23,6 +23,7 @@ export class CampLetterEntity {
   public readonly photoFileId: string | null;
   public readonly printedAt: Date | null;
   public readonly printedByAdminId: string | null;
+  public readonly printBatchId: string | null;
   public readonly declinedAt: Date | null;
   public readonly declinedByAdminId: string | null;
   public readonly encryptedDeclineReason: Encrypted | null;
@@ -44,6 +45,7 @@ export class CampLetterEntity {
     this.photoFileId = row.photoFileId;
     this.printedAt = row.printedAt;
     this.printedByAdminId = row.printedByAdminId;
+    this.printBatchId = row.printBatchId;
     this.declinedAt = row.declinedAt;
     this.declinedByAdminId = row.declinedByAdminId;
     this.encryptedDeclineReason = row.encryptedDeclineReason;

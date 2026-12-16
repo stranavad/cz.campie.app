@@ -6,6 +6,7 @@ import {
   HistoryIcon,
   HouseIcon,
   MailIcon,
+  MailOpenIcon,
   PrinterIcon,
   ShieldCheckIcon,
   TentIcon,
@@ -22,7 +23,14 @@ import { useTurnusOverviewQuery } from '@/core/turnus-overview';
 export function useAdminNav() {
   const account = useAccountQuery();
   const { membership } = useCurrentMembership();
-  const { turnusId, hasAccess: hasTurnusScope, hasHealthFeatures, hasOddily, hasVedouci } = useSelectedTurnus();
+  const {
+    turnusId,
+    hasAccess: hasTurnusScope,
+    hasHealthFeatures,
+    hasOddily,
+    hasVedouci,
+    hasCampLetters,
+  } = useSelectedTurnus();
   const canReadRegistrations = membershipAllows(membership, 'registrations', 'read');
   const canReadHealth = membershipAllows(membership, 'health', 'read');
   const canReadOddily = membershipAllows(membership, 'oddily', 'read');
@@ -65,6 +73,13 @@ export function useAdminNav() {
           icon: HeartPulseIcon,
           exact: false,
           shown: canReadHealth && hasHealthFeatures,
+        },
+        {
+          to: '/platform/posta',
+          label: 'campLetters',
+          icon: MailOpenIcon,
+          exact: false,
+          shown: canReadRegistrations && hasCampLetters,
         },
         {
           to: '/platform/tisk',

@@ -1,5 +1,6 @@
 import adminHome from '@/locales/cs/admin-home.json';
 import audit from '@/locales/cs/audit.json';
+import campLetters from '@/locales/cs/camp-letters.json';
 import campPages from '@/locales/cs/camp-pages.json';
 import camps from '@/locales/cs/camps.json';
 import common from '@/locales/cs/common.json';
@@ -51,5 +52,6 @@ export const resources = {
     oddily,
     vedouci,
     printouts,
+    campLetters,
   },
 };

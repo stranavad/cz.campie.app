@@ -13,6 +13,17 @@ export type CampLetterWriterKind = (typeof CAMP_LETTER_WRITER_KINDS)[number];
 export const CAMP_LETTER_WINDOW_STATES = ['before', 'open', 'closed'] as const;
 export type CampLetterWindowState = (typeof CAMP_LETTER_WINDOW_STATES)[number];
 
+export const CAMP_LETTER_QUEUES = ['due_today', 'upcoming', 'printed', 'declined', 'zero_letters'] as const;
+export type CampLetterQueue = (typeof CAMP_LETTER_QUEUES)[number];
+
+export const CAMP_LETTER_PRINT_MODES = ['duplex_photos_only', 'single_no_photos', 'duplex_all', 'front_only'] as const;
+export type CampLetterPrintMode = (typeof CAMP_LETTER_PRINT_MODES)[number];
+
+export const CAMP_LETTER_DECLINE_REASON_MAX = 500;
+
+// Maximum letters rendered in a single PDF batch to bound worker memory and Gotenberg payload size.
+export const CAMP_LETTER_MAX_PRINT_BATCH_SIZE = 40;
+
 export const CAMP_LETTER_WINDOW_DAYS_BEFORE_START = 14;
 export const CAMP_LETTER_SAME_DAY_CUTOFF_HOUR = 12;
 
@@ -37,6 +48,16 @@ export const CAMP_LETTER_ERROR_CODES = [
 ] as const;
 
 export type CampLetterErrorCode = (typeof CAMP_LETTER_ERROR_CODES)[number];
+
+export const ADMIN_CAMP_LETTER_ERROR_CODES = [
+  'camp_letters_disabled',
+  'camp_letter_print_empty',
+  'camp_letter_not_pending',
+  'camp_letter_not_declined',
+  'camp_letter_cancelled_participant',
+] as const;
+
+export type AdminCampLetterErrorCode = (typeof ADMIN_CAMP_LETTER_ERROR_CODES)[number];
 
 /**
  * Count line breaks in a letter body after normalising CRLF to LF.
@@ -222,3 +243,82 @@ export const updateShareLinkCampLetterBodySchema = shareLinkCampLetterBodySchema
 });
 
 export type UpdateShareLinkCampLetterBody = z.infer<typeof updateShareLinkCampLetterBodySchema>;
+
+export const adminCampLetterSchema = z.object({
+  id: z.uuid(),
+  turnusId: z.uuid(),
+  participantId: z.uuid(),
+  registrationId: z.uuid(),
+  participantFirstName: z.string(),
+  participantLastName: z.string(),
+  participantStatus: z.enum(PARTICIPANT_STATUSES),
+  oddilId: z.uuid().nullable(),
+  oddilName: z.string().nullable(),
+  targetDeliveryDate: calendarDateSchema,
+  status: z.enum(CAMP_LETTER_STATUSES),
+  writerKind: z.enum(CAMP_LETTER_WRITER_KINDS),
+  // Visible in admin moderation UI only; strictly never printed on the letter PDF.
+  writerEmail: z.string(),
+  recipientTitle: z.string(),
+  body: z.string(),
+  senderName: z.string().nullable(),
+  hasPhoto: z.boolean(),
+  photo: fileLinkSchema.nullable(),
+  // True when pending and targetDeliveryDate < today (late letter from an earlier day).
+  isLate: z.boolean(),
+  // True when pending and targetDeliveryDate falls outside Turnus.startDate..Turnus.endDate.
+  outOfTurnusDates: z.boolean(),
+  printedAt: z.iso.datetime().nullable(),
+  printedByName: z.string().nullable(),
+  printBatchId: z.uuid().nullable(),
+  declinedAt: z.iso.datetime().nullable(),
+  declinedByName: z.string().nullable(),
+  declineReason: z.string().nullable(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+export type AdminCampLetter = z.infer<typeof adminCampLetterSchema>;
+
+export const zeroLettersParticipantSchema = z.object({
+  participantId: z.uuid(),
+  registrationId: z.uuid(),
+  firstName: z.string(),
+  lastName: z.string(),
+  oddilId: z.uuid().nullable(),
+  oddilName: z.string().nullable(),
+});
+
+export type ZeroLettersParticipant = z.infer<typeof zeroLettersParticipantSchema>;
+
+export const campLetterQueueCountsSchema = z.object({
+  dueToday: z.number().int().nonnegative(),
+  dueTodayWithPhoto: z.number().int().nonnegative(),
+  dueTodayWithoutPhoto: z.number().int().nonnegative(),
+  dueTodayLate: z.number().int().nonnegative(),
+  upcoming: z.number().int().nonnegative(),
+  printed: z.number().int().nonnegative(),
+  declined: z.number().int().nonnegative(),
+  zeroLetters: z.number().int().nonnegative(),
+  outOfTurnusDates: z.number().int().nonnegative(),
+});
+
+export type CampLetterQueueCounts = z.infer<typeof campLetterQueueCountsSchema>;
+
+export const adminTurnusCampLettersSchema = z.object({
+  campId: z.uuid(),
+  campName: z.string(),
+  turnusId: z.uuid(),
+  turnusName: z.string(),
+  startDate: calendarDateSchema,
+  endDate: calendarDateSchema,
+  today: calendarDateSchema,
+  campLettersEnabled: z.boolean(),
+  oddilyEnabled: z.boolean(),
+  queue: z.enum(CAMP_LETTER_QUEUES),
+  counts: campLetterQueueCountsSchema,
+  letters: z.array(adminCampLetterSchema),
+  zeroLettersParticipants: z.array(zeroLettersParticipantSchema),
+});
+
+export type AdminTurnusCampLetters = z.infer<typeof adminTurnusCampLettersSchema>;

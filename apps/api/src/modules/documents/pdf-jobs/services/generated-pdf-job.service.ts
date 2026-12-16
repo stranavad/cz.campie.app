@@ -225,6 +225,8 @@ export class GeneratedPdfJobService {
       case 'registration_confirmation':
       case 'attendance_confirmation':
       case 'nastupni_listina':
+      case 'camp_letters_batch':
+      case 'camp_letters_test_sheet':
         return allows(member, { area: 'registrations', level: 'read' });
       case 'nesouhlasy':
         return (

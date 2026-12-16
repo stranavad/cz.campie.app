@@ -57,6 +57,11 @@ export const TURNUS_PRINTOUT_KINDS = [
 
 export type TurnusPrintoutKind = (typeof TURNUS_PRINTOUT_KINDS)[number];
 
+// Camp letter printouts (batch print and 2-sample duplex alignment test sheet) gated on Registrations: read.
+export const CAMP_LETTER_PDF_JOB_KINDS = ['camp_letters_batch', 'camp_letters_test_sheet'] as const;
+
+export type CampLetterPdfJobKind = (typeof CAMP_LETTER_PDF_JOB_KINDS)[number];
+
 // Known async PDF job kinds (extended by E15 printouts and E16 Camp letter batches).
 export const GENERATED_PDF_JOB_KINDS = [
   ...GENERATED_DOCUMENT_TEMPLATES,
@@ -64,6 +69,7 @@ export const GENERATED_PDF_JOB_KINDS = [
   ...OPERATIONAL_PRINTOUT_KINDS,
   ...CLINICAL_PRINTOUT_KINDS,
   ...STAFF_PRINTOUT_KINDS,
+  ...CAMP_LETTER_PDF_JOB_KINDS,
 ] as const;
 
 export type GeneratedPdfJobKind = (typeof GENERATED_PDF_JOB_KINDS)[number];

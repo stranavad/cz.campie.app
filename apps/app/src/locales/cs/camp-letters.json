@@ -1,0 +1,116 @@
+{
+  "title": "Táborová pošta",
+  "subtitle": "{{camp}} - {{turnus}} (začátek {{start}})",
+  "noAccess": "K Táborové poště nemáte oprávnění.",
+  "noTurnusy": "Zatím nemáte žádný turnus",
+  "noTurnusyDescription": "Jakmile založíte tábor a turnus, uvidíte tady dopisy pro děti.",
+  "moduleDisabledTitle": "Táborová pošta je pro tento tábor vypnutá",
+  "moduleDisabledDescription": "Zapněte modul Táborová pošta v nastavení tábora a rodiče i prarodiče budou moci dětem psát online dopisy.",
+  "loadError": "Táborovou poštu se nepodařilo načíst. Zkuste to prosím znovu.",
+  "testSheetButton": "Vytisknout zkušební list",
+  "queues": {
+    "label": "Fronty Táborové pošty",
+    "due_today": "K tisku k dnešku (+ zpožděné)",
+    "upcoming": "Budoucí dny",
+    "printed": "Vytištěné",
+    "declined": "Zamítnuté",
+    "zero_letters": "0 dopisů"
+  },
+  "summary": {
+    "heading": "Připraveno k tisku",
+    "counts": "{{letters}} ({{withPhoto}} s fotkou) -> {{sheets}}",
+    "letters_one": "{{count}} dopis",
+    "letters_few": "{{count}} dopisy",
+    "letters_many": "{{count}} dopisu",
+    "letters_other": "{{count}} dopisů",
+    "sheets_one": "{{count}} list A4",
+    "sheets_few": "{{count}} listy A4",
+    "sheets_many": "{{count}} listu A4",
+    "sheets_other": "{{count}} listů A4",
+    "printerHint": "A4 na výšku · oboustranně po delší straně",
+    "lateNotice_one": "Včetně {{count}} zpožděného dopisu z předchozích dnů.",
+    "lateNotice_few": "Včetně {{count}} zpožděných dopisů z předchozích dnů.",
+    "lateNotice_many": "Včetně {{count}} zpožděného dopisu z předchozích dnů.",
+    "lateNotice_other": "Včetně {{count}} zpožděných dopisů z předchozích dnů.",
+    "batchCapNotice": "Tisk probíhá po dávkách nejvýše {{max}} dopisů - zbývající dopisy zůstanou ve frontě.",
+    "outOfDatesWarning": "Některé čekající dopisy mají datum doručení mimo termín tohoto turnusu. Před tiskem je zkontrolujte."
+  },
+  "print": {
+    "duplexPhotosOnly": "Tisknout s fotkou (oboustranně)",
+    "singleNoPhotos": "Tisknout bez fotky (jednostranně)",
+    "duplexAll": "Tisknout vše oboustranně",
+    "frontOnly": "Jen přední strany",
+    "reprintLetter": "Znovu vytisknout",
+    "reprintBatch": "Znovu vytisknout dávku ({{count}})",
+    "printSingle": "Vytisknout jen tento dopis",
+    "batchReadyTitle": "PDF dávka je připravená k tisku",
+    "batchGenerating": "Připravujeme PDF dávku k tisku...",
+    "batchOpen": "Otevřít PDF k tisku",
+    "batchFailed": "PDF dávku se nepodařilo připravit. Zkuste to prosím znovu.",
+    "batchExpired": "Odkaz na vygenerované PDF vypršel. Spusťte tisk znovu.",
+    "batchSlow": "Generování trvá déle než obvykle. Zkuste to prosím za chvíli znovu.",
+    "batchGroupHeading": "Tisková dávka {{batch}} · {{printedAt}}",
+    "batchGroupPrintedBy": "Vytiskl/a {{name}}"
+  },
+  "card": {
+    "deliveryDate": "Doručení: {{date}}",
+    "noOddil": "Bez oddílu",
+    "lateBadge": "Zpožděný",
+    "outOfDatesBadge": "Mimo termín turnusu",
+    "cancelledParticipantBadge": "Zrušená účast",
+    "photoBadge": "S fotkou",
+    "writerEmailLabel": "E-mail pisatele (jen pro moderaci, netiskne se)",
+    "writerKinds": {
+      "guardian": "Zákonný zástupce",
+      "access_email": "E-mail s přístupem",
+      "share_link": "Sdílený odkaz"
+    },
+    "senderLine": "Podpis na dopisu: {{name}}",
+    "photoLink": "Zobrazit přiloženou fotku",
+    "printedMeta": "Vytištěno {{at}}",
+    "printedBy": "Vytiskl/a {{name}}",
+    "batchTag": "Dávka {{batch}}",
+    "declinedMeta": "Zamítnuto {{at}}",
+    "declinedBy": "Zamítl/a {{name}}",
+    "declineReasonLine": "Interní důvod zamítnutí: {{reason}}",
+    "declineButton": "Zamítnout",
+    "restoreButton": "Obnovit do fronty",
+    "openRegistration": "Otevřít přihlášku"
+  },
+  "declineDialog": {
+    "title": "Zamítnout dopis",
+    "description": "Dopis pro {{participant}} se přesune do zamítnutých a nebude se tisknout. Rodiči ani pisateli se neodesílá žádný automatický e-mail.",
+    "reasonLabel": "Interní důvod zamítnutí (nepovinné)",
+    "reasonPlaceholder": "Poznámka jen pro tým tábora...",
+    "cancel": "Zrušit",
+    "confirm": "Zamítnout dopis"
+  },
+  "zeroLetters": {
+    "description": "Přihlášení účastníci tohoto turnusu, kteří zatím nedostali ani jeden nezamítnutý dopis.",
+    "allHaveLettersTitle": "Všichni už nějaký dopis mají",
+    "allHaveLettersDescription": "Každé přihlášené dítě v tomto turnusu má alespoň jeden čekající nebo vytištěný dopis.",
+    "columns": {
+      "participant": "Účastník",
+      "oddil": "Oddíl",
+      "action": "Přihláška"
+    }
+  },
+  "empty": {
+    "due_today": "Žádné dopisy k dnešnímu tisku",
+    "due_todayDescription": "Všechny dnešní i starší dopisy jsou vyřízené.",
+    "upcoming": "Žádné naplánované dopisy na další dny",
+    "upcomingDescription": "Jakmile rodiče napíšou dopisy na budoucí dny turnusu, objeví se tady.",
+    "printed": "Zatím nebyl vytištěný žádný dopis",
+    "printedDescription": "Vytištěné dopisy a jejich dávky k opakovanému tisku najdete tady.",
+    "declined": "Žádné zamítnuté dopisy",
+    "declinedDescription": "Interně zamítnuté dopisy zůstávají tady a můžete je kdykoli obnovit."
+  },
+  "errors": {
+    "camp_letters_disabled": "Tábor nemá Táborovou poštu zapnutou.",
+    "camp_letter_print_empty": "Pro zvolený režim tisku teď nejsou připravené žádné dopisy.",
+    "camp_letter_not_pending": "Tento dopis už nečeká na tisk.",
+    "camp_letter_not_declined": "Tento dopis není zamítnutý.",
+    "camp_letter_cancelled_participant": "Dopis zrušeného účastníka nelze tisknout.",
+    "unexpected": "Akce se nepodařila. Zkuste to prosím znovu."
+  }
+}

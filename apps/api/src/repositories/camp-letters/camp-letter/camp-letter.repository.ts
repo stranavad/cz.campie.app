@@ -1,7 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { and, asc, count, eq, inArray } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, lte } from 'drizzle-orm';
 
 import { UnitOfWork } from '../../../core/database/unit-of-work.ts';
+import type { Encrypted } from '../../../core/encryption/cipher.ts';
 import { campLetters } from '../../../db/schema.ts';
 import { CampLetterEntity, type CampLetterInsertModel } from './camp-letter.entity.ts';
 
@@ -32,6 +33,173 @@ export class CampLetterRepository {
     const [row] = await this.unitOfWork.db.select().from(campLetters).where(eq(campLetters.id, id)).for('update');
 
     return row === undefined ? null : new CampLetterEntity(row);
+  }
+
+  /**
+   * List every Camp letter of a Turnus, ordered by delivery date then creation time.
+   * @param turnusId Turnus id
+   */
+  public async listByTurnus(turnusId: string): Promise<CampLetterEntity[]> {
+    const rows = await this.unitOfWork.db
+      .select()
+      .from(campLetters)
+      .where(eq(campLetters.turnusId, turnusId))
+      .orderBy(asc(campLetters.targetDeliveryDate), asc(campLetters.createdAt), asc(campLetters.id));
+
+    return rows.map((row) => new CampLetterEntity(row));
+  }
+
+  /**
+   * List Camp letters of the current Organisation by their exact ids.
+   * @param ids Camp letter ids
+   */
+  public async listByIds(ids: readonly string[]): Promise<CampLetterEntity[]> {
+    if (ids.length === 0) {
+      return [];
+    }
+
+    const rows = await this.unitOfWork.db
+      .select()
+      .from(campLetters)
+      .where(inArray(campLetters.id, [...ids]));
+
+    return rows.map((row) => new CampLetterEntity(row));
+  }
+
+  /**
+   * List and row-lock Camp letters of a Turnus by exact ids until the unit of work ends.
+   * @param turnusId Turnus id
+   * @param ids Camp letter ids
+   */
+  public async listByIdsForUpdate(turnusId: string, ids: readonly string[]): Promise<CampLetterEntity[]> {
+    if (ids.length === 0) {
+      return [];
+    }
+
+    const rows = await this.unitOfWork.db
+      .select()
+      .from(campLetters)
+      .where(and(eq(campLetters.turnusId, turnusId), inArray(campLetters.id, [...ids])))
+      .orderBy(asc(campLetters.id))
+      .for('update');
+
+    return rows.map((row) => new CampLetterEntity(row));
+  }
+
+  /**
+   * List and row-lock all pending Camp letters of a Turnus due on or before `today` (Prague) until the unit of
+   * work ends, so concurrent prints or portal edits cannot race on the snapshotted batch.
+   * @param turnusId Turnus id
+   * @param today YYYY-MM-DD current calendar date in Europe/Prague
+   */
+  public async listPendingDueForUpdate(turnusId: string, today: string): Promise<CampLetterEntity[]> {
+    const rows = await this.unitOfWork.db
+      .select()
+      .from(campLetters)
+      .where(
+        and(
+          eq(campLetters.turnusId, turnusId),
+          eq(campLetters.status, 'pending'),
+          lte(campLetters.targetDeliveryDate, today),
+        ),
+      )
+      .orderBy(asc(campLetters.id))
+      .for('update');
+
+    return rows.map((row) => new CampLetterEntity(row));
+  }
+
+  /**
+   * Transition an exact snapshotted set of pending Camp letters to printed, recording batch metadata.
+   * @param ids exact snapshotted Camp letter ids
+   * @param input print metadata
+   */
+  public async markPrinted(
+    ids: readonly string[],
+    input: {
+      readonly printedAt: Date;
+      readonly printedByAdminId: string;
+      readonly printBatchId: string;
+      readonly updatedAt: Date;
+    },
+  ): Promise<CampLetterEntity[]> {
+    if (ids.length === 0) {
+      return [];
+    }
+
+    const rows = await this.unitOfWork.db
+      .update(campLetters)
+      .set({
+        status: 'printed',
+        printedAt: input.printedAt,
+        printedByAdminId: input.printedByAdminId,
+        printBatchId: input.printBatchId,
+        updatedAt: input.updatedAt,
+      })
+      .where(and(inArray(campLetters.id, [...ids]), eq(campLetters.status, 'pending')))
+      .returning();
+
+    return rows.map((row) => new CampLetterEntity(row));
+  }
+
+  /**
+   * Decline a pending Camp letter internally with an optional encrypted reason.
+   * @param id Camp letter id
+   * @param input decline metadata
+   * @throws {NotFoundException} when no Camp letter has this id in the current Organisation
+   */
+  public async decline(
+    id: string,
+    input: {
+      readonly declinedAt: Date;
+      readonly declinedByAdminId: string;
+      readonly encryptedDeclineReason: Encrypted | null;
+      readonly updatedAt: Date;
+    },
+  ): Promise<CampLetterEntity> {
+    const [row] = await this.unitOfWork.db
+      .update(campLetters)
+      .set({
+        status: 'declined',
+        declinedAt: input.declinedAt,
+        declinedByAdminId: input.declinedByAdminId,
+        encryptedDeclineReason: input.encryptedDeclineReason,
+        updatedAt: input.updatedAt,
+      })
+      .where(eq(campLetters.id, id))
+      .returning();
+
+    if (row === undefined) {
+      throw new NotFoundException();
+    }
+
+    return new CampLetterEntity(row);
+  }
+
+  /**
+   * Restore a declined Camp letter back to pending, clearing decline metadata and reason.
+   * @param id Camp letter id
+   * @param input update timestamp
+   * @throws {NotFoundException} when no Camp letter has this id in the current Organisation
+   */
+  public async restore(id: string, input: { readonly updatedAt: Date }): Promise<CampLetterEntity> {
+    const [row] = await this.unitOfWork.db
+      .update(campLetters)
+      .set({
+        status: 'pending',
+        declinedAt: null,
+        declinedByAdminId: null,
+        encryptedDeclineReason: null,
+        updatedAt: input.updatedAt,
+      })
+      .where(eq(campLetters.id, id))
+      .returning();
+
+    if (row === undefined) {
+      throw new NotFoundException();
+    }
+
+    return new CampLetterEntity(row);
   }
 
   /**

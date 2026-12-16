@@ -45,9 +45,12 @@
     "camp_letter": {
       "cancel_share_link": "Zrušení dopisu ze sdíleného odkazu",
       "create": "Napsání dopisu Táborové pošty",
+      "decline": "Zamítnutí dopisu Táborové pošty",
       "delete": "Smazání dopisu Táborové pošty",
       "photo_remove": "Odebrání fotky u dopisu Táborové pošty",
       "photo_upload": "Nahrání fotky k dopisu Táborové pošty",
+      "print": "Tisk dopisů Táborové pošty",
+      "restore": "Obnovení zamítnutého dopisu Táborové pošty",
       "update": "Úprava dopisu Táborové pošty"
     },
     "camp_letter_share_link": {
@@ -384,9 +387,14 @@
     "guardianRegistrationConfirmationEnabled": "Samoobslužné potvrzení o přihlášení a platbě",
     "campLettersShareLinksEnabled": "Sdílené odkazy pro Táborovou poštu",
     "targetDeliveryDate": "Datum doručení dopisu",
+    "campLetterStatus": "Stav dopisu",
     "campLetterWriterKind": "Odesílatel dopisu",
     "hasPhoto": "Přiložená fotka",
     "campLetterPayload": "Obsah dopisu",
+    "campLetterDeclineReason": "Interní důvod zamítnutí",
+    "campLetterPrintMode": "Režim tisku pošty",
+    "campLetterCount": "Počet dopisů",
+    "campLetterMarkPrinted": "Označit jako vytištěné",
     "deletedPendingLetters": "Zrušené čekající dopisy",
     "guardianPosition": "Zákonný zástupce č.",
     "phone": "Telefon",
@@ -458,6 +466,18 @@
       "oddily": "Oddíly",
       "vedouci": "Vedoucí",
       "campLetters": "Táborová pošta"
+    },
+    "campLetterStatus": {
+      "pending": "Čeká na tisk",
+      "printed": "Vytištěno",
+      "declined": "Zamítnuto"
+    },
+    "campLetterPrintMode": {
+      "duplex_photos_only": "S fotkou (oboustranně)",
+      "single_no_photos": "Bez fotky (jednostranně)",
+      "duplex_all": "Vše (oboustranně)",
+      "front_only": "Jen přední strany",
+      "test_sheet": "Zkušební list"
     },
     "campLetterWriterKind": {
       "guardian": "Zákonný zástupce",

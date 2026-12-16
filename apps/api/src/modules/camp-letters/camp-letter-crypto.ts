@@ -6,6 +6,7 @@ import {
   CAMP_LETTER_MAX_PHOTO_BYTES,
   CAMP_LETTER_PHOTO_CONTENT_TYPES,
   campLetterPayloadSchema,
+  type AdminCampLetterErrorCode,
   type CampLetterErrorCode,
   type CampLetterPayload,
   type WriterCampLetter,
@@ -142,7 +143,10 @@ export function writeShareWriterCookie(response: Response, token: string, now: D
  * @param code stable error code
  * @param message human-readable diagnostic message
  */
-export function campLettersForbidden(code: CampLetterErrorCode, message: string): ForbiddenException {
+export function campLettersForbidden(
+  code: CampLetterErrorCode | AdminCampLetterErrorCode,
+  message: string,
+): ForbiddenException {
   return new ForbiddenException({ code, message });
 }
 
@@ -151,7 +155,10 @@ export function campLettersForbidden(code: CampLetterErrorCode, message: string)
  * @param code stable error code
  * @param message human-readable diagnostic message
  */
-export function campLettersConflict(code: CampLetterErrorCode, message: string): ConflictException {
+export function campLettersConflict(
+  code: CampLetterErrorCode | AdminCampLetterErrorCode,
+  message: string,
+): ConflictException {
   return new ConflictException({ code, message });
 }
 
@@ -160,7 +167,10 @@ export function campLettersConflict(code: CampLetterErrorCode, message: string):
  * @param code stable error code
  * @param message human-readable diagnostic message
  */
-export function campLettersBadRequest(code: CampLetterErrorCode, message: string): BadRequestException {
+export function campLettersBadRequest(
+  code: CampLetterErrorCode | AdminCampLetterErrorCode,
+  message: string,
+): BadRequestException {
   return new BadRequestException({ code, message });
 }
 
@@ -169,6 +179,6 @@ export function campLettersBadRequest(code: CampLetterErrorCode, message: string
  * @param code stable error code
  * @param message human-readable diagnostic message
  */
-export function campLettersGone(code: CampLetterErrorCode, message: string): GoneException {
+export function campLettersGone(code: CampLetterErrorCode | AdminCampLetterErrorCode, message: string): GoneException {
   return new GoneException({ code, message });
 }

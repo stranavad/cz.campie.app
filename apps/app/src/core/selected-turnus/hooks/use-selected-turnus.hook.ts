@@ -22,6 +22,7 @@ export function useSelectedTurnus() {
     hasHealthFeatures: selected.data?.hasHealthFeatures ?? false,
     hasOddily: selected.data?.hasOddily ?? false,
     hasVedouci: selected.data?.hasVedouci ?? false,
+    hasCampLetters: selected.data?.hasCampLetters ?? false,
     selectTurnus: (turnusId: string) => select.mutate(turnusId),
   };
 }
