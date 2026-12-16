@@ -12,11 +12,12 @@ import { useCampsPage } from '@/features/camps/components/use-camps-page.hook';
 interface CampsPageProps {
   campId: string | undefined;
   section: Section;
+  openStarter?: boolean;
 }
 
 // The Camps' settings, one Camp at a time, split into tabs: identity and modules, branding, Turnusy, the
 // registration form, e-mails, discounts, Consents and documents.
-export function CampsPage({ campId, section }: CampsPageProps) {
+export function CampsPage({ campId, section, openStarter = false }: CampsPageProps) {
   const { t } = useTranslation('camps');
   const page = useCampsPage(campId);
 
@@ -48,7 +49,7 @@ export function CampsPage({ campId, section }: CampsPageProps) {
           isCreating={page.isCreating}
           onCreate={page.startCreating}
         />
-        <CampSettingsTabs campId={page.selected.id} section={section} />
+        <CampSettingsTabs organisationId={page.organisationId} campId={page.selected.id} section={section} />
       </div>
       {page.canWrite && page.isCreating ? (
         <CreateCampForm organisationId={page.organisationId} onClose={page.stopCreating} />
@@ -60,6 +61,7 @@ export function CampsPage({ campId, section }: CampsPageProps) {
         organisationId={page.organisationId}
         camp={page.selected}
         canWrite={page.canWrite}
+        openStarter={openStarter}
       />
     </>
   );

@@ -15,6 +15,20 @@ export class DocumentTypeRepository {
   constructor(private readonly unitOfWork: UnitOfWork) {}
 
   /**
+   * Tell whether a Camp has at least one Document type.
+   * @param campId Camp id
+   */
+  public async hasAnyForCamp(campId: string): Promise<boolean> {
+    const [row] = await this.unitOfWork.db
+      .select({ id: documentTypes.id })
+      .from(documentTypes)
+      .where(eq(documentTypes.campId, campId))
+      .limit(1);
+
+    return row !== undefined;
+  }
+
+  /**
    * List a Camp's Document types, oldest first.
    * @param campId Camp id
    */

@@ -76,6 +76,33 @@
       "action": "Zkontrolovat"
     }
   },
+  "seasonal": {
+    "title": "Co ještě připravit před létem",
+    "intro": "Přihlášky už máte připravené. Tyto kroky můžete doplnit postupně před začátkem tábora.",
+    "collapse": "Sbalit",
+    "expand": "Rozbalit",
+    "dismiss": "Skrýt",
+    "enabling": "Zapínáme modul…",
+    "open": "Otevřít",
+    "enableFailed": "Modul se nepodařilo zapnout. Zkuste to prosím znovu.",
+    "consents": {
+      "title": "Souhlasy v portálu",
+      "detail": "Rodiče v portálu podepíší GDPR i provozní souhlasy - začnete ze vzoru.",
+      "action": "Nastavit souhlasy"
+    },
+    "documents": {
+      "title": "Dokumenty od rodičů",
+      "detail": "Soubory ke stažení a dokumenty k odevzdání, například posudek nebo bezinfekčnost.",
+      "action": "Nastavit dokumenty"
+    },
+    "members": {
+      "title": "Tým a moduly tábora",
+      "detail": "Pozvěte kolegy s připravenými rolemi a podle potřeby zapněte další dostupné moduly tábora, například platbu fakturou.",
+      "detailNonOwner": "Kolegy zve vlastník organizace. Další dostupné moduly tábora, například platbu fakturou, najdete v nastavení tábora.",
+      "inviteAction": "Pozvat kolegy",
+      "modulesAction": "Moduly tábora"
+    }
+  },
   "waiting": {
     "title": "Čeká na vás",
     "error": "Seznam se nepodařilo načíst. Zkuste stránku načíst znovu.",

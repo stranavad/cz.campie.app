@@ -15,6 +15,7 @@ export function useAdminHome() {
   const { turnusId, turnusy, isPending: isTurnusPending } = useSelectedTurnus();
   const canReadRegistrations = membershipAllows(membership, 'registrations', 'read');
   const canReadCamps = membershipAllows(membership, 'campSettings', 'read');
+  const canWriteCamps = membershipAllows(membership, 'campSettings', 'write');
   const organisationId = membership?.organisation.id ?? '';
   const setupProgress = useSetupProgressQuery(organisationId, canReadCamps);
   const specialistAreas: readonly SpecialistArea[] = SPECIALIST_AREAS.filter((area) =>
@@ -38,6 +39,7 @@ export function useAdminHome() {
     isTurnusPending,
     specialistAreas,
     canReadCamps,
+    canWriteCamps,
     showSetupGuide: canReadCamps && setupProgress.data !== undefined && setupProgress.data.wizardCompletedAt === null,
     isOwner: membership?.owner === true,
     hasNothingToShow: !canReadRegistrations && !canReadCamps && specialistAreas.length === 0,

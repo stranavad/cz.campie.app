@@ -10,6 +10,7 @@ interface CampSettingsSectionProps {
   organisationId: string;
   camp: CampSummary;
   canWrite: boolean;
+  openStarter?: boolean;
 }
 
 // A tab's part mounts when it is first opened, so a tab loads just its own data, and stays mounted (hidden)

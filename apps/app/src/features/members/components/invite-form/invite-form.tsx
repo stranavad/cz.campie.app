@@ -4,6 +4,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { DialogClose } from '@/components/ui/dialog';
 import { FieldLegend, FieldSet } from '@/components/ui/field';
+import { RolePresetChips } from '@/features/members/components/invite-form/role-preset-chips';
 import { useInviteForm } from '@/features/members/components/invite-form/use-invite-form.hook';
 import { PermissionsFieldset } from '@/features/members/components/permissions-fieldset/permissions-fieldset';
 
@@ -31,7 +32,12 @@ export function InviteForm({ organisationId }: InviteFormProps) {
       <FieldSet>
         <FieldLegend variant="label">{t('invite.permissions')}</FieldLegend>
         <form.Field name="permissions">
-          {(field) => <PermissionsFieldset value={field.state.value} onChange={field.handleChange} />}
+          {(field) => (
+            <div className="flex flex-col gap-4">
+              <RolePresetChips value={field.state.value} onSelect={field.handleChange} />
+              <PermissionsFieldset value={field.state.value} onChange={field.handleChange} />
+            </div>
+          )}
         </form.Field>
       </FieldSet>
       {sentTo === null ? null : (

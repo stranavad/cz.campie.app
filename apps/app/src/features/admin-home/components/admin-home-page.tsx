@@ -11,6 +11,7 @@ import { useTurnusOptionLabel } from '@/core/selected-turnus';
 import { OccupancyHero } from '@/features/admin-home/components/occupancy-hero';
 import { OrganisationStatusNotice } from '@/features/admin-home/components/organisation-status-notice';
 import { RecentRegistrations } from '@/features/admin-home/components/recent-registrations';
+import { SeasonalChecklist } from '@/features/admin-home/components/seasonal-checklist';
 import { SetupSteps } from '@/features/admin-home/components/setup-steps';
 import { SpecialistHomeCard } from '@/features/admin-home/components/specialist-home-card';
 import { TurnusyOccupancy } from '@/features/admin-home/components/turnusy-occupancy';
@@ -73,7 +74,16 @@ export function AdminHomePage() {
         }
       />
       <OrganisationStatusNotice organisation={page.organisation} hidePending={page.showSetupGuide} />
-      {page.canReadCamps ? <SetupSteps organisation={page.organisation} isOwner={page.isOwner} /> : null}
+      {page.canReadCamps ? (
+        <>
+          <SetupSteps organisation={page.organisation} isOwner={page.isOwner} />
+          <SeasonalChecklist
+            organisationId={page.organisation.id}
+            isOwner={page.isOwner}
+            canWriteCamps={page.canWriteCamps}
+          />
+        </>
+      ) : null}
       {page.turnus !== undefined ? (
         <>
           <OccupancyHero organisationId={page.organisationId} turnus={page.turnus} />

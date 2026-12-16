@@ -62,6 +62,19 @@ export class MembershipRepository {
   }
 
   /**
+   * Tell whether the current Organisation has more than one member, without reading member identities.
+   */
+  public async hasMoreThanOneMember(): Promise<boolean> {
+    const rows = await this.unitOfWork.db
+      .select({ id: memberships.id })
+      .from(memberships)
+      .where(eq(memberships.organisationId, this.unitOfWork.organisationId))
+      .limit(2);
+
+    return rows.length > 1;
+  }
+
+  /**
    * List the current Organisation's members with their emails and names, in the order they joined.
    */
   public async listMembers(): Promise<MemberEntity[]> {

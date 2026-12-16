@@ -12,10 +12,11 @@ interface ConsentsSectionProps {
   organisationId: string;
   campId: string;
   canWrite: boolean;
+  openStarter?: boolean;
 }
 
 // The Camp's Consents: the list, one opened with its versions, and the editor that publishes the next.
-export function ConsentsSection({ organisationId, campId, canWrite }: ConsentsSectionProps) {
+export function ConsentsSection({ organisationId, campId, canWrite, openStarter = false }: ConsentsSectionProps) {
   const { t } = useTranslation('camps');
   const section = useConsentsSection(organisationId, campId);
   const { openId, opened, newest } = section;
@@ -29,6 +30,7 @@ export function ConsentsSection({ organisationId, campId, canWrite }: ConsentsSe
           consents={section.consents.data ?? []}
           openId={openId}
           canWrite={canWrite}
+          highlightStarter={openStarter && openId === undefined}
           onOpen={section.open}
           onStartNew={section.startNew}
         />

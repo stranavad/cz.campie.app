@@ -12,16 +12,28 @@ interface ConsentListProps {
   // null: a new Consent; undefined: none opened.
   openId: string | null | undefined;
   canWrite: boolean;
+  highlightStarter?: boolean;
   onOpen: (consentId: string) => void;
   onStartNew: (from: StarterConsent | null) => void;
 }
 
 // The Camp's Consents as cards to open, and where a new one starts.
-export function ConsentList({ consents, openId, canWrite, onOpen, onStartNew }: ConsentListProps) {
+export function ConsentList({
+  consents,
+  openId,
+  canWrite,
+  highlightStarter = false,
+  onOpen,
+  onStartNew,
+}: ConsentListProps) {
   const { t } = useTranslation('camps');
+  const starterPicker = canWrite ? (
+    <ConsentStarterPicker highlighted={highlightStarter} onStartNew={onStartNew} />
+  ) : null;
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
+      {highlightStarter ? starterPicker : null}
       {consents.map((consent) => (
         // The button stretches over the whole card; the meter sits beside it, as a button holds no meter.
         <div
@@ -55,7 +67,7 @@ export function ConsentList({ consents, openId, canWrite, onOpen, onStartNew }: 
           )}
         </div>
       ))}
-      {canWrite ? <ConsentStarterPicker onStartNew={onStartNew} /> : null}
+      {highlightStarter ? null : starterPicker}
     </div>
   );
 }

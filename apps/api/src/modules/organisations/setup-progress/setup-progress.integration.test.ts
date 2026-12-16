@@ -1,10 +1,33 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { createAdmin, createCamp, createOrganisation, OPEN_TURNUS } from '../../../testing/fixtures.ts';
+import { ACCESS_HEADERS } from '@repo/schema/shared';
+
+import { createAdmin, createCamp, createOrganisation, OPEN_TURNUS, signIn } from '../../../testing/fixtures.ts';
 import { RGBA_PNG } from '../../../testing/images.ts';
 import { useTestApp } from '../../../testing/test-app.ts';
 
 type Admin = Awaited<ReturnType<typeof createAdmin>>;
+
+const SEASONAL_EMPTY = { consents: false, documents: false, members: false };
+
+const SAMPLE_CONSENT = {
+  title: 'Provozní souhlasy',
+  introduction: 'Souhlasy pro účast na táboře.',
+  withdrawable: false,
+  fileId: null,
+  items: [
+    { id: '01900000-0000-7000-8000-000000000001', kind: 'must_agree' as const, text: 'Souhlasím s táborovým řádem.' },
+  ],
+};
+
+const SAMPLE_DOCUMENT_TYPE = {
+  kind: 'requirement' as const,
+  name: 'Posudek o zdravotní způsobilosti',
+  description: 'Potvrzení od dětského lékaře.',
+  dueDate: null,
+  health: true,
+  turnusIds: [],
+};
 
 describe('setup progress', () => {
   const { app, http, clock, expectPermission } = useTestApp();
@@ -48,6 +71,22 @@ describe('setup progress', () => {
   const completeWizard = (campOf = campId, admin = owner, of = organisationId) =>
     http().post(`/api/camps/${campOf}/complete-setup-wizard`).set(admin.headers(of)).expect(200);
 
+  const addConsent = (campOf = campId, admin = owner, of = organisationId) =>
+    http().post(`/api/camps/${campOf}/consents`).set(admin.headers(of)).send(SAMPLE_CONSENT).expect(201);
+
+  const addDocumentType = (campOf = campId, admin = owner, of = organisationId) =>
+    http().post(`/api/camps/${campOf}/document-types`).set(admin.headers(of)).send(SAMPLE_DOCUMENT_TYPE).expect(201);
+
+  const inviteColleague = (email: string, admin = owner, of = organisationId) =>
+    http()
+      .post('/api/invitations')
+      .set(admin.headers(of))
+      .send({
+        email,
+        permissions: { registrations: 'write', campSettings: 'read', health: 'none', oddily: 'none', vedouci: 'none' },
+      })
+      .expect(201);
+
   it('turns each step, and only that one, as the Organisation gains what it stands for', async () => {
     expect(await progress()).toEqual({
       bankAccount: false,
@@ -56,6 +95,7 @@ describe('setup progress', () => {
       turnus: false,
       registrationForm: false,
       wizardCompletedAt: null,
+      seasonal: SEASONAL_EMPTY,
     });
 
     await setBankAccount();
@@ -66,6 +106,7 @@ describe('setup progress', () => {
       turnus: false,
       registrationForm: false,
       wizardCompletedAt: null,
+      seasonal: SEASONAL_EMPTY,
     });
 
     await setCampDetails({ description: 'Stanový tábor u řeky.' });
@@ -76,6 +117,7 @@ describe('setup progress', () => {
       turnus: false,
       registrationForm: false,
       wizardCompletedAt: null,
+      seasonal: SEASONAL_EMPTY,
     });
 
     await addTurnus();
@@ -86,6 +128,7 @@ describe('setup progress', () => {
       turnus: true,
       registrationForm: false,
       wizardCompletedAt: null,
+      seasonal: SEASONAL_EMPTY,
     });
 
     await publishForm();
@@ -96,6 +139,7 @@ describe('setup progress', () => {
       turnus: true,
       registrationForm: true,
       wizardCompletedAt: null,
+      seasonal: SEASONAL_EMPTY,
     });
 
     const completedAt = new Date(clock().now().getTime() + 60_000);
@@ -108,6 +152,40 @@ describe('setup progress', () => {
       turnus: true,
       registrationForm: true,
       wizardCompletedAt: completedAt.toISOString(),
+      seasonal: SEASONAL_EMPTY,
+    });
+  });
+
+  it('tracks seasonal consents, documents and members status from live DB state', async () => {
+    // A Consent or Document type while its module is off is not yet live for Guardians.
+    await addConsent();
+    await addDocumentType();
+    expect(await progress()).toMatchObject({ seasonal: { consents: false, documents: false, members: false } });
+
+    await setCampDetails({ modules: { consents: true } });
+    expect(await progress()).toMatchObject({ seasonal: { consents: true, documents: false, members: false } });
+
+    await setCampDetails({ modules: { documents: true } });
+    expect(await progress()).toMatchObject({ seasonal: { consents: true, documents: true, members: false } });
+
+    // Turning a module back off reflects immediately in seasonal status without deleting data.
+    await setCampDetails({ modules: { consents: false } });
+    expect(await progress()).toMatchObject({ seasonal: { consents: false, documents: true, members: false } });
+
+    // An active invitation counts for members; once expired without another member it returns to false.
+    await inviteColleague('hospodar@example.com');
+    expect(await progress()).toMatchObject({ seasonal: { consents: false, documents: true, members: true } });
+
+    clock().set(new Date(clock().now().getTime() + 8 * 24 * 60 * 60 * 1000));
+    const freshHeaders = { ...(await signIn(app(), owner.id)), [ACCESS_HEADERS.organisation]: organisationId };
+    expect((await http().get('/api/setup-progress').set(freshHeaders).expect(200)).body).toMatchObject({
+      seasonal: { consents: false, documents: true, members: false },
+    });
+
+    // A second Organisation member marks members complete permanently.
+    await createAdmin(app(), { memberOf: [organisationId] });
+    expect((await http().get('/api/setup-progress').set(freshHeaders).expect(200)).body).toMatchObject({
+      seasonal: { consents: false, documents: true, members: true },
     });
   });
 
@@ -145,6 +223,7 @@ describe('setup progress', () => {
       turnus: true,
       registrationForm: true,
       wizardCompletedAt: expect.any(String),
+      seasonal: SEASONAL_EMPTY,
     });
   });
 
@@ -161,6 +240,7 @@ describe('setup progress', () => {
       turnus: true,
       registrationForm: false,
       wizardCompletedAt: null,
+      seasonal: SEASONAL_EMPTY,
     });
 
     await addTurnus(laterCampId);
@@ -171,6 +251,7 @@ describe('setup progress', () => {
       turnus: true,
       registrationForm: true,
       wizardCompletedAt: null,
+      seasonal: SEASONAL_EMPTY,
     });
 
     await completeWizard(laterCampId);
@@ -189,6 +270,7 @@ describe('setup progress', () => {
       turnus: false,
       registrationForm: false,
       wizardCompletedAt: null,
+      seasonal: SEASONAL_EMPTY,
     });
   });
 
@@ -198,15 +280,22 @@ describe('setup progress', () => {
     );
   });
 
-  it("never reflects another Organisation's bank account, Camp details, Turnusy, forms or wizard completion", async () => {
+  it("never reflects another Organisation's bank account, Camp details, Turnusy, forms, seasonal items or wizard completion", async () => {
     const otherId = await createOrganisation(app());
     const otherCampId = await createCamp(app(), otherId, 'Cizí tábor');
     const otherOwner = await createAdmin(app(), { memberOf: [otherId], owner: true });
 
     await setBankAccount();
-    await setCampDetails({ description: 'Popis', notificationEmails: ['a@example.com'] });
+    await setCampDetails({
+      description: 'Popis',
+      notificationEmails: ['a@example.com'],
+      modules: { consents: true, documents: true },
+    });
     await addTurnus();
     await publishForm();
+    await addConsent();
+    await addDocumentType();
+    await inviteColleague('kolega@example.com');
     await completeWizard();
 
     expect(await progress(otherOwner, otherId)).toEqual({
@@ -216,6 +305,7 @@ describe('setup progress', () => {
       turnus: false,
       registrationForm: false,
       wizardCompletedAt: null,
+      seasonal: SEASONAL_EMPTY,
     });
   });
 });

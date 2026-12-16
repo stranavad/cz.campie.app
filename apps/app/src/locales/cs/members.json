@@ -12,6 +12,13 @@
     "oddily": "Oddíly",
     "vedouci": "Vedoucí"
   },
+  "areaHints": {
+    "registrations": "Přihlášky, platby, dokumenty, souhlasy a e-maily rodičům.",
+    "campSettings": "Úprava táborů, turnusů, cen, formuláře, modulů a textů e-mailů.",
+    "health": "Zdravotní listy, zdravotnický deník, klíšťata a zdravotní dokumenty.",
+    "oddily": "Rozřazení dětí do oddílů a kamarádské vazby.",
+    "vedouci": "Seznam vedoucích, přiřazení k turnusům a ověření bezúhonnosti."
+  },
   "levels": {
     "none": "Bez přístupu",
     "read": "Číst",
@@ -63,6 +70,12 @@
     "intro": "Pozvaný dostane e-mail s odkazem. Bez účtu si nastaví heslo, s účtem se přidá pod svým stávajícím přihlášením.",
     "email": "E-mail",
     "permissions": "Oprávnění",
+    "presets": {
+      "label": "Předvolby rolí (pak můžete cokoli upravit)",
+      "treasurer": "Hospodář / přihlášky",
+      "medic": "Zdravotník",
+      "leader": "Oddílový vedoucí"
+    },
     "submit": "Poslat pozvánku",
     "close": "Zavřít",
     "sent": "Pozvánku jsme poslali na {{email}}.",

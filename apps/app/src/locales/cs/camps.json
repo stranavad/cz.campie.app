@@ -28,6 +28,7 @@
       "pendingApproval": "Čeká na schválení organizace",
       "formUnpublished": "Formulář není zveřejněný"
     },
+    "moduleOffSuffix": "· vypnuto",
     "current": "vybraný"
   },
   "camp": {
@@ -74,6 +75,13 @@
       "documents": "Soubory ke stažení a dokumenty, které rodiče odevzdají ke kontrole",
       "invoiceRequests": "Rodiče mohou požádat o fakturu na firmu za část nebo celou cenu; fakturu vystavíte ve svém účetním programu"
     }
+  },
+  "moduleBanner": {
+    "title": "Modul {{module}} je pro rodiče vypnutý",
+    "description": "Všechno tu můžete připravit předem. Rodiče to v portálu uvidí až ve chvíli, kdy modul zapnete.",
+    "enable": "Zapnout modul pro rodiče",
+    "enabling": "Zapínáme…",
+    "enableFailed": "Modul se nepodařilo zapnout. Zkuste to prosím znovu."
   },
   "branding": {
     "intro": "Vyberte barvu, kterou znají děti a rodiče. Odstín pro text a tmavý režim dopočítáme, aby byl vždy čitelný.",

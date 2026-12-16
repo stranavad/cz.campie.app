@@ -13,6 +13,12 @@ export const getSetupProgressResponseSchema = z.object({
   registrationForm: z.boolean(),
   // When the organiser completed Wave 1 of the Camp Setup Wizard for this Camp; null until then.
   wizardCompletedAt: z.iso.datetime().nullable(),
+  // Wave 2 seasonal preparation milestones derived from live data for this Camp and Organisation.
+  seasonal: z.object({
+    consents: z.boolean(),
+    documents: z.boolean(),
+    members: z.boolean(),
+  }),
 });
 
 export type GetSetupProgressResponse = z.infer<typeof getSetupProgressResponseSchema>;

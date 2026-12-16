@@ -7,6 +7,7 @@ import type { CampEmailTextBody, EmailType } from '@repo/schema/emails';
 
 import { campListKeys } from '@/core/camp-list';
 import { campsKeys, invalidateCampTurnusy } from '@/core/camps';
+import { setupProgressKeys } from '@/core/setup-progress';
 import { campsService } from '@/features/camps/api/camps.service';
 
 export {
@@ -160,7 +161,10 @@ export const useSaveConsentMutation = (organisationId: string, campId: string) =
         : campsService.publishConsent(organisationId, campId, consentId, content),
     onSuccess: (consent) => {
       queryClient.setQueryData(campsKeys.consent(organisationId, campId, consent.id), consent);
-      return queryClient.invalidateQueries({ queryKey: campsKeys.consents(organisationId, campId), exact: true });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: campsKeys.consents(organisationId, campId), exact: true }),
+        queryClient.invalidateQueries({ queryKey: setupProgressKeys.organisation(organisationId) }),
+      ]);
     },
   });
 };
@@ -177,7 +181,11 @@ export const useDocumentTypesQuery = (organisationId: string, campId: string) =>
 // Every change answers or removes one type; the list is read again.
 export const useDocumentTypeMutations = (organisationId: string, campId: string) => {
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: campsKeys.documentTypes(organisationId, campId) });
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: campsKeys.documentTypes(organisationId, campId) }),
+      queryClient.invalidateQueries({ queryKey: setupProgressKeys.organisation(organisationId) }),
+    ]);
 
   return {
     save: useMutation({

@@ -179,13 +179,13 @@ A free starter kit for camp organisers on the marketing website (`apps/web`): gu
 
 ### Foundations, UI restyle and Setup Wizard
 
-| #   | Issue                                                                              | Episode        | Status          | Blocked by |
-| --- | ---------------------------------------------------------------------------------- | -------------- | --------------- | ---------- |
-| 99  | Specialist access: Selected Turnus, scoped support access and Health documents     | E9 Trust       | done            | 63         |
-| 100 | App-wide UI restyle and sidebar Turnus navigation                                  | E17 UI Restyle | done            | 99         |
-| 122 | Guardian portal restyle and Camp-time layout                                       | E17 UI Restyle | done            | 100        |
-| 101 | Camp Setup Wizard (Wave 1: launch registrations)                                   | E2 Camp setup  | done            | 100        |
-| 102 | Camp Setup Wizard (Wave 2: seasonal checklist, module activation and role presets) | E2 Camp setup  | ready-for-agent | 101        |
+| #   | Issue                                                                              | Episode        | Status | Blocked by |
+| --- | ---------------------------------------------------------------------------------- | -------------- | ------ | ---------- |
+| 99  | Specialist access: Selected Turnus, scoped support access and Health documents     | E9 Trust       | done   | 63         |
+| 100 | App-wide UI restyle and sidebar Turnus navigation                                  | E17 UI Restyle | done   | 99         |
+| 122 | Guardian portal restyle and Camp-time layout                                       | E17 UI Restyle | done   | 100        |
+| 101 | Camp Setup Wizard (Wave 1: launch registrations)                                   | E2 Camp setup  | done   | 100        |
+| 102 | Camp Setup Wizard (Wave 2: seasonal checklist, module activation and role presets) | E2 Camp setup  | done   | 101        |
 
 ### E10 Health record - "health records configured, filled and triaged safely"
 

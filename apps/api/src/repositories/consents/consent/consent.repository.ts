@@ -15,6 +15,20 @@ export class ConsentRepository {
   constructor(private readonly unitOfWork: UnitOfWork) {}
 
   /**
+   * Tell whether a Camp has at least one Consent.
+   * @param campId Camp id
+   */
+  public async hasAnyForCamp(campId: string): Promise<boolean> {
+    const [row] = await this.unitOfWork.db
+      .select({ id: consents.id })
+      .from(consents)
+      .where(eq(consents.campId, campId))
+      .limit(1);
+
+    return row !== undefined;
+  }
+
+  /**
    * List a Camp's Consents, oldest first.
    * @param campId Camp id
    */

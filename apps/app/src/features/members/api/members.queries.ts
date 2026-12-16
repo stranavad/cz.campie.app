@@ -3,6 +3,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/r
 import type { CreateInvitationBody, UpdateMemberBody } from '@repo/schema/admins';
 
 import { accountKeys } from '@/core/account';
+import { setupProgressKeys } from '@/core/setup-progress';
 import { membersKeys } from '@/features/members/api/members.keys';
 import { membersService } from '@/features/members/api/members.service';
 
@@ -49,6 +50,7 @@ export const useRemoveMemberMutation = (organisationId: string) => {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: membersKeys.list(organisationId) }),
         queryClient.invalidateQueries({ queryKey: accountKeys.all }),
+        queryClient.invalidateQueries({ queryKey: setupProgressKeys.organisation(organisationId) }),
       ]),
   });
 };
@@ -72,7 +74,11 @@ export const useInviteMutation = (organisationId: string) => {
 
   return useMutation({
     mutationFn: (body: CreateInvitationBody) => membersService.invite(organisationId, body),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: membersKeys.invitations(organisationId) }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: membersKeys.invitations(organisationId) }),
+        queryClient.invalidateQueries({ queryKey: setupProgressKeys.organisation(organisationId) }),
+      ]),
   });
 };
 
@@ -81,6 +87,10 @@ export const useRevokeInvitationMutation = (organisationId: string) => {
 
   return useMutation({
     mutationFn: (invitationId: string) => membersService.revokeInvitation(organisationId, invitationId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: membersKeys.invitations(organisationId) }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: membersKeys.invitations(organisationId) }),
+        queryClient.invalidateQueries({ queryKey: setupProgressKeys.organisation(organisationId) }),
+      ]),
   });
 };

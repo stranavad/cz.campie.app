@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { and, asc, eq, lt } from 'drizzle-orm';
+import { and, asc, eq, gt, lt } from 'drizzle-orm';
 
 import type { Permissions } from '@repo/schema/admins';
 
@@ -12,6 +12,20 @@ import { InvitationEntity } from './invitation.entity.ts';
 @Injectable()
 export class InvitationRepository {
   constructor(private readonly unitOfWork: UnitOfWork) {}
+
+  /**
+   * Tell whether the current Organisation has an invitation that has not expired yet.
+   * @param now current instant
+   */
+  public async hasActive(now: Date): Promise<boolean> {
+    const [row] = await this.unitOfWork.db
+      .select({ id: invitations.id })
+      .from(invitations)
+      .where(and(eq(invitations.organisationId, this.unitOfWork.organisationId), gt(invitations.expiresAt, now)))
+      .limit(1);
+
+    return row !== undefined;
+  }
 
   /**
    * List the current Organisation's invitations, oldest first.

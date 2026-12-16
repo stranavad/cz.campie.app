@@ -3,6 +3,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import {
   CAMP_MODULES,
   campSlugProblem,
+  type CampModule,
   type CampModules,
   type CampPreview,
   type CampSlugErrorCode,
@@ -219,7 +220,7 @@ export class CampService {
 
     const changes: UpdateCamp = {
       ...fields,
-      ...(modules === undefined ? {} : { modules: switchedOn(modules) }),
+      ...(modules === undefined ? {} : { modules: mergeModules(before.modules, modules) }),
       ...(description === undefined ? {} : { description }),
     };
     const after = await this.camps.update(id, changes);
@@ -306,11 +307,14 @@ function withoutDescription({ description: _description, ...rest }: CampEntity) 
 }
 
 /**
- * List the modules a set of switches turns on, in their fixed order.
- * @param modules a switch per module
+ * Merge a partial or full set of module switches onto the Camp's current modules, in their fixed order.
+ * @param current currently enabled modules
+ * @param patch switches to change; omitted modules keep their current state
  */
-function switchedOn(modules: CampModules): (typeof CAMP_MODULES)[number][] {
-  return CAMP_MODULES.filter((module) => modules[module]);
+function mergeModules(current: readonly CampModule[], patch: Partial<CampModules>): CampModule[] {
+  const enabled = new Set(current);
+
+  return CAMP_MODULES.filter((module) => patch[module] ?? enabled.has(module));
 }
 
 function slugTaken(): ConflictException {

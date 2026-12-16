@@ -2,7 +2,11 @@ import type { CampSummary } from '@repo/schema/camps';
 
 import { CampBrandingSection } from '@/features/camps/components/camp-branding-section/camp-branding-section';
 import { CampForm } from '@/features/camps/components/camp-form/camp-form';
-import type { CampSettingsSection as Section } from '@/features/camps/components/camp-settings/camp-settings-section.constant';
+import {
+  SECTION_MODULE,
+  type CampSettingsSection as Section,
+} from '@/features/camps/components/camp-settings/camp-settings-section.constant';
+import { ModuleDisabledBanner } from '@/features/camps/components/camp-settings/module-disabled-banner';
 import { ConsentsSection } from '@/features/camps/components/consents-section/consents-section';
 import { DiscountCodeSection } from '@/features/camps/components/discount-code-section/discount-code-section';
 import { DocumentTypesSection } from '@/features/camps/components/document-types-section/document-types-section';
@@ -16,16 +20,20 @@ interface CampSettingsSectionContentProps {
   organisationId: string;
   camp: CampSummary;
   canWrite: boolean;
+  openStarter?: boolean;
 }
 
-// One tab's part of the camp settings.
+// One tab's part of the camp settings, preceded by the module activation banner when its module is off.
 export function CampSettingsSectionContent({
   section,
   organisationId,
   camp,
   canWrite,
+  openStarter = false,
 }: CampSettingsSectionContentProps) {
   const props = { organisationId, campId: camp.id, canWrite };
+  const module = SECTION_MODULE[section];
+  const banner = module === undefined ? null : <ModuleDisabledBanner {...props} module={module} />;
 
   switch (section) {
     case 'zaklad':
@@ -46,8 +54,18 @@ export function CampSettingsSectionContent({
         </>
       );
     case 'souhlasy':
-      return <ConsentsSection {...props} />;
+      return (
+        <>
+          {banner}
+          <ConsentsSection {...props} openStarter={openStarter} />
+        </>
+      );
     case 'dokumenty':
-      return <DocumentTypesSection {...props} />;
+      return (
+        <>
+          {banner}
+          <DocumentTypesSection {...props} />
+        </>
+      );
   }
 }

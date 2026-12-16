@@ -200,6 +200,7 @@ describe('camps', () => {
     { slug: 'portal' },
     { websiteUrl: 'javascript:alert(1)' },
     { contactEmail: 'neni-email' },
+    { modules: {} },
     {},
   ])('rejects an invalid change (%o), changing nothing', async (body) => {
     const before = await snapshot(database().ownerUrl);
@@ -313,6 +314,11 @@ describe('camps', () => {
     const onAgain = await update(owner.headers(organisationId), { modules: { ...allOff, consents: true } });
     expect(onAgain.body.modules).toMatchObject({ consents: true, oddily: false });
     expect(await others()).toEqual(before);
+
+    // A partial modules update merges onto the current switches without clearing other modules.
+    const merged = await update(owner.headers(organisationId), { modules: { documents: true } });
+    expect(merged.body.modules).toMatchObject({ consents: true, documents: true, oddily: false });
+    expect(await others()).toEqual(before);
     expect(
       await query('SELECT changes FROM audit_entries WHERE action = $1 AND target_id = $2 ORDER BY id', [
         'camp.update',
@@ -322,6 +328,7 @@ describe('camps', () => {
       { changes: { modules: { old: [], new: ['consents', 'oddily'] } } },
       { changes: { modules: { old: ['consents', 'oddily'], new: ['oddily'] } } },
       { changes: { modules: { old: ['oddily'], new: ['consents'] } } },
+      { changes: { modules: { old: ['consents'], new: ['consents', 'documents'] } } },
     ]);
   });
 

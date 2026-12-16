@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import type { Camp } from '@repo/schema/camps';
+import { CAMP_MODULES, type Camp } from '@repo/schema/camps';
 
 import { config } from '@/config';
 import { useCurrentMembership } from '@/core/account';
@@ -13,6 +13,7 @@ export function useCampForm(organisationId: string, camp: Camp) {
   const { membership } = useCurrentMembership();
   const update = useUpdateCampMutation(organisationId, camp.id);
   const [status, setStatus] = useState<'saved' | 'failed' | null>(null);
+  const previousModules = useRef(camp.modules);
 
   const form = useAppForm({
     ...campFormOptions,
@@ -23,6 +24,7 @@ export function useCampForm(organisationId: string, camp: Camp) {
       try {
         const saved = await update.mutateAsync(campChangeOf(value));
 
+        previousModules.current = saved.modules;
         formApi.reset(campFormValues(saved));
         setStatus('saved');
       } catch (error) {
@@ -35,6 +37,23 @@ export function useCampForm(organisationId: string, camp: Camp) {
       }
     },
   });
+
+  // Keep module switches in sync when another tab's activation banner enables a module while this tab stays mounted.
+  useEffect(() => {
+    const previous = previousModules.current;
+
+    if (previous === camp.modules) {
+      return;
+    }
+
+    for (const module of CAMP_MODULES) {
+      if (previous[module] !== camp.modules[module]) {
+        form.setFieldValue(`modules.${module}`, camp.modules[module]);
+      }
+    }
+
+    previousModules.current = camp.modules;
+  }, [camp.modules, form]);
 
   return {
     form,
