@@ -26,6 +26,7 @@ import { TurnusMessageRepository } from './emails/turnus-message/turnus-message.
 import { UndeliverableEmailRepository } from './emails/undeliverable-email/undeliverable-email.repository.ts';
 import { FileRepository } from './files/file/file.repository.ts';
 import { HealthFormRepository } from './health/health-form/health-form.repository.ts';
+import { HealthLogRepository } from './health/health-log/health-log.repository.ts';
 import { HealthRecordRepository } from './health/health-record/health-record.repository.ts';
 import { OddilRepository } from './oddily/oddil/oddil.repository.ts';
 import { OperatorRepository } from './operators/operator/operator.repository.ts';
@@ -87,6 +88,7 @@ const REPOSITORIES = [
   DiscountCodeRepository,
   RegistrationFormRepository,
   HealthFormRepository,
+  HealthLogRepository,
   HealthRecordRepository,
   OddilRepository,
   RegistrationRepository,

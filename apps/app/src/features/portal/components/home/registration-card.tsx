@@ -10,6 +10,7 @@ import { InvoiceRequestCard } from '@/features/portal/components/home/invoice-re
 import { PaymentCard } from '@/features/portal/components/home/payment-card';
 import { RegistrationLinks } from '@/features/portal/components/home/registration-links';
 import { RegistrationSummary } from '@/features/portal/components/home/registration-summary';
+import { SharedHealthIncidentsCard } from '@/features/portal/components/home/shared-health-incidents';
 
 interface RegistrationCardProps {
   registration: GuardianRegistration;
@@ -45,6 +46,7 @@ export function RegistrationCard({ registration, now }: RegistrationCardProps) {
   return (
     <article className="flex flex-col gap-4">
       <RegistrationSummary registration={registration} />
+      <SharedHealthIncidentsCard registration={registration} />
       <ChecklistCard registrationId={registration.id} />
       <GeneratedDocumentsCard registration={registration} />
       <ConfirmationsCard registration={registration} />

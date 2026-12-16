@@ -236,6 +236,11 @@
     "progress": "Den {{day}} z {{total}}",
     "setupSection": "Podklady a platba"
   },
+  "healthIncidents": {
+    "title": "Zprávy od zdravotníka",
+    "subtitle": "Záznamy ze zdravotnického deníku, které vám zdravotník zpřístupnil.",
+    "callCampPhone": "Zavolat táboru ({{phone}})"
+  },
   "invoice": {
     "title": "Platba fakturou",
     "none": "Část ceny může zaplatit firma, například váš zaměstnavatel. Tábor jí vystaví fakturu a vy zaplatíte jen zbytek.",

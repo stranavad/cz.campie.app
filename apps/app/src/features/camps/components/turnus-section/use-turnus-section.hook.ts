@@ -1,10 +1,21 @@
 import { useState } from 'react';
 
+import { REMOVE_TURNUS_ERROR_CODES, type RemoveTurnusErrorCode } from '@repo/schema/camps';
+
 import { useTurnusyQuery } from '@/core/camp-list';
 import { useRemoveTurnusMutation } from '@/features/camps/api/camps.queries';
+import { HttpError } from '@/lib/api';
 
 // Which Turnus the form edits, a null id for a new one; null when the form is closed.
 type Editing = { readonly turnusId: string | null } | null;
+
+function removeErrorCodeOf(error: unknown): RemoveTurnusErrorCode | null {
+  if (!(error instanceof HttpError) || error.code === undefined) {
+    return null;
+  }
+
+  return REMOVE_TURNUS_ERROR_CODES.find((code) => code === error.code) ?? null;
+}
 
 export function useTurnusSection(organisationId: string, campId: string) {
   const turnusy = useTurnusyQuery(organisationId, campId);
@@ -43,5 +54,6 @@ export function useTurnusSection(organisationId: string, campId: string) {
               }),
           },
     removalFailed: remove.isError,
+    removalErrorCode: remove.isError ? removeErrorCodeOf(remove.error) : null,
   };
 }

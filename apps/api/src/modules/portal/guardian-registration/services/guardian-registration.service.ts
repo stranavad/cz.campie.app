@@ -123,6 +123,7 @@ export class GuardianRegistrationService {
         registrationConfirmationEnabled:
           camp.modules.includes('generatedDocuments') && camp.guardianRegistrationConfirmationEnabled,
         healthRecord: healthRecordActive,
+        campHealthLog: isLegalGuardian && camp.modules.includes('campHealthLog'),
         invoiceRequests: camp.modules.includes('invoiceRequests'),
       },
       turnus: {

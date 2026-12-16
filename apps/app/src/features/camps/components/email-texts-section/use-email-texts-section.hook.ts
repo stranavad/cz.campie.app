@@ -13,8 +13,11 @@ export function useEmailTextsSection(organisationId: string, campId: string) {
   // The editor sits under the list on a phone, so opening an email brings it into view.
   const editorRef = useRef<HTMLElement>(null);
   const healthRecordEnabled = camp.data?.modules.healthRecord === true;
+  const campHealthLogEnabled = camp.data?.modules.campHealthLog === true;
   const visibleEmails = (emails.data ?? []).filter(
-    (email) => email.type !== 'health_record_reopened' || healthRecordEnabled,
+    (email) =>
+      (email.type !== 'health_record_reopened' || healthRecordEnabled) &&
+      (email.type !== 'health_incident_shared' || campHealthLogEnabled),
   );
 
   return {

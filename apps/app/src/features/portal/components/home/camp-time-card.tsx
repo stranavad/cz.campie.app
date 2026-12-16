@@ -7,6 +7,7 @@ import { IconTile } from '@/components/icon-tile';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { CampTimeHealthIncidents } from '@/features/portal/components/home/shared-health-incidents';
 
 interface CampTimeCardProps {
   registration: GuardianRegistration;
@@ -28,6 +29,7 @@ export function CampTimeCard({ registration, day, totalDays }: CampTimeCardProps
         <h3 className="text-heading min-w-0 flex-1">{t('campTime.title', { day, total: totalDays })}</h3>
       </div>
       <Progress value={day / totalDays} label={t('campTime.progress', { day, total: totalDays })} className="h-2" />
+      <CampTimeHealthIncidents registration={registration} />
       <div className="flex flex-wrap gap-2 pt-0.5">
         {registration.camp.contactPhone === null ? null : (
           <a

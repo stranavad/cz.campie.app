@@ -173,18 +173,27 @@ export class TurnusService {
   }
 
   /**
-   * Remove a Turnus, unless Registrations hold it.
+   * Remove a Turnus, unless Registrations or Camp health log entries hold it.
    * @param id Turnus id
-   * @throws {ConflictException} turnus_has_registrations when a Registration was submitted to it
+   * @throws {ConflictException} turnus_has_registrations when a Registration was submitted to it, or
+   * turnus_has_health_log when snapshotted Camp health log entries reference it
    */
   private async removeUnregistered(id: string): Promise<TurnusEntity> {
     try {
       return await this.turnusy.remove(id);
     } catch (error) {
-      if (violatedConstraint(error, 'foreignKey') === 'registrations_turnusy_fkey') {
+      const constraint = violatedConstraint(error, 'foreignKey');
+
+      if (constraint === 'registrations_turnusy_fkey') {
         const code: RemoveTurnusErrorCode = 'turnus_has_registrations';
 
         throw new ConflictException({ code, message: 'Registrations were submitted to the Turnus' });
+      }
+
+      if (constraint === 'health_incidents_turnusy_fkey' || constraint === 'participant_ticks_turnusy_fkey') {
+        const code: RemoveTurnusErrorCode = 'turnus_has_health_log';
+
+        throw new ConflictException({ code, message: 'The Turnus has Camp health log entries' });
       }
 
       throw error;

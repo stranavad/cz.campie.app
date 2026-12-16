@@ -72,6 +72,7 @@
     "documents": "Dokumenty",
     "generatedDocuments": "Předvyplněné dokumenty (PDF)",
     "healthRecord": "Zdravotní list",
+    "campHealthLog": "Zdravotnický deník",
     "oddily": "Oddíly",
     "vedouci": "Vedoucí",
     "invoiceRequests": "Platba fakturou",
@@ -80,6 +81,7 @@
       "documents": "Soubory ke stažení a dokumenty, které rodiče odevzdají ke kontrole",
       "generatedDocuments": "Rodiče si v portálu jedním kliknutím stáhnou předvyplněný Posudek o zdravotní způsobilosti a Prohlášení o bezinfekčnosti",
       "healthRecord": "Rodiče vyplní šifrovaný zdravotní list dítěte v portálu; zdravotní poznámka v konceptu přihlášky se při zapnutí automaticky vypne",
+      "campHealthLog": "Šifrovaný zdravotnický deník ošetření a klíšťat během turnusu s možností sdílet vybrané záznamy rodičům v portálu",
       "oddily": "Rozřazení dětí do oddílů, hlídání vyváženosti a kamarádských vazeb",
       "vedouci": "Evidence vedoucích, přiřazení k turnusům a oddílům, ověření výpisu a dokumenty",
       "invoiceRequests": "Rodiče mohou požádat o fakturu na firmu za část nebo celou cenu; fakturu vystavíte ve svém účetním programu"
@@ -126,6 +128,10 @@
     "remove": "Odebrat turnus",
     "confirmRemove": "Opravdu odebrat",
     "keep": "Ponechat",
+    "removeErrors": {
+      "turnus_has_registrations": "Turnus nelze odebrat, protože k němu už existují přihlášky.",
+      "turnus_has_health_log": "Turnus nelze odebrat, protože obsahuje záznamy ve zdravotnickém deníku."
+    },
     "cancel": "Zrušit",
     "editor": "Úprava turnusu",
     "new": "Nový turnus",
@@ -350,6 +356,7 @@
       "cancellation": "Zrušení přihlášky",
       "new_registration_notification": "Zpráva táboru o nové přihlášce",
       "health_record_reopened": "Znovuotevřený zdravotní list",
+      "health_incident_shared": "Sdílený záznam ze zdravotnického deníku",
       "attendance_confirmation": "Potvrzení o účasti"
     },
     "previewSubject": "Předmět: {{subject}}",
@@ -367,6 +374,7 @@
       "cancellation": "Když zrušíte účast dítěte",
       "new_registration_notification": "Týmu tábora po každé nové přihlášce",
       "health_record_reopened": "Když znovu otevřete dokončený zdravotní list",
+      "health_incident_shared": "Když zdravotník zpřístupní záznam rodičům a zvolí poslat upozornění",
       "attendance_confirmation": "Když správce pošle vystavené potvrzení o účasti rodičům e-mailem"
     },
     "sendTest": "Poslat zkušební e-mail mně",

@@ -209,6 +209,14 @@ export const useGuardianHealthRecordsQuery = (registrationId: string) =>
     retry: false,
   });
 
+export const useGuardianHealthIncidentsQuery = (registrationId: string, enabled = true) =>
+  useQuery({
+    queryKey: portalKeys.healthIncidents(registrationId),
+    queryFn: ({ signal }) => portalService.healthIncidents(registrationId, signal),
+    enabled,
+    retry: false,
+  });
+
 function useHealthRecordChange<Variables>(
   registrationId: string,
   mutationFn: (variables: Variables) => Promise<GuardianParticipantHealthRecord>,

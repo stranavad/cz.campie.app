@@ -11,6 +11,7 @@ export const EMAIL_TYPES = [
   'cancellation',
   'new_registration_notification',
   'health_record_reopened',
+  'health_incident_shared',
   'attendance_confirmation',
 ] as const;
 
@@ -124,6 +125,14 @@ export const EMAIL_TYPE_SPECS: Readonly<Record<EmailType, EmailTypeSpec>> = {
     placeholders: [...COMMON, 'deti', 'turnus'],
     subject: 'Zdravotní list pro {{deti}} byl znovu otevřen',
     text: 'Dobrý den,\n\nzdravotní list pro {{deti}} na turnus {{turnus}} jsme znovu otevřeli k doplnění nebo úpravě. Otevřete jej prosím v portálu a po úpravě znovu dokončete.\n\nS pozdravem\n{{tabor}}',
+  },
+  health_incident_shared: {
+    stream: 'notification',
+    audience: 'guardians',
+    canSwitchOff: true,
+    placeholders: [...COMMON, 'deti', 'turnus'],
+    subject: 'Nový záznam ze zdravotnického deníku pro {{deti}}',
+    text: 'Dobrý den,\n\nzdravotník tábora {{tabor}} přidal nový záznam pro {{deti}} na turnusu {{turnus}} a zpřístupnil vám ho v portálu. Podrobnosti si můžete přečíst po přihlášení do portálu.\n\nV případě dotazů se prosím ozvěte na {{kontakt}}.\n\nS pozdravem\n{{tabor}}',
   },
   attendance_confirmation: {
     stream: 'notification',

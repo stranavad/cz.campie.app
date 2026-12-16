@@ -80,7 +80,7 @@ describe('camp emails', () => {
     const response = await list(owner.headers(organisationId));
 
     expect(response.body.map(({ type }: { type: string }) => type)).toEqual(
-      EMAIL_TYPES.filter((type) => type !== 'health_record_reopened'),
+      EMAIL_TYPES.filter((type) => type !== 'health_record_reopened' && type !== 'health_incident_shared'),
     );
     expect(response.body[0]).toMatchObject({
       type: 'registration_confirmation',
@@ -128,7 +128,9 @@ describe('camp emails', () => {
       .expect(200);
 
     const enabledList = await list(headers).expect(200);
-    expect(enabledList.body.map(({ type }: { type: string }) => type)).toEqual([...EMAIL_TYPES]);
+    expect(enabledList.body.map(({ type }: { type: string }) => type)).toEqual(
+      EMAIL_TYPES.filter((type) => type !== 'health_incident_shared'),
+    );
 
     const updated = await save(headers, 'health_record_reopened', {
       subject: 'Doplňte zdravotní list pro {{deti}}',
@@ -136,6 +138,32 @@ describe('camp emails', () => {
       enabled: true,
     }).expect(200);
     expect(updated.body).toMatchObject({ type: 'health_record_reopened', customised: true });
+  });
+
+  it('exposes and edits health_incident_shared only when the Camp enables the campHealthLog module', async () => {
+    const headers = owner.headers(organisationId);
+
+    expect((await save(headers, 'health_incident_shared', OWN)).status).toBe(404);
+    expect((await http().delete(`/api/camps/${campId}/email-texts/health_incident_shared`).set(headers)).status).toBe(
+      404,
+    );
+
+    const camp = (await http().get(`/api/camps/${campId}`).set(headers)).body as { modules: object };
+    await http()
+      .patch(`/api/camps/${campId}`)
+      .set(headers)
+      .send({ modules: { ...camp.modules, healthRecord: true, campHealthLog: true } })
+      .expect(200);
+
+    const enabledList = await list(headers).expect(200);
+    expect(enabledList.body.map(({ type }: { type: string }) => type)).toEqual([...EMAIL_TYPES]);
+
+    const updated = await save(headers, 'health_incident_shared', {
+      subject: 'Nová zpráva ze zdravotnického deníku pro {{deti}}',
+      text: 'Podrobnosti k {{turnus}} najdete v portálu.',
+      enabled: true,
+    }).expect(200);
+    expect(updated.body).toMatchObject({ type: 'health_incident_shared', customised: true });
   });
 
   it("sends a Camp's own wording with placeholders filled, and the defaults again after a reset, audited", async () => {

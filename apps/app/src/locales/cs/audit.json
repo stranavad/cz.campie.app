@@ -86,6 +86,14 @@
       "upload": "Nahrání zdravotního dokumentu účastníka",
       "view": "Zobrazení zdravotního dokumentu účastníka"
     },
+    "health_log": {
+      "incident_cancel": "Stornování záznamu ve zdravotnickém deníku",
+      "incident_correct": "Oprava záznamu ve zdravotnickém deníku",
+      "incident_create": "Zápis události do zdravotnického deníku",
+      "tick_cancel": "Stornování záznamu o klíštěti",
+      "tick_create": "Zápis klíštěte do zdravotnického deníku",
+      "view": "Zobrazení zdravotnického deníku"
+    },
     "health_record": {
       "attachment_add": "Nahrání zdravotní přílohy účastníka",
       "attachment_remove": "Smazání zdravotní přílohy účastníka",
@@ -397,7 +405,21 @@
     "vypisStatus": "Stav výpisu",
     "vypisIssueDate": "Datum vydání výpisu",
     "hasVypisScan": "Přiložený sken výpisu",
-    "copiedVypisScan": "Zkopírovaný sken výpisu"
+    "copiedVypisScan": "Zkopírovaný sken výpisu",
+    "occurredAt": "Čas události",
+    "revisionNumber": "Číslo verze",
+    "visibleToGuardians": "Viditelné pro rodiče",
+    "notifyGuardians": "Odesláno upozornění rodičům",
+    "cancelledAt": "Stornováno",
+    "sequenceNumber": "Pořadové číslo klíštěte",
+    "tickSide": "Strana těla",
+    "tickRemovalStatus": "Stav vytažení klíštěte",
+    "foundAt": "Čas nálezu klíštěte",
+    "healthIncidentDescription": "Popis události",
+    "healthIncidentProcedure": "Provedený zákrok",
+    "healthIncidentSignature": "Podpis zdravotníka",
+    "healthIncidentGuardianDescription": "Znění pro rodiče",
+    "healthLogCancelReason": "Důvod stornování"
   },
   "values": {
     "campModule": {
@@ -425,6 +447,7 @@
       "cancellation": "Zrušení přihlášky",
       "new_registration_notification": "Zpráva táboru o nové přihlášce",
       "health_record_reopened": "Znovuotevřený zdravotní list",
+      "health_incident_shared": "Sdílený záznam ze zdravotnického deníku",
       "attendance_confirmation": "Potvrzení o účasti"
     },
     "discountCodeKind": { "percentage": "Procenta z ceny", "fixed": "Pevná částka" },
@@ -443,6 +466,12 @@
     "uploadStatus": { "pending": "Čeká na kontrolu", "approved": "Schválený", "returned": "Vrácený" },
     "healthRecordStatus": { "in_progress": "Rozpracováno", "filled": "Vyplněno" },
     "healthRecordSource": { "digital": "Elektronicky", "paper": "Papírově" },
+    "tickSide": { "front": "Přední strana", "back": "Zadní strana" },
+    "tickRemovalStatus": {
+      "removed_whole": "Vytaženo celé",
+      "head_left": "Zůstala hlavička",
+      "to_doctor": "K lékaři"
+    },
     "exportKind": { "participants": "Účastníci", "payments": "Platby", "vedouci": "Vedoucí" },
     "exportScope": { "turnus": "Vybraný turnus", "camp": "Všichni vedoucí tábora" },
     "legalDocument": {

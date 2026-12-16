@@ -34,6 +34,8 @@ export const guardianRegistrationSchema = z.object({
     registrationConfirmationEnabled: z.boolean(),
     // True when the Camp's Health record module is on and a form version is published.
     healthRecord: z.boolean(),
+    // True when the Camp's Camp health log module is on and the signed-in email is a legal guardian.
+    campHealthLog: z.boolean(),
     // Whether the guardian may add an Invoice request.
     invoiceRequests: z.boolean(),
   }),

@@ -8,16 +8,36 @@ import { GuardianHealthRecordController } from './health-record/guardian-health-
 import { SendHealthRecordReopenedHandler } from './health-record/health-record-reopened.handler.ts';
 import { AdminHealthRecordService } from './health-record/services/admin-health-record.service.ts';
 import { GuardianHealthRecordService } from './health-record/services/guardian-health-record.service.ts';
+import { AdminHealthLogController } from './log/admin-health-log.controller.ts';
+import { GuardianHealthLogController } from './log/guardian-health-log.controller.ts';
+import { SendHealthIncidentSharedHandler } from './log/health-incident-shared.handler.ts';
+import { AdminHealthLogService } from './log/services/admin-health-log.service.ts';
+import { GuardianHealthLogService } from './log/services/guardian-health-log.service.ts';
 
 @Module({
   imports: [CampsModule],
-  controllers: [HealthFormController, GuardianHealthRecordController, AdminHealthRecordController],
+  controllers: [
+    HealthFormController,
+    GuardianHealthRecordController,
+    AdminHealthRecordController,
+    AdminHealthLogController,
+    GuardianHealthLogController,
+  ],
   providers: [
     HealthFormService,
     GuardianHealthRecordService,
     AdminHealthRecordService,
     SendHealthRecordReopenedHandler,
+    AdminHealthLogService,
+    GuardianHealthLogService,
+    SendHealthIncidentSharedHandler,
   ],
-  exports: [HealthFormService, GuardianHealthRecordService, AdminHealthRecordService],
+  exports: [
+    HealthFormService,
+    GuardianHealthRecordService,
+    AdminHealthRecordService,
+    AdminHealthLogService,
+    GuardianHealthLogService,
+  ],
 })
 export class CampHealthModule {}

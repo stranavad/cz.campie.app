@@ -49,7 +49,7 @@ export function TurnusSection({ organisationId, campId, canWrite }: TurnusSectio
         )}
         {section.removalFailed ? (
           <Alert variant="danger" role="alert">
-            {t('failure')}
+            {section.removalErrorCode === null ? t('failure') : t(`turnus.removeErrors.${section.removalErrorCode}`)}
           </Alert>
         ) : null}
         {canWrite && section.editing === null ? (

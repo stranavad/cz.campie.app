@@ -218,7 +218,7 @@ A free starter kit for camp organisers on the marketing website (`apps/web`): gu
 
 | #   | Issue                                                                            | Episode        | Status          | Blocked by             |
 | --- | -------------------------------------------------------------------------------- | -------------- | --------------- | ---------------------- |
-| 113 | Camp health log: append-only Health incidents, Ticks and Guardian portal sharing | E14 Health log | ready-for-agent | 105, 122               |
+| 113 | Camp health log: append-only Health incidents, Ticks and Guardian portal sharing | E14 Health log | done            | 105, 122               |
 | 114 | Camp health log: mobile zdravotník UI and thumb-friendly SVG Tick map            | E14 Health log | ready-for-agent | 109, 113               |
 | 115 | Printouts: Nástupní listina, Nesouhlasy, Oddíly and Karta oddílu                 | E15 Printouts  | ready-for-agent | 55, 104, 106, 109, 111 |
 | 116 | Printouts: clinical PDFs (health summaries, meds, log, ticks) and staff sheet    | E15 Printouts  | ready-for-agent | 111, 113, 115          |

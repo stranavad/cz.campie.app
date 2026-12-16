@@ -1,6 +1,6 @@
 # 113 - Camp health log: append-only Health incidents, Ticks and Guardian portal sharing
 
-Status: ready-for-agent
+Status: done
 Stage: 3
 Episode: E14 Health log
 Blocked by: 105, 122
@@ -28,13 +28,20 @@ Build the encrypted, **append-only** Camp health log backend (Health incidents w
 
 ## Acceptance criteria
 
-- [ ] All clinical text (`description`, `procedure`, `signature`, `guardianDescription`, `note`, `cancelReason`) is stored strictly as ciphertext in PostgreSQL; DB role `campie_app` cannot `DELETE` on `health_incidents`, `health_incident_revisions` or `participant_ticks`, nor `UPDATE` on `health_incident_revisions`; editing an incident appends revision 2 while keeping revision 1 readable to `health: read`.
-- [ ] Soft-cancelling Tick #1 leaves Tick #2 with `sequenceNumber = 2` (no silent renumbering) and hides cancelled Health incidents from Guardians immediately; moving a Registration to another Turnus leaves earlier log entries bound to their original `turnus_id`.
-- [ ] Opt-in `notifyGuardians: true` sends a calm portal-link email to both Guardians containing zero clinical text; `notifyGuardians: false` sends no email.
-- [ ] Guardian portal endpoint returns only `visibleToGuardians = true` non-cancelled incidents (`occurredAt` + `guardianDescription`), never internal wording, never Ticks, and isolates families and Organisations.
-- [ ] `health: read` views log + history (audited as `health_log.view`) and gets 403 on mutations; `health: none` gets 403 everywhere; `Erasure` deletes all incidents, revisions and Ticks via `erase_registration_protected()` and scrubs all `health_log.*` audit entries.
+- [x] All clinical text (`description`, `procedure`, `signature`, `guardianDescription`, `note`, `cancelReason`) is stored strictly as ciphertext in PostgreSQL; DB role `campie_app` cannot `DELETE` on `health_incidents`, `health_incident_revisions` or `participant_ticks`, nor `UPDATE` on `health_incident_revisions`; editing an incident appends revision 2 while keeping revision 1 readable to `health: read`.
+- [x] Soft-cancelling Tick #1 leaves Tick #2 with `sequenceNumber = 2` (no silent renumbering) and hides cancelled Health incidents from Guardians immediately; moving a Registration to another Turnus leaves earlier log entries bound to their original `turnus_id`.
+- [x] Opt-in `notifyGuardians: true` sends a calm portal-link email to both Guardians containing zero clinical text; `notifyGuardians: false` sends no email.
+- [x] Guardian portal endpoint returns only `visibleToGuardians = true` non-cancelled incidents (`occurredAt` + `guardianDescription`), never internal wording, never Ticks, and isolates families and Organisations.
+- [x] `health: read` views log + history (audited as `health_log.view`) and gets 403 on mutations; `health: none` gets 403 everywhere; `Erasure` deletes all incidents, revisions and Ticks via `erase_registration_protected()` and scrubs all `health_log.*` audit entries.
 
 ## Notes
 
 - Spec sections: Health record and Camp health log; Encryption; Emails; Removing a Registration.
 - Port from Domino (concepts only; Campie adds encryption, append-only revisions, soft cancellation, persisted Tick numbers, and drops Domino's bulk health-journal email): `apps/api/src/health-incident/`, `apps/api/src/participant-tick/`.
+
+## Comments
+
+- Shipped the encrypted, append-only Camp health log schema (`health_incidents`, `health_incident_revisions`, `participant_ticks`) with RLS per Organisation, DB-level `REVOKE DELETE, TRUNCATE` / column-scoped `UPDATE` grants, a `BEFORE UPDATE` trigger blocking mutations or un-cancellation of soft-cancelled rows, and `erase_registration_protected()` support.
+- Added the admin Health log API (`GET /turnusy/:turnusId/health-log`, `GET /health-incidents/:incidentId/revisions`, create/correct/cancel Health incident, create/cancel Tick) gated by `health: read | write` with `health_log.*` audit entries, `campHealthLog` in `SWITCHABLE_MODULES`, and the Camp-editable `health_incident_shared` notification email (carrying zero clinical text, targeting legal Guardians by row id).
+- Added the Guardian portal endpoint (`GET /portal/registrations/:registrationId/health-incidents`, legal Guardians only, returning strictly `{ id, participantId, occurredAt, guardianDescription }`) and portal UI inside Camp-Time Mode (`CampTimeCard`), Portal Home (`RegistrationCard`), and Registration detail (`EditPage`) with a one-tap Camp phone link.
+- Review hardening: removed `ON DELETE CASCADE` on clinical log foreign keys and mapped Turnus delete FK conflicts to 409 `turnus_has_health_log` (with Czech UI feedback), added DB trigger + check constraint protection against reversing soft-cancellation, sealed `occurredAt` into every encrypted revision payload, gated `notifyGuardians: true` on both `campHealthLog` module and `health_incident_shared` email being enabled (400 `health_incident_notification_unavailable`), aligned `registrations` -> `participants` / log row lock ordering with Erasure/Move, and switched notification jobs to target `guardianId`.

@@ -542,6 +542,23 @@ export class RegistrationRepository {
   }
 
   /**
+   * List Participants of the current Organisation by their ids.
+   * @param participantIds Participant ids
+   */
+  public async listParticipantsByIds(participantIds: readonly string[]): Promise<ParticipantEntity[]> {
+    if (participantIds.length === 0) {
+      return [];
+    }
+
+    const rows = await this.unitOfWork.db
+      .select()
+      .from(participants)
+      .where(inArray(participants.id, [...participantIds]));
+
+    return rows.map((row) => new ParticipantEntity(row));
+  }
+
+  /**
    * Get a Participant of the current Organisation by id, or throw if missing.
    * @param id Participant id
    * @throws {NotFoundException} when no Participant has this id in the current Organisation
@@ -605,6 +622,34 @@ export class RegistrationRepository {
       .from(registrationGuardians)
       .where(eq(registrationGuardians.registrationId, registrationId))
       .orderBy(asc(registrationGuardians.position));
+  }
+
+  /**
+   * List a Registration's legal guardian row ids in their position order.
+   * @param registrationId Registration id
+   */
+  public async listGuardianIds(registrationId: string): Promise<string[]> {
+    const rows = await this.unitOfWork.db
+      .select({ id: registrationGuardians.id })
+      .from(registrationGuardians)
+      .where(eq(registrationGuardians.registrationId, registrationId))
+      .orderBy(asc(registrationGuardians.position));
+
+    return rows.map(({ id }) => id);
+  }
+
+  /**
+   * Get one legal guardian's email by its row id within a Registration, or null if it was removed.
+   * @param registrationId Registration id
+   * @param guardianId registration_guardians row id
+   */
+  public async getGuardianEmailById(registrationId: string, guardianId: string): Promise<string | null> {
+    const [row] = await this.unitOfWork.db
+      .select({ email: registrationGuardians.email })
+      .from(registrationGuardians)
+      .where(and(eq(registrationGuardians.registrationId, registrationId), eq(registrationGuardians.id, guardianId)));
+
+    return row?.email ?? null;
   }
 
   /**

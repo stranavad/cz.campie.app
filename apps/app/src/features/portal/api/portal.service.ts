@@ -17,6 +17,7 @@ import {
 import {
   completeGuardianHealthRecordEndpoint,
   downloadHealthRecordAttachmentEndpoint,
+  listGuardianHealthIncidentsEndpoint,
   listGuardianHealthRecordsEndpoint,
   removeHealthRecordAttachmentEndpoint,
   saveGuardianHealthRecordEndpoint,
@@ -97,6 +98,8 @@ export const portalService = {
     apiClient.request(getGuardianChecklistEndpoint, { params: { registrationId }, signal }),
   healthRecords: (registrationId: string, signal?: AbortSignal) =>
     apiClient.request(listGuardianHealthRecordsEndpoint, { params: { registrationId }, signal }),
+  healthIncidents: (registrationId: string, signal?: AbortSignal) =>
+    apiClient.request(listGuardianHealthIncidentsEndpoint, { params: { registrationId }, signal }),
   saveHealthRecord: (params: GuardianHealthRecordParams, body: SaveGuardianHealthRecordBody) =>
     apiClient.request(saveGuardianHealthRecordEndpoint, { params, body }),
   completeHealthRecord: (params: GuardianHealthRecordParams, body: CompleteGuardianHealthRecordBody) =>

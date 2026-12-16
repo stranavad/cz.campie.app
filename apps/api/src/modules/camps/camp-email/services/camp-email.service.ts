@@ -379,7 +379,10 @@ export class CampEmailService {
         text: draft.text,
         values,
         payment,
-        ...(stream === 'auth' || type === 'health_record_reopened' || type === 'attendance_confirmation'
+        ...(stream === 'auth' ||
+        type === 'health_record_reopened' ||
+        type === 'health_incident_shared' ||
+        type === 'attendance_confirmation'
           ? { actionHref: '#' }
           : {}),
       },
@@ -447,7 +450,15 @@ function refused(code: EmailTextErrorCode): BadRequestException {
 }
 
 function isEmailTypeAvailable(camp: CampEntity, type: EmailType): boolean {
-  return type !== 'health_record_reopened' || camp.modules.includes('healthRecord');
+  if (type === 'health_record_reopened') {
+    return camp.modules.includes('healthRecord');
+  }
+
+  if (type === 'health_incident_shared') {
+    return camp.modules.includes('campHealthLog');
+  }
+
+  return true;
 }
 
 function requireEmailTypeAvailable(camp: CampEntity, type: EmailType): void {
