@@ -11,10 +11,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
 import { DescriptionItem, DescriptionList } from '@/components/ui/description-list';
+import { AdminGeneratedDocumentButton } from '@/core/pdf-jobs';
 import { ClaimedDiscounts } from '@/features/participants/components/registration-detail/claimed-discounts';
 import { useAnswerText } from '@/features/participants/components/registration-detail/use-answer-text.hook';
 
 interface ParticipantDetailCardProps {
+  organisationId: string;
   participant: RegistrationDetail['participants'][number];
   turnusId: string;
   discounts: RegistrationDetail['claimedDiscounts'];
@@ -30,6 +32,7 @@ interface ParticipantDetailCardProps {
 
 // One child: who, their answers and the discounts claimed for them, with their checklist.
 export function ParticipantDetailCard({
+  organisationId,
   participant,
   turnusId,
   discounts,
@@ -136,6 +139,21 @@ export function ParticipantDetailCard({
             </div>
           )}
           {discounts.length === 0 ? null : <ClaimedDiscounts discounts={discounts} {...verifying} />}
+        </div>
+      ) : null}
+      {participant.status === 'registered' ? (
+        <div className="flex flex-wrap items-center gap-2 border-t border-border-subtle pt-3">
+          <span className="text-xs font-medium text-muted-foreground">{t('detail.generatedDocuments.label')}</span>
+          <AdminGeneratedDocumentButton
+            organisationId={organisationId}
+            participantId={participant.id}
+            template="posudek"
+          />
+          <AdminGeneratedDocumentButton
+            organisationId={organisationId}
+            participantId={participant.id}
+            template="bezinfekcnost"
+          />
         </div>
       ) : null}
       {checklist}

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
 
 import { UnitOfWork } from '../../../core/database/unit-of-work.ts';
 import {
@@ -7,6 +7,7 @@ import {
   consentSignatures,
   declarationAnswers,
   documentUploads,
+  generatedPdfJobs,
   guardianEmailChanges,
   healthRecordAttachments,
   healthRecords,
@@ -70,16 +71,41 @@ export class ErasureRepository {
    * @param registrationId Registration id
    * @param participantIds its Participant ids
    * @param erasedAt when
+   * @returns file ids of deleted PDF jobs (collected atomically under DELETE row locks so an in-flight
+   * PDF worker racing this erasure cannot leave an orphaned file behind)
    */
-  public async erase(registrationId: string, participantIds: readonly string[], erasedAt: Date): Promise<void> {
+  public async erase(registrationId: string, participantIds: readonly string[], erasedAt: Date): Promise<string[]> {
     const db = this.unitOfWork.db;
     const ids = [...participantIds];
+    let deletedPdfJobs: { fileId: string | null }[];
 
     if (ids.length > 0) {
       await db.delete(claimedDiscountVerifications).where(inArray(claimedDiscountVerifications.participantId, ids));
       await db.delete(documentUploads).where(inArray(documentUploads.participantId, ids));
       await db.delete(internalDocuments).where(inArray(internalDocuments.participantId, ids));
       await db.delete(healthRecords).where(inArray(healthRecords.participantId, ids));
+      deletedPdfJobs = await db
+        .delete(generatedPdfJobs)
+        .where(
+          or(
+            inArray(generatedPdfJobs.participantId, ids),
+            and(
+              eq(generatedPdfJobs.requestedByActorKind, 'guardian'),
+              eq(generatedPdfJobs.requestedByActorId, registrationId),
+            ),
+          ),
+        )
+        .returning({ fileId: generatedPdfJobs.fileId });
+    } else {
+      deletedPdfJobs = await db
+        .delete(generatedPdfJobs)
+        .where(
+          and(
+            eq(generatedPdfJobs.requestedByActorKind, 'guardian'),
+            eq(generatedPdfJobs.requestedByActorId, registrationId),
+          ),
+        )
+        .returning({ fileId: generatedPdfJobs.fileId });
     }
 
     // Marked erased first: the protected function acts on nothing else.
@@ -105,5 +131,7 @@ export class ErasureRepository {
         prihlaskaFileId: null,
       })
       .where(eq(participants.registrationId, registrationId));
+
+    return deletedPdfJobs.flatMap(({ fileId }) => (fileId === null ? [] : [fileId]));
   }
 }

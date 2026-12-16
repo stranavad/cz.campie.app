@@ -70,11 +70,13 @@
     "intro": "Rodiče uvidí jen zapnuté části. Vypnutý modul data skryje, nesmaže je.",
     "consents": "Souhlasy",
     "documents": "Dokumenty",
+    "generatedDocuments": "Předvyplněné dokumenty (PDF)",
     "healthRecord": "Zdravotní list",
     "invoiceRequests": "Platba fakturou",
     "descriptions": {
       "consents": "Rodiče podepíší souhlasy v portálu",
       "documents": "Soubory ke stažení a dokumenty, které rodiče odevzdají ke kontrole",
+      "generatedDocuments": "Rodiče si v portálu jedním kliknutím stáhnou předvyplněný Posudek o zdravotní způsobilosti a Prohlášení o bezinfekčnosti",
       "healthRecord": "Rodiče vyplní šifrovaný zdravotní list dítěte v portálu; zdravotní poznámka v konceptu přihlášky se při zapnutí automaticky vypne",
       "invoiceRequests": "Rodiče mohou požádat o fakturu na firmu za část nebo celou cenu; fakturu vystavíte ve svém účetním programu"
     }
@@ -454,7 +456,50 @@
     "perChild": "K odevzdání za každé dítě",
     "health": "Zdravotní dokument (např. posudek od lékaře, bezinfekčnost)",
     "healthHint": "Nahrané soubory uvidí jen správci s oprávněním Zdravotní údaje; ostatní správci přihlášek uvidí jen stav odevzdání. Zapnutí platí pro nová zobrazení a kontroly (starší poznámky v historii zůstávají).",
+    "healthForcedHint": "Požadavek propojený s předvyplněným Posudkem nebo Bezinfekčností je vždy označen jako zdravotní dokument.",
     "healthBadge": "Zdravotní údaj",
+    "generatedTemplate": "Předvyplněná PDF šablona",
+    "generatedTemplateHint": "Když je zapnutý modul Předvyplněné dokumenty, rodiče si v portálu stáhnou dokument předvyplněný údaji dítěte.",
+    "generatedTemplates": {
+      "none": "Bez předvyplněné šablony",
+      "posudek": "Posudek o zdravotní způsobilosti",
+      "bezinfekcnost": "Prohlášení o bezinfekčnosti"
+    },
+    "templateBadges": {
+      "posudek": "Předvyplněný Posudek",
+      "bezinfekcnost": "Předvyplněná Bezinfekčnost"
+    },
+    "submissionMode": "Způsob a čas odevzdání",
+    "submissionModeHint": "Prohlášení o bezinfekčnosti nesmí být starší než 1 den před odjezdem - omezte nahrávání na poslední dny, nebo jej sbírejte papírově při nástupu.",
+    "submissionModes": {
+      "anytime": "Kdykoli po přihlášení",
+      "days_before_start": "Otevřít nahrávání před začátkem turnusu",
+      "paper_at_checkin": "Odevzdává se papírově při nástupu"
+    },
+    "submissionShort": "Odevzdání",
+    "submissionSummary": {
+      "anytime": "Online kdykoli",
+      "days_before_start": "Online od {{days}} dní před začátkem",
+      "paper_at_checkin": "Papírově při nástupu"
+    },
+    "openDaysBeforeStart": "Počet dní před začátkem turnusu",
+    "openDaysBeforeStartHint": "Například 2 znamená, že se nahrávání otevře 2 dny před prvním dnem turnusu (doporučeno pro bezinfekčnost).",
+    "starters": {
+      "title": "Rychlé přidání předvyplněných dokumentů",
+      "hint": "Přidejte jedním kliknutím standardní zdravotní požadavky propojené s předvyplněným PDF pro rodiče.",
+      "posudek": {
+        "add": "Přidat předvyplněný Posudek",
+        "added": "Předvyplněný Posudek je přidaný",
+        "name": "Posudek o zdravotní způsobilosti",
+        "description": "Lékařský posudek o zdravotní způsobilosti dítěte (platí 2 roky od vystavení)."
+      },
+      "bezinfekcnost": {
+        "add": "Přidat předvyplněnou Bezinfekčnost",
+        "added": "Předvyplněná Bezinfekčnost je přidaná",
+        "name": "Prohlášení o bezinfekčnosti",
+        "description": "Podepište nejdříve den před odjezdem a odevzdejte při nástupu dítěte."
+      }
+    },
     "progress": "Stav",
     "progressOf": "{{approved}} schváleno · {{toReview}} ke kontrole · {{missing}} chybí"
   },

@@ -3,6 +3,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { REGISTRATION_FIELD_CATALOGUE } from '@repo/schema/camps';
 import { checklistOf, type ChecklistItem, type GuardianChecklist, type RequirementState } from '@repo/schema/checklist';
 import type { ConsentState } from '@repo/schema/consents';
+import type { DocumentSubmissionMode } from '@repo/schema/documents';
 import { diffVersions, missingNewAnswers, sensitiveKeys } from '@repo/schema/form-engine';
 import {
   DEFAULT_COMPLETE_BY_DAYS_BEFORE_START,
@@ -10,8 +11,10 @@ import {
   type HealthRecordRowStatus,
 } from '@repo/schema/health';
 import type { Balance } from '@repo/schema/pricing';
+import { pragueDateOf } from '@repo/schema/shared';
 
 import { EncryptionService } from '../../../../core/encryption/encryption.service.ts';
+import { Clock } from '../../../../core/ports/clock/clock.port.ts';
 import { CampRepository } from '../../../../repositories/camps/camp/camp.repository.ts';
 import type { RegistrationFormVersionEntity } from '../../../../repositories/camps/registration-form/registration-form.entity.ts';
 import { RegistrationFormRepository } from '../../../../repositories/camps/registration-form/registration-form.repository.ts';
@@ -68,6 +71,7 @@ export class ChecklistService {
     private readonly healthRecords: HealthRecordRepository,
     private readonly ledger: LedgerService,
     private readonly encryption: EncryptionService,
+    private readonly clock: Clock,
   ) {}
 
   /**
@@ -189,6 +193,8 @@ export class ChecklistService {
       childIds,
     );
 
+    const today = pragueDateOf(this.clock.now());
+
     return participants.flatMap((participant) => {
       const registration = registrationOf.get(participant.registrationId);
       const balance = registration === undefined ? undefined : balances.get(registration.id);
@@ -216,6 +222,8 @@ export class ChecklistService {
                       dueDate: healthRecordState.dueDate,
                     },
               requirements: requirementStates.get(participant.id) ?? [],
+              turnusStartDate: turnus.startDate,
+              today,
             });
 
       return items === null
@@ -304,7 +312,19 @@ export class ChecklistService {
   private async requirementStatesOf(
     campId: string,
     childIds: readonly string[],
-  ): Promise<Map<string, { documentTypeId: string; name: string; dueDate: string | null; state: RequirementState }[]>> {
+  ): Promise<
+    Map<
+      string,
+      {
+        documentTypeId: string;
+        name: string;
+        dueDate: string | null;
+        state: RequirementState;
+        submissionMode: DocumentSubmissionMode;
+        openDaysBeforeStart: number | null;
+      }[]
+    >
+  > {
     const requirements = (await this.types.listByCamp(campId)).filter(({ kind }) => kind === 'requirement');
     const newest = new Map<string, RequirementState>();
 
@@ -320,11 +340,13 @@ export class ChecklistService {
     return new Map(
       childIds.map((childId) => [
         childId,
-        requirements.map(({ id, name, dueDate }) => ({
+        requirements.map(({ id, name, dueDate, submissionMode, openDaysBeforeStart }) => ({
           documentTypeId: id,
           name,
           dueDate,
           state: newest.get(`${childId}:${id}`) ?? 'missing',
+          submissionMode,
+          openDaysBeforeStart,
         })),
       ]),
     );

@@ -1,6 +1,6 @@
 # 106 - Generated documents: async PDF job pipeline, Posudek and Bezinfekčnost
 
-Status: ready-for-agent
+Status: done
 Stage: 2
 Episode: E11 Documents
 Blocked by: 15, 56, 57, 99, 122
@@ -35,14 +35,23 @@ Build the shared short-lived asynchronous PDF job pipeline (so every on-demand g
 
 ## Acceptance criteria
 
-- [ ] Requesting either PDF creates a `generated_pdf_jobs` job, renders asynchronously through `DocumentService` (never on an HTTP request), stores encrypted ciphertext via `FileService`, blocks downloads past `expires_at` (1h), and sweeps files via housekeeping.
-- [ ] Fake PDF renderer in tests verifies exact HTML content: statutory wording, pre-filled fields, blank fallback lines when optional address is absent, no Camp logo on _Posudek_, blank date/signature on _Bezinfekčnost_.
-- [ ] Linking a Document requirement to `'posudek'` or `'bezinfekcnost'` automatically marks `health: true`; `submissionMode: 'days_before_start'` rejects Guardian uploads before `Turnus.startDate - openDaysBeforeStart` and excludes it from `isOpenForGuardians()` before that date; `paper_at_checkin` refuses online uploads and excludes it from pre-camp reminders until `Turnus.startDate`.
-- [ ] Guardians can only generate documents for their own Registered Participants when `generatedDocuments` is enabled on the Camp (403/404 for Cancelled Participants, other families, other Organisations, or when module is off).
-- [ ] Admins with `registrations: read` or `health: read` can generate both documents; `none` gets 403.
+- [x] Requesting either PDF creates a `generated_pdf_jobs` job, renders asynchronously through `DocumentService` (never on an HTTP request), stores encrypted ciphertext via `FileService`, blocks downloads past `expires_at` (1h), and sweeps files via housekeeping.
+- [x] Fake PDF renderer in tests verifies exact HTML content: statutory wording, pre-filled fields, blank fallback lines when optional address is absent, no Camp logo on _Posudek_, blank date/signature on _Bezinfekčnost_.
+- [x] Linking a Document requirement to `'posudek'` or `'bezinfekcnost'` automatically marks `health: true`; `submissionMode: 'days_before_start'` rejects Guardian uploads before `Turnus.startDate - openDaysBeforeStart` and excludes it from `isOpenForGuardians()` before that date; `paper_at_checkin` refuses online uploads and excludes it from pre-camp reminders until `Turnus.startDate`.
+- [x] Guardians can only generate documents for their own Registered Participants when `generatedDocuments` is enabled on the Camp (403/404 for Cancelled Participants, other families, other Organisations, or when module is off).
+- [x] Admins with `registrations: read` or `health: read` can generate both documents; `none` gets 403.
 
 ## Notes
 
 - Spec sections: Generated documents and printouts; Documents.
 - Reference legal wording already verified in repo: `apps/web/src/content/kit/documents/posudek.ts` and `apps/web/src/content/kit/documents/bezinfekcnost.ts`.
 - Port from Domino (structure only, NOT old 2001 wording): `packages/documents/src/documents/PosudekZdravotniZpusobilosti.tsx`, `packages/documents/src/documents/Bezinfekcnost.tsx`.
+
+## Comments
+
+### 2026-12-16 - Shipped
+
+- Built the shared short-lived async PDF job pipeline (`generated_pdf_jobs` table with RLS in migration `20261216041300_generated-pdf-jobs-and-document-timing`, `GeneratedPdfJobRepository`, `GeneratedPdfJobService`, `GeneratePdfHandler` on BullMQ `documents.generate-pdf`, admin and Guardian polling endpoints, hourly `HousekeepingService` sweep, and reusable mobile-safe `PdfJobButton` / `usePdfJob` polling UI).
+- Implemented `PosudekDocument` (exact statutory wording of vyhláška č. 106/2001 Sb. ve znění vyhlášky č. 400/2025 Sb., deliberately skipping `DocumentLayout` so it carries no Camp letterhead/logo and stays reusable for 2 years) and `BezinfekcnostDocument` (§ 9 odst. 3 zákona č. 258/2000 Sb., branded via `effectiveBranding`, blank signing place/date/signature and departure-day phones, no rodné číslo) via `GeneratedDocumentService`, audited under `generated_document.request`.
+- Extended `document_types` with `generated_template`, `submission_mode` (`anytime` / `days_before_start` / `paper_at_checkin`) and `open_days_before_start` with DB CHECK constraints, auto-setting `health: true` on template-linked requirements, enforcing upload windows in `GuardianDocumentService`, excluding deferred requirements from `isOpenForGuardians()` and open-items reminders, exposing `generatedDocuments` in Camp modules, and adding starter buttons, Guardian portal requirement/standalone cards, and admin buttons on Participant detail and `/platform/zdravotnik`.
+- Review fixes: capped `FileService.link(fileId, notAfter?)` to `job.expiresAt` so signed links issued near the 1-hour mark cannot outlive `expires_at` (verified at 59m -> 61m), closed the Erasure vs in-flight PDF worker race by atomically collecting deleted `generated_pdf_jobs` file ids via `DELETE ... RETURNING file_id` in `ErasureRepository.erase`, keyed `PdfJobButton` by `scopeKey` and `HealthDocumentsSection` by `participant.id` while hiding generate buttons for Cancelled Participants, made `ChecklistInput` timing fields required, removed unasked-for pre-fills (Posudek guardian relation and Bezinfekčnost departure-day phones), dropped duplicate `health: true` service normalization, and typed `GeneratedPdfJobKind` end-to-end.

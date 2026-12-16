@@ -51,6 +51,9 @@ export function RequirementRow({ registrationId, requirement, participant }: Req
             participantId={participant.id}
             documentTypeId={requirement.id}
             uploads={uploads}
+            uploadOpen={requirement.uploadOpen}
+            submissionMode={requirement.submissionMode}
+            opensOn={requirement.opensOn}
           />
         </div>
       </details>

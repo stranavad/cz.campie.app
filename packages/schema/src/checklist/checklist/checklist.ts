@@ -1,7 +1,11 @@
 import { z } from 'zod';
 
 import type { ConsentState } from '@repo/schema/consents';
-import { UPLOAD_STATUSES } from '@repo/schema/documents';
+import {
+  isRequirementDeferredForGuardians,
+  UPLOAD_STATUSES,
+  type DocumentSubmissionMode,
+} from '@repo/schema/documents';
 import type { ParticipantStatus } from '@repo/schema/registrations';
 
 // What a child's checklist is made of, each module reporting its own items.
@@ -27,6 +31,9 @@ export const checklistItemSchema = z.object({
   dueDate: z.iso.date().nullable(),
   // Missing answers only: how many.
   count: z.number().int().nullable(),
+  // True for document requirements not yet open for guardians (`paper_at_checkin` before Turnus start, or
+  // `days_before_start` before Turnus start - openDaysBeforeStart); excluded from guardian reminders.
+  notYetOpen: z.boolean(),
 });
 
 export type ChecklistItem = z.infer<typeof checklistItemSchema>;
@@ -48,7 +55,12 @@ export interface ChecklistInput {
     readonly name: string;
     readonly dueDate: string | null;
     readonly state: RequirementState;
+    readonly submissionMode: DocumentSubmissionMode;
+    readonly openDaysBeforeStart: number | null;
   }[];
+  // Turnus start date and current Prague date (YYYY-MM-DD), used to evaluate pre-camp deferred requirements.
+  readonly turnusStartDate: string;
+  readonly today: string;
 }
 
 const item = (fields: Partial<ChecklistItem> & Pick<ChecklistItem, 'kind' | 'state' | 'done'>): ChecklistItem => ({
@@ -56,6 +68,7 @@ const item = (fields: Partial<ChecklistItem> & Pick<ChecklistItem, 'kind' | 'sta
   label: null,
   dueDate: null,
   count: null,
+  notYetOpen: false,
   ...fields,
 });
 
@@ -108,7 +121,7 @@ export function checklistOf(input: ChecklistInput): ChecklistItem[] | null {
 
   if (input.modules.documents) {
     items.push(
-      ...input.requirements.map(({ documentTypeId, name, dueDate, state }) =>
+      ...input.requirements.map(({ documentTypeId, name, dueDate, state, submissionMode, openDaysBeforeStart }) =>
         item({
           kind: 'document',
           key: documentTypeId,
@@ -116,6 +129,11 @@ export function checklistOf(input: ChecklistInput): ChecklistItem[] | null {
           state,
           done: state === 'approved' || state === 'cleared',
           dueDate,
+          notYetOpen: isRequirementDeferredForGuardians(
+            { submissionMode, openDaysBeforeStart },
+            input.turnusStartDate,
+            input.today,
+          ),
         }),
       ),
     );
@@ -125,10 +143,12 @@ export function checklistOf(input: ChecklistInput): ChecklistItem[] | null {
 }
 
 /**
- * Tell whether an item asks something of the guardians other than money: open, and not a document waiting
- * for the camp's review. Payment is reminded on its own.
+ * Tell whether an item asks something of the guardians other than money: open, not deferred until closer to
+ * departure, and not a document waiting for the camp's review. Payment is reminded on its own.
  * @param item the checklist item
  */
 export function isOpenForGuardians(item: ChecklistItem): boolean {
-  return !item.done && item.kind !== 'payment' && !(item.kind === 'document' && item.state === 'pending');
+  return (
+    !item.done && !item.notYetOpen && item.kind !== 'payment' && !(item.kind === 'document' && item.state === 'pending')
+  );
 }

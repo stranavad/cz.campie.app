@@ -84,6 +84,9 @@ export const AUDIT_FIELDS = {
     description: text('description'),
     dueDate: date('dueDate'),
     health: yesNo('health'),
+    generatedTemplate: oneOf('generatedTemplate', 'generatedDocumentTemplate'),
+    submissionMode: oneOf('submissionMode', 'documentSubmissionMode'),
+    openDaysBeforeStart: text('openDaysBeforeStart'),
   },
   document_upload: {
     status: oneOf('uploadStatus', 'uploadStatus'),
@@ -118,6 +121,7 @@ export const AUDIT_FIELDS = {
     paidTo: date('paidTo'),
   },
   export_preset: { name: text('name'), columns: list('columns') },
+  generated_document: { template: oneOf('generatedTemplate', 'generatedDocumentTemplate') },
   invitation: { email: email('email'), sentAt: datetime('sentAt'), expiresAt: datetime('expiresAt') },
   legal_acceptance: {
     document: oneOf('legalDocument', 'legalDocument'),

@@ -139,6 +139,15 @@
     "downloads": "Ke stažení",
     "dueBy": "Odevzdat do {{date}}",
     "blankForm": "Stáhnout formulář k vyplnění (PDF)",
+    "generated": {
+      "posudek": "Stáhnout předvyplněný Posudek (PDF)",
+      "bezinfekcnost": "Stáhnout předvyplněnou Bezinfekčnost (PDF)"
+    },
+    "posudekReuseNote": "Platný posudek mladší 2 let z jiného tábora nebo školy v přírodě můžete použít také.",
+    "paperAtCheckinNotice": "Tento dokument se odevzdává podepsaný na papíře při nástupu dítěte (nenahrává se online).",
+    "opensOnNotice": "Nahrávání se otevře {{date}}.",
+    "paperOnly": "Tento dokument se odevzdává papírově při nástupu a nelze ho nahrát online.",
+    "notOpenYet": "Nahrávání tohoto dokumentu ještě není otevřené.",
     "statuses": {
       "missing": "Zatím neodevzdáno",
       "pending": "Čeká na kontrolu",
@@ -163,6 +172,10 @@
     "takePhoto": "Vyfotit",
     "chooseFile": "Vybrat soubor",
     "others": "Ostatní dokumenty"
+  },
+  "generatedDocuments": {
+    "title": "Předvyplněné dokumenty (PDF)",
+    "description": "Stáhněte si připravený Posudek pro lékaře nebo Prohlášení o bezinfekčnosti k podpisu před odjezdem."
   },
   "checklist": {
     "title": "Ještě zbývá",

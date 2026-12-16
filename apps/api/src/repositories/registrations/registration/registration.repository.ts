@@ -83,18 +83,28 @@ export class RegistrationRepository {
   }
 
   /**
+   * Get a Registration of the current Organisation by id.
+   * @param id Registration id
+   */
+  public async getById(id: string): Promise<RegistrationEntity | null> {
+    const [row] = await this.unitOfWork.db.select().from(registrations).where(eq(registrations.id, id));
+
+    return row === undefined ? null : new RegistrationEntity(row);
+  }
+
+  /**
    * Get a Registration of the current Organisation by id, or throw if missing.
    * @param id Registration id
    * @throws {NotFoundException} when no Registration has this id in the current Organisation
    */
   public async getByIdOrThrow(id: string): Promise<RegistrationEntity> {
-    const [row] = await this.unitOfWork.db.select().from(registrations).where(eq(registrations.id, id));
+    const registration = await this.getById(id);
 
-    if (row === undefined) {
+    if (registration === null) {
       throw new NotFoundException();
     }
 
-    return new RegistrationEntity(row);
+    return registration;
   }
 
   /**
@@ -465,18 +475,28 @@ export class RegistrationRepository {
   }
 
   /**
+   * Get a Participant of the current Organisation by id.
+   * @param id Participant id
+   */
+  public async getParticipant(id: string): Promise<ParticipantEntity | null> {
+    const [row] = await this.unitOfWork.db.select().from(participants).where(eq(participants.id, id));
+
+    return row === undefined ? null : new ParticipantEntity(row);
+  }
+
+  /**
    * Get a Participant of the current Organisation by id, or throw if missing.
    * @param id Participant id
    * @throws {NotFoundException} when no Participant has this id in the current Organisation
    */
   public async getParticipantOrThrow(id: string): Promise<ParticipantEntity> {
-    const [row] = await this.unitOfWork.db.select().from(participants).where(eq(participants.id, id));
+    const participant = await this.getParticipant(id);
 
-    if (row === undefined) {
+    if (participant === null) {
       throw new NotFoundException();
     }
 
-    return new ParticipantEntity(row);
+    return participant;
   }
 
   /**

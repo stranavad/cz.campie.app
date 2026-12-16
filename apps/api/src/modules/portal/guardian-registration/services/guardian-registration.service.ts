@@ -116,6 +116,7 @@ export class GuardianRegistrationService {
         ...campContactOf(camp, organisation),
         consents: camp.modules.includes('consents'),
         documents: camp.modules.includes('documents'),
+        generatedDocuments: camp.modules.includes('generatedDocuments'),
         healthRecord: healthRecordActive,
         invoiceRequests: camp.modules.includes('invoiceRequests'),
       },

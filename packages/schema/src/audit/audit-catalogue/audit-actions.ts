@@ -57,6 +57,7 @@ export const AUDIT_ACTIONS = {
   'export.create': { area: 'exports', targets: ['organisation', 'turnus'] },
   'export_preset.create': { area: 'exports', targets: ['camp'] },
   'export_preset.remove': { area: 'exports', targets: ['camp'] },
+  'generated_document.request': { area: 'documents', targets: ['participant'] },
   'guardian_login_link.use': { area: 'registrations', targets: ['guardian_login_link'] },
   'health_answers.edit': { area: 'registrations', targets: ['registration'] },
   'health_answers.view': { area: 'registrations', targets: ['registration'] },

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { fileLinkSchema } from '@repo/schema/files';
 import { calendarDateSchema, defineEndpoint } from '@repo/schema/shared';
 
+import { DOCUMENT_SUBMISSION_MODES, GENERATED_DOCUMENT_TEMPLATES } from '../document-type/document-timing.ts';
 import { UPLOAD_STATUSES } from '../upload/upload.contracts.ts';
 
 export const adminUploadSchema = z.object({
@@ -39,7 +40,15 @@ export type RegistrationDocumentsParams = z.infer<typeof registrationDocumentsPa
 // the Internal documents guardians never see.
 export const registrationDocumentsSchema = z.object({
   requirements: z.array(
-    z.object({ id: z.uuid(), name: z.string(), dueDate: calendarDateSchema.nullable(), health: z.boolean() }),
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      dueDate: calendarDateSchema.nullable(),
+      health: z.boolean(),
+      generatedTemplate: z.enum(GENERATED_DOCUMENT_TEMPLATES).nullable(),
+      submissionMode: z.enum(DOCUMENT_SUBMISSION_MODES),
+      openDaysBeforeStart: z.number().int().nullable(),
+    }),
   ),
   participants: z.array(
     z.object({

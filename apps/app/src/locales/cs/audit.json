@@ -68,6 +68,7 @@
       "create": "Uložení sestavy exportu tábora",
       "remove": "Smazání sestavy exportu tábora"
     },
+    "generated_document": { "request": "Vygenerování předvyplněného PDF dokumentu" },
     "guardian_login_link": { "use": "Přihlášení zákonného zástupce do portálu" },
     "health_answers": {
       "edit": "Úprava zdravotních údajů přihlášky",
@@ -244,6 +245,9 @@
     "documentKind": "Druh dokumentu",
     "documentType": "Typ dokumentu",
     "health": "Zdravotní údaj",
+    "generatedTemplate": "Předvyplněná šablona",
+    "submissionMode": "Způsob odevzdání",
+    "openDaysBeforeStart": "Otevřít nahrávání (dní před začátkem)",
     "description": "Popis",
     "dueDate": "Termín",
     "uploadStatus": "Stav",
@@ -365,6 +369,15 @@
     },
     "discountCodeKind": { "percentage": "Procenta z ceny", "fixed": "Pevná částka" },
     "documentTypeKind": { "download": "Ke stažení", "requirement": "Vyžadovaný od rodičů" },
+    "generatedDocumentTemplate": {
+      "posudek": "Posudek o zdravotní způsobilosti",
+      "bezinfekcnost": "Prohlášení o bezinfekčnosti"
+    },
+    "documentSubmissionMode": {
+      "anytime": "Kdykoli po přihlášení",
+      "days_before_start": "Několik dní před začátkem",
+      "paper_at_checkin": "Papírově při nástupu"
+    },
     "uploadStatus": { "pending": "Čeká na kontrolu", "approved": "Schválený", "returned": "Vrácený" },
     "healthRecordStatus": { "in_progress": "Rozpracováno", "filled": "Vyplněno" },
     "healthRecordSource": { "digital": "Elektronicky", "paper": "Papírově" },

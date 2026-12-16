@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import type { GuardianUpload } from '@repo/schema/documents';
-import { czechDateTime } from '@repo/schema/shared';
+import type { DocumentSubmissionMode, GuardianUpload } from '@repo/schema/documents';
+import { czechDate, czechDateTime } from '@repo/schema/shared';
 
 import { UploadTiles } from '@/features/portal/components/documents/upload-tiles';
 import { useRequirementUploads } from '@/features/portal/components/documents/use-requirement-uploads.hook';
@@ -12,12 +12,23 @@ interface RequirementUploadsProps {
   participantId: string;
   documentTypeId: string;
   uploads: readonly GuardianUpload[];
+  uploadOpen: boolean;
+  submissionMode: DocumentSubmissionMode;
+  opensOn: string | null;
 }
 
 // One child's documents for one requirement: why it was returned, handing in (again), and what was handed in.
 export function RequirementUploads(props: RequirementUploadsProps) {
   const { t } = useTranslation('portal');
   const { newest, canUpload, replacing, isUploading, tooLarge, choose, failure } = useRequirementUploads(props);
+  const closedNotice =
+    props.uploadOpen || newest?.status === 'approved'
+      ? null
+      : props.submissionMode === 'paper_at_checkin'
+        ? t('documents.paperAtCheckinNotice')
+        : props.opensOn !== null
+          ? t('documents.opensOnNotice', { date: czechDate(props.opensOn) })
+          : null;
 
   return (
     <div className="flex flex-col gap-3">
@@ -27,6 +38,9 @@ export function RequirementUploads(props: RequirementUploadsProps) {
           <p className="text-[15px] whitespace-pre-line">{newest.note}</p>
         </div>
       ) : null}
+      {closedNotice === null ? null : (
+        <p className="rounded-2xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">{closedNotice}</p>
+      )}
       {canUpload ? (
         <>
           {replacing === null ? null : <p className="text-sm text-muted-foreground">{t('documents.replaceNote')}</p>}

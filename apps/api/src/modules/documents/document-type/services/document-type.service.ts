@@ -247,6 +247,9 @@ export class DocumentTypeService {
       description: type.description,
       dueDate: type.dueDate,
       health: type.health,
+      generatedTemplate: type.generatedTemplate,
+      submissionMode: type.submissionMode,
+      openDaysBeforeStart: type.openDaysBeforeStart,
       turnusIds: type.turnusIds,
       file: type.fileId === null ? null : { id: type.fileId, link: await this.files.link(type.fileId) },
     };

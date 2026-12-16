@@ -10,6 +10,7 @@ import { GuardianEmailChangeRepository } from '../../../repositories/registratio
 import { AdminSessionRepository } from '../../../repositories/sessions/admin-session/admin-session.repository.ts';
 import { GuardianLoginLinkRepository } from '../../../repositories/sessions/guardian-login-link/guardian-login-link.repository.ts';
 import { GuardianSessionRepository } from '../../../repositories/sessions/guardian-session/guardian-session.repository.ts';
+import { GeneratedPdfJobService } from '../../documents/pdf-jobs/services/generated-pdf-job.service.ts';
 import { ParticipantExportService } from '../../registrations/participant-export/services/participant-export.service.ts';
 import { organisationHousekeepingJob } from '../housekeeping.jobs.ts';
 
@@ -37,6 +38,7 @@ export class HousekeepingService {
     private readonly loginLinks: GuardianLoginLinkRepository,
     private readonly emailChanges: GuardianEmailChangeRepository,
     private readonly exports: ParticipantExportService,
+    private readonly pdfJobs: GeneratedPdfJobService,
     private readonly jobs: JobQueue,
     private readonly clock: Clock,
   ) {}
@@ -77,5 +79,6 @@ export class HousekeepingService {
     await this.loginLinks.removeRequestsBefore(before);
     await this.emailChanges.removeExpired(before);
     await this.exports.expireOld();
+    await this.pdfJobs.expireOld();
   }
 }

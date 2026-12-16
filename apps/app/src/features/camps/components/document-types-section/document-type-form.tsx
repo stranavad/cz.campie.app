@@ -1,7 +1,12 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { DOCUMENT_TYPE_KINDS, type DocumentType } from '@repo/schema/documents';
+import {
+  DOCUMENT_SUBMISSION_MODES,
+  DOCUMENT_TYPE_KINDS,
+  GENERATED_DOCUMENT_TEMPLATES,
+  type DocumentType,
+} from '@repo/schema/documents';
 
 import { DatePicker } from '@/components/date-picker/date-picker';
 import { Alert } from '@/components/ui/alert';
@@ -31,8 +36,8 @@ export function DocumentTypeForm({ organisationId, campId, type, canWrite, onDon
   const { t } = useTranslation('camps');
   const { membership } = useCurrentMembership();
   const canClearHealth = membershipAllows(membership, 'health', 'write');
-  const healthLocked = type?.health === true && !canClearHealth;
   const form = useDocumentTypeForm(organisationId, campId, type);
+  const healthLocked = (type?.health === true && !canClearHealth) || form.generatedTemplate !== null;
   const id = useId();
 
   return (
@@ -71,6 +76,47 @@ export function DocumentTypeForm({ organisationId, campId, type, canWrite, onDon
                 <FieldLabel htmlFor={`${id}-due`}>{t('documentTypes.dueDate')}</FieldLabel>
                 <DatePicker id={`${id}-due`} value={form.dueDate} onChange={form.setDueDate} clearable />
               </Field>
+              <Field>
+                <FieldLabel htmlFor={`${id}-template`}>{t('documentTypes.generatedTemplate')}</FieldLabel>
+                <Select
+                  id={`${id}-template`}
+                  value={form.generatedTemplate ?? 'none'}
+                  onValueChange={(value) => form.setGeneratedTemplate(value === 'none' ? null : value)}
+                  options={[
+                    { value: 'none', label: t('documentTypes.generatedTemplates.none') },
+                    ...GENERATED_DOCUMENT_TEMPLATES.map((template) => ({
+                      value: template,
+                      label: t(`documentTypes.generatedTemplates.${template}`),
+                    })),
+                  ]}
+                />
+                <FieldDescription>{t('documentTypes.generatedTemplateHint')}</FieldDescription>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor={`${id}-submission-mode`}>{t('documentTypes.submissionMode')}</FieldLabel>
+                <Select
+                  id={`${id}-submission-mode`}
+                  value={form.submissionMode}
+                  onValueChange={form.setSubmissionMode}
+                  options={DOCUMENT_SUBMISSION_MODES.map((mode) => ({
+                    value: mode,
+                    label: t(`documentTypes.submissionModes.${mode}`),
+                  }))}
+                />
+                <FieldDescription>{t('documentTypes.submissionModeHint')}</FieldDescription>
+              </Field>
+              {form.submissionMode === 'days_before_start' ? (
+                <Field>
+                  <FieldLabel htmlFor={`${id}-open-days`}>{t('documentTypes.openDaysBeforeStart')}</FieldLabel>
+                  <Input
+                    id={`${id}-open-days`}
+                    inputMode="numeric"
+                    value={form.openDaysText}
+                    onChange={(event) => form.setOpenDaysText(event.target.value)}
+                  />
+                  <FieldDescription>{t('documentTypes.openDaysBeforeStartHint')}</FieldDescription>
+                </Field>
+              ) : null}
               <Field className="md:col-span-2">
                 <div className="flex items-start gap-2.5">
                   <Checkbox
@@ -84,7 +130,11 @@ export function DocumentTypeForm({ organisationId, campId, type, canWrite, onDon
                     <FieldLabel htmlFor={`${id}-health`} className="font-normal">
                       {t('documentTypes.health')}
                     </FieldLabel>
-                    <FieldDescription>{t('documentTypes.healthHint')}</FieldDescription>
+                    <FieldDescription>
+                      {form.generatedTemplate !== null
+                        ? t('documentTypes.healthForcedHint')
+                        : t('documentTypes.healthHint')}
+                    </FieldDescription>
                   </div>
                 </div>
               </Field>

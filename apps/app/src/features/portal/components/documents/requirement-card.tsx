@@ -7,6 +7,7 @@ import { czechDate } from '@repo/schema/shared';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { GuardianGeneratedDocumentButton } from '@/core/pdf-jobs';
 import { REQUIREMENT_STATUS_BADGES } from '@/features/portal/components/documents/requirement-status.constant';
 import { statusOf } from '@/features/portal/components/documents/requirement-status.helper';
 import { RequirementUploads } from '@/features/portal/components/documents/requirement-uploads';
@@ -16,14 +17,22 @@ interface RequirementCardProps {
   requirement: GuardianDocuments['requirements'][number];
   // The child it is shown for; none when the Registration has no child to hand it in for.
   participant: GuardianDocuments['participants'][number] | undefined;
+  generatedDocumentsEnabled: boolean;
 }
 
-// A document the child still has to hand in, in full: what it is, by when, its blank form, why it came back,
-// and handing it in.
-export function RequirementCard({ registrationId, requirement, participant }: RequirementCardProps) {
+// A document the child still has to hand in, in full: what it is, by when, its blank form or pre-filled PDF
+// generator, why it came back, and handing it in.
+export function RequirementCard({
+  registrationId,
+  requirement,
+  participant,
+  generatedDocumentsEnabled,
+}: RequirementCardProps) {
   const { t } = useTranslation('portal');
   const uploads = participant?.uploads[requirement.id] ?? [];
   const status = statusOf(uploads);
+  const showGenerated =
+    generatedDocumentsEnabled && requirement.generatedTemplate !== null && participant !== undefined;
 
   return (
     <Card className="gap-3.5 px-4.5 py-5">
@@ -45,6 +54,19 @@ export function RequirementCard({ registrationId, requirement, participant }: Re
       {requirement.description === '' ? null : (
         <p className="text-sm whitespace-pre-line text-muted-foreground">{requirement.description}</p>
       )}
+      {showGenerated && requirement.generatedTemplate !== null ? (
+        <div className="flex flex-col gap-1.5">
+          <GuardianGeneratedDocumentButton
+            registrationId={registrationId}
+            participantId={participant.id}
+            template={requirement.generatedTemplate}
+            label={t(`documents.generated.${requirement.generatedTemplate}`)}
+          />
+          {requirement.generatedTemplate === 'posudek' ? (
+            <p className="text-xs text-muted-foreground">{t('documents.posudekReuseNote')}</p>
+          ) : null}
+        </div>
+      ) : null}
       {requirement.blankForm === null ? null : (
         <a
           href={requirement.blankForm.url}
@@ -62,6 +84,9 @@ export function RequirementCard({ registrationId, requirement, participant }: Re
           participantId={participant.id}
           documentTypeId={requirement.id}
           uploads={uploads}
+          uploadOpen={requirement.uploadOpen}
+          submissionMode={requirement.submissionMode}
+          opensOn={requirement.opensOn}
         />
       )}
     </Card>

@@ -1,13 +1,17 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import type {
-  GuardianDocuments,
-  GuardianUpload,
-  ReplaceUploadParams,
-  UploadDocumentParams,
-  UploadErrorCode,
+import {
+  documentOpensOn,
+  isDocumentUploadOpen,
+  type DocumentSubmissionTiming,
+  type GuardianDocuments,
+  type GuardianUpload,
+  type ReplaceUploadParams,
+  type UploadDocumentParams,
+  type UploadErrorCode,
 } from '@repo/schema/documents';
+import { pragueDateOf } from '@repo/schema/shared';
 
 import type { Actor } from '../../../../core/audit/actor.ts';
 import { AuditService } from '../../../../core/audit/audit.service.ts';
@@ -63,11 +67,13 @@ export class GuardianDocumentService {
    */
   public async list(email: string, registrationId: string): Promise<GuardianDocuments> {
     const { camp, turnus, participants } = await this.familyOf(email, registrationId);
+    const generatedDocumentsEnabled = camp.modules.includes('generatedDocuments');
 
     if (!camp.modules.includes('documents')) {
-      return { downloads: [], requirements: [], participants: [] };
+      return { generatedDocumentsEnabled, downloads: [], requirements: [], participants: [] };
     }
 
+    const today = pragueDateOf(this.clock.now());
     const types = await this.types.listByCamp(camp.id);
     const downloads = types.flatMap(({ id, kind, name, description, fileId, turnusIds }) =>
       kind === 'download' && fileId !== null && (turnusIds.length === 0 || turnusIds.includes(turnus.id))
@@ -88,18 +94,26 @@ export class GuardianDocumentService {
     const byChild = Map.groupBy(handedIn, ({ participantId }) => participantId);
 
     return {
+      generatedDocumentsEnabled,
       downloads: downloads.flatMap(({ fileId, ...download }) => {
         const file = linkOf(fileId);
 
         return file === null ? [] : [{ ...download, file }];
       }),
-      requirements: requirements.map(({ id, name, description, dueDate, fileId }) => ({
-        id,
-        name,
-        description,
-        dueDate,
-        blankForm: linkOf(fileId),
-      })),
+      requirements: requirements.map(
+        ({ id, name, description, dueDate, fileId, generatedTemplate, submissionMode, openDaysBeforeStart }) => ({
+          id,
+          name,
+          description,
+          dueDate,
+          blankForm: linkOf(fileId),
+          generatedTemplate,
+          submissionMode,
+          openDaysBeforeStart,
+          opensOn: documentOpensOn(turnus.startDate, submissionMode, openDaysBeforeStart),
+          uploadOpen: isDocumentUploadOpen({ submissionMode, openDaysBeforeStart }, turnus.startDate, today),
+        }),
+      ),
       participants: participants.map((participant) => ({
         id: participant.id,
         firstName: participant.firstName,
@@ -137,10 +151,18 @@ export class GuardianDocumentService {
     }
 
     await this.rateLimiter.admit(this.limit, { ipAddress: actor.ipAddress, target: actor.identity });
-    const { participant } = await this.childOf(actor.identity, params);
+    const { camp: initialCamp, turnus: initialTurnus, participant } = await this.childOf(actor.identity, params);
+    const initialRequirement = (await this.types.listByCamp(initialCamp.id)).find(
+      (item) => item.id === params.documentTypeId && item.kind === 'requirement',
+    );
+
+    if (initialRequirement === undefined) {
+      throw new NotFoundException();
+    }
 
     // Checked once before the file is stored, so a refused upload costs no storage, and again under the
     // locks below.
+    this.refuseClosedUpload(initialRequirement, initialTurnus.startDate);
     this.refuseUnneeded(await this.uploads.getNewest(participant.id, params.documentTypeId));
 
     // Stored before the locks, so they are held only for the checks; a refusal rolls the object back.
@@ -148,7 +170,7 @@ export class GuardianDocumentService {
     // The Registration's lock keeps an erasure out until the document commits; after one, the family is gone,
     // so the child is looked up again under it.
     await this.registrations.lockById(params.registrationId);
-    const { camp } = await this.childOf(actor.identity, params);
+    const { camp, turnus } = await this.childOf(actor.identity, params);
     // The requirement is held and the child locked: the requirement is not changed or removed meanwhile,
     // the child not cancelled, and two uploads for the child at once never both pass the check below.
     const requirement = await this.types.holdOrThrow(camp.id, params.documentTypeId);
@@ -158,6 +180,7 @@ export class GuardianDocumentService {
       throw new NotFoundException();
     }
 
+    this.refuseClosedUpload(requirement, turnus.startDate);
     this.refuseUnneeded(await this.uploads.getNewest(participant.id, requirement.id));
 
     const created = await this.uploads.create({
@@ -204,7 +227,7 @@ export class GuardianDocumentService {
     // as a review takes them, so a review deciding on it meanwhile is seen below. The requirement is held,
     // as for an upload, so it is not turned into a download meanwhile.
     await this.registrations.lockById(params.registrationId);
-    const { campId, ...before } = await this.ensureReplaceable(
+    const { campId, turnusStartDate, ...before } = await this.ensureReplaceable(
       actor.identity,
       params.registrationId,
       await this.uploads.lockById(params.uploadId),
@@ -214,6 +237,8 @@ export class GuardianDocumentService {
     if (requirement.kind !== 'requirement') {
       throw new NotFoundException();
     }
+
+    this.refuseClosedUpload(requirement, turnusStartDate);
 
     await this.registrations.lockParticipantOrThrow(before.participantId);
 
@@ -249,8 +274,8 @@ export class GuardianDocumentService {
     email: string,
     registrationId: string,
     document: DocumentUploadRow | null,
-  ): Promise<DocumentUploadRow & { campId: string }> {
-    const { camp, participants } = await this.familyOf(email, registrationId);
+  ): Promise<DocumentUploadRow & { campId: string; turnusStartDate: string }> {
+    const { camp, turnus, participants } = await this.familyOf(email, registrationId);
 
     if (
       document === null ||
@@ -266,7 +291,7 @@ export class GuardianDocumentService {
       throw new ConflictException({ code, message: 'The document was reviewed already' });
     }
 
-    return { ...document, campId: camp.id };
+    return { ...document, campId: camp.id, turnusStartDate: turnus.startDate };
   }
 
   /**
@@ -278,15 +303,15 @@ export class GuardianDocumentService {
   private async childOf(
     email: string,
     params: UploadDocumentParams,
-  ): Promise<{ camp: { id: string }; participant: { id: string } }> {
-    const { camp, participants } = await this.familyOf(email, params.registrationId);
+  ): Promise<{ camp: { id: string }; turnus: { startDate: string }; participant: { id: string } }> {
+    const { camp, turnus, participants } = await this.familyOf(email, params.registrationId);
     const participant = participants.find(({ id }) => id === params.participantId);
 
     if (!camp.modules.includes('documents') || participant === undefined) {
       throw new NotFoundException();
     }
 
-    return { camp, participant };
+    return { camp, turnus, participant };
   }
 
   /**
@@ -311,6 +336,29 @@ export class GuardianDocumentService {
         ({ status }) => status === 'registered',
       ),
     };
+  }
+
+  /**
+   * Refuse an online upload when the requirement is paper-at-check-in only or its `days_before_start` window
+   * has not opened yet on the Prague calendar.
+   * @param timing the requirement's submission timing
+   * @param turnusStartDate the Turnus's start date (YYYY-MM-DD)
+   * @throws {ConflictException} document_upload_paper_only or document_upload_not_open_yet
+   */
+  private refuseClosedUpload(timing: DocumentSubmissionTiming, turnusStartDate: string): void {
+    const today = pragueDateOf(this.clock.now());
+
+    if (timing.submissionMode === 'paper_at_checkin') {
+      const code: UploadErrorCode = 'document_upload_paper_only';
+
+      throw new ConflictException({ code, message: 'This document is handed in on paper at departure' });
+    }
+
+    if (!isDocumentUploadOpen(timing, turnusStartDate, today)) {
+      const code: UploadErrorCode = 'document_upload_not_open_yet';
+
+      throw new ConflictException({ code, message: 'Online upload for this document is not open yet' });
+    }
   }
 
   /**

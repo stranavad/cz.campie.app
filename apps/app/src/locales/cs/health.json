@@ -166,6 +166,7 @@
   "documents": {
     "title": "Zdravotní dokumenty (Posudek, Bezinfekčnost)",
     "subtitle": "Oddělené od digitálního zdravotního listu - vyžadované zdravotní dokumenty k odevzdání.",
+    "generatedLabel": "Předvyplněné dokumenty:",
     "empty": "Tento tábor nemá nastavené žádné zdravotní dokumenty k odevzdání.",
     "dueDate": "Termín: {{date}}",
     "statuses": {

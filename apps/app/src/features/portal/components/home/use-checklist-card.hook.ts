@@ -49,7 +49,7 @@ export function useChecklistCard(registrationId: string) {
 
   return {
     isEmpty: entries.length === 0,
-    open: entries.filter(({ item }) => !item.done),
+    open: entries.filter(({ item }) => !item.done && !item.notYetOpen),
     done: entries.filter(({ item }) => item.done),
   };
 }

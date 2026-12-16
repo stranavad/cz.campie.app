@@ -115,6 +115,9 @@
       "removed": "{{label}} (už není ve formuláři)"
     },
     "prihlaska": "Přihláška (PDF)",
+    "generatedDocuments": {
+      "label": "Předvyplněné dokumenty:"
+    },
     "healthRecord": {
       "label": "Zdravotní list",
       "open": "Otevřít u zdravotníka",

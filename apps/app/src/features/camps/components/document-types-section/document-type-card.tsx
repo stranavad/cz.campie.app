@@ -31,6 +31,9 @@ export function DocumentTypeCard({ type, turnusNames, canWrite, onEdit }: Docume
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-heading break-words">{type.name}</h3>
             {type.health ? <Badge variant="neutral">{t('documentTypes.healthBadge')}</Badge> : null}
+            {type.generatedTemplate !== null ? (
+              <Badge variant="brand">{t(`documentTypes.templateBadges.${type.generatedTemplate}`)}</Badge>
+            ) : null}
           </div>
           <span className="text-sm text-muted-foreground">
             {isDownload ? t('documentTypes.kinds.download') : t('documentTypes.perChild')}
@@ -46,9 +49,16 @@ export function DocumentTypeCard({ type, turnusNames, canWrite, onEdit }: Docume
             {turnusNames ?? t('documentTypes.everyTurnus')}
           </DescriptionItem>
         ) : (
-          <DescriptionItem label={t('documentTypes.due')}>
-            {type.dueDate === null ? t('documentTypes.noDueDate') : czechDate(type.dueDate)}
-          </DescriptionItem>
+          <>
+            <DescriptionItem label={t('documentTypes.due')}>
+              {type.dueDate === null ? t('documentTypes.noDueDate') : czechDate(type.dueDate)}
+            </DescriptionItem>
+            <DescriptionItem label={t('documentTypes.submissionShort')}>
+              {type.submissionMode === 'days_before_start'
+                ? t('documentTypes.submissionSummary.days_before_start', { days: type.openDaysBeforeStart ?? 0 })
+                : t(`documentTypes.submissionSummary.${type.submissionMode}`)}
+            </DescriptionItem>
+          </>
         )}
         <DescriptionItem label={isDownload ? t('documentTypes.fileShort') : t('documentTypes.blankFormShort')}>
           {type.file !== null ? (

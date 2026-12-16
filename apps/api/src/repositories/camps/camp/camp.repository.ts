@@ -22,18 +22,28 @@ export class CampRepository {
   }
 
   /**
+   * Get a Camp of the current Organisation by id.
+   * @param id Camp id
+   */
+  public async getById(id: string): Promise<CampEntity | null> {
+    const [row] = await this.unitOfWork.db.select().from(camps).where(eq(camps.id, id));
+
+    return row === undefined ? null : new CampEntity(row);
+  }
+
+  /**
    * Get a Camp of the current Organisation by id, or throw if missing.
    * @param id Camp id
    * @throws {NotFoundException} when no Camp has this id in the current Organisation
    */
   public async getByIdOrThrow(id: string): Promise<CampEntity> {
-    const [row] = await this.unitOfWork.db.select().from(camps).where(eq(camps.id, id));
+    const camp = await this.getById(id);
 
-    if (row === undefined) {
+    if (camp === null) {
       throw new NotFoundException();
     }
 
-    return new CampEntity(row);
+    return camp;
   }
 
   /**

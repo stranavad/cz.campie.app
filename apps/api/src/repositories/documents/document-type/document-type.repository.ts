@@ -7,7 +7,15 @@ import { documentTypes } from '../../../db/schema.ts';
 export type DocumentTypeRow = InferSelectModel<typeof documentTypes>;
 export type DocumentTypeFields = Pick<
   InferInsertModel<typeof documentTypes>,
-  'kind' | 'name' | 'description' | 'dueDate' | 'health' | 'turnusIds'
+  | 'kind'
+  | 'name'
+  | 'description'
+  | 'dueDate'
+  | 'health'
+  | 'generatedTemplate'
+  | 'submissionMode'
+  | 'openDaysBeforeStart'
+  | 'turnusIds'
 >;
 
 @Injectable()

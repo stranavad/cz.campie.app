@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { fileLinkSchema } from '@repo/schema/files';
 import { calendarDateSchema, defineEndpoint } from '@repo/schema/shared';
 
+import { DOCUMENT_SUBMISSION_MODES, GENERATED_DOCUMENT_TEMPLATES } from '../document-type/document-timing.ts';
+
 // A handed-in document: waiting for review, approved, or returned with a note to hand in again.
 export const UPLOAD_STATUSES = ['pending', 'approved', 'returned'] as const;
 
@@ -28,6 +30,8 @@ export type GuardianDocumentsParams = z.infer<typeof guardianDocumentsParamsSche
 // requirements, and per Registered child what was handed in for each, newest first. Empty while the
 // Documents module is off.
 export const guardianDocumentsSchema = z.object({
+  // Whether the Camp's generatedDocuments module is enabled (controls 1-click pre-filled PDF buttons).
+  generatedDocumentsEnabled: z.boolean(),
   downloads: z.array(z.object({ id: z.uuid(), name: z.string(), description: z.string(), file: fileLinkSchema })),
   requirements: z.array(
     z.object({
@@ -36,6 +40,13 @@ export const guardianDocumentsSchema = z.object({
       description: z.string(),
       dueDate: calendarDateSchema.nullable(),
       blankForm: fileLinkSchema.nullable(),
+      generatedTemplate: z.enum(GENERATED_DOCUMENT_TEMPLATES).nullable(),
+      submissionMode: z.enum(DOCUMENT_SUBMISSION_MODES),
+      openDaysBeforeStart: z.number().int().nullable(),
+      // Prague date when online uploads open for `days_before_start`; null otherwise.
+      opensOn: calendarDateSchema.nullable(),
+      // Whether online upload is currently accepted for this requirement.
+      uploadOpen: z.boolean(),
     }),
   ),
   participants: z.array(
@@ -68,8 +79,14 @@ export type UploadDocumentParams = z.infer<typeof uploadDocumentParamsSchema>;
 
 // `document_upload_not_needed`: the requirement's newest document waits for review or was approved; only a
 // returned one is handed in again. `document_upload_not_pending`: the document to replace was reviewed
-// meanwhile.
-export const UPLOAD_ERROR_CODES = ['document_upload_not_needed', 'document_upload_not_pending'] as const;
+// meanwhile. `document_upload_paper_only`: handed in on paper at departure, online uploads refused.
+// `document_upload_not_open_yet`: uploads have not opened yet (`days_before_start` window).
+export const UPLOAD_ERROR_CODES = [
+  'document_upload_not_needed',
+  'document_upload_not_pending',
+  'document_upload_paper_only',
+  'document_upload_not_open_yet',
+] as const;
 
 export type UploadErrorCode = (typeof UPLOAD_ERROR_CODES)[number];
 

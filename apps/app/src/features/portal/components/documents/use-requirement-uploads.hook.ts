@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import type { GuardianUpload } from '@repo/schema/documents';
+import type { DocumentSubmissionMode, GuardianUpload } from '@repo/schema/documents';
 import { FILE_ERROR_CODES, MAX_FILE_BYTES } from '@repo/schema/files';
 
 import { useUploadDocumentMutation } from '@/features/portal/api/portal.queries';
@@ -12,6 +12,9 @@ interface RequirementUploadsParams {
   participantId: string;
   documentTypeId: string;
   uploads: readonly GuardianUpload[];
+  uploadOpen: boolean;
+  submissionMode: DocumentSubmissionMode;
+  opensOn: string | null;
 }
 
 /**
@@ -23,6 +26,7 @@ export function useRequirementUploads({
   participantId,
   documentTypeId,
   uploads,
+  uploadOpen,
 }: RequirementUploadsParams) {
   const upload = useUploadDocumentMutation(registrationId);
   // Too large to send at all: told at once rather than after the upload.
@@ -35,7 +39,7 @@ export function useRequirementUploads({
 
   return {
     newest,
-    canUpload: newest === undefined || newest.status === 'returned' || replacing !== null,
+    canUpload: uploadOpen && (newest === undefined || newest.status === 'returned' || replacing !== null),
     replacing,
     isUploading: upload.isPending,
     tooLarge,
@@ -51,9 +55,13 @@ export function useRequirementUploads({
         ? ('notNeeded' as const)
         : refusal === 'document_upload_not_pending'
           ? ('notPending' as const)
-          : fileProblem === undefined
-            ? ('uploadFailed' as const)
-            : (`fileProblems.${fileProblem}` as const)
+          : refusal === 'document_upload_paper_only'
+            ? ('paperOnly' as const)
+            : refusal === 'document_upload_not_open_yet'
+              ? ('notOpenYet' as const)
+              : fileProblem === undefined
+                ? ('uploadFailed' as const)
+                : (`fileProblems.${fileProblem}` as const)
       : null,
   };
 }

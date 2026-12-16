@@ -135,10 +135,13 @@ export class FileService {
    * Create a short-lived link that opens a file of the current Organisation without a session. Call it only
    * after checking the caller may see the file.
    * @param fileId the file's id
+   * @param notAfter optional hard upper bound on the link's expiry (e.g. a short-lived PDF job's expiresAt)
    */
-  public async link(fileId: string): Promise<FileLink> {
+  public async link(fileId: string, notAfter?: Date): Promise<FileLink> {
     const file = await this.files.getByIdOrThrow(fileId);
-    const expiresAt = new Date(this.clock.now().getTime() + LINK_LIFETIME_MS);
+    const defaultExpiresAt = new Date(this.clock.now().getTime() + LINK_LIFETIME_MS);
+    const expiresAt =
+      notAfter !== undefined && notAfter.getTime() < defaultExpiresAt.getTime() ? notAfter : defaultExpiresAt;
 
     const token = signDownloadToken(this.linkKey(), {
       organisationId: this.unitOfWork.organisationId,

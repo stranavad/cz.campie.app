@@ -227,12 +227,14 @@ export function HealthWorkspacePage({ initialParticipantId, initialTurnusId }: H
                       canWrite={canWrite}
                     />
                     <HealthDocumentsSection
+                      key={detailQuery.data.participant.id}
                       organisationId={organisationId}
                       turnusId={detailQuery.data.turnus.id}
                       registrationId={detailQuery.data.participant.registrationId}
                       participantId={detailQuery.data.participant.id}
                       documents={detailQuery.data.healthDocuments}
                       canWrite={canWrite}
+                      canGenerateDocuments={detailQuery.data.participant.status === 'registered'}
                     />
                   </>
                 )}

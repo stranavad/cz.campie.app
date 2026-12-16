@@ -3,6 +3,13 @@ import { z } from 'zod';
 import { fileLinkSchema } from '@repo/schema/files';
 import { calendarDateSchema, defineEndpoint } from '@repo/schema/shared';
 
+import {
+  DOCUMENT_SUBMISSION_MODES,
+  GENERATED_DOCUMENT_TEMPLATES,
+  type DocumentSubmissionMode,
+  type GeneratedDocumentTemplate,
+} from './document-timing.ts';
+
 // A download is a file the Camp publishes; a requirement is a document each child must hand in.
 export const DOCUMENT_TYPE_KINDS = ['download', 'requirement'] as const;
 
@@ -17,6 +24,12 @@ export const documentTypeSchema = z.object({
   dueDate: calendarDateSchema.nullable(),
   // Whether uploaded files of this requirement hold health data (hidden without Health read).
   health: z.boolean(),
+  // Optional built-in pre-filled PDF template linked to this requirement; forces health: true.
+  generatedTemplate: z.enum(GENERATED_DOCUMENT_TEMPLATES).nullable(),
+  // Controls when guardians can hand in files online for this requirement (always 'anytime' on downloads).
+  submissionMode: z.enum(DOCUMENT_SUBMISSION_MODES),
+  // Days before Turnus.startDate when uploads open (set only when submissionMode === 'days_before_start').
+  openDaysBeforeStart: z.number().int().min(0).max(365).nullable(),
   // The Turnusy a download is for; empty for every Turnus of the Camp, and always for a requirement.
   turnusIds: z.array(z.uuid()),
   // The published file of a download, or a requirement's blank form; the link lasts a few minutes.
@@ -47,17 +60,26 @@ const documentTypeBaseShape = {
   name: z.string().trim().min(1).max(200),
   description: z.string().trim().max(5000),
   dueDate: calendarDateSchema.nullable(),
+  generatedTemplate: z.enum(GENERATED_DOCUMENT_TEMPLATES).nullable().default(null),
+  submissionMode: z.enum(DOCUMENT_SUBMISSION_MODES).default('anytime'),
+  openDaysBeforeStart: z.number().int().min(0).max(365).nullable().default(null),
   turnusIds: z
     .array(z.uuid())
     .max(50)
     .refine((ids) => new Set(ids).size === ids.length, 'document_type_turnus_repeated'),
 };
 
-const withDocumentTypeRules = <
-  T extends z.ZodType<{ kind: DocumentTypeKind; dueDate: string | null; health: boolean; turnusIds: string[] }>,
->(
-  schema: T,
-) =>
+interface DocumentTypeRuleInput {
+  kind: DocumentTypeKind;
+  dueDate: string | null;
+  health: boolean;
+  generatedTemplate: GeneratedDocumentTemplate | null;
+  submissionMode: DocumentSubmissionMode;
+  openDaysBeforeStart: number | null;
+  turnusIds: string[];
+}
+
+const withDocumentTypeRules = <T extends z.ZodType<DocumentTypeRuleInput>>(schema: T) =>
   schema
     .refine(({ kind, dueDate }) => kind === 'requirement' || dueDate === null, {
       path: ['dueDate'],
@@ -67,10 +89,28 @@ const withDocumentTypeRules = <
       path: ['health'],
       message: 'document_type_health_download',
     })
+    .refine(({ kind, generatedTemplate }) => kind === 'requirement' || generatedTemplate === null, {
+      path: ['generatedTemplate'],
+      message: 'document_type_generated_template_download',
+    })
+    .refine(({ kind, submissionMode }) => kind === 'requirement' || submissionMode === 'anytime', {
+      path: ['submissionMode'],
+      message: 'document_type_submission_mode_download',
+    })
+    .refine(
+      ({ submissionMode, openDaysBeforeStart }) =>
+        submissionMode === 'days_before_start' ? openDaysBeforeStart !== null : openDaysBeforeStart === null,
+      {
+        path: ['openDaysBeforeStart'],
+        message: 'document_type_open_days_invalid',
+      },
+    )
     .refine(({ kind, turnusIds }) => kind === 'download' || turnusIds.length === 0, {
       path: ['turnusIds'],
       message: 'document_type_turnusy_requirement',
-    });
+    })
+    // Linking a requirement to Posudek or Bezinfekčnost always classifies its uploads as health data.
+    .transform((value) => (value.generatedTemplate !== null ? { ...value, health: true } : value));
 
 export const documentTypeBodySchema = withDocumentTypeRules(
   z.object({

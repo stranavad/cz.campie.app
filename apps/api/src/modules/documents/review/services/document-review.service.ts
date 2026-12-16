@@ -107,7 +107,17 @@ export class DocumentReviewService {
     const internalOf = Map.groupBy(internal, ({ participantId }) => participantId);
 
     return {
-      requirements: requirements.map(({ id, name, dueDate, health }) => ({ id, name, dueDate, health })),
+      requirements: requirements.map(
+        ({ id, name, dueDate, health, generatedTemplate, submissionMode, openDaysBeforeStart }) => ({
+          id,
+          name,
+          dueDate,
+          health,
+          generatedTemplate,
+          submissionMode,
+          openDaysBeforeStart,
+        }),
+      ),
       participants: participants.map((participant) => ({
         id: participant.id,
         firstName: participant.firstName,

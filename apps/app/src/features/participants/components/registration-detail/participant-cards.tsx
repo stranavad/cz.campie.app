@@ -21,6 +21,7 @@ export function ParticipantCards({ organisationId, registrationId, detail, onVer
   return detail.participants.map((participant, index) => (
     <ParticipantDetailCard
       key={participant.id}
+      organisationId={organisationId}
       participant={participant}
       turnusId={detail.turnus.id}
       discounts={detail.claimedDiscounts.filter(({ participantId }) => participantId === participant.id)}

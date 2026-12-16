@@ -28,6 +28,7 @@ export const guardianRegistrationSchema = z.object({
     // The modules guardians use in the portal, while the Camp has them on.
     consents: z.boolean(),
     documents: z.boolean(),
+    generatedDocuments: z.boolean(),
     // True when the Camp's Health record module is on and a form version is published.
     healthRecord: z.boolean(),
     // Whether the guardian may add an Invoice request.

@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
+import { AdminGeneratedDocumentButton } from '@/core/pdf-jobs';
 import { useHealthDocumentReviewMutations } from '@/features/health/api/health.queries';
 import { HttpError } from '@/lib/api';
 
@@ -21,6 +22,7 @@ interface HealthDocumentsSectionProps {
   participantId: string;
   documents: readonly AdminHealthDocumentRequirement[];
   canWrite: boolean;
+  canGenerateDocuments: boolean;
 }
 
 const DOC_ACCEPT = 'application/pdf,image/jpeg,image/png';
@@ -34,6 +36,7 @@ export function HealthDocumentsSection({
   participantId,
   documents,
   canWrite,
+  canGenerateDocuments,
 }: HealthDocumentsSectionProps) {
   const { t } = useTranslation('health');
   const mutations = useHealthDocumentReviewMutations(organisationId, turnusId, participantId);
@@ -128,6 +131,22 @@ export function HealthDocumentsSection({
           {errorText}
         </Alert>
       )}
+
+      {canGenerateDocuments ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-muted-foreground">{t('documents.generatedLabel')}</span>
+          <AdminGeneratedDocumentButton
+            organisationId={organisationId}
+            participantId={participantId}
+            template="posudek"
+          />
+          <AdminGeneratedDocumentButton
+            organisationId={organisationId}
+            participantId={participantId}
+            template="bezinfekcnost"
+          />
+        </div>
+      ) : null}
 
       {documents.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('documents.empty')}</p>

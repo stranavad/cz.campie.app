@@ -44,7 +44,7 @@ export function DocumentsPage({ registrationId, participantId }: DocumentsPagePr
     );
   }
 
-  const { downloads, requirements } = documents.data;
+  const { downloads, requirements, generatedDocumentsEnabled } = documents.data;
 
   return (
     <PortalColumn className="gap-3">
@@ -68,6 +68,7 @@ export function DocumentsPage({ registrationId, participantId }: DocumentsPagePr
           registrationId={registrationId}
           requirement={requirement}
           participant={selected}
+          generatedDocumentsEnabled={generatedDocumentsEnabled}
         />
       ))}
       {selected === undefined || page.handedIn.length === 0 ? null : (
