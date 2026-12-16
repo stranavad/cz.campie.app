@@ -1,5 +1,6 @@
 import { isRegistrationFieldKey, type RegistrationFieldKey } from '@repo/schema/camps';
 import { chosenOption, type AnswerValue, type FormField } from '@repo/schema/form-engine';
+import { isHealthFieldKey, type HealthFieldKey } from '@repo/schema/health';
 
 // The standard fields' labels and the platform's options as documents and exports print them, in Czech;
 // the app has the same texts in its translations, under the catalogue's i18n keys, and a test keeps them equal.
@@ -80,4 +81,67 @@ export function standardAnswerText(field: FormField, value: AnswerValue): Answer
     (isRegistrationFieldKey(field.key) ? STANDARD_FIELD_TEXTS[field.key].options?.[option.value] : undefined) ??
     value
   );
+}
+
+// The Health record's standard fields' labels and options as exports print them, in Czech; kept equal to
+// common.json `health.standard` by standard-field-texts.test.ts.
+export const HEALTH_FIELD_TEXTS: Readonly<
+  Record<HealthFieldKey, { label: string; options?: Readonly<Record<string, string>> }>
+> = {
+  insurer: {
+    label: 'Zdravotní pojišťovna',
+    options: {
+      '111': '111 - VZP (Všeobecná zdravotní pojišťovna ČR)',
+      '201': '201 - VoZP (Vojenská zdravotní pojišťovna ČR)',
+      '205': '205 - ČPZP (Česká průmyslová zdravotní pojišťovna)',
+      '207': '207 - OZP (Oborová zdravotní pojišťovna zaměstnanců bank, pojišťoven a stavebnictví)',
+      '209': '209 - ZPŠ (Zaměstnanecká pojišťovna Škoda)',
+      '211': '211 - ZPMV ČR (Zdravotní pojišťovna ministerstva vnitra ČR)',
+      '213': '213 - RBP, zdravotní pojišťovna',
+      other: 'Jiná',
+    },
+  },
+  insurerOther: { label: 'Jiná zdravotní pojišťovna (název)' },
+  gpName: { label: 'Dětský lékař (jméno)' },
+  gpPhone: { label: 'Telefon na dětského lékaře' },
+  cave: { label: 'Život ohrožující stavy a závažná upozornění (CAVE)' },
+  hasEpipen: { label: 'Má dítě u sebe EpiPen (adrenalinové pero)?' },
+  allergiesFood: { label: 'Potravinové alergie' },
+  allergiesInsect: { label: 'Alergie na hmyz' },
+  allergiesMedication: { label: 'Alergie na léky' },
+  allergiesOther: { label: 'Ostatní alergie' },
+  dietRestrictions: { label: 'Dieta a stravovací omezení' },
+  bedwetting: { label: 'Noční pomočování' },
+  swimmer: {
+    label: 'Plavecké dovednosti',
+    options: {
+      yes: 'Plavec',
+      weak: 'Slabší plavec',
+      no: 'Neplavec',
+    },
+  },
+  chronicConditions: { label: 'Chronická onemocnění a omezení' },
+  psychologicalNotes: { label: 'Psychologické a výchovné poznámky' },
+  additionalInfo: { label: 'Další důležité zdravotní informace' },
+};
+
+/**
+ * Name a Health record standard field in Czech, or give back the key if unknown.
+ * @param key the field's key
+ */
+export function healthStandardLabel(key: string): string {
+  return isHealthFieldKey(key) ? HEALTH_FIELD_TEXTS[key].label : key;
+}
+
+/**
+ * Write a Health record standard field's answer in Czech: a chosen option by its name, anything else as it is.
+ * @param key the standard field key
+ * @param value the answer
+ */
+export function healthStandardAnswerText(key: string, value: AnswerValue): AnswerValue {
+  if (typeof value === 'string' && isHealthFieldKey(key)) {
+    return HEALTH_FIELD_TEXTS[key].options?.[value] ?? value;
+  }
+
+  return value;
 }

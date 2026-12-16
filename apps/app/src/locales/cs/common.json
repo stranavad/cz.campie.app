@@ -55,6 +55,7 @@
       },
       "home": "Přehled",
       "registrations": "Přihlášky",
+      "health": "Zdravotník",
       "camps": "Tábory",
       "team": "Tým",
       "organisation": "Organizace",
@@ -330,6 +331,10 @@
       "additionalInfo": {
         "label": "Další důležité zdravotní informace"
       }
+    },
+    "export": {
+      "status": "Zdravotní list - stav",
+      "medications": "Zdravotní list: Pravidelné léky"
     }
   },
   "campPage": {

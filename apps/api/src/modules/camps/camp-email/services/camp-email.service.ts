@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createElement } from 'react';
 
@@ -93,10 +93,12 @@ export class CampEmailService {
    * @param campId Camp id
    */
   public async list(campId: string): Promise<CampEmailText[]> {
-    await this.camps.getByIdOrThrow(campId);
+    const camp = await this.camps.getByIdOrThrow(campId);
     const own = await this.texts.listByCamp(campId);
 
-    return EMAIL_TYPES.map((type) => shown(type, own.find((row) => row.type === type) ?? null));
+    return EMAIL_TYPES.filter((type) => isEmailTypeAvailable(camp, type)).map((type) =>
+      shown(type, own.find((row) => row.type === type) ?? null),
+    );
   }
 
   /**
@@ -109,7 +111,8 @@ export class CampEmailService {
    * the type does not offer; email_type_required when switching off a type that cannot be
    */
   public async save(actor: Actor, campId: string, type: EmailType, body: CampEmailTextBody): Promise<CampEmailText> {
-    await this.camps.getByIdOrThrow(campId);
+    const camp = await this.camps.getByIdOrThrow(campId);
+    requireEmailTypeAvailable(camp, type);
     const spec = EMAIL_TYPE_SPECS[type];
 
     if (unknownPlaceholders(`${body.subject}\n${body.text}`, spec.placeholders).length > 0) {
@@ -140,7 +143,8 @@ export class CampEmailService {
    * @param type the email type
    */
   public async reset(actor: Actor, campId: string, type: EmailType): Promise<CampEmailText> {
-    await this.camps.getByIdOrThrow(campId);
+    const camp = await this.camps.getByIdOrThrow(campId);
+    requireEmailTypeAvailable(camp, type);
     const before = await this.ownOf(campId, type);
 
     if (before !== null) {
@@ -168,13 +172,9 @@ export class CampEmailService {
     draft: CampEmailDraftBody,
     includeBankAccount: boolean,
   ): Promise<EmailPreview> {
-    const { template, props, sender } = await this.sampleOf(
-      await this.camps.getByIdOrThrow(campId),
-      type,
-      draft,
-      'preview',
-      includeBankAccount,
-    );
+    const camp = await this.camps.getByIdOrThrow(campId);
+    requireEmailTypeAvailable(camp, type);
+    const { template, props, sender } = await this.sampleOf(camp, type, draft, 'preview', includeBankAccount);
 
     return this.emails.preview(template, props, sender);
   }
@@ -202,7 +202,8 @@ export class CampEmailService {
     }
 
     await this.rateLimiter.admit(this.testLimit, { ipAddress: actor.ipAddress, target: actor.identity });
-    await this.camps.getByIdOrThrow(campId);
+    const camp = await this.camps.getByIdOrThrow(campId);
+    requireEmailTypeAvailable(camp, type);
 
     if (unknownPlaceholders(`${draft.subject}\n${draft.text}`, EMAIL_TYPE_SPECS[type].placeholders).length > 0) {
       throw refused('email_placeholders_unknown');
@@ -371,7 +372,7 @@ export class CampEmailService {
         text: draft.text,
         values,
         payment,
-        ...(stream === 'auth' ? { actionHref: '#' } : {}),
+        ...(stream === 'auth' || type === 'health_record_reopened' ? { actionHref: '#' } : {}),
       },
       sender,
       inlineImages,
@@ -434,4 +435,14 @@ function valuesFor(type: EmailType, values: Readonly<Record<string, string>>): R
 
 function refused(code: EmailTextErrorCode): BadRequestException {
   return new BadRequestException({ code, message: `Email text refused: ${code}` });
+}
+
+function isEmailTypeAvailable(camp: CampEntity, type: EmailType): boolean {
+  return type !== 'health_record_reopened' || camp.modules.includes('healthRecord');
+}
+
+function requireEmailTypeAvailable(camp: CampEntity, type: EmailType): void {
+  if (!isEmailTypeAvailable(camp, type)) {
+    throw new NotFoundException();
+  }
 }

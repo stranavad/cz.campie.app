@@ -17,6 +17,7 @@ import { MembershipRepository } from '../../../../repositories/admins/membership
 import { CampRepository } from '../../../../repositories/camps/camp/camp.repository.ts';
 import { RegistrationFormRepository } from '../../../../repositories/camps/registration-form/registration-form.repository.ts';
 import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.repository.ts';
+import { DocumentTypeRepository } from '../../../../repositories/documents/document-type/document-type.repository.ts';
 import { DocumentUploadRepository } from '../../../../repositories/documents/document-upload/document-upload.repository.ts';
 import { UndeliverableEmailRepository } from '../../../../repositories/emails/undeliverable-email/undeliverable-email.repository.ts';
 import { ClaimedDiscountVerificationRepository } from '../../../../repositories/registrations/claimed-discount-verification/claimed-discount-verification.repository.ts';
@@ -108,6 +109,7 @@ export class ParticipantListService {
     private readonly memberships: MembershipRepository,
     private readonly verifications: ClaimedDiscountVerificationRepository,
     private readonly checklists: ChecklistService,
+    private readonly documentTypes: DocumentTypeRepository,
     private readonly uploads: DocumentUploadRepository,
     private readonly invoiceRequests: InvoiceRequestRepository,
   ) {}
@@ -119,18 +121,30 @@ export class ParticipantListService {
    */
   public async getSelected(adminId: string): Promise<SelectedTurnus> {
     const turnusy = await this.turnusy.list();
-    const camps = new Map((await this.camps.list()).map((camp) => [camp.id, camp.name]));
+    const allCamps = await this.camps.list();
+    const campsWithHealthDocs = await this.documentTypes.listCampIdsWithHealth();
+    const campHasHealth = (camp: (typeof allCamps)[number]) =>
+      camp.modules.includes('healthRecord') ||
+      camp.modules.includes('campHealthLog') ||
+      campsWithHealthDocs.has(camp.id);
+    const campInfo = new Map(allCamps.map((camp) => [camp.id, { name: camp.name, hasHealth: campHasHealth(camp) }]));
     const selected = await this.memberships.getSelectedTurnusId(adminId);
 
     return {
       turnusId: turnusy.some(({ id }) => id === selected) ? selected : null,
-      turnusy: turnusy.map(({ id, campId, name, startDate }) => ({
-        id,
-        name,
-        startDate,
-        campId,
-        campName: camps.get(campId) ?? '',
-      })),
+      turnusy: turnusy.map(({ id, campId, name, startDate }) => {
+        const info = campInfo.get(campId);
+
+        return {
+          id,
+          name,
+          startDate,
+          campId,
+          campName: info?.name ?? '',
+          hasHealthFeatures: info?.hasHealth ?? false,
+        };
+      }),
+      hasHealthFeatures: allCamps.some(campHasHealth),
     };
   }
 

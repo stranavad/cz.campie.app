@@ -116,6 +116,7 @@ export function RegistrationDetailPage({ registrationId }: RegistrationDetailPag
             {...shared}
             detail={detail}
             canWrite={page.canWrite}
+            canReadHealth={page.canReadHealth}
             onVerify={page.verify}
             isVerifying={page.isVerifying}
           />

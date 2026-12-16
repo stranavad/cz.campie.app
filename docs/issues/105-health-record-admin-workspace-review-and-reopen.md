@@ -1,6 +1,6 @@
 # 105 - Health record: `/platform/zdravotnik` workspace, review, paper handover and reopen
 
-Status: ready-for-agent
+Status: done
 Stage: 2
 Episode: E10 Health
 Blocked by: 99, 104
@@ -29,16 +29,26 @@ Build the dedicated clinical workspace `/platform/zdravotnik` for admins with `H
 
 ## Acceptance criteria
 
-- [ ] A `Health: read`-only admin (`registrations: none`, `campSettings: none`) can load the Turnus Health list, view a Participant's Health record and emergency contacts, and receives 403 on write/reopen/on-paper and on financial/registration endpoints.
-- [ ] Every `GET` of the Turnus clinical list writes `health_record.list_view` and every `GET` of a Participant's Health record writes `health_record.view`; audit entries starting with `health` remain hidden from admins without `health: read`, and Participant-targeted audit entries are scrubbed on erasure.
-- [ ] `Health: write` can edit a `Filled` Health record directly after `Turnus.startDate` without sending `health_record_reopened`.
-- [ ] Reopening a `Filled` Health record sets `in_progress`, preserves answers, sends `health_record_reopened` with the optional note to both Guardians (respecting the Camp's email switch), and audits `health_record.reopen`.
-- [ ] Marking `on-paper` sets `filled` + `source: 'paper'`, marks checklist done, and locks Guardian online edits until reopened.
-- [ ] Exports omit all Health record columns when started by an admin without `health: read`, and include + audit them with `health: read`.
-- [ ] Tenant isolation verified on all endpoints.
+- [x] A `Health: read`-only admin (`registrations: none`, `campSettings: none`) can load the Turnus Health list, view a Participant's Health record and emergency contacts, and receives 403 on write/reopen/on-paper and on financial/registration endpoints.
+- [x] Every `GET` of the Turnus clinical list writes `health_record.list_view` and every `GET` of a Participant's Health record writes `health_record.view`; audit entries starting with `health` remain hidden from admins without `health: read`, and Participant-targeted audit entries are scrubbed on erasure.
+- [x] `Health: write` can edit a `Filled` Health record directly after `Turnus.startDate` without sending `health_record_reopened`.
+- [x] Reopening a `Filled` Health record sets `in_progress`, preserves answers, sends `health_record_reopened` with the optional note to both Guardians (respecting the Camp's email switch), and audits `health_record.reopen`.
+- [x] Marking `on-paper` sets `filled` + `source: 'paper'`, marks checklist done, and locks Guardian online edits until reopened.
+- [x] Exports omit all Health record columns when started by an admin without `health: read`, and include + audit them with `health: read`.
+- [x] Tenant isolation verified on all endpoints.
 
 ## Notes
 
 - Spec sections: Health record and Camp health log; Identity, permissions and audit; Export; Emails.
 - Port from Domino: `apps/portal/src/components/admin/AdminHealthRecordCard.vue` (avoid its `v-if="cave"` wrapping `hasEpipen` bug!).
 - Codebase seams: `apps/api/src/modules/organisations/audit-log/services/audit-entry.service.ts` (`action.startsWith('health')`), `packages/schema/src/emails/email-type/email-types.ts`, `apps/api/src/modules/registrations/participant-export/`.
+
+## Comments
+
+Shipped the dedicated clinical workspace `/platform/zdravotnik`, full admin Health record management (direct edit, paper handover, reopen with Camp-configurable email, encrypted attachments), clinical view auditing, Health export columns, and Registration detail integration:
+
+- Added `@Requires('health', 'read' | 'write')` admin Health record endpoints in `apps/api/src/modules/health/` working without `Registrations` or `Camp settings` access: Turnus clinical list (`GET /turnusy/:turnusId/health-records`, auditing `health_record.list_view`), Participant clinical detail (`GET /participants/:participantId/health-record`, auditing `health_record.view`), direct edit (`PUT` including `Filled` records on/after `Turnus.startDate` without emailing), mark on paper (`POST /on-paper`), reopen (`POST /reopen` enqueueing `health_record_reopened` to both Guardians), and admin attachment upload/delete.
+- Added `health_record_reopened` to `EMAIL_TYPES` (migration `20261216032116_health-record-reopened-email`) with Czech defaults, gated in both `CampEmailService` and `Tábory -> E-maily` on `camp.modules.includes('healthRecord')`.
+- Extended `ParticipantExportService` with `health:*` columns (status, standard/custom Health fields, formatted medications) strictly when `includeHealth` is true (`health: read`), audited in `sensitiveColumns` and completely omitted without `health: read`.
+- Built `/platform/zdravotnik` with sidebar `Zdravotník` navigation (shown via `Selected Turnus` `hasHealthFeatures`), triage filters + child search, Emergency 155 header with one-tap `tel:` Guardian buttons and always-visible red EpiPen alert independent of `cave`, separated _Zdravotní list_ (E10) and E8 health Documents sections with inline review actions, plus compact Health record status link and distinct health-answers card on `RegistrationDetailPage`.
+- Review fixes: moved the optional reopen note out of Redis into a nullable `health_records.encrypted_reopen_note` column (migration `20261216035118_health-record-reopen-note`, cleared on completion/save-filled/on-paper and deleted on Erasure, keeping the job payload ids-only), shared `health-record-payload.helper.ts` under `repositories/health/health-record/` across Guardian, Admin and Export services, enforced `healthRecord` module gating for `health_record_reopened` in `CampEmailService`, kept `existing.formVersionId` on reopen so prior answers project cleanly onto newer form versions, strengthened Erasure file/object assertions, and fixed sidebar Turnus switching after deep-linking and stale document refresh in the UI.

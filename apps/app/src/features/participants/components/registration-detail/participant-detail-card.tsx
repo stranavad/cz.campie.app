@@ -1,3 +1,5 @@
+import { Link } from '@tanstack/react-router';
+import { HeartPulseIcon } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -14,12 +16,14 @@ import { useAnswerText } from '@/features/participants/components/registration-d
 
 interface ParticipantDetailCardProps {
   participant: RegistrationDetail['participants'][number];
+  turnusId: string;
   discounts: RegistrationDetail['claimedDiscounts'];
   // The child's checklist chips, shown folded too.
   checklist: ReactNode;
   // A second child starts folded, so the page opens on the first.
   folded: boolean;
   canWrite: boolean;
+  canReadHealth: boolean;
   onVerify: (fieldId: string, optionId: string | null) => void;
   isVerifying: boolean;
 }
@@ -27,9 +31,11 @@ interface ParticipantDetailCardProps {
 // One child: who, their answers and the discounts claimed for them, with their checklist.
 export function ParticipantDetailCard({
   participant,
+  turnusId,
   discounts,
   checklist,
   folded,
+  canReadHealth,
   ...verifying
 }: ParticipantDetailCardProps) {
   const { t } = useTranslation('participants');
@@ -37,8 +43,23 @@ export function ParticipantDetailCard({
   const [isOpen, setOpen] = useState(!folded);
   const bodyId = useId();
   const name = t('name', { first: participant.firstName, last: participant.lastName });
-  const hasFacts = participant.birthDate !== null || participant.answers.length > 0;
-  const hasBody = hasFacts || discounts.length > 0;
+  const plainAnswers = participant.answers.filter((row) => !row.health);
+  const healthAnswers = canReadHealth ? participant.answers.filter((row) => row.health) : [];
+  const healthRecord = canReadHealth ? participant.healthRecord : null;
+  const hasFacts = participant.birthDate !== null || plainAnswers.length > 0;
+  const hasBody = hasFacts || healthAnswers.length > 0 || discounts.length > 0;
+  const healthRecordStatusKey =
+    healthRecord === null
+      ? null
+      : healthRecord.status === 'filled' && healthRecord.source === 'paper'
+        ? 'paper'
+        : healthRecord.status;
+  const healthRecordBadgeVariant =
+    healthRecordStatusKey === 'filled' || healthRecordStatusKey === 'paper'
+      ? 'success'
+      : healthRecordStatusKey === 'in_progress'
+        ? 'warning'
+        : 'neutral';
 
   return (
     <Card>
@@ -66,6 +87,24 @@ export function ParticipantDetailCard({
           </Button>
         ) : null}
       </CardHeader>
+      {healthRecord !== null && healthRecordStatusKey !== null ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-subtle bg-muted/60 px-3.5 py-2.5 text-sm">
+          <div className="flex items-center gap-2 font-semibold">
+            <HeartPulseIcon aria-hidden="true" className="size-4 text-brand-text" />
+            <span>{t('detail.healthRecord.label')}</span>
+            <Badge variant={healthRecordBadgeVariant}>
+              {t(`detail.healthRecord.statuses.${healthRecordStatusKey}`)}
+            </Badge>
+          </div>
+          <Link
+            to="/platform/zdravotnik"
+            search={{ participant: participant.id, turnus: turnusId }}
+            className="font-semibold text-brand-text underline-offset-4 hover:underline"
+          >
+            {t('detail.healthRecord.open')}
+          </Link>
+        </div>
+      ) : null}
       {hasBody ? (
         <div id={bodyId} hidden={!isOpen} className="flex flex-col gap-4">
           {hasFacts ? (
@@ -73,13 +112,29 @@ export function ParticipantDetailCard({
               {participant.birthDate === null ? null : (
                 <DescriptionItem label={t('detail.birthDate')}>{czechDate(participant.birthDate)}</DescriptionItem>
               )}
-              {participant.answers.map((row) => (
+              {plainAnswers.map((row) => (
                 <DescriptionItem key={row.key} label={answerLabel(row)}>
                   {answerText(row)}
                 </DescriptionItem>
               ))}
             </DescriptionList>
           ) : null}
+          {healthAnswers.length === 0 ? null : (
+            <div className="flex flex-col gap-3 rounded-2xl border border-warning-foreground/25 bg-warning p-4 text-warning-foreground">
+              <div className="flex items-center gap-2 text-sm font-bold">
+                <HeartPulseIcon aria-hidden="true" className="size-4 shrink-0" />
+                <span>{t('detail.registrationHealth.title')}</span>
+              </div>
+              <p className="text-xs opacity-90">{t('detail.registrationHealth.hint')}</p>
+              <DescriptionList className="sm:grid-cols-2">
+                {healthAnswers.map((row) => (
+                  <DescriptionItem key={row.key} label={answerLabel(row)}>
+                    {answerText(row)}
+                  </DescriptionItem>
+                ))}
+              </DescriptionList>
+            </div>
+          )}
           {discounts.length === 0 ? null : <ClaimedDiscounts discounts={discounts} {...verifying} />}
         </div>
       ) : null}

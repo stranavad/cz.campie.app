@@ -85,7 +85,11 @@
       "attachment_remove": "Smazání zdravotní přílohy účastníka",
       "complete": "Dokončení zdravotního listu účastníka",
       "create": "Založení zdravotního listu účastníka",
-      "update": "Úprava zdravotního listu účastníka"
+      "list_view": "Zobrazení seznamu zdravotních listů turnusu",
+      "on_paper": "Zápis papírového zdravotního listu účastníka",
+      "reopen": "Znovuotevření zdravotního listu účastníka",
+      "update": "Úprava zdravotního listu účastníka",
+      "view": "Zobrazení zdravotního listu účastníka"
     },
     "health_record_form": { "update": "Úprava zdravotního listu tábora" },
     "health_record_form_version": { "create": "Zveřejnění zdravotního listu" },
@@ -308,6 +312,7 @@
     "completedAt": "Dokončeno",
     "medications": "Léky",
     "attachment": "Zdravotní příloha",
+    "hasNote": "S poznámkou pro rodiče",
     "guardianPosition": "Zákonný zástupce č.",
     "phone": "Telefon",
     "allowWrites": "Smí měnit údaje",
@@ -355,7 +360,8 @@
       "open_items_reminder": "Připomínka chybějících věcí",
       "document_returned": "Vrácený dokument",
       "cancellation": "Zrušení přihlášky",
-      "new_registration_notification": "Zpráva táboru o nové přihlášce"
+      "new_registration_notification": "Zpráva táboru o nové přihlášce",
+      "health_record_reopened": "Znovuotevřený zdravotní list"
     },
     "discountCodeKind": { "percentage": "Procenta z ceny", "fixed": "Pevná částka" },
     "documentTypeKind": { "download": "Ke stažení", "requirement": "Vyžadovaný od rodičů" },

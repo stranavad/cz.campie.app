@@ -17,6 +17,7 @@ export class HealthRecordEntity {
   public readonly source: HealthRecordSource;
   public readonly version: number;
   public readonly encryptedPayload: Encrypted;
+  public readonly encryptedReopenNote: Encrypted | null;
   public readonly completedAt: Date | null;
   public readonly updatedAt: Date;
 
@@ -29,6 +30,7 @@ export class HealthRecordEntity {
     this.source = row.source;
     this.version = row.version;
     this.encryptedPayload = row.encryptedPayload;
+    this.encryptedReopenNote = row.encryptedReopenNote;
     this.completedAt = row.completedAt;
     this.updatedAt = row.updatedAt;
   }

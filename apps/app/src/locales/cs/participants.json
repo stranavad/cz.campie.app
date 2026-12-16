@@ -115,6 +115,20 @@
       "removed": "{{label}} (už není ve formuláři)"
     },
     "prihlaska": "Přihláška (PDF)",
+    "healthRecord": {
+      "label": "Zdravotní list",
+      "open": "Otevřít u zdravotníka",
+      "statuses": {
+        "not_done": "Nevyplněno",
+        "in_progress": "Rozpracováno",
+        "filled": "Vyplněno",
+        "paper": "Na papíře"
+      }
+    },
+    "registrationHealth": {
+      "title": "Zdravotní údaje z přihlášky",
+      "hint": "Citlivé zdravotní odpovědi z přihlášky - viditelné jen pro oprávnění Zdravotní údaje."
+    },
     "claimed": "Sleva k ověření: {{label}} ({{amount}})",
     "verified": "Ověřeno",
     "verify": "Ověřit",

@@ -76,10 +76,12 @@ describe('camp emails', () => {
     await jobs().drain();
   };
 
-  it('lists every email type with the platform default wording, sent', async () => {
+  it('lists every email type available for the Camp with the platform default wording, sent', async () => {
     const response = await list(owner.headers(organisationId));
 
-    expect(response.body.map(({ type }: { type: string }) => type)).toEqual([...EMAIL_TYPES]);
+    expect(response.body.map(({ type }: { type: string }) => type)).toEqual(
+      EMAIL_TYPES.filter((type) => type !== 'health_record_reopened'),
+    );
     expect(response.body[0]).toMatchObject({
       type: 'registration_confirmation',
       subject: 'Potvrzení přihlášky na {{tabor}}',
@@ -90,6 +92,50 @@ describe('camp emails', () => {
     expect(response.body.find(({ type }: { type: string }) => type === 'login_link')).toMatchObject({
       canSwitchOff: false,
     });
+  });
+
+  it('exposes and edits health_record_reopened only when the Camp enables the healthRecord module', async () => {
+    const headers = owner.headers(organisationId);
+
+    // With healthRecord module off: omitted from list and refused on edit/reset/preview/test
+    expect((await save(headers, 'health_record_reopened', OWN)).status).toBe(404);
+    expect((await http().delete(`/api/camps/${campId}/email-texts/health_record_reopened`).set(headers)).status).toBe(
+      404,
+    );
+    expect(
+      (
+        await http()
+          .post(`/api/camps/${campId}/email-texts/health_record_reopened/preview`)
+          .set(headers)
+          .send({ subject: 'Znovu otevřeno', text: 'Doplňte.' })
+      ).status,
+    ).toBe(404);
+    expect(
+      (
+        await http()
+          .post(`/api/camps/${campId}/email-texts/health_record_reopened/test`)
+          .set(headers)
+          .send({ subject: 'Znovu otevřeno', text: 'Doplňte.' })
+      ).status,
+    ).toBe(404);
+
+    // Enable healthRecord module on the Camp
+    const camp = (await http().get(`/api/camps/${campId}`).set(headers)).body as { modules: object };
+    await http()
+      .patch(`/api/camps/${campId}`)
+      .set(headers)
+      .send({ modules: { ...camp.modules, healthRecord: true } })
+      .expect(200);
+
+    const enabledList = await list(headers).expect(200);
+    expect(enabledList.body.map(({ type }: { type: string }) => type)).toEqual([...EMAIL_TYPES]);
+
+    const updated = await save(headers, 'health_record_reopened', {
+      subject: 'Doplňte zdravotní list pro {{deti}}',
+      text: 'Znovu otevřeno pro {{turnus}}.',
+      enabled: true,
+    }).expect(200);
+    expect(updated.body).toMatchObject({ type: 'health_record_reopened', customised: true });
   });
 
   it("sends a Camp's own wording with placeholders filled, and the defaults again after a reset, audited", async () => {

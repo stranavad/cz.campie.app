@@ -1,0 +1,1 @@
+ALTER TABLE "health_records" ADD COLUMN "encrypted_reopen_note" bytea;

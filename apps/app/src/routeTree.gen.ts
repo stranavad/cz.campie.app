@@ -30,6 +30,7 @@ import { Route as PlatformTaboryRouteImport } from './routes/platform/tabory'
 import { Route as PlatformUcetRouteImport } from './routes/platform/ucet'
 import { Route as PlatformUzivateleRouteImport } from './routes/platform/uzivatele'
 import { Route as PlatformZapomenuteHesloRouteImport } from './routes/platform/zapomenute-heslo'
+import { Route as PlatformZdravotnikRouteImport } from './routes/platform/zdravotnik'
 import { Route as PlatformZmenaEmailuRouteImport } from './routes/platform/zmena-emailu'
 import { Route as PlatformZpracovaniDatRouteImport } from './routes/platform/zpracovani-dat'
 import { Route as PlatformZpracovatelskaSmlouvaRouteImport } from './routes/platform/zpracovatelska-smlouva'
@@ -154,6 +155,11 @@ const PlatformZapomenuteHesloRoute = PlatformZapomenuteHesloRouteImport.update({
   path: '/zapomenute-heslo',
   getParentRoute: () => PlatformRouteRoute,
 } as any)
+const PlatformZdravotnikRoute = PlatformZdravotnikRouteImport.update({
+  id: '/zdravotnik',
+  path: '/zdravotnik',
+  getParentRoute: () => PlatformRouteRoute,
+} as any)
 const PlatformZmenaEmailuRoute = PlatformZmenaEmailuRouteImport.update({
   id: '/zmena-emailu',
   path: '/zmena-emailu',
@@ -270,6 +276,7 @@ export interface FileRoutesByFullPath {
   '/platform/ucet': typeof PlatformUcetRoute
   '/platform/uzivatele': typeof PlatformUzivateleRoute
   '/platform/zapomenute-heslo': typeof PlatformZapomenuteHesloRoute
+  '/platform/zdravotnik': typeof PlatformZdravotnikRoute
   '/platform/zmena-emailu': typeof PlatformZmenaEmailuRoute
   '/platform/zpracovani-dat': typeof PlatformZpracovaniDatRoute
   '/platform/zpracovatelska-smlouva': typeof PlatformZpracovatelskaSmlouvaRoute
@@ -308,6 +315,7 @@ export interface FileRoutesByTo {
   '/platform/ucet': typeof PlatformUcetRoute
   '/platform/uzivatele': typeof PlatformUzivateleRoute
   '/platform/zapomenute-heslo': typeof PlatformZapomenuteHesloRoute
+  '/platform/zdravotnik': typeof PlatformZdravotnikRoute
   '/platform/zmena-emailu': typeof PlatformZmenaEmailuRoute
   '/platform/zpracovani-dat': typeof PlatformZpracovaniDatRoute
   '/platform/zpracovatelska-smlouva': typeof PlatformZpracovatelskaSmlouvaRoute
@@ -349,6 +357,7 @@ export interface FileRoutesById {
   '/platform/ucet': typeof PlatformUcetRoute
   '/platform/uzivatele': typeof PlatformUzivateleRoute
   '/platform/zapomenute-heslo': typeof PlatformZapomenuteHesloRoute
+  '/platform/zdravotnik': typeof PlatformZdravotnikRoute
   '/platform/zmena-emailu': typeof PlatformZmenaEmailuRoute
   '/platform/zpracovani-dat': typeof PlatformZpracovaniDatRoute
   '/platform/zpracovatelska-smlouva': typeof PlatformZpracovatelskaSmlouvaRoute
@@ -391,6 +400,7 @@ export interface FileRouteTypes {
     | '/platform/ucet'
     | '/platform/uzivatele'
     | '/platform/zapomenute-heslo'
+    | '/platform/zdravotnik'
     | '/platform/zmena-emailu'
     | '/platform/zpracovani-dat'
     | '/platform/zpracovatelska-smlouva'
@@ -429,6 +439,7 @@ export interface FileRouteTypes {
     | '/platform/ucet'
     | '/platform/uzivatele'
     | '/platform/zapomenute-heslo'
+    | '/platform/zdravotnik'
     | '/platform/zmena-emailu'
     | '/platform/zpracovani-dat'
     | '/platform/zpracovatelska-smlouva'
@@ -469,6 +480,7 @@ export interface FileRouteTypes {
     | '/platform/ucet'
     | '/platform/uzivatele'
     | '/platform/zapomenute-heslo'
+    | '/platform/zdravotnik'
     | '/platform/zmena-emailu'
     | '/platform/zpracovani-dat'
     | '/platform/zpracovatelska-smlouva'
@@ -645,6 +657,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformZapomenuteHesloRouteImport
       parentRoute: typeof PlatformRouteRoute
     }
+    '/platform/zdravotnik': {
+      id: '/platform/zdravotnik'
+      path: '/zdravotnik'
+      fullPath: '/platform/zdravotnik'
+      preLoaderRoute: typeof PlatformZdravotnikRouteImport
+      parentRoute: typeof PlatformRouteRoute
+    }
     '/platform/zmena-emailu': {
       id: '/platform/zmena-emailu'
       path: '/zmena-emailu'
@@ -819,6 +838,7 @@ interface PlatformRouteRouteChildren {
   PlatformUcetRoute: typeof PlatformUcetRoute
   PlatformUzivateleRoute: typeof PlatformUzivateleRoute
   PlatformZapomenuteHesloRoute: typeof PlatformZapomenuteHesloRoute
+  PlatformZdravotnikRoute: typeof PlatformZdravotnikRoute
   PlatformZmenaEmailuRoute: typeof PlatformZmenaEmailuRoute
   PlatformZpracovaniDatRoute: typeof PlatformZpracovaniDatRoute
   PlatformZpracovatelskaSmlouvaRoute: typeof PlatformZpracovatelskaSmlouvaRoute
@@ -846,6 +866,7 @@ const PlatformRouteRouteChildren: PlatformRouteRouteChildren = {
   PlatformUcetRoute: PlatformUcetRoute,
   PlatformUzivateleRoute: PlatformUzivateleRoute,
   PlatformZapomenuteHesloRoute: PlatformZapomenuteHesloRoute,
+  PlatformZdravotnikRoute: PlatformZdravotnikRoute,
   PlatformZmenaEmailuRoute: PlatformZmenaEmailuRoute,
   PlatformZpracovaniDatRoute: PlatformZpracovaniDatRoute,
   PlatformZpracovatelskaSmlouvaRoute: PlatformZpracovatelskaSmlouvaRoute,

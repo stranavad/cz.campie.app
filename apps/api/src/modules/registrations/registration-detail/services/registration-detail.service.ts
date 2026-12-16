@@ -30,6 +30,8 @@ import { CampRepository } from '../../../../repositories/camps/camp/camp.reposit
 import { RegistrationFormRepository } from '../../../../repositories/camps/registration-form/registration-form.repository.ts';
 import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.repository.ts';
 import { UndeliverableEmailRepository } from '../../../../repositories/emails/undeliverable-email/undeliverable-email.repository.ts';
+import { HealthFormRepository } from '../../../../repositories/health/health-form/health-form.repository.ts';
+import { HealthRecordRepository } from '../../../../repositories/health/health-record/health-record.repository.ts';
 import { ClaimedDiscountVerificationRepository } from '../../../../repositories/registrations/claimed-discount-verification/claimed-discount-verification.repository.ts';
 import { InvoiceRequestRepository } from '../../../../repositories/registrations/invoice-request/invoice-request.repository.ts';
 import {
@@ -51,6 +53,8 @@ export class RegistrationDetailService {
     private readonly turnusy: TurnusRepository,
     private readonly camps: CampRepository,
     private readonly forms: RegistrationFormRepository,
+    private readonly healthForms: HealthFormRepository,
+    private readonly healthRecords: HealthRecordRepository,
     private readonly verifications: ClaimedDiscountVerificationRepository,
     private readonly undeliverable: UndeliverableEmailRepository,
     private readonly ledgers: LedgerService,
@@ -99,13 +103,22 @@ export class RegistrationDetailService {
       ...accessEmails.map(({ email }) => email),
     ]);
     const rowsOf = (scope: FieldScope, answers: Answers) =>
-      answerRows(scope, version.definition, latest.definition, published, answers).filter(
+      answerRows(scope, version.definition, latest.definition, published, answers, sensitive).filter(
         ({ key }) => admin.health.read || sensitive.get(key) !== 'health',
       );
     const invoiceRequest = await this.invoiceRequests.getByRegistration(registrationId);
     const prihlasky = await this.files.links(
       participants.flatMap(({ prihlaskaFileId: id }) => (id === null ? [] : [id])),
     );
+    const showHealthRecordStatus =
+      admin.health.read &&
+      camp.modules.includes('healthRecord') &&
+      (await this.healthForms.getLatestVersion(camp.id)) !== null;
+    const healthSummaries = showHealthRecordStatus
+      ? await this.healthRecords.listSummariesOf(
+          participants.filter(({ status }) => status === 'registered').map(({ id }) => id),
+        )
+      : null;
 
     if (healthShown) {
       await this.audit.record(admin.actor, {
@@ -139,6 +152,13 @@ export class RegistrationDetailService {
         ageOnStart: participant.birthDate === null ? null : ageOnStart(participant.birthDate, turnus.startDate),
         status: participant.status,
         prihlaska: participant.prihlaskaFileId === null ? null : (prihlasky.get(participant.prihlaskaFileId) ?? null),
+        healthRecord:
+          healthSummaries !== null && participant.status === 'registered'
+            ? {
+                status: healthSummaries.get(participant.id)?.status ?? 'not_done',
+                source: healthSummaries.get(participant.id)?.source ?? null,
+              }
+            : null,
         answers: rowsOf('participant', participantAnswers.get(participant.id) ?? {}),
       })),
       registrationAnswers: rowsOf('registration', registrationAnswers),
@@ -192,7 +212,7 @@ export class RegistrationDetailService {
       Object.keys(answers).some((key) => sensitive.get(key) === 'health'),
     );
     const healthRowsOf = (scope: FieldScope, answers: Answers) =>
-      answerRows(scope, version.definition, latest.definition, published, answers).filter(
+      answerRows(scope, version.definition, latest.definition, published, answers, sensitive).filter(
         ({ key }) => sensitive.get(key) === 'health',
       );
 
@@ -290,6 +310,7 @@ function answerRows(
   latest: FormDefinition,
   published: readonly FormDefinition[],
   answers: Answers,
+  sensitive: ReadonlyMap<string, 'encrypted' | 'health'>,
 ): AnswerRow[] {
   const fieldsOf = (definition: FormDefinition) =>
     formFields(definition, REGISTRATION_FIELD_CATALOGUE, scope).filter(({ tier }) => tier !== 'core');
@@ -308,6 +329,7 @@ function answerRows(
       value: field.tier === 'custom' && value !== null ? withOptionLabels(field.field, value) : value,
       option: option === null ? null : { label: option.label, labelKey: option.labelKey },
       state,
+      health: sensitive.get(field.key) === 'health',
     };
   };
   const newest = [...published].reverse();
@@ -333,6 +355,7 @@ function answerRows(
           value: field === undefined || value === null ? value : withOptionLabels(field, value),
           option: null,
           state: 'removed',
+          health: sensitive.get(key) === 'health',
         };
       }),
   ];

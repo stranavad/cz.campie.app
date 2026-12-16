@@ -11,8 +11,18 @@ import { PARTICIPANT_STATUSES } from '../registration/participant-status.ts';
 export const selectedTurnusSchema = z.object({
   turnusId: z.uuid().nullable(),
   turnusy: z.array(
-    z.object({ id: z.uuid(), campId: z.uuid(), campName: z.string(), name: z.string(), startDate: calendarDateSchema }),
+    z.object({
+      id: z.uuid(),
+      campId: z.uuid(),
+      campName: z.string(),
+      name: z.string(),
+      startDate: calendarDateSchema,
+      hasHealthFeatures: z.boolean(),
+    }),
   ),
+  // True when at least one Camp of the Organisation has healthRecord/campHealthLog enabled or a health-flagged
+  // Document type, so sidebar navigation shows Zdravotník without needing Camp settings permission.
+  hasHealthFeatures: z.boolean(),
 });
 
 export type SelectedTurnus = z.infer<typeof selectedTurnusSchema>;

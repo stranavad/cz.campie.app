@@ -6,6 +6,7 @@ import common from '@/locales/cs/common.json';
 import consoleTexts from '@/locales/cs/console.json';
 import emailChange from '@/locales/cs/email-change.json';
 import emailVerification from '@/locales/cs/email-verification.json';
+import health from '@/locales/cs/health.json';
 import invitation from '@/locales/cs/invitation.json';
 import legal from '@/locales/cs/legal.json';
 import login from '@/locales/cs/login.json';
@@ -37,6 +38,7 @@ export const resources = {
     registration,
     portal,
     participants,
+    health,
     audit,
     legal,
     console: consoleTexts,

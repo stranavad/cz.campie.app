@@ -32,6 +32,7 @@ export const HEALTH_RECORD_ERROR_CODES = [
   'health_record_invalid',
   'health_record_attachments_disabled',
   'health_record_attachments_limit',
+  'health_record_not_filled',
 ] as const;
 
 export type HealthRecordErrorCode = (typeof HEALTH_RECORD_ERROR_CODES)[number];

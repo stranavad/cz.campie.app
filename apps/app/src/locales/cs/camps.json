@@ -336,7 +336,8 @@
       "open_items_reminder": "Připomínka chybějících věcí",
       "document_returned": "Vrácený dokument",
       "cancellation": "Zrušení přihlášky",
-      "new_registration_notification": "Zpráva táboru o nové přihlášce"
+      "new_registration_notification": "Zpráva táboru o nové přihlášce",
+      "health_record_reopened": "Znovuotevřený zdravotní list"
     },
     "previewSubject": "Předmět: {{subject}}",
     "footerNote": "Patička s kontaktem tábora se přidá automaticky.",
@@ -351,7 +352,8 @@
       "open_items_reminder": "Když pošlete připomínku chybějících věcí",
       "document_returned": "Když vrátíte dokument k opravě",
       "cancellation": "Když zrušíte účast dítěte",
-      "new_registration_notification": "Týmu tábora po každé nové přihlášce"
+      "new_registration_notification": "Týmu tábora po každé nové přihlášce",
+      "health_record_reopened": "Když znovu otevřete dokončený zdravotní list"
     },
     "sendTest": "Poslat zkušební e-mail mně",
     "testSent": "Zkušební e-mail jsme poslali na vaši adresu.",

@@ -15,7 +15,7 @@ interface EmailTextsSectionProps {
 // The Camp's emails: the list and the team's addresses beside the one opened to edit.
 export function EmailTextsSection({ organisationId, campId, canWrite }: EmailTextsSectionProps) {
   const { t } = useTranslation('camps');
-  const { emails, camp, opened, editorRef, open } = useEmailTextsSection(organisationId, campId);
+  const { emails, visibleEmails, camp, opened, editorRef, open } = useEmailTextsSection(organisationId, campId);
 
   return (
     <div className="flex flex-col gap-4">
@@ -25,7 +25,7 @@ export function EmailTextsSection({ organisationId, campId, canWrite }: EmailTex
       {emails.data === undefined ? null : (
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <div className="flex min-w-0 flex-col gap-4">
-            <EmailTextList emails={emails.data} opened={opened?.type ?? null} onOpen={open} />
+            <EmailTextList emails={visibleEmails} opened={opened?.type ?? null} onOpen={open} />
             {camp === undefined ? null : (
               <NotificationEmailsCard organisationId={organisationId} camp={camp} canWrite={canWrite} />
             )}

@@ -1,4 +1,3 @@
-import { isDeepStrictEqual } from 'node:util';
 import {
   BadRequestException,
   ConflictException,
@@ -7,18 +6,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { z } from 'zod';
 
 import type { FileLink } from '@repo/schema/files';
-import { answerValueSchema, type AnswerValue } from '@repo/schema/form-engine';
 import {
   checkHealthAnswers,
   DEFAULT_COMPLETE_BY_DAYS_BEFORE_START,
-  HEALTH_ATTACHMENT_CONTENT_TYPES,
-  HEALTH_ATTACHMENT_MAX_BYTES,
   HEALTH_ATTACHMENT_MAX_COUNT,
-  healthFormFields,
-  healthMedicationSchema,
   healthRecordCompleteByDate,
   isHealthAttachmentContentType,
   isHealthRecordTurnusLocked,
@@ -29,7 +22,6 @@ import {
   type GuardianHealthRecords,
   type GuardianParticipantHealthRecord,
   type HealthFormDefinition,
-  type HealthMedication,
   type HealthRecordAttachment,
   type HealthRecordErrorCode,
   type HealthRecordLockReason,
@@ -55,6 +47,15 @@ import type { TurnusEntity } from '../../../../repositories/camps/turnus/turnus.
 import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.repository.ts';
 import type { HealthFormVersionEntity } from '../../../../repositories/health/health-form/health-form.entity.ts';
 import { HealthFormRepository } from '../../../../repositories/health/health-form/health-form.repository.ts';
+import {
+  auditHealthRowOf,
+  changedHealthEncryptedFields,
+  EMPTY_HEALTH_PAYLOAD,
+  HEALTH_ATTACHMENT_LIMITS,
+  openHealthPayload,
+  projectHealthPayloadToDefinition,
+  type StoredHealthPayload,
+} from '../../../../repositories/health/health-record/health-record-payload.helper.ts';
 import type {
   HealthRecordAttachmentEntity,
   HealthRecordEntity,
@@ -65,11 +66,6 @@ import type { ParticipantEntity } from '../../../../repositories/registrations/p
 import type { RegistrationEntity } from '../../../../repositories/registrations/registration/registration.entity.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
 import { campContactOf } from '../../../camps/camp/camp-contact.ts';
-
-interface StoredHealthPayload {
-  readonly answers: Record<string, AnswerValue>;
-  readonly medications: HealthMedication[];
-}
 
 interface HealthRecordContext {
   readonly registration: RegistrationEntity;
@@ -85,24 +81,6 @@ type SaveBody = EndpointBody<typeof saveGuardianHealthRecordEndpoint>;
 type CompleteBody = EndpointBody<typeof completeGuardianHealthRecordEndpoint>;
 type UploadAttachmentBody = EndpointBody<typeof uploadHealthRecordAttachmentEndpoint>;
 
-const ATTACHMENT_LIMITS = {
-  allow: HEALTH_ATTACHMENT_CONTENT_TYPES,
-  maxBytes: HEALTH_ATTACHMENT_MAX_BYTES,
-};
-
-const EMPTY_PAYLOAD: StoredHealthPayload = { answers: {}, medications: [] };
-
-const storedHealthPayloadSchema = z.object({
-  answers: z.record(z.string(), answerValueSchema).default({}),
-  medications: z
-    .array(
-      healthMedicationSchema.extend({
-        purpose: z.string().nullable().default(null),
-      }),
-    )
-    .default([]),
-});
-
 type GuardianActor = Extract<Actor, { readonly identity: string }> & { readonly kind: 'guardian' };
 
 /**
@@ -115,68 +93,6 @@ function requireGuardianActor(actor: Actor): GuardianActor {
   }
 
   return { ...actor, kind: 'guardian' };
-}
-
-/**
- * Shape non-sensitive metadata of a Health record row for the audit log, never including ciphertext or answers.
- * @param row the stored Health record
- */
-function auditRowOf(row: HealthRecordEntity) {
-  return {
-    status: row.status,
-    source: row.source,
-    version: row.version,
-    completedAt: row.completedAt,
-  };
-}
-
-/**
- * Name every encrypted field whose plaintext value changed between two payloads, never logging values.
- * @param before prior payload
- * @param after next payload
- */
-function changedEncryptedFields(before: StoredHealthPayload, after: StoredHealthPayload): string[] {
-  const keys = new Set([...Object.keys(before.answers), ...Object.keys(after.answers)]);
-  const changed: string[] = [];
-
-  for (const key of keys) {
-    if (!isDeepStrictEqual(before.answers[key], after.answers[key])) {
-      changed.push(key);
-    }
-  }
-
-  if (!isDeepStrictEqual(before.medications, after.medications)) {
-    changed.push('medications');
-  }
-
-  return changed;
-}
-
-/**
- * Decrypt a Health record's sealed JSON payload.
- * @param cipher Organisation cipher
- * @param record stored Health record, or null for an uncreated record
- */
-function openPayload(cipher: OrganisationCipher, record: HealthRecordEntity | null): StoredHealthPayload {
-  if (record === null) {
-    return EMPTY_PAYLOAD;
-  }
-
-  return storedHealthPayloadSchema.parse(JSON.parse(cipher.decrypt(record.encryptedPayload)));
-}
-
-/**
- * Filter a payload to keys present in a target Health form version, used when an In progress record upgrades to
- * a newer published version that removed fields or disabled medications.
- * @param payload decrypted prior payload
- * @param definition target form definition
- */
-function projectToDefinition(payload: StoredHealthPayload, definition: HealthFormDefinition): StoredHealthPayload {
-  const active = new Set(healthFormFields(definition).map(({ key }) => key));
-  const answers = Object.fromEntries(Object.entries(payload.answers).filter(([key]) => active.has(key)));
-  const medications = definition.medications === 'off' ? [] : payload.medications;
-
-  return { answers, medications };
 }
 
 /**
@@ -366,7 +282,7 @@ export class GuardianHealthRecordService {
     }
 
     const cipher = await this.encryption.cipher();
-    const beforePayload = openPayload(cipher, existing);
+    const beforePayload = openHealthPayload(cipher, existing);
     const afterPayload: StoredHealthPayload = {
       answers: checked.value.answers,
       medications: checked.value.medications,
@@ -390,8 +306,8 @@ export class GuardianHealthRecordService {
       await this.audit.record(guardian, {
         action: 'health_record.create',
         target: { type: 'participant', id: participant.id },
-        change: { before: null, after: auditRowOf(saved) },
-        encryptedFields: changedEncryptedFields(EMPTY_PAYLOAD, afterPayload),
+        change: { before: null, after: auditHealthRowOf(saved) },
+        encryptedFields: changedHealthEncryptedFields(EMPTY_HEALTH_PAYLOAD, afterPayload),
       });
     } else {
       const updated = await this.healthRecords.updateIfVersion(existing.id, body.version, {
@@ -411,8 +327,8 @@ export class GuardianHealthRecordService {
       await this.audit.record(guardian, {
         action: 'health_record.update',
         target: { type: 'participant', id: participant.id },
-        change: { before: auditRowOf(existing), after: auditRowOf(saved) },
-        encryptedFields: changedEncryptedFields(beforePayload, afterPayload),
+        change: { before: auditHealthRowOf(existing), after: auditHealthRowOf(saved) },
+        encryptedFields: changedHealthEncryptedFields(beforePayload, afterPayload),
       });
     }
 
@@ -457,10 +373,10 @@ export class GuardianHealthRecordService {
 
     const version = await this.resolveVersion(existing, context.latestVersion);
     const cipher = await this.encryption.cipher();
-    const beforePayload = openPayload(cipher, existing);
+    const beforePayload = openHealthPayload(cipher, existing);
     const basePayload =
       existing !== null && existing.formVersionId !== version.id
-        ? projectToDefinition(beforePayload, version.definition)
+        ? projectHealthPayloadToDefinition(beforePayload, version.definition)
         : beforePayload;
     const candidateAnswers = body.answers ?? basePayload.answers;
     const candidateMedications = body.medications ?? basePayload.medications;
@@ -499,6 +415,7 @@ export class GuardianHealthRecordService {
         formVersionId: version.id,
         status: 'filled',
         encryptedPayload,
+        encryptedReopenNote: null,
         completedAt,
         updatedAt: now,
       });
@@ -513,8 +430,8 @@ export class GuardianHealthRecordService {
     await this.audit.record(guardian, {
       action: 'health_record.complete',
       target: { type: 'participant', id: participant.id },
-      change: { before: existing === null ? null : auditRowOf(existing), after: auditRowOf(saved) },
-      encryptedFields: changedEncryptedFields(beforePayload, afterPayload),
+      change: { before: existing === null ? null : auditHealthRowOf(existing), after: auditHealthRowOf(saved) },
+      encryptedFields: changedHealthEncryptedFields(beforePayload, afterPayload),
     });
 
     const attachments = await this.healthRecords.listAttachments(saved.id);
@@ -557,7 +474,7 @@ export class GuardianHealthRecordService {
       await this.ensureUnderAttachmentLimit(preExisting.id);
     }
 
-    const fileId = await this.files.store(upload, ATTACHMENT_LIMITS);
+    const fileId = await this.files.store(upload, HEALTH_ATTACHMENT_LIMITS);
 
     await this.registrations.lockById(params.registrationId);
     const context = await this.loadContext(guardian.identity, params.registrationId);
@@ -582,7 +499,7 @@ export class GuardianHealthRecordService {
         formVersionId: version.id,
         status: 'in_progress',
         source: 'digital',
-        encryptedPayload: cipher.encrypt(JSON.stringify(EMPTY_PAYLOAD)),
+        encryptedPayload: cipher.encrypt(JSON.stringify(EMPTY_HEALTH_PAYLOAD)),
         completedAt: null,
         updatedAt: now,
       });
@@ -590,7 +507,7 @@ export class GuardianHealthRecordService {
       await this.audit.record(guardian, {
         action: 'health_record.create',
         target: { type: 'participant', id: participant.id },
-        change: { before: null, after: auditRowOf(record) },
+        change: { before: null, after: auditHealthRowOf(record) },
       });
     } else {
       await this.ensureUnderAttachmentLimit(record.id);
@@ -889,10 +806,10 @@ export class GuardianHealthRecordService {
     cipher: OrganisationCipher | null,
     fileInfo: ReadonlyMap<string, { readonly name: string; readonly contentType: string; readonly size: number }>,
   ): GuardianParticipantHealthRecord {
-    const rawPayload = row !== null && cipher !== null ? openPayload(cipher, row) : EMPTY_PAYLOAD;
+    const rawPayload = row !== null && cipher !== null ? openHealthPayload(cipher, row) : EMPTY_HEALTH_PAYLOAD;
     const payload =
       row !== null && row.formVersionId !== version.id
-        ? projectToDefinition(rawPayload, version.definition)
+        ? projectHealthPayloadToDefinition(rawPayload, version.definition)
         : rawPayload;
     const lockReason = lockReasonOf(turnusStarted, row);
     const shownAttachments: HealthRecordAttachment[] = attachments.flatMap((attachment) => {

@@ -9,6 +9,7 @@ interface ParticipantCardsProps {
   registrationId: string;
   detail: RegistrationDetail;
   canWrite: boolean;
+  canReadHealth: boolean;
   onVerify: (participantId: string, fieldId: string, optionId: string | null) => void;
   isVerifying: boolean;
 }
@@ -21,6 +22,7 @@ export function ParticipantCards({ organisationId, registrationId, detail, onVer
     <ParticipantDetailCard
       key={participant.id}
       participant={participant}
+      turnusId={detail.turnus.id}
       discounts={detail.claimedDiscounts.filter(({ participantId }) => participantId === participant.id)}
       checklist={<ParticipantChecklist checklist={checklistOf(participant)} />}
       folded={index > 0}

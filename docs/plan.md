@@ -189,11 +189,11 @@ A free starter kit for camp organisers on the marketing website (`apps/web`): gu
 
 ### E10 Health record - "health records configured, filled and triaged safely"
 
-| #   | Issue                                                                           | Episode    | Status          | Blocked by           |
-| --- | ------------------------------------------------------------------------------- | ---------- | --------------- | -------------------- |
-| 103 | Health record: schema, standard field catalogue and Camp configuration          | E10 Health | done            | 28, 30, 99           |
-| 104 | Health record: Guardian portal fill, medications, attachments and lock          | E10 Health | done            | 12, 40, 59, 103, 122 |
-| 105 | Health record: `/platform/zdravotnik` workspace, review, paper handover, reopen | E10 Health | ready-for-agent | 99, 104              |
+| #   | Issue                                                                           | Episode    | Status | Blocked by           |
+| --- | ------------------------------------------------------------------------------- | ---------- | ------ | -------------------- |
+| 103 | Health record: schema, standard field catalogue and Camp configuration          | E10 Health | done   | 28, 30, 99           |
+| 104 | Health record: Guardian portal fill, medications, attachments and lock          | E10 Health | done   | 12, 40, 59, 103, 122 |
+| 105 | Health record: `/platform/zdravotnik` workspace, review, paper handover, reopen | E10 Health | done   | 99, 104              |
 
 ### E11 Generated documents and messages - "documents pre-filled and Turnus reached"
 

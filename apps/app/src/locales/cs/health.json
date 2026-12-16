@@ -1,0 +1,197 @@
+{
+  "oddilTag": "· {{oddil}}",
+  "documentChip": "{{name}}: {{status}}",
+  "title": "Zdravotník",
+  "subtitle": "{{camp}} - {{turnus}} ({{start}} - {{end}})",
+  "loading": "Načítáme zdravotní přehled…",
+  "error": "Zdravotní přehled se nepodařilo načíst. Zkuste stránku načíst znovu.",
+  "noAccess": "Ke zdravotním údajům nemáte přístup.",
+  "noTurnusy": "Organizace zatím nemá žádný turnus.",
+  "empty": "V tomto turnusu zatím není žádný přihlášený účastník.",
+  "noMatches": "Žádný účastník neodpovídá zvolenému filtru.",
+  "selectPrompt": "Vyberte účastníka ze seznamu vlevo pro zobrazení zdravotního listu, dokumentů a nouzových kontaktů.",
+  "backToList": "Zpět na seznam",
+  "searchPlaceholder": "Hledat podle jména dítěte",
+  "count_one": "{{count}} účastník",
+  "count_few": "{{count}} účastníci",
+  "count_many": "{{count}} účastníka",
+  "count_other": "{{count}} účastníků",
+  "age_one": "{{count}} rok",
+  "age_few": "{{count}} roky",
+  "age_many": "{{count}} roku",
+  "age_other": "{{count}} let",
+  "moduleDisabledBanner": "Modul Zdravotní list je u tohoto tábora vypnutý. Stále zde vidíte nouzové kontakty a případné zdravotní dokumenty.",
+  "formUnpublishedBanner": "Tábor ještě nezveřejnil formulář zdravotního listu. Jakmile jej zveřejní v nastavení tábora, půjde zde záznamy vyplňovat.",
+  "filters": {
+    "all": "Vše",
+    "caveEpipen": "CAVE / EpiPen",
+    "medications": "Pravidelné léky",
+    "allergiesDiet": "Alergie / diety",
+    "nonSwimmers": "Neplavci",
+    "incomplete": "Nevyplněno / Rozpracováno",
+    "paper": "Na papíře"
+  },
+  "badges": {
+    "epipen": "EpiPen",
+    "cave": "CAVE",
+    "medications": "Léky",
+    "allergies": "Alergie",
+    "diet": "Dieta",
+    "nonSwimmer": "Neplavec",
+    "weakSwimmer": "Slabší plavec",
+    "bedwetting": "Pomočování"
+  },
+  "statuses": {
+    "not_done": "Nevyplněno",
+    "in_progress": "Rozpracováno",
+    "filled": "Vyplněno",
+    "paper": "Na papíře"
+  },
+  "emergency": {
+    "eyebrow": "Nouzový přehled · 155",
+    "birthNumber": "Rodné číslo",
+    "insurer": "Pojišťovna",
+    "birthDate": "Datum narození",
+    "oddil": "Oddíl",
+    "notProvided": "neuvedeno",
+    "epipenTitle": "Dítě má EpiPen / pohotovostní adrenalinové pero",
+    "epipenDescription": "Zkontrolujte umístění a expiraci pera při příjezdu a informujte vedoucí oddílu.",
+    "caveTitle": "CAVE - život ohrožující stavy a závažná upozornění",
+    "allergiesTitle": "Alergie",
+    "allergiesKinds": {
+      "food": "Potraviny",
+      "insect": "Hmyz",
+      "medication": "Léky",
+      "other": "Ostatní"
+    },
+    "medicationsTitle": "Pravidelné léky",
+    "selfAdminister": "podává si samo",
+    "guardiansTitle": "Kontakty na zákonné zástupce",
+    "noGuardianPhone": "{{name}} - bez telefonu",
+    "guardianPhoneButton": "{{name}}: {{phone}}",
+    "callGuardian": "Zavolat {{name}} ({{phone}})",
+    "allergyLine": "{{kind}}: {{value}}",
+    "medicationSummary": "{{name}} - {{dosage}}",
+    "medicationPurpose": "({{purpose}})",
+    "medicationSelfAdminister": "· podává si samo"
+  },
+  "record": {
+    "title": "Zdravotní list",
+    "subtitle": "Digitální nebo papírový zdravotní list dítěte (verze {{version}}).",
+    "notPublished": "Zdravotní list není u tohoto tábora zveřejněný.",
+    "empty": "Zdravotní list zatím není vyplněný.",
+    "completedAt": "Dokončeno {{date}}",
+    "updatedAt": "Naposledy upraveno {{date}}",
+    "completeBy": "Doporučený termín: {{date}}",
+    "paperNotice": "Odevzdáno na papíře - online úpravy pro rodiče jsou zamčené, dokud list znovu neotevřete.",
+    "afterStartNotice": "Turnus už začal - jako zdravotník můžete záznam upravovat přímo bez znovuotevření a bez e-mailu rodičům.",
+    "actions": {
+      "edit": "Upravit záznam",
+      "fill": "Vyplnit záznam",
+      "cancelEdit": "Zrušit úpravy",
+      "markOnPaper": "Odevzdáno na papíře",
+      "markingOnPaper": "Ukládáme…",
+      "reopen": "Znovu otevřít pro rodiče"
+    },
+    "sections": {
+      "insurerAndGp": "Pojišťovna a dětský lékař",
+      "alertsAndAllergies": "Závažná upozornění, alergie a dieta",
+      "healthAndNotes": "Zdravotní stav a poznámky",
+      "custom": "Další otázky tábora",
+      "medications": "Pravidelné léky",
+      "attachments": "Zdravotní přílohy"
+    },
+    "medications": {
+      "empty": "Žádné pravidelné léky nejsou uvedeny.",
+      "dosageLine": "- {{dosage}}",
+      "purposeLine": "({{purpose}})",
+      "add": "Přidat lék",
+      "remove": "Odebrat",
+      "name": "Název léku",
+      "dosage": "Dávkování",
+      "purpose": "Účel (nepovinné)",
+      "selfAdminister": "Dítě si lék podává samo",
+      "selfAdministerBadge": "podává si samo",
+      "itemTitle": "Lék č. {{index}}",
+      "limitReached": "Lze uvést nejvýše {{max}} léků."
+    },
+    "attachments": {
+      "empty": "Žádné přílohy nejsou nahrané.",
+      "download": "Otevřít",
+      "remove": "Odebrat přílohu",
+      "label": "Popis přílohy (nepovinné)",
+      "labelPlaceholder": "např. Alergologická zpráva",
+      "upload": "Nahrát přílohu",
+      "uploading": "Nahráváme…",
+      "hint": "PDF, JPG, PNG nebo WebP, nejvýše 10 MB (max. {{max}} souborů).",
+      "limitReached": "Dosáhli jste limitu {{max}} příloh."
+    },
+    "editor": {
+      "saveDraft": "Uložit jako rozpracované",
+      "saveFilled": "Uložit jako vyplněné",
+      "saveChanges": "Uložit změny",
+      "saving": "Ukládáme…",
+      "saved": "Zdravotní list byl uložen."
+    },
+    "reopenDialog": {
+      "title": "Znovu otevřít zdravotní list pro rodiče?",
+      "description": "Stav se vrátí na Rozpracováno a uložené odpovědi zůstanou zachované. Rodiče jej budou moci v portálu upravit a znovu dokončit.",
+      "emailEnabled": "Oběma zákonným zástupcům odejde e-mail s odkazem do portálu.",
+      "emailDisabled": "E-mail o znovuotevření je v nastavení tábora vypnutý - rodiče informujte sami.",
+      "noteLabel": "Poznámka pro rodiče (nepovinné)",
+      "notePlaceholder": "např. Prosíme doplnit dávkování léků na alergii.",
+      "cancel": "Zrušit",
+      "confirm": "Znovu otevřít",
+      "submitting": "Otevíráme…"
+    },
+    "registrationNote": {
+      "title": "Zdravotní údaje z přihlášky (pouze ke čtení)",
+      "healthNote": "Zdravotní poznámka z přihlášky",
+      "itemLine": "{{label}}: {{value}}"
+    },
+    "failure": {
+      "health_record_conflict": "Záznam mezitím upravil někdo jiný. Načtěte aktuální verzi a zkuste to znovu.",
+      "health_record_invalid": "Zkontrolujte zvýrazněná pole ve formuláři.",
+      "health_record_not_filled": "Znovu otevřít lze jen dokončený zdravotní list.",
+      "health_record_attachments_disabled": "Přílohy jsou u tohoto tábora vypnuté.",
+      "health_record_attachments_limit": "Dosáhli jste maximálního počtu příloh.",
+      "file_missing": "Vyberte soubor.",
+      "file_too_large": "Soubor je příliš velký (max. 10 MB).",
+      "file_type_not_allowed": "Povolené formáty jsou PDF, JPG, PNG a WebP.",
+      "unexpected": "Akci se nepodařilo dokončit. Zkuste to prosím znovu."
+    },
+    "yes": "Ano",
+    "no": "Ne"
+  },
+  "documents": {
+    "title": "Zdravotní dokumenty (Posudek, Bezinfekčnost)",
+    "subtitle": "Oddělené od digitálního zdravotního listu - vyžadované zdravotní dokumenty k odevzdání.",
+    "empty": "Tento tábor nemá nastavené žádné zdravotní dokumenty k odevzdání.",
+    "dueDate": "Termín: {{date}}",
+    "statuses": {
+      "missing": "Chybí",
+      "pending": "Ke kontrole",
+      "approved": "Schváleno",
+      "returned": "Vráceno k opravě",
+      "paper": "Na papíře"
+    },
+    "uploadedAt": "Nahráno {{date}}",
+    "byAdmin": "Zadal správce",
+    "returnNote": "Důvod vrácení: {{note}}",
+    "actions": {
+      "download": "Otevřít soubor",
+      "approve": "Schválit",
+      "return": "Vrátit k opravě",
+      "returnPlaceholder": "Napište důvod vrácení pro rodiče",
+      "returnSubmit": "Odeslat vrácení",
+      "cancel": "Zrušit",
+      "onPaper": "Na papíře",
+      "upload": "Nahrát za rodiče",
+      "uploading": "Nahráváme…"
+    },
+    "failure": {
+      "document_review_stale": "Dokument se mezitím změnil. Obnovili jsme aktuální stav.",
+      "unexpected": "Akci se nepodařilo provést. Zkuste to prosím znovu."
+    }
+  }
+}

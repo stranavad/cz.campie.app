@@ -21,7 +21,9 @@ export interface CreateHealthRecord {
 export interface UpdateHealthRecord {
   readonly formVersionId: string;
   readonly status: HealthRecordRowStatus;
+  readonly source?: HealthRecordSource;
   readonly encryptedPayload: Encrypted;
+  readonly encryptedReopenNote?: Encrypted | null;
   readonly completedAt: Date | null;
   readonly updatedAt: Date;
 }
@@ -84,6 +86,30 @@ export class HealthRecordRepository {
       .where(inArray(healthRecords.participantId, [...participantIds]));
 
     return new Map(rows.map(({ participantId, status }) => [participantId, status]));
+  }
+
+  /**
+   * Batch-read Health record status and source for Participants without touching encrypted payloads.
+   * @param participantIds Participant ids
+   * @returns a map from Participant id to status and source; Participants without a row are omitted
+   */
+  public async listSummariesOf(
+    participantIds: readonly string[],
+  ): Promise<Map<string, { readonly status: HealthRecordRowStatus; readonly source: HealthRecordSource }>> {
+    if (participantIds.length === 0) {
+      return new Map();
+    }
+
+    const rows = await this.unitOfWork.db
+      .select({
+        participantId: healthRecords.participantId,
+        status: healthRecords.status,
+        source: healthRecords.source,
+      })
+      .from(healthRecords)
+      .where(inArray(healthRecords.participantId, [...participantIds]));
+
+    return new Map(rows.map(({ participantId, status, source }) => [participantId, { status, source }]));
   }
 
   /**

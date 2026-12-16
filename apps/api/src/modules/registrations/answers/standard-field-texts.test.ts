@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 
 import { REGISTRATION_FIELD_CATALOGUE } from '@repo/schema/camps';
 import { formFields, type FormDefinition } from '@repo/schema/form-engine';
+import { HEALTH_FIELD_CATALOGUE } from '@repo/schema/health';
 
-import { STANDARD_FIELD_TEXTS, standardAnswerText } from './standard-field-texts.ts';
+import { HEALTH_FIELD_TEXTS, STANDARD_FIELD_TEXTS, standardAnswerText } from './standard-field-texts.ts';
 
 const WITH_PLACE: FormDefinition = {
   standard: [{ key: 'transport', state: 'optional', options: [{ id: 'misto-1', label: 'Brno, hlavní nádraží' }] }],
@@ -16,15 +17,28 @@ const APP_TEXTS = new URL('../../../../../app/src/locales/cs/common.json', impor
 
 describe('standard field texts', () => {
   it("prints the standard fields as the app's Czech translations name them", () => {
-    const { form } = JSON.parse(readFileSync(APP_TEXTS, 'utf8')) as { form: { standard: unknown } };
+    const { form, health } = JSON.parse(readFileSync(APP_TEXTS, 'utf8')) as {
+      form: { standard: unknown };
+      health: { standard: unknown };
+    };
 
     expect(STANDARD_FIELD_TEXTS).toEqual(form.standard);
+    expect(HEALTH_FIELD_TEXTS).toEqual(health.standard);
   });
 
   it('names every platform option of the catalogue in Czech', () => {
     for (const [key, spec] of Object.entries(REGISTRATION_FIELD_CATALOGUE)) {
       const texts: Readonly<Record<string, string>> =
         STANDARD_FIELD_TEXTS[key as keyof typeof STANDARD_FIELD_TEXTS].options ?? {};
+
+      expect(
+        'options' in spec ? spec.options.map(({ value }) => value).filter((value) => !(value in texts)) : [],
+      ).toEqual([]);
+    }
+
+    for (const [key, spec] of Object.entries(HEALTH_FIELD_CATALOGUE)) {
+      const texts: Readonly<Record<string, string>> =
+        HEALTH_FIELD_TEXTS[key as keyof typeof HEALTH_FIELD_TEXTS].options ?? {};
 
       expect(
         'options' in spec ? spec.options.map(({ value }) => value).filter((value) => !(value in texts)) : [],

@@ -1,0 +1,1 @@
+ALTER TYPE "email_type" ADD VALUE 'health_record_reopened';

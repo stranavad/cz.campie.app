@@ -13,6 +13,13 @@ import {
   type FormColumn,
   type FormDefinition,
 } from '@repo/schema/form-engine';
+import {
+  HEALTH_FIELD_CATALOGUE,
+  type HealthFormDefinition,
+  type HealthMedication,
+  type HealthRecordRowStatus,
+  type HealthRecordSource,
+} from '@repo/schema/health';
 import type { Balance, PaymentStatus } from '@repo/schema/pricing';
 import {
   FIXED_EXPORT_COLUMNS,
@@ -38,6 +45,12 @@ import { CampRepository } from '../../../../repositories/camps/camp/camp.reposit
 import { RegistrationFormRepository } from '../../../../repositories/camps/registration-form/registration-form.repository.ts';
 import type { TurnusEntity } from '../../../../repositories/camps/turnus/turnus.entity.ts';
 import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.repository.ts';
+import { HealthFormRepository } from '../../../../repositories/health/health-form/health-form.repository.ts';
+import {
+  EMPTY_HEALTH_PAYLOAD,
+  openHealthPayload,
+} from '../../../../repositories/health/health-record/health-record-payload.helper.ts';
+import { HealthRecordRepository } from '../../../../repositories/health/health-record/health-record.repository.ts';
 import type { InvoiceRequestEntity } from '../../../../repositories/registrations/invoice-request/invoice-request.entity.ts';
 import { InvoiceRequestRepository } from '../../../../repositories/registrations/invoice-request/invoice-request.repository.ts';
 import {
@@ -54,7 +67,12 @@ import {
   type StoredAnswers,
 } from '../../../../repositories/registrations/registration/registration.repository.ts';
 import { answerOpener } from '../../answers/sealed-answers.helper.ts';
-import { standardAnswerText, standardLabel } from '../../answers/standard-field-texts.ts';
+import {
+  healthStandardAnswerText,
+  healthStandardLabel,
+  standardAnswerText,
+  standardLabel,
+} from '../../answers/standard-field-texts.ts';
 import { LedgerService } from '../../ledger/services/ledger.service.ts';
 import { exportParticipantsJob } from '../export-participants.job.ts';
 
@@ -78,6 +96,51 @@ interface Row {
   // The answers beyond the core, the encrypted ones opened when a column of them is chosen.
   readonly registrationAnswers: Answers;
   readonly participantAnswers: Answers;
+  // Decrypted Health record data when includeHealth is true and Health columns are chosen; null otherwise.
+  readonly healthRecord: {
+    readonly status: HealthRecordRowStatus | 'not_done';
+    readonly source: HealthRecordSource | null;
+    readonly answers: Answers;
+    readonly medications: readonly HealthMedication[];
+  } | null;
+}
+
+interface HealthExportColumn {
+  readonly id: string;
+  readonly kind: 'status' | 'field' | 'medications';
+  readonly key: string;
+  readonly tier: 'standard' | 'custom' | 'section';
+  readonly label: string | null;
+  readonly labelKey: string | null;
+  readonly removed: boolean;
+}
+
+function formatMedications(medications: readonly HealthMedication[]): string | null {
+  if (medications.length === 0) {
+    return null;
+  }
+
+  return medications
+    .map((medication) => {
+      const details = [medication.purpose, medication.selfAdminister ? 'podává si samo' : null].filter(
+        (part): part is string => part !== null && part !== '',
+      );
+
+      return `${medication.name} - ${medication.dosage}${details.length > 0 ? ` (${details.join(', ')})` : ''}`;
+    })
+    .join('; ');
+}
+
+function formatHealthStatus(status: HealthRecordRowStatus | 'not_done', source: HealthRecordSource | null): string {
+  if (status === 'filled') {
+    return source === 'paper' ? 'Vyplněno (na papíře)' : 'Vyplněno';
+  }
+
+  if (status === 'in_progress') {
+    return 'Rozpracováno';
+  }
+
+  return 'Nevyplněno';
 }
 
 const STATUS_HEADERS = { registered: 'Přihlášen', cancelled: 'Zrušen' } as const;
@@ -198,6 +261,8 @@ export class ParticipantExportService {
     private readonly turnusy: TurnusRepository,
     private readonly camps: CampRepository,
     private readonly forms: RegistrationFormRepository,
+    private readonly healthForms: HealthFormRepository,
+    private readonly healthRecords: HealthRecordRepository,
     private readonly files: FileService,
     private readonly audit: AuditService,
     private readonly encryption: EncryptionService,
@@ -215,14 +280,25 @@ export class ParticipantExportService {
    */
   public async options(adminId: string, turnusId: string, healthRead: boolean): Promise<ExportOptions> {
     const turnus = await this.turnusy.getByIdOrThrow(turnusId);
-
-    return {
-      formColumns: (await this.formColumnsOf(turnus.campId, healthRead)).map(({ key, label, labelKey, removed }) => ({
+    const registrationColumns = (await this.formColumnsOf(turnus.campId, healthRead)).map(
+      ({ key, label, labelKey, removed }) => ({
         id: `field:${key}`,
         label,
         labelKey,
         removed,
-      })),
+      }),
+    );
+    const healthColumns = (await this.healthColumnsOf(turnus.campId, healthRead)).map(
+      ({ id, label, labelKey, removed }) => ({
+        id,
+        label,
+        labelKey,
+        removed,
+      }),
+    );
+
+    return {
+      formColumns: [...registrationColumns, ...healthColumns],
       presets: (await this.exports.listPresets(turnus.campId)).map(presetOf),
       lastSelection: await this.exports.getSelection(adminId, turnus.campId),
     };
@@ -259,11 +335,15 @@ export class ParticipantExportService {
     }
 
     // The columns of encrypted answers and health data it holds, named in the audit entry.
-    const sensitiveColumns = (await this.formColumnsOf(turnus.campId, healthRead))
+    const sensitiveFormColumns = (await this.formColumnsOf(turnus.campId, healthRead))
       .filter(
         ({ key, sensitivity }) => sensitivity !== 'plain' && (columns === null || columns.includes(`field:${key}`)),
       )
       .map(({ key }) => `field:${key}`);
+    const sensitiveHealthColumns = (await this.healthColumnsOf(turnus.campId, healthRead))
+      .filter(({ id }) => columns === null || columns.includes(id))
+      .map(({ id }) => id);
+    const sensitiveColumns = [...sensitiveFormColumns, ...sensitiveHealthColumns];
 
     return this.begin(
       actor,
@@ -470,6 +550,70 @@ export class ParticipantExportService {
   }
 
   /**
+   * List a Camp's Health record export columns from all published Health record form versions, only when the
+   * admin has Health read; empty otherwise so Health record columns are completely absent without Health read.
+   * @param campId Camp id
+   * @param healthRead whether health columns are allowed
+   * @param preloadedPublished optional already-fetched published definitions to avoid a second query
+   */
+  private async healthColumnsOf(
+    campId: string,
+    healthRead: boolean,
+    preloadedPublished?: readonly HealthFormDefinition[],
+  ): Promise<HealthExportColumn[]> {
+    if (!healthRead) {
+      return [];
+    }
+
+    const published =
+      preloadedPublished ?? (await this.healthForms.listPublished(campId)).map(({ definition }) => definition);
+
+    if (published.length === 0) {
+      return [];
+    }
+
+    const latest = published.at(-1);
+    const fields = columnCatalogue(published, HEALTH_FIELD_CATALOGUE).map(
+      ({ key, tier, label, labelKey, removed }): HealthExportColumn => ({
+        id: `health:${key}`,
+        kind: 'field',
+        key,
+        tier: tier === 'custom' ? 'custom' : 'standard',
+        label,
+        labelKey,
+        removed,
+      }),
+    );
+    const hasMedications = published.some(({ medications }) => medications !== 'off');
+
+    return [
+      {
+        id: 'health:status',
+        kind: 'status',
+        key: 'status',
+        tier: 'section',
+        label: null,
+        labelKey: 'health.export.status',
+        removed: false,
+      },
+      ...fields,
+      ...(hasMedications
+        ? [
+            {
+              id: 'health:medications',
+              kind: 'medications' as const,
+              key: 'medications',
+              tier: 'section' as const,
+              label: null,
+              labelKey: 'health.export.medications',
+              removed: latest?.medications === 'off',
+            },
+          ]
+        : []),
+    ];
+  }
+
+  /**
    * Lay out a Turnus's Participants, by surname, in the columns chosen, kept in the export's own order.
    * Encrypted answers are decrypted here, inside the job, only when a column of them is chosen.
    * @param turnus the Turnus
@@ -519,10 +663,63 @@ export class ParticipantExportService {
         cell: (row: Row) =>
           answerCell(key, scope === 'registration' ? row.registrationAnswers : row.participantAnswers),
       }));
-    const columns = FIXED_EXPORT_COLUMNS.flatMap((id) => [
-      ...(wanted(id) ? [FIXED[id]] : []),
-      ...(id === FORM_AFTER ? formEntries : []),
-    ]);
+    const healthPublished: readonly HealthFormDefinition[] = includeHealth
+      ? (await this.healthForms.listPublished(turnus.campId)).map(({ definition }) => definition)
+      : [];
+    const healthCustomFields = new Map(
+      healthPublished.flatMap(({ custom }) => custom.map((field) => [field.id, field])),
+    );
+    const healthColumns = (await this.healthColumnsOf(turnus.campId, includeHealth, healthPublished)).filter(({ id }) =>
+      wanted(id),
+    );
+    const healthEntries = healthColumns.map((column) => {
+      if (column.kind === 'status') {
+        return {
+          header: 'Zdravotní list - stav',
+          cell: (row: Row) =>
+            row.healthRecord === null ? null : formatHealthStatus(row.healthRecord.status, row.healthRecord.source),
+        };
+      }
+
+      if (column.kind === 'medications') {
+        return {
+          header: `Zdravotní list: Pravidelné léky${column.removed ? ' (odstraněno)' : ''}`,
+          cell: (row: Row) => (row.healthRecord === null ? null : formatMedications(row.healthRecord.medications)),
+        };
+      }
+
+      const baseLabel = column.tier === 'standard' ? healthStandardLabel(column.key) : (column.label ?? column.key);
+
+      return {
+        header: `Zdravotní list: ${baseLabel}${column.removed ? ' (odstraněno)' : ''}`,
+        cell: (row: Row) => {
+          if (row.healthRecord === null) {
+            return null;
+          }
+
+          const value = row.healthRecord.answers[column.key];
+
+          if (value === undefined || value === null) {
+            return null;
+          }
+
+          const customField = healthCustomFields.get(column.key);
+
+          if (customField !== undefined) {
+            return cellOf(withOptionLabels(customField, value));
+          }
+
+          return cellOf(healthStandardAnswerText(column.key, value));
+        },
+      };
+    });
+    const columns = [
+      ...FIXED_EXPORT_COLUMNS.flatMap((id) => [
+        ...(wanted(id) ? [FIXED[id]] : []),
+        ...(id === FORM_AFTER ? formEntries : []),
+      ]),
+      ...healthEntries,
+    ];
     const registrations = await this.registrations.listByTurnus(turnus.id);
     const registrationOf = new Map(registrations.map((registration) => [registration.id, registration]));
     const ids = registrations.map(({ id }) => id);
@@ -541,6 +738,35 @@ export class ParticipantExportService {
     const registrationAnswers = new Map(
       registrations.map((registration) => [registration.id, answersOf(registration)]),
     );
+    const healthRecordByParticipant = new Map<
+      string,
+      {
+        readonly status: HealthRecordRowStatus | 'not_done';
+        readonly source: HealthRecordSource | null;
+        readonly answers: Answers;
+        readonly medications: readonly HealthMedication[];
+      }
+    >();
+
+    if (includeHealth && healthColumns.length > 0) {
+      const records = await this.healthRecords.listByParticipants(participants.map(({ id }) => id));
+      const recordByParticipant = new Map(records.map((record) => [record.participantId, record]));
+      const needsHealthDecrypt =
+        records.length > 0 && healthColumns.some(({ kind }) => kind === 'field' || kind === 'medications');
+      const cipher = needsHealthDecrypt ? await this.encryption.cipher() : null;
+
+      for (const participant of participants) {
+        const record = recordByParticipant.get(participant.id) ?? null;
+        const payload = record !== null && cipher !== null ? openHealthPayload(cipher, record) : EMPTY_HEALTH_PAYLOAD;
+
+        healthRecordByParticipant.set(participant.id, {
+          status: record?.status ?? 'not_done',
+          source: record?.source ?? null,
+          answers: payload.answers,
+          medications: payload.medications,
+        });
+      }
+    }
 
     return {
       headers: columns.map(({ header }) => header),
@@ -563,6 +789,7 @@ export class ParticipantExportService {
           turnus,
           registrationAnswers: registrationAnswers.get(registration.id) ?? {},
           participantAnswers: answersOf(participant),
+          healthRecord: healthRecordByParticipant.get(participant.id) ?? null,
         };
 
         return [columns.map(({ cell }) => cell(row))];

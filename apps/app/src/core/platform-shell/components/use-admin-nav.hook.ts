@@ -1,6 +1,7 @@
 import {
   Building2Icon,
   ClipboardListIcon,
+  HeartPulseIcon,
   HistoryIcon,
   HouseIcon,
   ShieldCheckIcon,
@@ -17,8 +18,9 @@ import { useTurnusOverviewQuery } from '@/core/turnus-overview';
 export function useAdminNav() {
   const account = useAccountQuery();
   const { membership } = useCurrentMembership();
-  const { turnusId, hasAccess: hasTurnusScope } = useSelectedTurnus();
+  const { turnusId, hasAccess: hasTurnusScope, hasHealthFeatures } = useSelectedTurnus();
   const canReadRegistrations = membershipAllows(membership, 'registrations', 'read');
+  const canReadHealth = membershipAllows(membership, 'health', 'read');
   const overview = useTurnusOverviewQuery(membership?.organisation.id, turnusId, canReadRegistrations);
   const isOwner = membership?.owner === true;
 
@@ -36,6 +38,13 @@ export function useAdminNav() {
           exact: false,
           shown: canReadRegistrations,
           count: overview.data?.registered,
+        },
+        {
+          to: '/platform/zdravotnik',
+          label: 'health',
+          icon: HeartPulseIcon,
+          exact: false,
+          shown: canReadHealth && hasHealthFeatures,
         },
       ],
     },

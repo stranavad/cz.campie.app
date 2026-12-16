@@ -34,11 +34,15 @@ describe('participant export', () => {
       .send({ definition: { standard: [], custom }, maxParticipants: 3, declarations: [] });
     await http().post(`/api/camps/${campId}/registration-form/versions`).set(owner);
   };
-  const exportSheet = async (body: object = {}, path = `/api/turnusy/${turnusId}/exports`) => {
-    const started = await http().post(path).set(owner).send(body);
+  const exportSheet = async (
+    body: object = {},
+    path = `/api/turnusy/${turnusId}/exports`,
+    headers: RequestHeaders = owner,
+  ) => {
+    const started = await http().post(path).set(headers).send(body);
     expect(started.body).toMatchObject({ status: 'pending', file: null });
     await jobs().drain();
-    const ready = await http().get(`/api/exports/${started.body.id}`).set(owner);
+    const ready = await http().get(`/api/exports/${started.body.id}`).set(headers);
     expect(ready.body.status).toBe('ready');
     const file = await http()
       .get(ready.body.file.url)
@@ -341,6 +345,135 @@ describe('participant export', () => {
     expect((await start({ from: '2027-05-01' })).status).toBe(400);
     expect((await start({ from: '2027-02-30', to: '2027-03-01' })).status).toBe(400);
     expect(await query('SELECT FROM participant_exports')).toEqual([]);
+  });
+
+  it('includes Health record columns and audits them with Health read, and omits them completely without Health read', async () => {
+    const customHealthFieldId = '0190a2b4-0000-7000-8000-000000000601';
+    const camp = (await http().get(`/api/camps/${campId}`).set(owner)).body as { modules: object };
+
+    await http()
+      .patch(`/api/camps/${campId}`)
+      .set(owner)
+      .send({ modules: { ...camp.modules, healthRecord: true } })
+      .expect(200);
+    await http()
+      .put(`/api/camps/${campId}/health-form/draft`)
+      .set(owner)
+      .send({
+        definition: {
+          standard: [
+            { key: 'insurer', state: 'optional' },
+            { key: 'cave', state: 'optional' },
+            { key: 'hasEpipen', state: 'optional' },
+            { key: 'swimmer', state: 'optional' },
+          ],
+          custom: [
+            {
+              id: customHealthFieldId,
+              scope: 'participant',
+              type: 'short_text',
+              label: 'Krevní skupina',
+              hint: null,
+              required: false,
+              health: true,
+            },
+          ],
+          medications: 'optional',
+          attachments: 'optional',
+        },
+        completeByDaysBeforeStart: 14,
+      })
+      .expect(200);
+    await http().post(`/api/camps/${campId}/health-form/publish`).set(owner).expect(201);
+
+    const [firstParticipant] = await query<{ id: string }>(
+      'SELECT id FROM participants ORDER BY last_name, first_name LIMIT 1',
+    );
+    await http()
+      .put(`/api/participants/${firstParticipant?.id}/health-record`)
+      .set(owner)
+      .send({
+        version: 0,
+        status: 'filled',
+        answers: {
+          insurer: '205',
+          cave: 'Silná alergie na včely',
+          hasEpipen: true,
+          swimmer: 'weak',
+          [customHealthFieldId]: 'A+',
+        },
+        medications: [{ name: 'Ventolin', dosage: '2 vdechy', purpose: 'Astma', selfAdminister: false }],
+      })
+      .expect(200);
+
+    // Admin without Health read sees no health:* columns in options and none in the exported sheet
+    const noHealth = (
+      await createAdmin(app(), {
+        memberOf: [organisationId],
+        permissions: { registrations: 'read', campSettings: 'none', health: 'none', oddily: 'none', vedouci: 'none' },
+      })
+    ).headers(organisationId);
+
+    const optionsNoHealth = await http().get(`/api/turnusy/${turnusId}/export-options`).set(noHealth).expect(200);
+    expect(optionsNoHealth.body.formColumns.some((c: { id: string }) => c.id.startsWith('health:'))).toBe(false);
+
+    const [noHealthHeaders, ...noHealthRows] = await exportSheet(
+      { columns: ['lastName', 'health:cave', 'health:medications', `health:${customHealthFieldId}`] },
+      `/api/turnusy/${turnusId}/exports`,
+      noHealth,
+    );
+    expect(noHealthHeaders).toEqual(['Příjmení']);
+    expect(JSON.stringify(noHealthRows)).not.toContain('Ventolin');
+    expect(JSON.stringify(noHealthRows)).not.toContain('včely');
+
+    const noHealthAudits = await query<{ sensitive: string[] }>(
+      `SELECT changes->'sensitiveColumns'->'new' AS sensitive FROM audit_entries WHERE action = 'export.create' ORDER BY id DESC LIMIT 1`,
+    );
+    expect(noHealthAudits[0]?.sensitive ?? []).toEqual([]);
+
+    // Admin with Health read sees health:* columns in options, gets decrypted values in Excel, and audits them
+    const optionsWithHealth = await http().get(`/api/turnusy/${turnusId}/export-options`).set(owner).expect(200);
+    const offeredIds = optionsWithHealth.body.formColumns.map((c: { id: string }) => c.id);
+    expect(offeredIds).toEqual(
+      expect.arrayContaining([
+        'health:status',
+        'health:cave',
+        'health:hasEpipen',
+        'health:medications',
+        `health:${customHealthFieldId}`,
+      ]),
+    );
+
+    const [healthHeaders, firstRow] = await exportSheet({}, `/api/turnusy/${turnusId}/exports`, owner);
+    expect(healthHeaders).toEqual(
+      expect.arrayContaining([
+        'Zdravotní list - stav',
+        'Zdravotní list: Zdravotní pojišťovna',
+        'Zdravotní list: Život ohrožující stavy a závažná upozornění (CAVE)',
+        'Zdravotní list: Má dítě u sebe EpiPen (adrenalinové pero)?',
+        'Zdravotní list: Plavecké dovednosti',
+        'Zdravotní list: Krevní skupina',
+        'Zdravotní list: Pravidelné léky',
+      ]),
+    );
+    expect(firstRow).toEqual(
+      expect.arrayContaining([
+        'Vyplněno',
+        '205 - ČPZP (Česká průmyslová zdravotní pojišťovna)',
+        'Silná alergie na včely',
+        'Ano',
+        'Slabší plavec',
+        'A+',
+        'Ventolin - 2 vdechy (Astma)',
+      ]),
+    );
+
+    const withHealthAudits = await query<{ sensitive: string[] }>(
+      `SELECT changes->'sensitiveColumns'->'new' AS sensitive FROM audit_entries WHERE action = 'export.create' ORDER BY id DESC LIMIT 1`,
+    );
+    expect(withHealthAudits[0]?.sensitive).toEqual(
+      expect.arrayContaining(['health:status', 'health:cave', 'health:medications', `health:${customHealthFieldId}`]),
+    );
   });
 
   it('expires an export a day after it started and removes its file, from the housekeeping', async () => {

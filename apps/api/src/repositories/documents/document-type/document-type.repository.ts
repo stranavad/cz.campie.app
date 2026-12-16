@@ -29,6 +29,18 @@ export class DocumentTypeRepository {
   }
 
   /**
+   * List distinct Camp ids in the current Organisation that have at least one health-flagged Document type.
+   */
+  public async listCampIdsWithHealth(): Promise<Set<string>> {
+    const rows = await this.unitOfWork.db
+      .selectDistinct({ campId: documentTypes.campId })
+      .from(documentTypes)
+      .where(eq(documentTypes.health, true));
+
+    return new Set(rows.map(({ campId }) => campId));
+  }
+
+  /**
    * List a Camp's Document types, oldest first.
    * @param campId Camp id
    */

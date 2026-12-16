@@ -24,6 +24,7 @@ export const healthRecords = p.snakeCase.table.withRLS(
     source: healthRecordSource().notNull(),
     version: p.integer().notNull().default(1),
     encryptedPayload: encrypted().notNull(),
+    encryptedReopenNote: encrypted(),
     completedAt: p.timestamp({ withTimezone: true }),
     updatedAt: p.timestamp({ withTimezone: true }).notNull(),
   },

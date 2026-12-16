@@ -156,6 +156,7 @@
     "noTurnus": "Organizace zatím nemá žádný turnus.",
     "turnusValue": "{{camp}} · {{turnus}} (od {{start}})",
     "areasLabel": "Vaše oblasti",
+    "openHealth": "Otevřít Zdravotníka",
     "areas": {
       "health": "Zdravotní údaje",
       "oddily": "Oddíly",

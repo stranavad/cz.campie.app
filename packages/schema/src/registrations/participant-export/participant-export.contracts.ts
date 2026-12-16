@@ -57,8 +57,12 @@ export const FIXED_EXPORT_COLUMNS = [
 
 export type FixedExportColumn = (typeof FIXED_EXPORT_COLUMNS)[number];
 
-// A form field's column is named `field:<key>`, by the field's key or custom field id.
-export const exportColumnIdSchema = z.union([z.enum(FIXED_EXPORT_COLUMNS), z.string().regex(/^field:[\w-]{1,64}$/)]);
+// A form field's column is named `field:<key>`, and a Health record column is named `health:<key>`.
+export const exportColumnIdSchema = z.union([
+  z.enum(FIXED_EXPORT_COLUMNS),
+  z.string().regex(/^field:[\w-]{1,64}$/),
+  z.string().regex(/^health:[\w-]{1,64}$/),
+]);
 
 export const exportColumnsSchema = z.array(exportColumnIdSchema).min(1).max(200);
 

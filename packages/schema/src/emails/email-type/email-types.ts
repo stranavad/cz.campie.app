@@ -10,6 +10,7 @@ export const EMAIL_TYPES = [
   'document_returned',
   'cancellation',
   'new_registration_notification',
+  'health_record_reopened',
 ] as const;
 
 export type EmailType = (typeof EMAIL_TYPES)[number];
@@ -114,6 +115,14 @@ export const EMAIL_TYPE_SPECS: Readonly<Record<EmailType, EmailTypeSpec>> = {
     placeholders: [...COMMON, 'deti', 'turnus', 'variabilni_symbol'],
     subject: 'Nová přihláška na {{turnus}}',
     text: 'Na turnus {{turnus}} přišla nová přihláška: {{deti}}, variabilní symbol {{variabilni_symbol}}.',
+  },
+  health_record_reopened: {
+    stream: 'notification',
+    audience: 'guardians',
+    canSwitchOff: true,
+    placeholders: [...COMMON, 'deti', 'turnus'],
+    subject: 'Zdravotní list pro {{deti}} byl znovu otevřen',
+    text: 'Dobrý den,\n\nzdravotní list pro {{deti}} na turnus {{turnus}} jsme znovu otevřeli k doplnění nebo úpravě. Otevřete jej prosím v portálu a po úpravě znovu dokončete.\n\nS pozdravem\n{{tabor}}',
   },
 };
 

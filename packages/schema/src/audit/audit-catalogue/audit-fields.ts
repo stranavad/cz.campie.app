@@ -105,6 +105,7 @@ export const AUDIT_FIELDS = {
     completedAt: datetime('completedAt'),
     medications: text('medications'),
     attachment: text('attachment'),
+    hasNote: yesNo('hasNote'),
   },
   health_record_form: { completeByDaysBeforeStart: text('completeByDaysBeforeStart') },
   health_record_form_version: { version: text('version') },

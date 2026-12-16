@@ -19,6 +19,7 @@ export function useSelectedTurnus() {
     isError: canRead && selected.isError && selected.data === undefined,
     turnusy: selected.data?.turnusy ?? [],
     turnusId: selected.data?.turnusId ?? selected.data?.turnusy[0]?.id ?? null,
+    hasHealthFeatures: selected.data?.hasHealthFeatures ?? false,
     selectTurnus: (turnusId: string) => select.mutate(turnusId),
   };
 }

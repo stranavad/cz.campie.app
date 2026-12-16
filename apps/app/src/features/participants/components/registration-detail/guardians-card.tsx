@@ -1,3 +1,4 @@
+import { HeartPulseIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { isGuardianFieldKey } from '@repo/schema/camps';
@@ -27,8 +28,9 @@ export function GuardiansCard({ organisationId, registrationId, detail, canWrite
   const removeGuardian = useRemoveGuardianMutation(organisationId, registrationId);
   // Registrations write; a Registration keeps at least one guardian.
   const canRemove = canWrite && detail.guardians.length > 1;
-  const guardianAnswers = detail.registrationAnswers.filter(({ key }) => isGuardianFieldKey(key));
-  const otherAnswers = detail.registrationAnswers.filter(({ key }) => !isGuardianFieldKey(key));
+  const guardianAnswers = detail.registrationAnswers.filter(({ key, health }) => !health && isGuardianFieldKey(key));
+  const otherAnswers = detail.registrationAnswers.filter(({ key, health }) => !health && !isGuardianFieldKey(key));
+  const healthAnswers = detail.registrationAnswers.filter(({ health }) => health);
   const answerList = (rows: typeof otherAnswers, className?: string) =>
     rows.length === 0 ? null : (
       <DescriptionList className={className}>
@@ -93,6 +95,16 @@ export function GuardiansCard({ organisationId, registrationId, detail, canWrite
       {answerList(guardianAnswers)}
       {canWrite ? <AccessEmailForm organisationId={organisationId} registrationId={registrationId} /> : null}
       {answerList(otherAnswers, 'border-t border-border-subtle pt-4')}
+      {healthAnswers.length === 0 ? null : (
+        <div className="flex flex-col gap-3 rounded-2xl border border-warning-foreground/25 bg-warning p-4 text-warning-foreground">
+          <div className="flex items-center gap-2 text-sm font-bold">
+            <HeartPulseIcon aria-hidden="true" className="size-4 shrink-0" />
+            <span>{t('detail.registrationHealth.title')}</span>
+          </div>
+          <p className="text-xs opacity-90">{t('detail.registrationHealth.hint')}</p>
+          {answerList(healthAnswers, 'sm:grid-cols-2')}
+        </div>
+      )}
     </Card>
   );
 }

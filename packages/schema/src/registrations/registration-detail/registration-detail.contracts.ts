@@ -4,6 +4,7 @@ import { auditEntrySchema } from '@repo/schema/audit';
 import { priceLineSchema } from '@repo/schema/camps';
 import { fileLinkSchema } from '@repo/schema/files';
 import { answerValueSchema, formDefinitionShape } from '@repo/schema/form-engine';
+import { HEALTH_RECORD_SOURCES, HEALTH_RECORD_STATUSES } from '@repo/schema/health';
 import { PAYMENT_CHOICES } from '@repo/schema/pricing';
 import { calendarDateSchema, defineEndpoint } from '@repo/schema/shared';
 
@@ -28,6 +29,8 @@ export const answerRowSchema = z.object({
   // boarding place by its label; null for any other answer.
   option: z.object({ label: z.string().nullable(), labelKey: z.string().nullable() }).nullable(),
   state: z.enum(ANSWER_STATES),
+  // True for health-sensitivity fields (only ever returned to admins with Health read).
+  health: z.boolean(),
 });
 
 export type AnswerRow = z.infer<typeof answerRowSchema>;
@@ -69,6 +72,13 @@ export const registrationDetailSchema = z.object({
       ageOnStart: z.number().int().nullable(),
       status: z.enum(PARTICIPANT_STATUSES),
       prihlaska: fileLinkSchema.nullable(),
+      // Compact Health record status for admins with Health read when the Camp uses Health records; null otherwise.
+      healthRecord: z
+        .object({
+          status: z.enum(HEALTH_RECORD_STATUSES),
+          source: z.enum(HEALTH_RECORD_SOURCES).nullable(),
+        })
+        .nullable(),
       answers: z.array(answerRowSchema),
     }),
   ),
