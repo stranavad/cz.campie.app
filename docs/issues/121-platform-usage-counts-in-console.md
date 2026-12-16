@@ -1,6 +1,6 @@
 # 121 - Platform usage counts in Operator console
 
-Status: ready-for-agent
+Status: done
 Stage: After the season
 Episode: E18 Post-season
 Blocked by: 11, 21
@@ -22,11 +22,20 @@ Surface per-Organisation usage counts (registered Participants per Turnus, activ
 
 ## Acceptance criteria
 
-- [ ] `housekeeping.organisation` accurately computes and upserts Registered/Cancelled Participant counts per Turnus, active Camp modules, and stored file bytes for each Organisation inside its own RLS unit of work.
-- [ ] Operator console returns usage counts for every Organisation reading strictly from platform tables (no Participant names, emails, or personal data returned).
-- [ ] Non-operator admins receive 403 on console endpoints; rejecting a pending Organisation cleans up any usage rows cleanly.
+- [x] `housekeeping.organisation` accurately computes and upserts Registered/Cancelled Participant counts per Turnus, active Camp modules, and stored file bytes for each Organisation inside its own RLS unit of work.
+- [x] Operator console returns usage counts for every Organisation reading strictly from platform tables (no Participant names, emails, or personal data returned).
+- [x] Non-operator admins receive 403 on console endpoints; rejecting a pending Organisation cleans up any usage rows cleanly.
 
 ## Notes
 
 - Spec sections: Tenancy; User Stories (5).
 - Codebase seams: `apps/api/src/db/platform-tables.ts`, `apps/api/src/modules/housekeeping/services/housekeeping.service.ts`, `apps/api/src/modules/console/organisation/services/console-organisation.service.ts`.
+
+## Comments
+
+### 2026-12-16 - Shipped
+
+- Added two platform summary tables (`organisation_usage_totals` and `organisation_usage_turnusy`, both with `ON DELETE CASCADE` to `organisations` and registered in `PLATFORM_TABLES`), keeping `organisations` clean while capturing active Camp modules even for Camps without Turnusy, stored file bytes (`bigint`), and per-Turnus Registered/Cancelled Participant counts with zero personal data.
+- Extended `HousekeepingService.tidyOrganisation()` to refresh the current Organisation's platform usage summary hourly inside its own RLS-scoped unit of work (removing stale Turnus rows and recomputing canonical active modules and `SUM(files.size)`).
+- Extended `ConsoleOrganisationService`, `@repo/schema/console` (`organisationUsageSchema` / `organisationUsageTurnusSchema`), `@repo/schema/shared` (`czechStorageSize`), and the Operator console `OrganisationTable` with Participant counts, active module badges, storage usage, and an expandable per-Turnus usage breakdown.
+- Review hardening fixes: added `OrganisationRepository.lockCurrentForKeyShare()` at the top of `HousekeepingService.tidyOrganisation()` so a queued job skips cleanly if a pending Organisation was rejected between enqueue and execution (and serialises safely against concurrent rejection), added a runtime guard refusing `OrganisationUsageRepository` summary reads inside an Organisation unit of work, excluded erased registrations defensively from Registered counts, gave the Turnus FK an explicit `organisation_usage_turnusy_organisations_fkey` name, fixed Czech pluralization for `cancelledSummary`, reused `camps:modules.*` translations, and removed the duplicate usage breakdown from the manage dialog.

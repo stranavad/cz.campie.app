@@ -9,18 +9,28 @@ import { ACCESS_HEADERS } from '@repo/schema/shared';
 import { runOperatorCommand } from '../../../cli/operator-command.ts';
 import { Access } from '../../../core/access/access.decorator.ts';
 import { UnitOfWork } from '../../../core/database/unit-of-work.ts';
+import { FileService } from '../../../core/files/file.service.ts';
 import { camps } from '../../../db/schema.ts';
+import { CampRepository } from '../../../repositories/camps/camp/camp.repository.ts';
+import { OrganisationUsageRepository } from '../../../repositories/platform/organisation-usage/organisation-usage.repository.ts';
+import { RegistrationRepository } from '../../../repositories/registrations/registration/registration.repository.ts';
 import {
   createAdmin,
+  createCamp,
   createOrganisation,
   mainHost,
+  OPEN_TURNUS,
   organisationHost,
   signIn,
+  submitRegistration,
   type RequestHeaders,
 } from '../../../testing/fixtures.ts';
 import { createOperator } from '../../../testing/operator.ts';
 import { withClient } from '../../../testing/services/postgres.ts';
 import { useTestApp } from '../../../testing/test-app.ts';
+import { CampService } from '../../camps/camp/services/camp.service.ts';
+import { TurnusService } from '../../camps/turnus/services/turnus.service.ts';
+import { housekeepingJob, organisationHousekeepingJob } from '../../housekeeping/housekeeping.jobs.ts';
 
 // Stands in for a console route that tried to reach an Organisation's own data.
 @Access('operator')
@@ -152,6 +162,14 @@ describe('operator console', () => {
         mail: {
           total: { sent: 0, bounced: 0, complained: 0 },
           lastSevenDays: { sent: 0, bounced: 0, complained: 0 },
+        },
+        usage: {
+          registeredParticipants: 0,
+          cancelledParticipants: 0,
+          activeModules: [],
+          storedFileBytes: 0,
+          updatedAt: null,
+          turnusy: [],
         },
       })),
     );
@@ -372,5 +390,369 @@ describe('operator console', () => {
 
     expect((await http().get('/api/test-console/camps').set(operator.headers)).text).toBe('0');
     expect((await http().get('/api/test-console/enter').set(operator.headers)).status).toBe(500);
+  });
+
+  describe('usage counts', () => {
+    const runHousekeeping = async () => {
+      await jobs().due(housekeepingJob);
+
+      return jobs().drain();
+    };
+
+    // Valid minimal 1x1 PNG bytes for FileService.store().
+    const SAMPLE_PNG = Buffer.from(
+      '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d4944415478da63f8cf' +
+        'c0f01f00050001ff89993d1d0000000049454e44ae426082',
+      'hex',
+    );
+    const SAMPLE_PDF = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n', 'utf8');
+
+    it('aggregates registered/cancelled Participants per Turnus, active Camp modules and stored bytes per Organisation without leaking personal data', async () => {
+      clock().set(new Date('2027-05-01T10:00:00.000Z'));
+      const operator = await createOperator(testApp);
+
+      const orgA = await createOrganisation(app(), { subdomain: 'tabor-alfa', status: 'approved' });
+      const orgB = await createOrganisation(app(), { subdomain: 'tabor-beta', status: 'approved' });
+
+      const campA1 = await createCamp(app(), orgA, 'Letní tábor Alfa');
+      const campA2 = await createCamp(app(), orgA, 'Zimní soustředění Alfa');
+      const campB1 = await createCamp(app(), orgB, 'Tábor Beta');
+
+      const turnusA1 = await app()
+        .get(UnitOfWork)
+        .run(orgA, async () => {
+          const current = await app().get(CampRepository).getByIdOrThrow(campA1);
+          await app()
+            .get(CampService)
+            .update({ kind: 'system' }, campA1, {
+              modules: { ...current.toDto(false).modules, consents: true, healthRecord: true },
+            });
+
+          // Camp A2 has a module enabled even though it has no Turnusy yet.
+          const currentA2 = await app().get(CampRepository).getByIdOrThrow(campA2);
+          await app()
+            .get(CampService)
+            .update({ kind: 'system' }, campA2, {
+              modules: { ...currentA2.toDto(false).modules, campLetters: true },
+            });
+
+          const t1 = await app()
+            .get(TurnusService)
+            .create({ kind: 'system' }, campA1, {
+              ...OPEN_TURNUS,
+              name: '1. turnus',
+              startDate: '2027-07-04',
+              endDate: '2027-07-17',
+            });
+          const t2 = await app()
+            .get(TurnusService)
+            .create({ kind: 'system' }, campA1, {
+              ...OPEN_TURNUS,
+              name: '2. turnus',
+              startDate: '2027-07-18',
+              endDate: '2027-07-31',
+            });
+
+          await app().get(FileService).store({ name: 'logo.png', bytes: SAMPLE_PNG });
+          await app().get(FileService).store({ name: 'dokument.pdf', bytes: SAMPLE_PDF });
+
+          return { t1: t1.id, t2: t2.id };
+        });
+
+      const regA = await submitRegistration(app(), orgA, campA1, {
+        turnusId: turnusA1.t1,
+        children: [
+          { firstName: 'Ema', lastName: 'Tajna', birthDate: '2016-05-01' },
+          { firstName: 'Adam', lastName: 'Tajny', birthDate: '2015-08-12' },
+          { firstName: 'Klara', lastName: 'Zrusena', birthDate: '2017-01-20' },
+        ],
+      });
+
+      // Cancel the third Participant so orgA has 2 registered and 1 cancelled on turnus 1, and 0 on turnus 2.
+      await app()
+        .get(UnitOfWork)
+        .run(orgA, async () => {
+          const participants = await app().get(RegistrationRepository).listParticipants(regA.id);
+          const toCancel = participants.find((participant) => participant.firstName === 'Klara');
+
+          if (toCancel === undefined) {
+            throw new Error('Expected Participant to cancel');
+          }
+
+          await app().get(RegistrationRepository).cancelParticipants([toCancel.id]);
+        });
+
+      // Org B has its own Turnus, 1 registered child, different modules, and only one PDF stored.
+      const turnusB1 = await app()
+        .get(UnitOfWork)
+        .run(orgB, async () => {
+          const current = await app().get(CampRepository).getByIdOrThrow(campB1);
+          await app()
+            .get(CampService)
+            .update({ kind: 'system' }, campB1, {
+              modules: { ...current.toDto(false).modules, oddily: true, vedouci: true },
+            });
+          const t1 = await app()
+            .get(TurnusService)
+            .create({ kind: 'system' }, campB1, {
+              ...OPEN_TURNUS,
+              name: 'Turnus Beta',
+              startDate: '2027-08-01',
+              endDate: '2027-08-14',
+            });
+          await app().get(FileService).store({ name: 'beta.pdf', bytes: SAMPLE_PDF });
+
+          return t1.id;
+        });
+
+      await submitRegistration(app(), orgB, campB1, {
+        turnusId: turnusB1,
+        children: [{ firstName: 'Tomas', lastName: 'Beta', birthDate: '2016-03-03' }],
+      });
+
+      // Drain submission jobs (e.g. přihláška PDFs) first so exact stored file byte sum is deterministic.
+      await jobs().drain();
+
+      const expectedBytesA = Number(
+        (
+          await query<{ total: string }>(
+            `SELECT coalesce(sum(size), 0)::text AS total FROM files WHERE organisation_id = $1`,
+            [orgA],
+          )
+        )[0]?.total ?? '0',
+      );
+      const expectedBytesB = Number(
+        (
+          await query<{ total: string }>(
+            `SELECT coalesce(sum(size), 0)::text AS total FROM files WHERE organisation_id = $1`,
+            [orgB],
+          )
+        )[0]?.total ?? '0',
+      );
+      expect(expectedBytesA).toBeGreaterThanOrEqual(SAMPLE_PNG.length + SAMPLE_PDF.length);
+      expect(expectedBytesB).toBeGreaterThanOrEqual(SAMPLE_PDF.length);
+
+      clock().set(new Date('2027-05-01T11:00:00.000Z'));
+      await runHousekeeping();
+
+      const response = await list(operator.headers);
+      expect(response.status).toBe(200);
+
+      // No personal data anywhere in the console response.
+      const serialized = JSON.stringify(response.body);
+      expect(serialized).not.toContain('Tajna');
+      expect(serialized).not.toContain('Tajny');
+      expect(serialized).not.toContain('Zrusena');
+      expect(serialized).not.toContain('jana.testovaci@example.com');
+
+      const byId = new Map((response.body as Array<{ id: string; usage: unknown }>).map((row) => [row.id, row.usage]));
+
+      expect(byId.get(orgA)).toEqual({
+        registeredParticipants: 2,
+        cancelledParticipants: 1,
+        activeModules: ['consents', 'healthRecord', 'campLetters'],
+        storedFileBytes: expectedBytesA,
+        updatedAt: '2027-05-01T11:00:00.000Z',
+        turnusy: [
+          {
+            campId: campA1,
+            campName: 'Letní tábor Alfa',
+            campModules: ['consents', 'healthRecord'],
+            turnusId: turnusA1.t2,
+            turnusName: '2. turnus',
+            turnusStartDate: '2027-07-18',
+            turnusEndDate: '2027-07-31',
+            registeredParticipants: 0,
+            cancelledParticipants: 0,
+          },
+          {
+            campId: campA1,
+            campName: 'Letní tábor Alfa',
+            campModules: ['consents', 'healthRecord'],
+            turnusId: turnusA1.t1,
+            turnusName: '1. turnus',
+            turnusStartDate: '2027-07-04',
+            turnusEndDate: '2027-07-17',
+            registeredParticipants: 2,
+            cancelledParticipants: 1,
+          },
+        ],
+      });
+
+      expect(byId.get(orgB)).toEqual({
+        registeredParticipants: 1,
+        cancelledParticipants: 0,
+        activeModules: ['oddily', 'vedouci'],
+        storedFileBytes: expectedBytesB,
+        updatedAt: '2027-05-01T11:00:00.000Z',
+        turnusy: [
+          {
+            campId: campB1,
+            campName: 'Tábor Beta',
+            campModules: ['oddily', 'vedouci'],
+            turnusId: turnusB1,
+            turnusName: 'Turnus Beta',
+            turnusStartDate: '2027-08-01',
+            turnusEndDate: '2027-08-14',
+            registeredParticipants: 1,
+            cancelledParticipants: 0,
+          },
+        ],
+      });
+
+      // Remove Turnus 2 (empty) and disable campLetters on Camp A2; next housekeeping removes stale row and updates modules.
+      await app()
+        .get(UnitOfWork)
+        .run(orgA, async () => {
+          await app().get(TurnusService).remove({ kind: 'system' }, turnusA1.t2);
+          const currentA2 = await app().get(CampRepository).getByIdOrThrow(campA2);
+          await app()
+            .get(CampService)
+            .update({ kind: 'system' }, campA2, {
+              modules: { ...currentA2.toDto(false).modules, campLetters: false },
+            });
+        });
+
+      clock().set(new Date('2027-05-01T12:00:00.000Z'));
+      await runHousekeeping();
+
+      const updated = await list(operator.headers);
+      const updatedA = (updated.body as Array<{ id: string; usage: unknown }>).find((row) => row.id === orgA)?.usage;
+
+      expect(updatedA).toEqual({
+        registeredParticipants: 2,
+        cancelledParticipants: 1,
+        activeModules: ['consents', 'healthRecord'],
+        storedFileBytes: expectedBytesA,
+        updatedAt: '2027-05-01T12:00:00.000Z',
+        turnusy: [
+          {
+            campId: campA1,
+            campName: 'Letní tábor Alfa',
+            campModules: ['consents', 'healthRecord'],
+            turnusId: turnusA1.t1,
+            turnusName: '1. turnus',
+            turnusStartDate: '2027-07-04',
+            turnusEndDate: '2027-07-17',
+            registeredParticipants: 2,
+            cancelledParticipants: 1,
+          },
+        ],
+      });
+    });
+
+    it('deletes usage summary rows via cascade when rejecting a pending Organisation without touching others', async () => {
+      const operator = await createOperator(testApp);
+      const pending = await createOrganisation(app(), { subdomain: 'cekajici-org', status: 'pending' });
+      const approved = await createOrganisation(app(), { subdomain: 'schvalena-org', status: 'approved' });
+
+      const pendingCamp = await createCamp(app(), pending, 'Čekající tábor');
+      const approvedCamp = await createCamp(app(), approved, 'Schválený tábor');
+      await app()
+        .get(UnitOfWork)
+        .run(pending, () => app().get(TurnusService).create({ kind: 'system' }, pendingCamp, OPEN_TURNUS));
+      await app()
+        .get(UnitOfWork)
+        .run(approved, () => app().get(TurnusService).create({ kind: 'system' }, approvedCamp, OPEN_TURNUS));
+
+      await runHousekeeping();
+
+      expect(
+        await query<{ count: number }>(
+          `SELECT count(*)::int AS count FROM organisation_usage_turnusy WHERE organisation_id = $1`,
+          [pending],
+        ),
+      ).toEqual([{ count: 1 }]);
+      expect(
+        await query<{ count: number }>(
+          `SELECT count(*)::int AS count FROM organisation_usage_totals WHERE organisation_id = $1`,
+          [pending],
+        ),
+      ).toEqual([{ count: 1 }]);
+
+      expect((await reject(operator.headers, pending)).status).toBe(204);
+
+      expect(
+        await query<{ count: number }>(
+          `SELECT count(*)::int AS count FROM organisation_usage_turnusy WHERE organisation_id = $1`,
+          [pending],
+        ),
+      ).toEqual([{ count: 0 }]);
+      expect(
+        await query<{ count: number }>(
+          `SELECT count(*)::int AS count FROM organisation_usage_totals WHERE organisation_id = $1`,
+          [pending],
+        ),
+      ).toEqual([{ count: 0 }]);
+      expect(
+        await query<{ count: number }>(
+          `SELECT count(*)::int AS count FROM organisation_usage_turnusy WHERE organisation_id = $1`,
+          [approved],
+        ),
+      ).toEqual([{ count: 1 }]);
+
+      // Removing the last Turnus of an Organisation clears its turnus usage rows cleanly on next housekeeping.
+      const [approvedTurnus] = await query<{ id: string }>(`SELECT id FROM turnusy WHERE organisation_id = $1`, [
+        approved,
+      ]);
+      await app()
+        .get(UnitOfWork)
+        .run(approved, () =>
+          app()
+            .get(TurnusService)
+            .remove({ kind: 'system' }, approvedTurnus?.id ?? ''),
+        );
+
+      await runHousekeeping();
+
+      expect(
+        await query<{ count: number }>(
+          `SELECT count(*)::int AS count FROM organisation_usage_turnusy WHERE organisation_id = $1`,
+          [approved],
+        ),
+      ).toEqual([{ count: 0 }]);
+      expect(
+        await query<{ count: number }>(
+          `SELECT count(*)::int AS count FROM organisation_usage_totals WHERE organisation_id = $1`,
+          [approved],
+        ),
+      ).toEqual([{ count: 1 }]);
+    });
+
+    it('skips cleanly without failing when a queued housekeeping job runs after a pending Organisation is rejected', async () => {
+      const operator = await createOperator(testApp);
+      const pending = await createOrganisation(app(), { subdomain: 'brzy-zamitnuta', status: 'pending' });
+
+      // Simulate tidyPlatform having enqueued housekeeping.organisation before the operator rejects it.
+      await jobs().add(organisationHousekeepingJob.name, { organisationId: pending, payload: {} });
+      expect((await reject(operator.headers, pending)).status).toBe(204);
+
+      const attempts = await jobs().drain();
+
+      expect(attempts).toEqual([{ job: organisationHousekeepingJob.name, outcome: 'completed' }]);
+      expect(await jobs().failed()).toEqual([]);
+      expect(
+        await query<{ count: number }>(
+          `SELECT count(*)::int AS count FROM organisation_usage_totals WHERE organisation_id = $1`,
+          [pending],
+        ),
+      ).toEqual([{ count: 0 }]);
+    });
+
+    it('refuses reading platform usage summaries from an Organisation unit of work', async () => {
+      const orgId = await createOrganisation(app(), { subdomain: 'cteni-zakazano', status: 'approved' });
+
+      await expect(
+        app()
+          .get(UnitOfWork)
+          .run(orgId, () => app().get(OrganisationUsageRepository).listAll()),
+      ).rejects.toThrow('Platform usage summaries cannot be read from an Organisation unit of work');
+
+      await expect(
+        app()
+          .get(UnitOfWork)
+          .run(orgId, () => app().get(OrganisationUsageRepository).getOf(orgId)),
+      ).rejects.toThrow('Platform usage summaries cannot be read from an Organisation unit of work');
+    });
   });
 });

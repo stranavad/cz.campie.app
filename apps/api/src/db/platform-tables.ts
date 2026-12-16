@@ -17,6 +17,8 @@ import { organisationKeys } from './organisations/organisation-keys.ts';
 import { organisations } from './organisations/organisations.ts';
 import { supportEntries } from './organisations/support-entries.ts';
 import { supportGrants } from './organisations/support-grants.ts';
+import { organisationUsageTotals } from './platform/organisation-usage-totals.ts';
+import { organisationUsageTurnusy } from './platform/organisation-usage-turnusy.ts';
 import { adminSessions } from './sessions/admin-sessions.ts';
 
 // The only tables without the organisation policy: they hold records above any one Organisation. Every
@@ -35,6 +37,8 @@ export const PLATFORM_TABLES: readonly string[] = [
   totpRecoveryCodes,
   operators,
   mailStatistics,
+  organisationUsageTotals,
+  organisationUsageTurnusy,
   adminSessions,
   platformAuditEntries,
   supportGrants,

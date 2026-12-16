@@ -73,6 +73,8 @@ export { problemReportKind, problemReports } from './console/problem-reports.ts'
 export { totpRecoveryCodes } from './admins/totp-recovery-codes.ts';
 export { undeliverableEmails, undeliverableReason } from './emails/undeliverable-emails.ts';
 export { mailStatistics } from './emails/mail-statistics.ts';
+export { organisationUsageTotals } from './platform/organisation-usage-totals.ts';
+export { organisationUsageTurnusy } from './platform/organisation-usage-turnusy.ts';
 export { turnusMessages } from './emails/turnus-messages.ts';
 export { supportEntries } from './organisations/support-entries.ts';
 export { friendPreferences } from './oddily/friend-preferences.ts';

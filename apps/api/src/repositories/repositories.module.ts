@@ -39,6 +39,7 @@ import { OrganisationKeyRepository } from './organisations/organisation-key/orga
 import { OrganisationRepository } from './organisations/organisation/organisation.repository.ts';
 import { PaymentGatewayAccountRepository } from './organisations/payment-gateway-account/payment-gateway-account.repository.ts';
 import { SupportGrantRepository } from './organisations/support-grant/support-grant.repository.ts';
+import { OrganisationUsageRepository } from './platform/organisation-usage/organisation-usage.repository.ts';
 import { CardPaymentRepository } from './registrations/card-payment/card-payment.repository.ts';
 import { ClaimedDiscountVerificationRepository } from './registrations/claimed-discount-verification/claimed-discount-verification.repository.ts';
 import { ErasureRepository } from './registrations/erasure/erasure.repository.ts';
@@ -85,6 +86,7 @@ const REPOSITORIES = [
   PlatformAuditEntryRepository,
   FileRepository,
   MailStatisticsRepository,
+  OrganisationUsageRepository,
   TurnusMessageRepository,
   UndeliverableEmailRepository,
   CampRepository,

@@ -6,6 +6,7 @@ import type { OrganisationSettings, OrganisationStatus, PublicOrganisation } fro
 
 import type { organisations } from '../../../db/schema.ts';
 import type { MailSummary } from '../../emails/mail-statistics/mail-statistics.repository.ts';
+import type { OrganisationUsageSummary } from '../../platform/organisation-usage/organisation-usage.repository.ts';
 
 export type OrganisationSelectModel = InferSelectModel<typeof organisations>;
 export type OrganisationInsertModel = InferInsertModel<typeof organisations>;
@@ -49,7 +50,7 @@ export class OrganisationEntity {
     this.totpRequired = row.totpRequired;
   }
 
-  toConsoleDto(mail: MailSummary): ConsoleOrganisation {
+  toConsoleDto(mail: MailSummary, usage: OrganisationUsageSummary): ConsoleOrganisation {
     return {
       id: this.id,
       subdomain: this.subdomain,
@@ -66,6 +67,14 @@ export class OrganisationEntity {
       mail: {
         total: { sent: mail.total.sent, bounced: mail.total.bounced, complained: mail.total.complained },
         lastSevenDays: { sent: mail.recent.sent, bounced: mail.recent.bounced, complained: mail.recent.complained },
+      },
+      usage: {
+        registeredParticipants: usage.registeredParticipants,
+        cancelledParticipants: usage.cancelledParticipants,
+        activeModules: [...usage.activeModules],
+        storedFileBytes: usage.storedFileBytes,
+        updatedAt: usage.updatedAt === null ? null : usage.updatedAt.toISOString(),
+        turnusy: [...usage.turnusy],
       },
     };
   }

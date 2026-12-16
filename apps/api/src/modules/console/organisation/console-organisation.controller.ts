@@ -20,7 +20,8 @@ import { Endpoint, EndpointBody, EndpointParams } from '../../../core/http/endpo
 import { TotpService } from '../../admins/totp/services/totp.service.ts';
 import { ConsoleOrganisationService, type ConsoleOrganisationView } from './services/console-organisation.service.ts';
 
-const toDto = ({ organisation, mail }: ConsoleOrganisationView): ConsoleOrganisation => organisation.toConsoleDto(mail);
+const toDto = ({ organisation, mail, usage }: ConsoleOrganisationView): ConsoleOrganisation =>
+  organisation.toConsoleDto(mail, usage);
 
 @Access('operator')
 @Controller()

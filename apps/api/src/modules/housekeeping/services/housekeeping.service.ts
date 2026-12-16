@@ -6,6 +6,7 @@ import { EmailChangeRepository } from '../../../repositories/admins/email-change
 import { InvitationRepository } from '../../../repositories/admins/invitation/invitation.repository.ts';
 import { PasswordResetRepository } from '../../../repositories/admins/password-reset/password-reset.repository.ts';
 import { OrganisationRepository } from '../../../repositories/organisations/organisation/organisation.repository.ts';
+import { OrganisationUsageRepository } from '../../../repositories/platform/organisation-usage/organisation-usage.repository.ts';
 import { GuardianEmailChangeRepository } from '../../../repositories/registrations/guardian-email-change/guardian-email-change.repository.ts';
 import { AdminSessionRepository } from '../../../repositories/sessions/admin-session/admin-session.repository.ts';
 import { GuardianLoginLinkRepository } from '../../../repositories/sessions/guardian-login-link/guardian-login-link.repository.ts';
@@ -45,6 +46,7 @@ export class HousekeepingService {
     private readonly fullExports: OrganisationFullExportService,
     private readonly pdfJobs: GeneratedPdfJobService,
     private readonly turnusCleanup: TurnusCleanupService,
+    private readonly organisationUsage: OrganisationUsageRepository,
     private readonly jobs: JobQueue,
     private readonly clock: Clock,
   ) {}
@@ -75,10 +77,17 @@ export class HousekeepingService {
 
   /**
    * Remove the current Organisation's expired guardian sessions, login links, login requests and email
-   * changes, and expire its exports a day old.
+   * changes, expire its exports a day old, send due cleanup reminders, and refresh its platform usage summary.
    */
   public async tidyOrganisation(): Promise<void> {
-    const before = new Date(this.clock.now().getTime() - LOGIN_DATA_KEPT_MS);
+    // A pending Organisation may be rejected between enqueue and execution; locking it with FOR KEY SHARE
+    // skips cleanly if already gone and serialises against a concurrent rejection so cascades stay consistent.
+    if (!(await this.organisations.lockCurrentForKeyShare())) {
+      return;
+    }
+
+    const now = this.clock.now();
+    const before = new Date(now.getTime() - LOGIN_DATA_KEPT_MS);
 
     await this.guardianSessions.removeExpired(before);
     await this.loginLinks.removeExpired(before);
@@ -89,5 +98,6 @@ export class HousekeepingService {
     await this.fullExports.expireOld();
     await this.pdfJobs.expireOld();
     await this.turnusCleanup.sendDueCleanupReminders();
+    await this.organisationUsage.refreshCurrentOrganisation(now);
   }
 }

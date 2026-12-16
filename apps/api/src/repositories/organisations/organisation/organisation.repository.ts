@@ -64,6 +64,21 @@ export class OrganisationRepository {
   }
 
   /**
+   * Lock the current unit of work's Organisation row with FOR KEY SHARE so it cannot be deleted while
+   * this transaction runs.
+   * @returns false when the Organisation no longer exists
+   */
+  public async lockCurrentForKeyShare(): Promise<boolean> {
+    const [row] = await this.unitOfWork.db
+      .select({ id: organisations.id })
+      .from(organisations)
+      .where(eq(organisations.id, this.unitOfWork.organisationId))
+      .for('key share');
+
+    return row !== undefined;
+  }
+
+  /**
    * Get an Organisation by its subdomain.
    * @param subdomain the subdomain, lowercase
    */

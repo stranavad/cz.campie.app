@@ -34,11 +34,17 @@ export function OrganisationTable({ organisations }: OrganisationTableProps) {
       {table.rows.length === 0 ? (
         <p className="px-1 text-sm text-muted-foreground">{t('organisations.noMatch')}</p>
       ) : (
-        <Table className="min-w-[52rem]" aria-label={t('organisations.title')}>
+        <Table className="min-w-[66rem]" aria-label={t('organisations.title')}>
           <TableHeader>
             <TableRow>
+              <TableHead className="w-12">
+                <span className="sr-only">{t('usage.expandColumn')}</span>
+              </TableHead>
               <TableHead>{t('organisations.organisation')}</TableHead>
               <TableHead>{t('fields.address')}</TableHead>
+              <TableHead>{t('organisations.participants')}</TableHead>
+              <TableHead>{t('organisations.modules')}</TableHead>
+              <TableHead>{t('organisations.storage')}</TableHead>
               <TableHead>{t('organisations.createdAt')}</TableHead>
               <TableHead>{t('organisations.status')}</TableHead>
               <TableHead>

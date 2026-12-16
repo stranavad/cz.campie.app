@@ -24,6 +24,11 @@ import {
   OrganisationRepository,
   type ConsoleChange,
 } from '../../../../repositories/organisations/organisation/organisation.repository.ts';
+import {
+  NO_USAGE,
+  OrganisationUsageRepository,
+  type OrganisationUsageSummary,
+} from '../../../../repositories/platform/organisation-usage/organisation-usage.repository.ts';
 
 // The code of a change refused because the Organisation no longer has the status it needs.
 const NOT_IN_STATUS: Readonly<Record<OrganisationStatus, ConsoleErrorCode | null>> = {
@@ -35,10 +40,12 @@ const NOT_IN_STATUS: Readonly<Record<OrganisationStatus, ConsoleErrorCode | null
 // How many Prague days, today included, the console's recent mail counts cover.
 const RECENT_MAIL_DAYS = 7;
 
-// An Organisation as the console lists it, with its mail counts, the recent ones over RECENT_MAIL_DAYS.
+// An Organisation as the console lists it, with its mail counts (recent over RECENT_MAIL_DAYS) and usage
+// counts from the platform summary tables.
 export interface ConsoleOrganisationView {
   readonly organisation: OrganisationEntity;
   readonly mail: MailSummary;
+  readonly usage: OrganisationUsageSummary;
 }
 
 // The Platform operator's work on Organisations, in the console's unit of work: platform tables only,
@@ -51,6 +58,7 @@ export class ConsoleOrganisationService {
     private readonly organisations: OrganisationRepository,
     private readonly memberships: MembershipRepository,
     private readonly statistics: MailStatisticsRepository,
+    private readonly usage: OrganisationUsageRepository,
     private readonly admins: AdminRepository,
     private readonly audit: AuditService,
     private readonly hosts: OrganisationHostCache,
@@ -66,8 +74,13 @@ export class ConsoleOrganisationService {
   public async list(): Promise<ConsoleOrganisationView[]> {
     const organisations = await this.organisations.list();
     const counts = await this.statistics.listAll(this.recentMailSince());
+    const usageByOrganisation = await this.usage.listAll();
 
-    return organisations.map((organisation) => ({ organisation, mail: counts.get(organisation.id) ?? NO_MAIL }));
+    return organisations.map((organisation) => ({
+      organisation,
+      mail: counts.get(organisation.id) ?? NO_MAIL,
+      usage: usageByOrganisation.get(organisation.id) ?? NO_USAGE,
+    }));
   }
 
   /**
@@ -76,7 +89,7 @@ export class ConsoleOrganisationService {
    * @param id Organisation id
    */
   public async approve(actor: Actor, id: string): Promise<ConsoleOrganisationView> {
-    return this.withMail(await this.change(actor, id, 'pending', { status: 'approved' }, 'organisation.approve'));
+    return this.withSummary(await this.change(actor, id, 'pending', { status: 'approved' }, 'organisation.approve'));
   }
 
   /**
@@ -85,7 +98,7 @@ export class ConsoleOrganisationService {
    * @param id Organisation id
    */
   public async suspend(actor: Actor, id: string): Promise<ConsoleOrganisationView> {
-    return this.withMail(await this.change(actor, id, 'approved', { status: 'suspended' }, 'organisation.suspend'));
+    return this.withSummary(await this.change(actor, id, 'approved', { status: 'suspended' }, 'organisation.suspend'));
   }
 
   /**
@@ -104,7 +117,7 @@ export class ConsoleOrganisationService {
     }
 
     try {
-      return await this.withMail(await this.change(actor, id, 'pending', { subdomain }, 'organisation.update'));
+      return await this.withSummary(await this.change(actor, id, 'pending', { subdomain }, 'organisation.update'));
     } catch (error) {
       if (violatedConstraint(error, 'unique') === 'organisations_subdomain_key') {
         const code: SubdomainErrorCode = 'subdomain_taken';
@@ -143,11 +156,14 @@ export class ConsoleOrganisationService {
   }
 
   /**
-   * Show an Organisation with its mail counts.
+   * Show an Organisation with its mail and usage summaries.
    * @param organisation the Organisation
    */
-  private async withMail(organisation: OrganisationEntity): Promise<ConsoleOrganisationView> {
-    return { organisation, mail: await this.statistics.getOf(organisation.id, this.recentMailSince()) };
+  private async withSummary(organisation: OrganisationEntity): Promise<ConsoleOrganisationView> {
+    const mail = await this.statistics.getOf(organisation.id, this.recentMailSince());
+    const usage = await this.usage.getOf(organisation.id);
+
+    return { organisation, mail, usage };
   }
 
   /**

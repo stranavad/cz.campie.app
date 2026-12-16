@@ -232,11 +232,11 @@ A free starter kit for camp organisers on the marketing website (`apps/web`): gu
 
 ## After the season
 
-| #   | Issue                                                                            | Episode         | Status          | Blocked by                 |
-| --- | -------------------------------------------------------------------------------- | --------------- | --------------- | -------------------------- |
-| 119 | Post-Turnus cleanup (6-month retention, immediate scan/letter cleanup, reminder) | E18 Post-season | done            | 11, 58, 105, 111, 113, 117 |
-| 120 | Owner's full Organisation export (step-up auth, streamed encrypted ZIP, 1h TTL)  | E18 Post-season | done            | 12, 67, 105, 111, 113, 117 |
-| 121 | Platform usage counts in Operator console                                        | E18 Post-season | ready-for-agent | 11, 21                     |
+| #   | Issue                                                                            | Episode         | Status | Blocked by                 |
+| --- | -------------------------------------------------------------------------------- | --------------- | ------ | -------------------------- |
+| 119 | Post-Turnus cleanup (6-month retention, immediate scan/letter cleanup, reminder) | E18 Post-season | done   | 11, 58, 105, 111, 113, 117 |
+| 120 | Owner's full Organisation export (step-up auth, streamed encrypted ZIP, 1h TTL)  | E18 Post-season | done   | 12, 67, 105, 111, 113, 117 |
+| 121 | Platform usage counts in Operator console                                        | E18 Post-season | done   | 11, 21                     |
 
 ## Non-code dependencies (start now)
 
