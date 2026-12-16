@@ -145,4 +145,23 @@ describe('auditChangesOf', () => {
   it('reads an entry without changes, such as a scrubbed one, as no rows', () => {
     expect(auditChangesOf('registration.edit', null, text)).toEqual({ rows: [], untranslated: {} });
   });
+
+  it('formats Vedoucí export audit entries with kind, scope and sensitiveColumns', () => {
+    const { rows, untranslated } = auditChangesOf(
+      'export.create',
+      {
+        kind: { old: null, new: 'vedouci' },
+        scope: { old: null, new: 'turnus' },
+        sensitiveColumns: { old: null, new: ['birthNumber'] },
+      },
+      text,
+    );
+
+    expect(untranslated).toEqual({});
+    expect(rows).toEqual([
+      { field: 'kind', label: '[fields.exportKind]', new: '[values.exportKind.vedouci]' },
+      { field: 'scope', label: '[fields.exportScope]', new: '[values.exportScope.turnus]' },
+      { field: 'sensitiveColumns', label: '[fields.sensitiveColumns]', new: 'birthNumber' },
+    ]);
+  });
 });

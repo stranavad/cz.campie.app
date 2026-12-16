@@ -46,6 +46,7 @@ import { RegistrationRepository } from './registrations/registration/registratio
 import { AdminSessionRepository } from './sessions/admin-session/admin-session.repository.ts';
 import { GuardianLoginLinkRepository } from './sessions/guardian-login-link/guardian-login-link.repository.ts';
 import { GuardianSessionRepository } from './sessions/guardian-session/guardian-session.repository.ts';
+import { VedouciExportRepository } from './vedouci/vedouci-export/vedouci-export.repository.ts';
 import { VedouciRepository } from './vedouci/vedouci/vedouci.repository.ts';
 
 const REPOSITORIES = [
@@ -95,6 +96,7 @@ const REPOSITORIES = [
   GuardianEmailChangeRepository,
   ClaimedDiscountVerificationRepository,
   ParticipantExportRepository,
+  VedouciExportRepository,
   VedouciRepository,
 ];
 

@@ -6,10 +6,12 @@ import {
   deleteVedouciVypisScanEndpoint,
   getVedouciDocumentLinkEndpoint,
   getVedouciEndpoint,
+  getVedouciExportEndpoint,
   getVedouciVypisScanLinkEndpoint,
   listVedouciEndpoint,
   renameVedouciDocumentEndpoint,
   setVedouciTurnusyEndpoint,
+  startVedouciExportEndpoint,
   updateVedouciEndpoint,
   updateVedouciVypisEndpoint,
   uploadVedouciDocumentEndpoint,
@@ -18,6 +20,7 @@ import {
   type CreateVedouciBody,
   type RenameVedouciDocumentBody,
   type SetVedouciTurnusyBody,
+  type StartVedouciExportBody,
   type UpdateVedouciBody,
   type UpdateVedouciVypisBody,
 } from '@repo/schema/vedouci';
@@ -138,6 +141,22 @@ export const vedouciService = {
     return apiClient.request(deleteVedouciDocumentEndpoint, {
       organisationId,
       params: { vedouciId, documentId },
+    });
+  },
+
+  startExport(organisationId: string, campId: string, body: StartVedouciExportBody) {
+    return apiClient.request(startVedouciExportEndpoint, {
+      organisationId,
+      params: { campId },
+      body,
+    });
+  },
+
+  getExport(organisationId: string, exportId: string, signal?: AbortSignal) {
+    return apiClient.request(getVedouciExportEndpoint, {
+      organisationId,
+      params: { exportId },
+      signal,
     });
   },
 };

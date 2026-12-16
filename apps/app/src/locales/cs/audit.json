@@ -293,6 +293,7 @@
     "uploadedByEmail": "Nahrávající",
     "uploadedAt": "Nahráno",
     "exportKind": "Druh exportu",
+    "exportScope": "Rozsah exportu",
     "columns": "Sloupce",
     "sensitiveColumns": "Citlivé sloupce",
     "paidFrom": "Platby od",
@@ -442,7 +443,8 @@
     "uploadStatus": { "pending": "Čeká na kontrolu", "approved": "Schválený", "returned": "Vrácený" },
     "healthRecordStatus": { "in_progress": "Rozpracováno", "filled": "Vyplněno" },
     "healthRecordSource": { "digital": "Elektronicky", "paper": "Papírově" },
-    "exportKind": { "participants": "Účastníci", "payments": "Platby" },
+    "exportKind": { "participants": "Účastníci", "payments": "Platby", "vedouci": "Vedoucí" },
+    "exportScope": { "turnus": "Vybraný turnus", "camp": "Všichni vedoucí tábora" },
     "legalDocument": {
       "terms": "Obchodní podmínky",
       "data_processing_agreement": "Smlouva o zpracování osobních údajů"

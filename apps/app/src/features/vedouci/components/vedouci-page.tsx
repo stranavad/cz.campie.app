@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ChevronRightIcon, FileTextIcon, LockIcon, PlusIcon, UserCheckIcon } from 'lucide-react';
+import { ChevronRightIcon, FileSpreadsheetIcon, FileTextIcon, LockIcon, PlusIcon, UserCheckIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -19,10 +19,9 @@ import { LoginRedirect, membershipAllows, useCurrentMembership } from '@/core/ac
 import { useSelectedTurnus } from '@/core/selected-turnus';
 import { useCreateVedouciMutation, useVedouciRosterQuery } from '@/features/vedouci/api/vedouci.queries';
 import { CreateVedouciDialog } from '@/features/vedouci/components/create-vedouci-dialog';
+import { ExportVedouciDialog, type VedouciScope } from '@/features/vedouci/components/export-vedouci-dialog';
 import { VypisComplianceBadge } from '@/features/vedouci/components/vypis-compliance-badge';
 import { readVedouciErrorCode, summarizeCompliance } from '@/features/vedouci/helpers/vedouci.helper';
-
-type ScopeFilter = 'selectedTurnus' | 'allCamp';
 
 export function VedouciPage() {
   const { t } = useTranslation('vedouci');
@@ -37,10 +36,11 @@ export function VedouciPage() {
   const campId = selectedTurnus?.campId ?? null;
   const isModuleEnabled = selectedTurnus?.hasVedouci === true;
 
-  const [scope, setScope] = useState<ScopeFilter>('selectedTurnus');
+  const [scope, setScope] = useState<VedouciScope>('selectedTurnus');
   const [search, setSearch] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
 
   const allRosterQuery = useVedouciRosterQuery(organisationId, campId, undefined, canRead && isModuleEnabled);
   const createMutation = useCreateVedouciMutation(organisationId, campId ?? '');
@@ -107,17 +107,25 @@ export function VedouciPage() {
             : t('subtitleCamp', { camp: selectedTurnus.campName })
         }
         actions={
-          isModuleEnabled && canWrite ? (
-            <Button
-              type="button"
-              onClick={() => {
-                setCreateError(null);
-                setCreateOpen(true);
-              }}
-            >
-              <PlusIcon aria-hidden="true" className="size-4" />
-              {t('addVedouci')}
-            </Button>
+          isModuleEnabled ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="button" variant="outline" onClick={() => setExportOpen(true)}>
+                <FileSpreadsheetIcon aria-hidden="true" className="size-4" />
+                {t('export.button')}
+              </Button>
+              {canWrite ? (
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setCreateError(null);
+                    setCreateOpen(true);
+                  }}
+                >
+                  <PlusIcon aria-hidden="true" className="size-4" />
+                  {t('addVedouci')}
+                </Button>
+              ) : null}
+            </div>
           ) : undefined
         }
       />
@@ -339,6 +347,22 @@ export function VedouciPage() {
               errorMessage={createError}
               onClose={() => setCreateOpen(false)}
               onSubmit={handleCreate}
+            />
+          ) : null}
+
+          {exportOpen ? (
+            <ExportVedouciDialog
+              key={`${selectedTurnus.id}-${scope}`}
+              open
+              organisationId={organisationId}
+              campId={campId}
+              campName={selectedTurnus.campName}
+              turnusId={selectedTurnus.id}
+              turnusName={selectedTurnus.name}
+              defaultScope={scope}
+              turnusCount={turnusVedouci.length}
+              campCount={allVedouci.length}
+              onClose={() => setExportOpen(false)}
             />
           ) : null}
         </>

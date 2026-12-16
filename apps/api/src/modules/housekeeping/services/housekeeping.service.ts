@@ -12,6 +12,7 @@ import { GuardianLoginLinkRepository } from '../../../repositories/sessions/guar
 import { GuardianSessionRepository } from '../../../repositories/sessions/guardian-session/guardian-session.repository.ts';
 import { GeneratedPdfJobService } from '../../documents/pdf-jobs/services/generated-pdf-job.service.ts';
 import { ParticipantExportService } from '../../registrations/participant-export/services/participant-export.service.ts';
+import { VedouciExportService } from '../../vedouci/export/services/vedouci-export.service.ts';
 import { organisationHousekeepingJob } from '../housekeeping.jobs.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -38,6 +39,7 @@ export class HousekeepingService {
     private readonly loginLinks: GuardianLoginLinkRepository,
     private readonly emailChanges: GuardianEmailChangeRepository,
     private readonly exports: ParticipantExportService,
+    private readonly vedouciExports: VedouciExportService,
     private readonly pdfJobs: GeneratedPdfJobService,
     private readonly jobs: JobQueue,
     private readonly clock: Clock,
@@ -79,6 +81,7 @@ export class HousekeepingService {
     await this.loginLinks.removeRequestsBefore(before);
     await this.emailChanges.removeExpired(before);
     await this.exports.expireOld();
+    await this.vedouciExports.expireOld();
     await this.pdfJobs.expireOld();
   }
 }

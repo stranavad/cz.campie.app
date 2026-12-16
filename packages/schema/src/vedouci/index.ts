@@ -41,6 +41,18 @@ export {
 export { uploadVedouciDocumentEndpoint } from './vedouci/upload-vedouci-document.contract.ts';
 export { uploadVedouciVypisScanEndpoint } from './vedouci/upload-vedouci-vypis-scan.contract.ts';
 export {
+  getVedouciExportEndpoint,
+  startVedouciExportBodySchema,
+  startVedouciExportEndpoint,
+  VEDOUCI_EXPORT_STATUSES,
+  vedouciExportParamsSchema,
+  vedouciExportSchema,
+  type StartVedouciExportBody,
+  type VedouciExport,
+  type VedouciExportParams,
+  type VedouciExportStatus,
+} from './vedouci/vedouci-export.contracts.ts';
+export {
   MAX_VEDOUCI_ADDRESS_LENGTH,
   MAX_VEDOUCI_BANK_ACCOUNT_LENGTH,
   MAX_VEDOUCI_BIRTH_NUMBER_LENGTH,

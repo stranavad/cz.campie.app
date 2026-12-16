@@ -147,6 +147,26 @@
     "deleteConfirm": "Trvale smazat",
     "deleting": "Mažu..."
   },
+  "export": {
+    "button": "Exportovat do Excelu",
+    "title": "Exportovat vedoucí do Excelu",
+    "description": "Vygeneruje tabulku (.xlsx) včetně stavu ověření výpisu z rejstříku trestů (2027) pro kontrolu KHS. Soubor je uložen šifrovaně a po 24 hodinách se automaticky smaže.",
+    "scopeLabel": "Rozsah exportu",
+    "scopeTurnus": "Vybraný turnus",
+    "scopeCamp": "Všichni vedoucí tábora",
+    "scopeTurnusHint": "Zahrne vedoucí přiřazené k turnusu {{turnus}} včetně jejich oddílu a stavu výpisu.",
+    "scopeCampHint": "Zahrne všechny vedoucí tábora {{camp}} se seznamem turnusů a stavem výpisů.",
+    "includeBirthNumber": "Zahrnout rodné číslo",
+    "includeBirthNumberHint": "Rodné číslo je ve výchozím nastavení vynecháno. Jeho zahrnutí do exportu se zapíše do auditního záznamu organizace.",
+    "start": "Exportovat do Excelu",
+    "working": "Připravuji export...",
+    "download": "Stáhnout Excel (.xlsx)",
+    "readyHint": "Export je připravený ke stažení. Odkaz platí 5 minut a soubor po 24 hodinách vyprší.",
+    "close": "Zavřít",
+    "error": "Export se nepodařilo připravit. Zkuste to prosím znovu.",
+    "slow": "Příprava exportu trvá déle než obvykle. Zkuste to za chvíli znovu.",
+    "expired": "Platnost tohoto exportu vypršela. Spusťte prosím nový export."
+  },
   "errors": {
     "vedouci_turnus_mismatch": "Vybraný turnus nepatří k tomuto táboru.",
     "vedouci_vypis_issue_date_required": "Pro ověřený výpis je potřeba zadat datum vydání.",

@@ -1,10 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type {
   CarryoverVedouciVypisBody,
   CreateVedouciBody,
   RenameVedouciDocumentBody,
   SetVedouciTurnusyBody,
+  StartVedouciExportBody,
   UpdateVedouciBody,
   UpdateVedouciVypisBody,
   VedouciDetail,
@@ -212,4 +213,37 @@ export function useOpenVedouciFileMutation() {
       window.open(link.url, '_blank', 'noopener,noreferrer');
     },
   });
+}
+
+const EXPORT_POLLS = 80;
+
+export function useStartVedouciExportMutation(organisationId: string, campId: string) {
+  return useMutation({
+    mutationFn: (body: StartVedouciExportBody) => vedouciService.startExport(organisationId, campId, body),
+  });
+}
+
+export function useVedouciExportQuery(organisationId: string, exportId: string | null) {
+  const queryKey = vedouciKeys.export(organisationId, exportId ?? '');
+  const polls = useQueryClient().getQueryState(queryKey)?.dataUpdateCount ?? 0;
+  const query = useQuery({
+    queryKey,
+    queryFn:
+      exportId === null || organisationId === ''
+        ? skipToken
+        : ({ signal }) => vedouciService.getExport(organisationId, exportId, signal),
+    refetchInterval: ({ state }) => {
+      if (state.status === 'error' || state.data?.status === 'expired') {
+        return false;
+      }
+
+      if (state.data?.status === 'ready') {
+        return 4 * 60_000;
+      }
+
+      return state.dataUpdateCount < EXPORT_POLLS ? 1500 : false;
+    },
+  });
+
+  return { ...query, gaveUp: query.data?.status === 'pending' && polls >= EXPORT_POLLS };
 }

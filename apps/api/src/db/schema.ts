@@ -74,5 +74,6 @@ export { oddilNotes } from './oddily/oddil-notes.ts';
 export { oddily } from './oddily/oddily.ts';
 export { oddilVedouci } from './vedouci/oddil-vedouci.ts';
 export { vedouciDocuments } from './vedouci/vedouci-documents.ts';
+export { vedouciExports, vedouciExportStatus } from './vedouci/vedouci-exports.ts';
 export { vedouciTurnusy, vypisStatus } from './vedouci/vedouci-turnusy.ts';
 export { vedouci } from './vedouci/vedouci.ts';

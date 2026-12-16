@@ -59,7 +59,7 @@ export const AUDIT_ACTIONS = {
   'document_upload.paper': { area: 'documents', targets: ['participant'] },
   'document_upload.replace': { area: 'documents', targets: ['participant'] },
   'document_upload.return': { area: 'documents', targets: ['participant'] },
-  'export.create': { area: 'exports', targets: ['organisation', 'turnus'] },
+  'export.create': { area: 'exports', targets: ['organisation', 'camp', 'turnus'] },
   'export_preset.create': { area: 'exports', targets: ['camp'] },
   'export_preset.remove': { area: 'exports', targets: ['camp'] },
   'generated_document.request': { area: 'documents', targets: ['participant'] },

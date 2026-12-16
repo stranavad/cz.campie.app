@@ -207,12 +207,12 @@ A free starter kit for camp organisers on the marketing website (`apps/web`): gu
 
 ### E12 Oddíly & E13 Vedoucí
 
-| #   | Issue                                                                           | Episode     | Status          | Blocked by       |
-| --- | ------------------------------------------------------------------------------- | ----------- | --------------- | ---------------- |
-| 109 | Oddíly: model, board API and Friend preferences                                 | E12 Oddíly  | done            | 42, 99           |
-| 110 | Oddíly: board UI with desktop/tablet drag-and-drop and phone pickers            | E12 Oddíly  | done            | 100, 108, 109    |
-| 111 | Vedoucí: Camp roster, Turnus & Oddíl assignment, 2027 výpis check and documents | E13 Vedoucí | done            | 12, 99, 100, 109 |
-| 112 | Vedoucí: Excel export with výpis compliance and opt-in rodné číslo              | E13 Vedoucí | ready-for-agent | 46, 111          |
+| #   | Issue                                                                           | Episode     | Status | Blocked by       |
+| --- | ------------------------------------------------------------------------------- | ----------- | ------ | ---------------- |
+| 109 | Oddíly: model, board API and Friend preferences                                 | E12 Oddíly  | done   | 42, 99           |
+| 110 | Oddíly: board UI with desktop/tablet drag-and-drop and phone pickers            | E12 Oddíly  | done   | 100, 108, 109    |
+| 111 | Vedoucí: Camp roster, Turnus & Oddíl assignment, 2027 výpis check and documents | E13 Vedoucí | done   | 12, 99, 100, 109 |
+| 112 | Vedoucí: Excel export with výpis compliance and opt-in rodné číslo              | E13 Vedoucí | done   | 46, 111          |
 
 ### E14 Camp health log & E15 Printouts
 

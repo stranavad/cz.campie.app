@@ -122,6 +122,7 @@ export const AUDIT_FIELDS = {
   internal_document: { uploadedAt: datetime('uploadedAt') },
   export: {
     kind: oneOf('exportKind', 'exportKind'),
+    scope: oneOf('exportScope', 'exportScope'),
     columns: list('columns'),
     sensitiveColumns: list('sensitiveColumns'),
     paidFrom: date('paidFrom'),
