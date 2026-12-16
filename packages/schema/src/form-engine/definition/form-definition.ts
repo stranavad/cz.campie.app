@@ -94,10 +94,10 @@ export type FieldSensitivity = (typeof FIELD_SENSITIVITIES)[number];
 // The keys whose answers are not plain, with their sensitivity.
 export type SensitiveKeys = ReadonlyMap<string, Exclude<FieldSensitivity, 'plain'>>;
 
-// How a standard field is filled in: text on one line or several, a rodné číslo, one of the platform's
-// options, or one of the platform's options and those the camp gives the field in its form (boarding
-// places).
-export const STANDARD_INPUTS = ['text', 'long_text', 'birth_number', 'choice', 'camp_choice'] as const;
+// How a standard field is filled in: text on one line or several, a rodné číslo, yes/no, one of the
+// platform's options, or one of the platform's options and those the camp gives the field in its form
+// (boarding places).
+export const STANDARD_INPUTS = ['text', 'long_text', 'birth_number', 'yes_no', 'choice', 'camp_choice'] as const;
 
 export type StandardInput = (typeof STANDARD_INPUTS)[number];
 
@@ -120,7 +120,10 @@ interface StandardFieldBase {
 // it is filled in and checked, and how sensitive its answer is. The platform's catalogue supplies them by
 // stable key.
 export type StandardFieldSpec =
-  | (StandardFieldBase & { readonly input: 'text' | 'long_text' | 'birth_number'; readonly schema: z.ZodType })
+  | (StandardFieldBase & {
+      readonly input: 'text' | 'long_text' | 'birth_number' | 'yes_no';
+      readonly schema: z.ZodType;
+    })
   | (StandardFieldBase & { readonly input: 'choice' | 'camp_choice'; readonly options: readonly PlatformOption[] });
 
 export type StandardFieldCatalogue = Readonly<Record<string, StandardFieldSpec>>;

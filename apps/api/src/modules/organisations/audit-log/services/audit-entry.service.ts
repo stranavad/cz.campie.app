@@ -32,8 +32,11 @@ const UNNAMED: Named = { label: null, variableSymbol: null, state: 'present', li
 const REMOVED: Named = { label: null, variableSymbol: null, state: 'removed', link: null };
 const ERASED: Named = { label: null, variableSymbol: null, state: 'erased', link: null };
 
-// The kinds of record named by a Camp: the Camp itself, its registration form and its email texts.
-const CAMP_TARGETS = new Set(['camp', 'registration_form', 'camp_email_text']);
+// The kinds of record named by a Camp: the Camp itself, its registration form, Health record form and email texts.
+const CAMP_TARGETS = new Set(['camp', 'registration_form', 'health_record_form', 'camp_email_text']);
+
+// Camp configuration actions prefixed with 'health_' that belong to Camp settings rather than Participant health data.
+const HEALTH_CONFIG_ACTIONS = new Set(['health_record_form.update', 'health_record_form_version.create']);
 
 // Audit entries as admins read them: each record named as it is now, and encrypted form fields by their
 // labels. Everything is read in the current Organisation's unit of work, so another Organisation's record
@@ -53,7 +56,9 @@ export class AuditEntryService {
    */
   public async present(rows: readonly AuditEntryRow[], healthRead: boolean): Promise<AuditEntry[]> {
     // Who viewed or changed health data is itself health data, and so are the names of its fields.
-    const shown = rows.filter(({ action }) => healthRead || !action.startsWith('health'));
+    const shown = rows.filter(
+      ({ action }) => healthRead || !action.startsWith('health') || HEALTH_CONFIG_ACTIONS.has(action),
+    );
     // Admins as they are named now: the log keeps their id only, so a rename shows on their past entries.
     const people = await this.admins.listPeopleByIds([
       ...new Set(

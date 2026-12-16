@@ -65,6 +65,8 @@ export const AUDIT_ACTIONS = {
   'health_document.return': { area: 'documents', targets: ['participant'] },
   'health_document.upload': { area: 'documents', targets: ['participant'] },
   'health_document.view': { area: 'documents', targets: ['participant'] },
+  'health_record_form.update': { area: 'camps', targets: ['health_record_form'] },
+  'health_record_form_version.create': { area: 'camps', targets: ['health_record_form_version'] },
   'internal_document.create': { area: 'documents', targets: ['participant'] },
   'internal_document.remove': { area: 'documents', targets: ['participant'] },
   'internal_document.view': { area: 'documents', targets: ['participant'] },

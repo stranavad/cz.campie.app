@@ -37,6 +37,12 @@ import {
   type CampEmailTextBody,
   type EmailType,
 } from '@repo/schema/emails';
+import {
+  getHealthFormEndpoint,
+  publishHealthFormEndpoint,
+  saveHealthFormDraftEndpoint,
+  type SaveHealthFormDraftBody,
+} from '@repo/schema/health';
 
 import { apiClient } from '@/lib/api';
 
@@ -90,4 +96,10 @@ export const campsService = {
     apiClient.request(setDocumentTypeFileEndpoint, { organisationId, params: { campId, documentTypeId }, file }),
   removeDocumentTypeFile: (organisationId: string, campId: string, documentTypeId: string) =>
     apiClient.request(removeDocumentTypeFileEndpoint, { organisationId, params: { campId, documentTypeId } }),
+  getHealthForm: (organisationId: string, campId: string, signal?: AbortSignal) =>
+    apiClient.request(getHealthFormEndpoint, { organisationId, params: { campId }, signal }),
+  saveHealthFormDraft: (organisationId: string, campId: string, body: SaveHealthFormDraftBody) =>
+    apiClient.request(saveHealthFormDraftEndpoint, { organisationId, params: { campId }, body }),
+  publishHealthForm: (organisationId: string, campId: string) =>
+    apiClient.request(publishHealthFormEndpoint, { organisationId, params: { campId } }),
 };

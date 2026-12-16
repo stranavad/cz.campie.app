@@ -6,11 +6,13 @@ import {
   SECTION_MODULE,
   type CampSettingsSection as Section,
 } from '@/features/camps/components/camp-settings/camp-settings-section.constant';
+import { HealthNotePublishedBanner } from '@/features/camps/components/camp-settings/health-note-published-banner';
 import { ModuleDisabledBanner } from '@/features/camps/components/camp-settings/module-disabled-banner';
 import { ConsentsSection } from '@/features/camps/components/consents-section/consents-section';
 import { DiscountCodeSection } from '@/features/camps/components/discount-code-section/discount-code-section';
 import { DocumentTypesSection } from '@/features/camps/components/document-types-section/document-types-section';
 import { EmailTextsSection } from '@/features/camps/components/email-texts-section/email-texts-section';
+import { HealthFormSection } from '@/features/camps/components/health-form-section/health-form-section';
 import { RegistrationFormSection } from '@/features/camps/components/registration-form-section/registration-form-section';
 import { SiblingDiscountSection } from '@/features/camps/components/sibling-discount-section/sibling-discount-section';
 import { TurnusSection } from '@/features/camps/components/turnus-section/turnus-section';
@@ -43,7 +45,12 @@ export function CampSettingsSectionContent({
     case 'turnusy':
       return <TurnusSection {...props} />;
     case 'formular':
-      return <RegistrationFormSection {...props} />;
+      return (
+        <>
+          <HealthNotePublishedBanner organisationId={organisationId} campId={camp.id} />
+          <RegistrationFormSection {...props} />
+        </>
+      );
     case 'emaily':
       return <EmailTextsSection {...props} />;
     case 'slevy':
@@ -65,6 +72,14 @@ export function CampSettingsSectionContent({
         <>
           {banner}
           <DocumentTypesSection {...props} />
+        </>
+      );
+    case 'zdravotni-list':
+      return (
+        <>
+          {banner}
+          <HealthNotePublishedBanner organisationId={organisationId} campId={camp.id} showFormLink />
+          <HealthFormSection {...props} />
         </>
       );
   }

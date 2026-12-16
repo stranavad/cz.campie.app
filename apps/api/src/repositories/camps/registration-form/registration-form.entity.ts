@@ -36,6 +36,9 @@ export class RegistrationFormDraftEntity {
           { definition: this.draft, maxParticipants: this.maxParticipants, declarations: this.declarations },
           { definition: latest.definition, maxParticipants: latest.maxParticipants, declarations: latest.declarations },
         ),
+      publishedHealthNoteEnabled:
+        latest !== null &&
+        latest.definition.standard.some((field) => field.key === 'healthNote' && field.state !== 'off'),
     };
   }
 }

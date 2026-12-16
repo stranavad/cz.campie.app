@@ -19,7 +19,8 @@
       "emaily": "E-maily",
       "slevy": "Slevy",
       "souhlasy": "Souhlasy",
-      "dokumenty": "Dokumenty"
+      "dokumenty": "Dokumenty",
+      "zdravotni-list": "Zdravotní list"
     },
     "status": {
       "open": "Přihlášky otevřené",
@@ -69,10 +70,12 @@
     "intro": "Rodiče uvidí jen zapnuté části. Vypnutý modul data skryje, nesmaže je.",
     "consents": "Souhlasy",
     "documents": "Dokumenty",
+    "healthRecord": "Zdravotní list",
     "invoiceRequests": "Platba fakturou",
     "descriptions": {
       "consents": "Rodiče podepíší souhlasy v portálu",
       "documents": "Soubory ke stažení a dokumenty, které rodiče odevzdají ke kontrole",
+      "healthRecord": "Rodiče vyplní šifrovaný zdravotní list dítěte v portálu; zdravotní poznámka v konceptu přihlášky se při zapnutí automaticky vypne",
       "invoiceRequests": "Rodiče mohou požádat o fakturu na firmu za část nebo celou cenu; fakturu vystavíte ve svém účetním programu"
     }
   },
@@ -452,5 +455,68 @@
     "healthBadge": "Zdravotní údaj",
     "progress": "Stav",
     "progressOf": "{{approved}} schváleno · {{toReview}} ke kontrole · {{missing}} chybí"
+  },
+  "healthForm": {
+    "unpublished": "Zdravotní list zatím nebyl zveřejněn.",
+    "latest": "Upravujete koncept. Rodiče zatím vidí zveřejněnou verzi {{version}} z {{date}}.",
+    "upToDate": "Rodiče vidí zveřejněnou verzi {{version}} z {{date}}, koncept se od ní neliší.",
+    "standardTitle": "Standardní zdravotní údaje",
+    "standardNote": "Předpřipravená pole pro každé dítě. Všechny odpovědi se ukládají šifrovaně jako zdravotní údaje.",
+    "sectionsTitle": "Léky a přílohy",
+    "sectionsNote": "Samostatné sekce zdravotního listu mimo běžné otázky.",
+    "medications": {
+      "label": "Pravidelné léky",
+      "description": "Až 20 léků (název, dávkování, účel a zda si dítě lék podává samo). Ukládá se šifrovaně."
+    },
+    "attachments": {
+      "label": "Zdravotní přílohy",
+      "description": "Až 10 souborů (PDF, JPG, PNG, WebP), každý nejvýše 10 MB. Ukládá se šifrovaně."
+    },
+    "customRequiredHint": "Bez odpovědi nepůjde zdravotní list dokončit.",
+    "customHealthNote": "Každá vlastní otázka zdravotního listu se ptá za každé dítě, ukládá se šifrovaně jako zdravotní údaj a nemůže mít příplatek ani slevu.",
+    "settingsTitle": "Nastavení zdravotního listu",
+    "completeByDaysLabel": "Doporučený termín vyplnění (N dní před začátkem turnusu)",
+    "completeByDaysPlaceholder": "např. 14",
+    "completeByDaysHint": "Počet dní před začátkem turnusu (0 až 365). Ponechte prázdné, pokud nechcete termín zobrazovat. Platí ihned po uložení, nečeká na zveřejnění nové verze.",
+    "lockExplanation": "Rodiče mohou zdravotní list vyplňovat a upravovat automaticky do 00:00 dne začátku turnusu (pražský čas), poté se pro ně zamkne. Zdravotník může záznam upravovat kdykoli.",
+    "saveDraft": "Uložit koncept",
+    "publish": "Zveřejnit verzi {{version}}",
+    "showPreview": "Náhled",
+    "hidePreview": "Skrýt náhled",
+    "discard": "Zahodit koncept",
+    "confirmDiscard": "Opravdu zahodit",
+    "keepDraft": "Ponechat",
+    "previewTitle": "Náhled zdravotního listu",
+    "previewNote": "Takto zdravotní list uvidí rodiče v portálu. Nic z toho, co tu vyplníte, se neuloží.",
+    "previewMedicationsEmpty": "Zatím nejsou zadané žádné léky.",
+    "previewMedicationItem": "Lék č. {{index}}",
+    "previewAddMedication": "Přidat lék",
+    "previewRemoveMedication": "Odebrat lék",
+    "medicationFields": {
+      "name": "Název léku",
+      "dosage": "Dávkování",
+      "purpose": "Účel (nepovinné)",
+      "selfAdminister": "Dítě si lék podává samo"
+    },
+    "previewAttachmentsHint": "Rodiče mohou nahrát až {{maxCount}} příloh (PDF, JPG, PNG, WebP, max. 10 MB každá).",
+    "healthNotePublishedBanner": "Zdravotní poznámka v přihlášce byla v konceptu vypnuta - zveřejněte novou verzi formuláře, aby se přestala zobrazovat rodičům.",
+    "openRegistrationForm": "Otevřít formulář",
+    "publishWarning": {
+      "title": "Zveřejnit verzi {{version}} zdravotního listu?",
+      "counts": "Někteří rodiče už zdravotní list začali vyplňovat nebo jej dokončili: {{inProgress}} rozpracovaných a {{filled}} dokončených.",
+      "filledStayFilled": "Už dokončené zdravotní listy zůstanou ve stavu Dokončeno na své původní verzi, dokud je správce ručně znovu neotevře. Novou verzi uvidí dosud nedokončené a nové záznamy.",
+      "cancel": "Zrušit",
+      "confirm": "Zveřejnit verzi {{version}}"
+    },
+    "status": {
+      "saved": "Koncept je uložený.",
+      "published": "Zdravotní list je zveřejněný.",
+      "discarded": "Koncept je zahozený, upravujete znovu zveřejněnou verzi.",
+      "invalid": "Zdravotní list nejde uložit: každá vlastní otázka potřebuje text, výběr aspoň jednu možnost s textem a žádná otázka nemůže mít příplatek.",
+      "invalid_days": "Doporučený termín vyplnění musí být celé číslo 0 až 365, nebo prázdné pole.",
+      "health_form_field_changed": "Otázka, která už byla zveřejněná, nemůže změnit svůj druh. Přidejte místo ní novou. Koncept je uložený.",
+      "health_form_definition_invalid": "Koncept už neodpovídá nabídce standardních polí. Zkontrolujte jej a uložte znovu.",
+      "failed": "Zdravotní list se nepodařilo uložit. Zkuste to prosím znovu."
+    }
   }
 }

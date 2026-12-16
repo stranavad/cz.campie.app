@@ -48,7 +48,8 @@ function storedDeclaration({ file, ...declaration }: ShownDeclaration): Declarat
 export function useRegistrationFormBuilder(organisationId: string, campId: string, form: RegistrationForm) {
   const save = useSaveRegistrationFormMutation(organisationId, campId);
   const discard = useDiscardRegistrationFormDraftMutation(organisationId, campId);
-  const [definition, setStoredDefinition] = useState<FormDefinition>(form.draft);
+  // Null while untouched here so a background refetch (such as switching healthRecord on) reflects immediately.
+  const [editedDefinition, setEditedDefinition] = useState<FormDefinition | null>(null);
   const [maxParticipants, setStoredMaxParticipants] = useState(form.maxParticipants);
   const [declarations, setStoredDeclarations] = useState<readonly ShownDeclaration[]>(form.declarations);
   // Edits here not saved yet; the saved draft's own difference from the published version is the API's.
@@ -59,8 +60,10 @@ export function useRegistrationFormBuilder(organisationId: string, campId: strin
   const [newType, setNewType] = useState<CustomFieldType>('short_text');
   const [isPreviewing, setPreviewing] = useState(false);
 
+  const definition = editedDefinition ?? form.draft;
+
   const setDefinition = (changed: FormDefinition) => {
-    setStoredDefinition(changed);
+    setEditedDefinition(changed);
     setEdited(true);
   };
   const setMaxParticipants = (changed: number) => {
@@ -89,6 +92,7 @@ export function useRegistrationFormBuilder(organisationId: string, campId: strin
       { draft, publish },
       {
         onSuccess: () => {
+          setEditedDefinition(null);
           setEdited(false);
           setStatus(publish ? 'published' : 'saved');
         },
@@ -178,7 +182,7 @@ export function useRegistrationFormBuilder(organisationId: string, campId: strin
       setStatus(null);
       discard.mutate(form.latest.version, {
         onSuccess: (saved) => {
-          setStoredDefinition(saved.draft);
+          setEditedDefinition(null);
           setStoredMaxParticipants(saved.maxParticipants);
           setStoredDeclarations(saved.declarations);
           setEdited(false);

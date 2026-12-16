@@ -163,6 +163,39 @@ export class RegistrationFormService {
   }
 
   /**
+   * Turn the standard `healthNote` field off in a Camp's registration form draft when currently enabled,
+   * audited, without modifying any already-published registration form version.
+   * @param actor who triggered the change
+   * @param campId Camp id
+   */
+  public async disableHealthNoteInDraft(actor: Actor, campId: string): Promise<void> {
+    const before = await this.forms.lockDraft(campId, PRESET_FIELDS);
+    const current = before.draft.standard.find((field) => field.key === 'healthNote');
+
+    if (current === undefined || current.state === 'off') {
+      return;
+    }
+
+    const nextDraft: FormDefinition = {
+      ...before.draft,
+      standard: before.draft.standard.map((field) =>
+        field.key === 'healthNote' ? { key: 'healthNote', state: 'off' } : field,
+      ),
+    };
+    const after = await this.forms.saveDraft(campId, {
+      draft: nextDraft,
+      maxParticipants: before.maxParticipants,
+      declarations: [...before.declarations],
+    });
+
+    await this.audit.record(actor, {
+      action: 'registration_form.update',
+      target: { type: 'registration_form', id: campId },
+      change: { before, after },
+    });
+  }
+
+  /**
    * Publish a Camp's draft as its next version, its declarations frozen with it, audited. Publishes of
    * one Camp run one after another, so no two get the same number.
    * @param actor who does it

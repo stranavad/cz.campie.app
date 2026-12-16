@@ -263,6 +263,73 @@
       "form_birth_number_mismatch": "Rodné číslo neodpovídá datu narození."
     }
   },
+  "health": {
+    "standard": {
+      "insurer": {
+        "label": "Zdravotní pojišťovna",
+        "options": {
+          "111": "111 - VZP (Všeobecná zdravotní pojišťovna ČR)",
+          "201": "201 - VoZP (Vojenská zdravotní pojišťovna ČR)",
+          "205": "205 - ČPZP (Česká průmyslová zdravotní pojišťovna)",
+          "207": "207 - OZP (Oborová zdravotní pojišťovna zaměstnanců bank, pojišťoven a stavebnictví)",
+          "209": "209 - ZPŠ (Zaměstnanecká pojišťovna Škoda)",
+          "211": "211 - ZPMV ČR (Zdravotní pojišťovna ministerstva vnitra ČR)",
+          "213": "213 - RBP, zdravotní pojišťovna",
+          "other": "Jiná"
+        }
+      },
+      "insurerOther": {
+        "label": "Jiná zdravotní pojišťovna (název)"
+      },
+      "gpName": {
+        "label": "Dětský lékař (jméno)"
+      },
+      "gpPhone": {
+        "label": "Telefon na dětského lékaře"
+      },
+      "cave": {
+        "label": "Život ohrožující stavy a závažná upozornění (CAVE)"
+      },
+      "hasEpipen": {
+        "label": "Má dítě u sebe EpiPen (adrenalinové pero)?"
+      },
+      "allergiesFood": {
+        "label": "Potravinové alergie"
+      },
+      "allergiesInsect": {
+        "label": "Alergie na hmyz"
+      },
+      "allergiesMedication": {
+        "label": "Alergie na léky"
+      },
+      "allergiesOther": {
+        "label": "Ostatní alergie"
+      },
+      "dietRestrictions": {
+        "label": "Dieta a stravovací omezení"
+      },
+      "bedwetting": {
+        "label": "Noční pomočování"
+      },
+      "swimmer": {
+        "label": "Plavecké dovednosti",
+        "options": {
+          "yes": "Plavec",
+          "weak": "Slabší plavec",
+          "no": "Neplavec"
+        }
+      },
+      "chronicConditions": {
+        "label": "Chronická onemocnění a omezení"
+      },
+      "psychologicalNotes": {
+        "label": "Psychologické a výchovné poznámky"
+      },
+      "additionalInfo": {
+        "label": "Další důležité zdravotní informace"
+      }
+    }
+  },
   "campPage": {
     "website": "Web tábora",
     "turnusWebsite": "Více o turnusu",

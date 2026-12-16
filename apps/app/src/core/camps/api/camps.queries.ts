@@ -45,6 +45,9 @@ export const useUpdateCampMutation = (organisationId: string, campId: string) =>
         queryClient.invalidateQueries({ queryKey: selectedTurnusKeys.organisation(organisationId) }),
         queryClient.invalidateQueries({ queryKey: setupProgressKeys.organisation(organisationId) }),
         queryClient.invalidateQueries({ queryKey: campsKeys.preview(organisationId, campId) }),
+        // Switching healthRecord on turns healthNote off in the registration form draft.
+        queryClient.invalidateQueries({ queryKey: campsKeys.registrationForm(organisationId, campId) }),
+        queryClient.invalidateQueries({ queryKey: campsKeys.healthForm(organisationId, campId) }),
       ]);
     },
   });

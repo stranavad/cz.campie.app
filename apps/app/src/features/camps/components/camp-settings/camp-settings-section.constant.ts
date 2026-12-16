@@ -10,6 +10,7 @@ export const CAMP_SETTINGS_SECTIONS = [
   'slevy',
   'souhlasy',
   'dokumenty',
+  'zdravotni-list',
 ] as const;
 
 export type CampSettingsSection = (typeof CAMP_SETTINGS_SECTIONS)[number];
@@ -17,6 +18,7 @@ export type CampSettingsSection = (typeof CAMP_SETTINGS_SECTIONS)[number];
 const SECTION_MODULES = {
   souhlasy: 'consents',
   dokumenty: 'documents',
+  'zdravotni-list': 'healthRecord',
 } as const satisfies Partial<Record<CampSettingsSection, CampModule>>;
 
 export type SectionCampModule = (typeof SECTION_MODULES)[keyof typeof SECTION_MODULES];

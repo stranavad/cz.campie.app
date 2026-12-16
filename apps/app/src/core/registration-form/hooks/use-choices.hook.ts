@@ -21,6 +21,16 @@ export function useChoices(field: FormField, value: AnswerValue | undefined, onC
       : ` (${t(amount > 0 ? 'form.surchargeExtra' : 'form.surchargeDiscount', { amount: Math.abs(amount) })})`;
 
   if (field.tier === 'standard') {
+    if (field.spec.input === 'yes_no') {
+      const clear = field.required ? null : () => onChange(null);
+      const choices: Choice[] = [
+        { id: 'yes', label: t('form.yes'), checked: value === true, pick: () => onChange(true), clear },
+        { id: 'no', label: t('form.no'), checked: value === false, pick: () => onChange(false), clear },
+      ];
+
+      return { choices, multiple: false, hint: null };
+    }
+
     const choices: Choice[] = field.options.map((option) => ({
       id: option.value,
       label:

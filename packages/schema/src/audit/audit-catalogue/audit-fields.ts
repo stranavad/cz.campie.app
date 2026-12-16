@@ -98,6 +98,8 @@ export const AUDIT_FIELDS = {
     uploadedAt: datetime('uploadedAt'),
     documentType: text('documentType'),
   },
+  health_record_form: { completeByDaysBeforeStart: text('completeByDaysBeforeStart') },
+  health_record_form_version: { version: text('version') },
   internal_document: { uploadedAt: datetime('uploadedAt') },
   export: {
     kind: oneOf('exportKind', 'exportKind'),

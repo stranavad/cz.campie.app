@@ -25,6 +25,7 @@ Implement encrypted Health record persistence, medical attachments, Guardian por
    - `OpenItemsReminderService` automatically includes unfinished Health records (`status !== 'filled'`) via `isOpenForGuardians()`.
    - Add `health_records` and `health_record_attachments` (and their `fileId`s) to `ErasureRepository.listFilesOf()` and `ErasureRepository.erase()`.
    - Audit every Guardian create/update/complete/attachment action (`health_record.*`, keeping `health*` prefix, targeting `targetType: 'participant', targetId: participantId` so `erase_registration_protected()` scrubs them automatically on erasure, never logging encrypted values or attachment labels).
+   - Replace the `{ inProgressCount: 0, filledCount: 0 }` placeholder in `HealthFormRepository.getPublishImpact()` with the real database count of `in_progress` and `filled` Health records for the Camp so publishing a new Health record version warns admins before confirming.
 4. **Guardian portal UI (`/portal/$registrationId/zdravotni-list`).**
    - Accessible from the flipped Portal Home checklist with `?dite=<participantId>` deep link.
    - Explicit `"Uložit rozpracované"` vs prominent `"Dokončit a odeslat zdravotníkovi"` (validating required fields and inline medication validation - never silently dropping incomplete medication rows), `sessionStorage` draft backup + unsaved-changes leave guard.
@@ -40,6 +41,7 @@ Implement encrypted Health record persistence, medical attachments, Guardian por
 - [ ] `access emails` receive 403 on Health record read and write endpoints; only `registration_guardians` can access them.
 - [ ] `ChecklistService` reports `health_record` open when `not_done`/`in_progress` and done when `filled`; `OpenItemsReminderService` includes unfinished Health records.
 - [ ] Tenant isolation & Guardian family isolation: Guardian A cannot read or mutate Family B's Health record or attachments.
+- [ ] `HealthFormRepository.getPublishImpact()` returns real `inProgressCount` and `filledCount` for the Camp, verified on `GET /camps/:campId/health-form` and `POST /camps/:campId/health-form/publish`.
 
 ## Notes
 

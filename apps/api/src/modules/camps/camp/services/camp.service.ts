@@ -30,6 +30,7 @@ import { OrganisationRepository } from '../../../../repositories/organisations/o
 import { PaymentGatewayAccountRepository } from '../../../../repositories/organisations/payment-gateway-account/payment-gateway-account.repository.ts';
 import { UndeliverableEmailService } from '../../../emails/undeliverable-email/services/undeliverable-email.service.ts';
 import { effectiveBranding } from '../../camp-branding/services/camp-branding.service.ts';
+import { RegistrationFormService } from '../../registration-form/services/registration-form.service.ts';
 import { NO_TURNUSY, TurnusService } from '../../turnus/services/turnus.service.ts';
 import { campContactOf } from '../camp-contact.ts';
 
@@ -44,6 +45,7 @@ export class CampService {
     private readonly organisations: OrganisationRepository,
     private readonly gatewayAccounts: PaymentGatewayAccountRepository,
     private readonly turnusy: TurnusService,
+    private readonly registrationForms: RegistrationFormService,
     private readonly files: FileService,
     private readonly audit: AuditService,
     private readonly clock: Clock,
@@ -240,6 +242,12 @@ export class CampService {
         target: { type: 'camp', id },
         change: { before: { description: before.description }, after: { description: after.description } },
       });
+    }
+
+    // Turning the Health record module on switches the registration form's legacy healthNote field off in
+    // the draft by default without altering already-published registration form versions.
+    if (!before.modules.includes('healthRecord') && after.modules.includes('healthRecord')) {
+      await this.registrationForms.disableHealthNoteInDraft(actor, id);
     }
 
     // A team address just given, such as one corrected after a bounce, starts without a mark.

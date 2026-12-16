@@ -31,6 +31,8 @@ export const registrationFormSchema = z.object({
   declarations: z.array(shownDeclarationSchema),
   latest: registrationFormVersionSchema.pick({ version: true, maxParticipants: true, publishedAt: true }).nullable(),
   draftChanged: z.boolean(),
+  // True when the currently published registration form still collects the standard healthNote field.
+  publishedHealthNoteEnabled: z.boolean(),
 });
 
 export type RegistrationForm = z.infer<typeof registrationFormSchema>;

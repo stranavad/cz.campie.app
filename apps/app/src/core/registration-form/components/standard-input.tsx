@@ -36,6 +36,10 @@ export function StandardInput({ field, caption, id, value, onChange, invalid, de
           <Textarea id={id} rows={4} value={text} onChange={(event) => onChange(event.target.value)} {...aria} />
         </Field>
       );
+    case 'yes_no':
+      return (
+        <ChoiceChips caption={caption} choices={choices} multiple={false} invalid={invalid} describedBy={describedBy} />
+      );
     case 'choice':
     case 'camp_choice':
       return fitsChips(choices) ? (

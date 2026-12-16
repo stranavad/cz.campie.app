@@ -4,6 +4,7 @@ import type { CampBranding, CreateCampBody, CreateDiscountCodeBody, UpdateDiscou
 import type { ConsentContent } from '@repo/schema/consents';
 import type { DocumentTypeBody } from '@repo/schema/documents';
 import type { CampEmailTextBody, EmailType } from '@repo/schema/emails';
+import type { SaveHealthFormDraftBody } from '@repo/schema/health';
 
 import { campListKeys } from '@/core/camp-list';
 import { campsKeys, invalidateCampTurnusy } from '@/core/camps';
@@ -209,4 +210,37 @@ export const useDocumentTypeMutations = (organisationId: string, campId: string)
       onSuccess: refresh,
     }),
   };
+};
+
+export const useHealthFormQuery = (organisationId: string, campId: string) =>
+  useQuery({
+    queryKey: campsKeys.healthForm(organisationId, campId),
+    queryFn: ({ signal }) => campsService.getHealthForm(organisationId, campId, signal),
+    enabled: organisationId !== '' && campId !== '',
+  });
+
+// Saves the Health record draft (when edited) and publishes it when asked; invalidating on settled ensures
+// a refused publish still refreshes the saved draft state.
+export const useSaveHealthFormMutation = (organisationId: string, campId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ draft, publish }: { draft: SaveHealthFormDraftBody | null; publish: boolean }) => {
+      if (draft !== null) {
+        await campsService.saveHealthFormDraft(organisationId, campId, draft);
+      }
+
+      return publish ? campsService.publishHealthForm(organisationId, campId) : null;
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: campsKeys.healthForm(organisationId, campId) }),
+  });
+};
+
+export const useDiscardHealthFormDraftMutation = (organisationId: string, campId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: SaveHealthFormDraftBody) => campsService.saveHealthFormDraft(organisationId, campId, body),
+    onSuccess: (form) => queryClient.setQueryData(campsKeys.healthForm(organisationId, campId), form),
+  });
 };

@@ -80,6 +80,8 @@
       "upload": "Nahrání zdravotního dokumentu účastníka",
       "view": "Zobrazení zdravotního dokumentu účastníka"
     },
+    "health_record_form": { "update": "Úprava zdravotního listu tábora" },
+    "health_record_form_version": { "create": "Zveřejnění zdravotního listu" },
     "internal_document": {
       "create": "Nahrání interního dokumentu účastníka",
       "remove": "Smazání interního dokumentu účastníka",
@@ -162,6 +164,8 @@
     "discount_code": "Slevový kód",
     "document_type": "Typ dokumentu",
     "guardian_login_link": "Přihlašovací odkaz",
+    "health_record_form": "Zdravotní list",
+    "health_record_form_version": "Verze zdravotního listu",
     "invitation": "Pozvánka",
     "legal_acceptance": "Přijetí podmínek",
     "membership": "Člen",
@@ -291,6 +295,7 @@
     "sentAt": "Odesláno",
     "files": "Smazané soubory",
     "maxParticipants": "Nejvíc dětí na přihlášce",
+    "completeByDaysBeforeStart": "Doporučený termín vyplnění (dní před začátkem)",
     "guardianPosition": "Zákonný zástupce č.",
     "phone": "Telefon",
     "allowWrites": "Smí měnit údaje",

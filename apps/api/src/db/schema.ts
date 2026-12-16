@@ -15,6 +15,8 @@ export { discountCodeKind, discountCodes } from './camps/discount-codes.ts';
 export { registrationFormFiles } from './camps/registration-form-files.ts';
 export { registrationFormVersions } from './camps/registration-form-versions.ts';
 export { registrationForms } from './camps/registration-forms.ts';
+export { healthRecordFormVersions } from './health/health-record-form-versions.ts';
+export { healthRecordForms } from './health/health-record-forms.ts';
 export { turnusy } from './camps/turnusy.ts';
 export { files } from './files/files.ts';
 export { appRole } from './helpers/organisation.ts';

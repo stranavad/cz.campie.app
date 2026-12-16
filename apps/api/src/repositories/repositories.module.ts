@@ -22,6 +22,7 @@ import { DocumentUploadRepository } from './documents/document-upload/document-u
 import { MailStatisticsRepository } from './emails/mail-statistics/mail-statistics.repository.ts';
 import { UndeliverableEmailRepository } from './emails/undeliverable-email/undeliverable-email.repository.ts';
 import { FileRepository } from './files/file/file.repository.ts';
+import { HealthFormRepository } from './health/health-form/health-form.repository.ts';
 import { OperatorRepository } from './operators/operator/operator.repository.ts';
 import { LegalAcceptanceRepository } from './organisations/legal-acceptance/legal-acceptance.repository.ts';
 import { OrganisationKeyRepository } from './organisations/organisation-key/organisation-key.repository.ts';
@@ -75,6 +76,7 @@ const REPOSITORIES = [
   TurnusRepository,
   DiscountCodeRepository,
   RegistrationFormRepository,
+  HealthFormRepository,
   RegistrationRepository,
   InvoiceRequestRepository,
   PaymentRepository,
