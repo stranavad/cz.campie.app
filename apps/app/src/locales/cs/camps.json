@@ -24,7 +24,9 @@
     "status": {
       "open": "Přihlášky otevřené",
       "notYetOpen": "Přihlášky se teprve otevřou",
-      "closed": "Přihlášky uzavřené"
+      "closed": "Přihlášky uzavřené",
+      "pendingApproval": "Čeká na schválení organizace",
+      "formUnpublished": "Formulář není zveřejněný"
     },
     "current": "vybraný"
   },
@@ -297,7 +299,9 @@
     "removeFile": "Odebrat PDF",
     "remove": "Odebrat prohlášení",
     "add": "Přidat prohlášení",
-    "uploadFailed": "PDF se nepodařilo nahrát. Nahrát jde jen soubor PDF."
+    "uploadFailed": "PDF se nepodařilo nahrát. Nahrát jde jen soubor PDF.",
+    "missingDocument": "Chybí odkaz nebo PDF",
+    "missingDocumentHint": "Doplňte odkaz na stránku nebo nahrajte PDF, aby si rodiče měli co přečíst."
   },
   "emails": {
     "title": "E-maily",

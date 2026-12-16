@@ -43,6 +43,8 @@ export const campSchema = z.object({
   notificationEmails: z.array(z.string()),
   // Until this Prague date, inclusive, guardians may edit contact details and fill new form fields.
   contactEditLockDate: z.iso.date().nullable(),
+  // When the organiser completed Wave 1 of the Camp Setup Wizard; null until then.
+  wizardCompletedAt: z.iso.datetime().nullable(),
 });
 
 export type Camp = z.infer<typeof campSchema>;

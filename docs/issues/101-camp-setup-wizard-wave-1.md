@@ -1,6 +1,6 @@
 # 101 - Camp Setup Wizard (Wave 1: launch registrations)
 
-Status: ready-for-agent
+Status: done
 Stage: 2
 Episode: E2 Camp setup
 Blocked by: 100
@@ -21,11 +21,11 @@ Extend `SetupProgressService` (issue 84) into a calm, DB-state-driven 5-step Cam
 
 ## Acceptance criteria
 
-- [ ] `GET /setup-progress` accurately reflects all 5 Wave 1 steps from live DB state and respects Camp settings read (403 without) and tenant isolation.
-- [ ] Marking Wave 1 complete (`POST /camps/:campId/complete-setup-wizard`) persists `wizardCompletedAt` (Camp settings write, audited) and hides the Wave 1 prompt on `Přehled`.
-- [ ] All 5 wizard steps work while `organisation.status === 'pending'` without requiring approval.
-- [ ] `CampWindowBadge` never shows open/green while `organisation.status === 'pending'` or `registrationForm === false`.
-- [ ] Step 4 clearly shows locked core fields and flags preset declarations missing a link/PDF; Step 5 renders real Camp data in previews (not hardcoded `"Letní tábor"`).
+- [x] `GET /setup-progress` accurately reflects all 5 Wave 1 steps from live DB state and respects Camp settings read (403 without) and tenant isolation.
+- [x] Marking Wave 1 complete (`POST /camps/:campId/complete-setup-wizard`) persists `wizardCompletedAt` (Camp settings write, audited) and hides the Wave 1 prompt on `Přehled`.
+- [x] All 5 wizard steps work while `organisation.status === 'pending'` without requiring approval.
+- [x] `CampWindowBadge` never shows open/green while `organisation.status === 'pending'` or `registrationForm === false`.
+- [x] Step 4 clearly shows locked core fields and flags preset declarations missing a link/PDF; Step 5 renders real Camp data in previews (not hardcoded `"Letní tábor"`).
 
 ## Notes
 
@@ -33,3 +33,11 @@ Extend `SetupProgressService` (issue 84) into a calm, DB-state-driven 5-step Cam
 - Codebase seams: `apps/api/src/modules/organisations/setup-progress/`, `apps/app/src/features/admin-home/components/setup-steps.tsx`, `apps/app/src/features/camps/`.
 - Issue 84 is already implemented on `dev` (`e50f4ca`) awaiting browser check; this issue extends it directly.
 - Deliberately out of the wizard (YAGNI): Comgate keys, discount codes, sibling discounts, editing all 10 email templates, 2FA enforcement, support access, multiple Camps.
+
+## Comments
+
+Shipped Wave 1 of the Camp Setup Wizard (`/platform/pruvodce`) across schema, API and app:
+
+- **API & schema:** Added nullable `camps.wizard_completed_at` with a backfill migration marking existing live Camps (with an Organisation bank account, a Turnus and a published registration form) already completed; added audited, idempotent `POST /camps/:campId/complete-setup-wizard` (Camp settings write); expanded `GET /setup-progress` with `campDetails` and `wizardCompletedAt` (completed Camps stay selected first); exported `PRESET_DECLARATION_IDS` and `declarationMissingDocument` from `@repo/schema/camps`; updated confirmation email previews and test emails to render the Camp's real name, contact and QR payment block (including the Organisation's real bank account for Owners only, with `Clock`-derived sample due dates).
+- **Frontend:** Built the resumable 5-step wizard (`/platform/pruvodce`) linked from `První kroky` on `Přehled` and unified with the calm `pending` approval notice; shared Camp and Organisation settings queries in `core/camps` and `core/organisation-settings` so wizard and full editors share one cache; fixed `CampWindowBadge` so it never shows open/green while `pending` or without a published form; added `LockedCoreFieldsCard` and missing-document warnings on Step 4 and the full registration form builder; added 3-tab real-data preview (public Camp page, interactive form, confirmation email + test send) on Step 5.
+- **Review fixes:** Preserved hidden Turnus fields (`closedManually`, `websiteUrl`, `earlyBirdPrice`, `earlyBirdLastDay`, `closesAt`) when editing in Step 3 and required positive deposits in deposit mode; backfilled `wizard_completed_at` for existing live Organisations; restricted real bank account display in confirmation email previews and test emails to Owners only; consolidated duplicate wizard API keys into `core/camps` and `core/organisation-settings`; preserved disabled Step 2 notifications on revisit; replaced native checkboxes with `@/components/ui/checkbox`, removed `as never` casts, and fixed mobile step-bar accessible labels.

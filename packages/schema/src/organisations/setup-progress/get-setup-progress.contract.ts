@@ -5,10 +5,14 @@ import { defineEndpoint } from '@repo/schema/shared';
 export const getSetupProgressResponseSchema = z.object({
   // Whether the Organisation's bank account is set; the account itself stays with the Owners.
   bankAccount: z.boolean(),
-  // The Camp closest to taking Registrations, which the two steps below describe; null without a Camp.
+  // The Camp closest to taking Registrations, which the steps below describe; null without a Camp.
   campId: z.uuid().nullable(),
+  // Whether the Camp has a description, photo, or notification emails configured.
+  campDetails: z.boolean(),
   turnus: z.boolean(),
   registrationForm: z.boolean(),
+  // When the organiser completed Wave 1 of the Camp Setup Wizard for this Camp; null until then.
+  wizardCompletedAt: z.iso.datetime().nullable(),
 });
 
 export type GetSetupProgressResponse = z.infer<typeof getSetupProgressResponseSchema>;

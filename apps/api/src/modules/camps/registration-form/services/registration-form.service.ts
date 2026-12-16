@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 
 import {
   DEFAULT_MAX_PARTICIPANTS,
+  PRESET_DECLARATION_IDS,
   REGISTRATION_FIELD_CATALOGUE,
   type Declaration,
   type RegistrationForm,
@@ -45,28 +46,28 @@ const PRESET: FormDefinition = {
 // Fixed ids, so the preset reads the same until the Camp saves its own draft.
 const PRESET_DECLARATIONS: Declaration[] = [
   {
-    id: '00000000-0000-7000-8000-00000000d001',
+    id: PRESET_DECLARATION_IDS.gdpr,
     text: 'Beru na vědomí informace o zpracování osobních údajů mých a mého dítěte.',
     mandatory: true,
     url: null,
     fileId: null,
   },
   {
-    id: '00000000-0000-7000-8000-00000000d002',
+    id: PRESET_DECLARATION_IDS.binding,
     text: 'Beru na vědomí, že přihláška je závazná.',
     mandatory: true,
     url: null,
     fileId: null,
   },
   {
-    id: '00000000-0000-7000-8000-00000000d003',
+    id: PRESET_DECLARATION_IDS.terms,
     text: 'Souhlasím s podmínkami účasti a stornovacími podmínkami tábora.',
     mandatory: true,
     url: null,
     fileId: null,
   },
   {
-    id: '00000000-0000-7000-8000-00000000d004',
+    id: PRESET_DECLARATION_IDS.accuracy,
     text: 'Prohlašuji, že údaje v přihlášce jsou pravdivé a úplné.',
     mandatory: true,
     url: null,

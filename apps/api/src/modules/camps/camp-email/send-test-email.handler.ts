@@ -12,7 +12,13 @@ export class SendTestCampEmailHandler extends JobHandler<typeof sendTestCampEmai
     super();
   }
 
-  public async handle({ adminId, campId, type, sealedDraft }: JobPayload<typeof sendTestCampEmailJob>): Promise<void> {
-    await this.campEmails.sendTest(adminId, campId, type, sealedDraft);
+  public async handle({
+    adminId,
+    campId,
+    type,
+    sealedDraft,
+    includeBankAccount,
+  }: JobPayload<typeof sendTestCampEmailJob>): Promise<void> {
+    await this.campEmails.sendTest(adminId, campId, type, sealedDraft, includeBankAccount);
   }
 }

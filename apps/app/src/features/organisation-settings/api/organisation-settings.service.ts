@@ -1,6 +1,5 @@
 import { listMembersEndpoint } from '@repo/schema/admins';
 import {
-  getOrganisationSettingsEndpoint,
   getPaymentGatewaySettingsEndpoint,
   grantSupportAccessEndpoint,
   listAuditLogEndpoint,
@@ -11,20 +10,14 @@ import {
   revokeSupportAccessEndpoint,
   setOrganisationLogoEndpoint,
   setPaymentGatewayKeysEndpoint,
-  updateOrganisationSettingsEndpoint,
   type AuditLogQuery,
   type GrantSupportAccessBody,
   type SetPaymentGatewayKeysBody,
-  type UpdateOrganisationSettingsBody,
 } from '@repo/schema/organisations';
 
 import { apiClient } from '@/lib/api';
 
 export const organisationSettingsService = {
-  get: (organisationId: string, signal?: AbortSignal) =>
-    apiClient.request(getOrganisationSettingsEndpoint, { organisationId, signal }),
-  update: (organisationId: string, body: UpdateOrganisationSettingsBody) =>
-    apiClient.request(updateOrganisationSettingsEndpoint, { organisationId, body }),
   setLogo: (organisationId: string, file: File) =>
     apiClient.request(setOrganisationLogoEndpoint, { organisationId, file }),
   requireTotp: (organisationId: string, required: boolean) =>

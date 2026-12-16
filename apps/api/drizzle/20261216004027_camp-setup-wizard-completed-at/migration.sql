@@ -1,0 +1,1 @@
+ALTER TABLE "camps" ADD COLUMN "wizard_completed_at" timestamp with time zone;

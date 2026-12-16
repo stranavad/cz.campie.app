@@ -10,11 +10,14 @@ import { OrganisationRepository } from '../../../../repositories/organisations/o
 
 interface CampProgress {
   readonly campId: string;
+  readonly campDetails: boolean;
   readonly turnus: boolean;
   readonly registrationForm: boolean;
+  readonly wizardCompletedAt: string | null;
 }
 
-const stepsDone = ({ turnus, registrationForm }: CampProgress) => Number(turnus) + Number(registrationForm);
+const campStepsDone = ({ campDetails, turnus, registrationForm }: CampProgress) =>
+  Number(campDetails) + Number(turnus) + Number(registrationForm);
 
 // What the current Organisation still lacks before its first Registration, read from what exists.
 @Injectable()
@@ -37,20 +40,37 @@ export class SetupProgressService {
     const camps: CampProgress[] = [];
 
     // One Camp after another: the unit of work's transaction runs one query at a time anyway.
-    for (const { id } of await this.camps.list()) {
+    for (const camp of await this.camps.list()) {
       camps.push({
-        campId: id,
-        turnus: withTurnus.has(id),
-        registrationForm: (await this.forms.getLatestVersion(id)) !== null,
+        campId: camp.id,
+        campDetails:
+          (camp.description !== null && camp.description.trim() !== '') ||
+          camp.photoFileId !== null ||
+          camp.notificationEmails.length > 0,
+        turnus: withTurnus.has(camp.id),
+        registrationForm: (await this.forms.getLatestVersion(camp.id)) !== null,
+        wizardCompletedAt: camp.wizardCompletedAt?.toISOString() ?? null,
       });
     }
 
-    // Ids are UUIDv7, so among Camps equally far the oldest comes first.
-    const [closest] = camps.toSorted((a, b) => stepsDone(b) - stepsDone(a) || (a.campId < b.campId ? -1 : 1));
+    // Completed Camps stay selected first so Wave 1 does not nag again once finished; among open Camps
+    // the one with the most steps done wins, and UUIDv7 ordering picks the oldest on a tie.
+    const [closest] = camps.toSorted(
+      (a, b) =>
+        Number(b.wizardCompletedAt !== null) - Number(a.wizardCompletedAt !== null) ||
+        campStepsDone(b) - campStepsDone(a) ||
+        (a.campId < b.campId ? -1 : 1),
+    );
 
     return {
       bankAccount: organisation.bankAccount !== null,
-      ...(closest ?? { campId: null, turnus: false, registrationForm: false }),
+      ...(closest ?? {
+        campId: null,
+        campDetails: false,
+        turnus: false,
+        registrationForm: false,
+        wizardCompletedAt: null,
+      }),
     };
   }
 }

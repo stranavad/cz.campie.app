@@ -167,6 +167,14 @@
       "secondGuardianEmail": "E-mail druhého zákonného zástupce",
       "secondGuardianPhone": "Telefon druhého zákonného zástupce"
     },
+    "coreCard": {
+      "title": "Základní údaje jsou už v přihlášce",
+      "badge": "Vždy součástí",
+      "description": "Tyto údaje přihláška sbírá vždy - nemusíte je vytvářet jako vlastní otázky.",
+      "participant": "O dítěti",
+      "guardian": "O zákonném zástupci",
+      "secondGuardian": "+ volitelný druhý zástupce"
+    },
     "standard": {
       "gender": {
         "label": "Pohlaví",

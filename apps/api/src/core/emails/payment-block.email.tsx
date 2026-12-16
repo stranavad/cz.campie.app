@@ -1,13 +1,7 @@
 import type { PaymentInstructions } from '@repo/schema/payments';
 import { czechDate, czk } from '@repo/schema/shared';
 
-import {
-  EMAIL_CLASS,
-  EMAIL_COLOURS,
-  EMAIL_FONT,
-  EMAIL_MONO,
-  EmailTextSeparator,
-} from '../../../core/emails/email-layout.tsx';
+import { EMAIL_CLASS, EMAIL_COLOURS, EMAIL_FONT, EMAIL_MONO, EmailTextSeparator } from './email-layout.tsx';
 
 // The content ID the QR platba image is sent under.
 export const QR_PLATBA_CONTENT_ID = 'qr-platba';
@@ -51,8 +45,15 @@ function Row({ label, mono = false, children }: { label: string; mono?: boolean;
 }
 
 // The platform's fixed payment details of a Registration, below whatever the Camp wrote: they are there even
-// when its text names no amount. The QR platba image comes with the message as an inline attachment.
-export function PaymentBlock({ payment }: { payment: PaymentInstructions }) {
+// when its text names no amount. The QR platba image comes with the message as an inline attachment, or as a
+// data URL in an in-browser preview.
+export function PaymentBlock({
+  payment,
+  qrImageSrc = `cid:${QR_PLATBA_CONTENT_ID}`,
+}: {
+  payment: PaymentInstructions;
+  qrImageSrc?: string;
+}) {
   const note =
     payment.account === null
       ? 'Číslo účtu pro platbu pošle pořadatel tábora.'
@@ -149,13 +150,7 @@ export function PaymentBlock({ payment }: { payment: PaymentInstructions }) {
                   borderRadius: '8px',
                 }}
               >
-                <img
-                  src={`cid:${QR_PLATBA_CONTENT_ID}`}
-                  width={112}
-                  height={112}
-                  alt="QR platba"
-                  style={{ display: 'block' }}
-                />
+                <img src={qrImageSrc} width={112} height={112} alt="QR platba" style={{ display: 'block' }} />
               </div>
             </td>
           )}

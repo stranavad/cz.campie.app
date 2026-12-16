@@ -4,14 +4,14 @@ import { createElement } from 'react';
 import { czechDate, czk } from '@repo/schema/shared';
 
 import type { InlineImage } from '../../../../core/emails/email.service.ts';
+import { PaymentBlock, QR_PLATBA_CONTENT_ID } from '../../../../core/emails/payment-block.email.tsx';
+import { qrPlatbaPng } from '../../../../core/emails/qr-platba.ts';
 import { JobQueue } from '../../../../core/jobs/job-queue.ts';
 import { CampRepository } from '../../../../repositories/camps/camp/camp.repository.ts';
 import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.repository.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
 import { CampEmailService } from '../../../camps/camp-email/services/camp-email.service.ts';
 import { LedgerService } from '../../ledger/services/ledger.service.ts';
-import { PaymentBlock, QR_PLATBA_CONTENT_ID } from '../../payment/payment-block.email.tsx';
-import { qrPlatbaPng } from '../../payment/payment-instructions.helper.ts';
 import { sendConfirmationJob } from '../send-confirmation.job.ts';
 
 // The registration confirmation each guardian gets: the Camp's wording, the platform's payment details

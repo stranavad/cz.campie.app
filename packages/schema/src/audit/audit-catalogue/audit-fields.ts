@@ -47,6 +47,7 @@ export const AUDIT_FIELDS = {
     notificationEmails: list('notificationEmails'),
     contactEditLockDate: date('contactEditLockDate'),
     accentColour: text('accentColour'),
+    wizardCompletedAt: datetime('wizardCompletedAt'),
   },
   camp_description: { description: text('description') },
   camp_email_text: {

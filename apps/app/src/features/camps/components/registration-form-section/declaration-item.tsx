@@ -1,12 +1,15 @@
-import { ArrowDownIcon, ArrowUpIcon, FileTextIcon } from 'lucide-react';
+import { AlertTriangleIcon, ArrowDownIcon, ArrowUpIcon, FileTextIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import type { ShownDeclaration } from '@repo/schema/camps';
+import { declarationMissingDocument, type ShownDeclaration } from '@repo/schema/camps';
 
 import { FileButton } from '@/components/file-button';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 
 interface DeclarationItemProps {
   declaration: ShownDeclaration;
@@ -22,9 +25,24 @@ interface DeclarationItemProps {
 // One declaration: its text, whether it must be ticked, and a web page or PDF to read first.
 export function DeclarationItem({ declaration, canWrite, link, onChange, ...actions }: DeclarationItemProps) {
   const { t } = useTranslation('camps');
+  const isMissingDocument = declarationMissingDocument(declaration);
 
   return (
-    <div className="flex flex-col gap-2.5 border-t border-border-subtle px-3 py-3">
+    <div
+      className={cn(
+        'flex flex-col gap-2.5 border-t border-border-subtle px-3 py-3',
+        isMissingDocument && 'rounded-2xl bg-warning/25',
+      )}
+    >
+      {isMissingDocument ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="warning">
+            <AlertTriangleIcon aria-hidden="true" />
+            {t('declarations.missingDocument')}
+          </Badge>
+          <span className="text-xs text-muted-foreground">{t('declarations.missingDocumentHint')}</span>
+        </div>
+      ) : null}
       <Textarea
         aria-label={t('declarations.text')}
         rows={2}
@@ -33,11 +51,10 @@ export function DeclarationItem({ declaration, canWrite, link, onChange, ...acti
         onChange={(event) => onChange({ ...declaration, text: event.target.value })}
       />
       <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm has-disabled:cursor-not-allowed">
-        <input
-          type="checkbox"
-          className="size-4.5 shrink-0 cursor-pointer accent-primary disabled:cursor-not-allowed"
+        <Checkbox
           checked={declaration.mandatory}
-          onChange={(event) => onChange({ ...declaration, mandatory: event.target.checked })}
+          disabled={!canWrite}
+          onCheckedChange={(checked) => onChange({ ...declaration, mandatory: checked })}
         />
         {t('declarations.mandatory')}
       </label>

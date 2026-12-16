@@ -28,6 +28,7 @@ export const AUDIT_ACTIONS = {
   'admin.create': { area: 'members', targets: ['admin'] },
   'admin.replace_credentials': { area: 'members', targets: ['admin'] },
   'admin.verify_email': { area: 'members', targets: ['admin'] },
+  'camp.complete_setup_wizard': { area: 'camps', targets: ['camp'] },
   'camp.create': { area: 'camps', targets: ['camp'] },
   'camp.update': { area: 'camps', targets: ['camp'] },
   'camp_description.update': { area: 'camps', targets: ['camp'] },

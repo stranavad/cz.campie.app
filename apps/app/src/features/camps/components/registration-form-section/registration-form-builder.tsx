@@ -1,5 +1,6 @@
 import type { RegistrationForm } from '@repo/schema/camps';
 
+import { LockedCoreFieldsCard } from '@/core/registration-form';
 import { CustomFieldEditor } from '@/features/camps/components/registration-form-section/custom-field-editor';
 import { CustomFieldsCard } from '@/features/camps/components/registration-form-section/custom-fields-card';
 import { DeclarationsEditor } from '@/features/camps/components/registration-form-section/declarations-editor';
@@ -41,6 +42,7 @@ export function RegistrationFormBuilder({ organisationId, campId, form, canWrite
       ) : null}
       <div className="grid items-start gap-4 lg:grid-cols-5">
         <div className="flex min-w-0 flex-col gap-3 lg:col-span-3">
+          <LockedCoreFieldsCard />
           <StandardFieldsFieldset
             definition={builder.definition}
             canWrite={canWrite}

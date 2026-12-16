@@ -2,9 +2,10 @@
   "loading": "Načítáme…",
   "error": "Účet se nepodařilo načíst. Zkuste stránku načíst znovu.",
   "pending": {
-    "title": "Organizace čeká na schválení",
-    "description": "Organizaci {{name}} jsme založili. Přihlášky bude moci zveřejnit, jakmile ji schválí provozovatel {{productName}}.",
-    "address": "Adresa přihlášek: {{address}}"
+    "title": "Organizaci schvalujeme",
+    "description": "Organizaci {{name}} právě schvalujeme. Mezitím můžete v klidu připravit první tábor - jakmile ji provozovatel {{productName}} schválí, přihlášky se otevřou rodičům.",
+    "unifiedDescription": "Organizaci {{name}} právě schvalujeme. Mezitím můžete v klidu připravit první tábor - všechny kroky průvodce fungují už teď.",
+    "address": "Budoucí adresa přihlášek: {{address}}"
   },
   "suspended": {
     "title": "Organizace je pozastavena",
@@ -43,24 +44,36 @@
   },
   "setup": {
     "title": "První kroky",
+    "startWizard": "Spustit průvodce nastavením",
+    "continueWizard": "Pokračovat v průvodci",
     "progress": "Hotovo {{done}} z {{total}}",
     "done": "Hotovo: ",
     "missing": "Zbývá: ",
     "ownerOnly": "Nastaví vlastník organizace.",
     "bankAccount": {
       "title": "Doplňte bankovní účet",
-      "detail": "Rodiče na něj budou posílat platby za tábor.",
+      "detail": "Rodiče na něj budou posílat platby za tábor s QR kódem.",
       "action": "Doplnit účet"
+    },
+    "campDetails": {
+      "title": "Stránka tábora a upozornění",
+      "detail": "Popis, fotka, barva a e-mail, kam přijdou zprávy o nových přihláškách.",
+      "action": "Nastavit tábor"
     },
     "turnus": {
       "title": "Přidejte první turnus",
-      "detail": "Termín, místo, kapacita a cena.",
+      "detail": "Termín, místo, kapacita, cena a způsob platby.",
       "action": "Přidat turnus"
     },
     "registrationForm": {
       "title": "Zveřejněte přihlašovací formulář",
       "detail": "Dokud není zveřejněný, rodiče se nemohou přihlásit.",
       "action": "Otevřít formulář"
+    },
+    "launch": {
+      "title": "Náhled očima rodiče a spuštění",
+      "detail": "Prohlédněte si stránku, přihlášku i potvrzovací e-mail před spuštěním.",
+      "action": "Zkontrolovat"
     }
   },
   "waiting": {

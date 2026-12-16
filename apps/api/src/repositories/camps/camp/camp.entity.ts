@@ -35,6 +35,7 @@ export class CampEntity {
   public readonly accentColour: string | null;
   public readonly logoFileId: string | null;
   public readonly photoFileId: string | null;
+  public readonly wizardCompletedAt: Date | null;
 
   constructor(row: CampSelectModel) {
     this.id = row.id;
@@ -55,6 +56,7 @@ export class CampEntity {
     this.accentColour = row.accentColour;
     this.logoFileId = row.logoFileId;
     this.photoFileId = row.photoFileId;
+    this.wizardCompletedAt = row.wizardCompletedAt;
   }
 
   toDto(): Camp {
@@ -72,6 +74,7 @@ export class CampEntity {
       siblingDiscountAppliesTo: this.siblingDiscountAppliesTo,
       notificationEmails: [...this.notificationEmails],
       contactEditLockDate: this.contactEditLockDate,
+      wizardCompletedAt: this.wizardCompletedAt?.toISOString() ?? null,
     };
   }
 

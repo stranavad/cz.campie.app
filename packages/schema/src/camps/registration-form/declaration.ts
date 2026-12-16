@@ -40,3 +40,38 @@ export const shownDeclarationSchema = z.object({
 });
 
 export type ShownDeclaration = z.infer<typeof shownDeclarationSchema>;
+
+// Fixed ids of the four preset declarations every new Camp starts with; kept in one place so the API
+// preset and the missing-document check stay aligned.
+export const PRESET_DECLARATION_IDS = {
+  gdpr: '00000000-0000-7000-8000-00000000d001',
+  binding: '00000000-0000-7000-8000-00000000d002',
+  terms: '00000000-0000-7000-8000-00000000d003',
+  accuracy: '00000000-0000-7000-8000-00000000d004',
+} as const;
+
+// Preset declarations that reference external documents (GDPR notice, camp terms and cancellation policy)
+// and should carry either a link or an uploaded PDF before publishing.
+export const PRESET_DOCUMENT_DECLARATION_IDS = [PRESET_DECLARATION_IDS.gdpr, PRESET_DECLARATION_IDS.terms] as const;
+
+const DOCUMENT_DECLARATION_SET: ReadonlySet<string> = new Set(PRESET_DOCUMENT_DECLARATION_IDS);
+
+/**
+ * Tell whether a preset document declaration is still missing both a web URL and an uploaded PDF.
+ * @param declaration a stored or shown declaration
+ */
+export function declarationMissingDocument(declaration: {
+  readonly id: string;
+  readonly url: string | null;
+  readonly file?: { readonly id: string } | null;
+  readonly fileId?: string | null;
+}): boolean {
+  if (!DOCUMENT_DECLARATION_SET.has(declaration.id)) {
+    return false;
+  }
+
+  const hasUrl = declaration.url !== null && declaration.url.trim() !== '';
+  const hasFile = (declaration.file ?? null) !== null || (declaration.fileId ?? null) !== null;
+
+  return !hasUrl && !hasFile;
+}

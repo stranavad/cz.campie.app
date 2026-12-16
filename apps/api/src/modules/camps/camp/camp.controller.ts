@@ -1,6 +1,7 @@
 import { Controller } from '@nestjs/common';
 
 import {
+  completeSetupWizardEndpoint,
   createCampEndpoint,
   getCampEndpoint,
   listCampsEndpoint,
@@ -63,5 +64,14 @@ export class CampController {
   @Requires('member')
   public preview(@EndpointParams(previewCampEndpoint) { campId }: CampParams): Promise<CampPreview> {
     return this.camps.preview(campId);
+  }
+
+  @Endpoint(completeSetupWizardEndpoint)
+  @Requires('campSettings', 'write')
+  public async completeSetupWizard(
+    @RequestActor() actor: Actor,
+    @EndpointParams(completeSetupWizardEndpoint) { campId }: CampParams,
+  ): Promise<Camp> {
+    return (await this.camps.completeSetupWizard(actor, campId)).toDto();
   }
 }

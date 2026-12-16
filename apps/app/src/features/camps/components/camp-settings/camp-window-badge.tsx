@@ -8,7 +8,13 @@ interface CampWindowBadgeProps {
   campId: string;
 }
 
-const VARIANTS = { open: 'success', notYetOpen: 'outline', closed: 'neutral' } as const;
+const VARIANTS = {
+  open: 'success',
+  notYetOpen: 'outline',
+  closed: 'neutral',
+  pendingApproval: 'warning',
+  formUnpublished: 'warning',
+} as const;
 
 export function CampWindowBadge({ organisationId, campId }: CampWindowBadgeProps) {
   const { t } = useTranslation('camps');

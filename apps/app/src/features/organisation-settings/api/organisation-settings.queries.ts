@@ -1,4 +1,4 @@
-import { queryOptions, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type {
   AuditLogQuery,
@@ -6,22 +6,18 @@ import type {
   OrganisationSettings,
   PaymentGatewaySettings,
   SetPaymentGatewayKeysBody,
-  UpdateOrganisationSettingsBody,
 } from '@repo/schema/organisations';
 
 import { accountKeys } from '@/core/account';
-import { organisationSettingsKeys } from '@/features/organisation-settings/api/organisation-settings.keys';
+import { organisationSettingsKeys } from '@/core/organisation-settings';
+import { setupProgressKeys } from '@/core/setup-progress';
 import { organisationSettingsService } from '@/features/organisation-settings/api/organisation-settings.service';
 
-export const organisationSettingsQueryOptions = (organisationId: string) =>
-  queryOptions({
-    queryKey: organisationSettingsKeys.detail(organisationId),
-    queryFn: ({ signal }) => organisationSettingsService.get(organisationId, signal),
-  });
-
-// Disabled until the admin is known to be an Owner of the Organisation, since anyone else is refused.
-export const useOrganisationSettingsQuery = (organisationId: string, enabled: boolean) =>
-  useQuery({ ...organisationSettingsQueryOptions(organisationId), enabled });
+export {
+  organisationSettingsQueryOptions,
+  useOrganisationSettingsQuery,
+  useUpdateOrganisationSettingsMutation,
+} from '@/core/organisation-settings';
 
 // Every change answers with the settings as they now are; the account shows the display name too.
 function useSettingsMutation<Variables>(
@@ -34,15 +30,13 @@ function useSettingsMutation<Variables>(
     mutationFn,
     onSuccess: async (settings) => {
       queryClient.setQueryData(organisationSettingsKeys.detail(organisationId), settings);
-      await queryClient.invalidateQueries({ queryKey: accountKeys.all });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: accountKeys.all }),
+        queryClient.invalidateQueries({ queryKey: setupProgressKeys.organisation(organisationId) }),
+      ]);
     },
   });
 }
-
-export const useUpdateOrganisationSettingsMutation = (organisationId: string) =>
-  useSettingsMutation(organisationId, (body: UpdateOrganisationSettingsBody) =>
-    organisationSettingsService.update(organisationId, body),
-  );
 
 export const useSetOrganisationLogoMutation = (organisationId: string) =>
   useSettingsMutation(organisationId, (file: File) => organisationSettingsService.setLogo(organisationId, file));

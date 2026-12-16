@@ -4,6 +4,7 @@ export * from './camp/list-camps.contract.ts';
 export * from './camp/get-camp.contract.ts';
 export * from './camp/create-camp.contract.ts';
 export * from './camp/update-camp.contract.ts';
+export * from './camp/complete-setup-wizard.contract.ts';
 export * from './camp/get-public-camp.contract.ts';
 export * from './camp/list-public-camps.contract.ts';
 export * from './camp/preview-camp.contract.ts';

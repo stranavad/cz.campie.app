@@ -18,6 +18,7 @@ import type { Actor } from '../../../../core/audit/actor.ts';
 import { AuditService } from '../../../../core/audit/audit.service.ts';
 import { UnitOfWork } from '../../../../core/database/unit-of-work.ts';
 import { FileService } from '../../../../core/files/file.service.ts';
+import { Clock } from '../../../../core/ports/clock/clock.port.ts';
 import { publicCampPhotoUrl, type CampEntity } from '../../../../repositories/camps/camp/camp.entity.ts';
 import { CampRepository, type UpdateCamp } from '../../../../repositories/camps/camp/camp.repository.ts';
 import {
@@ -44,6 +45,7 @@ export class CampService {
     private readonly turnusy: TurnusService,
     private readonly files: FileService,
     private readonly audit: AuditService,
+    private readonly clock: Clock,
     private readonly unitOfWork: UnitOfWork,
   ) {}
 
@@ -243,6 +245,33 @@ export class CampService {
     for (const email of after.notificationEmails.filter((email) => !before.notificationEmails.includes(email))) {
       await this.undeliverable.clear(actor, email.toLowerCase());
     }
+
+    return after;
+  }
+
+  /**
+   * Mark Wave 1 of the Camp Setup Wizard complete for a Camp, audited. Repeating it keeps the original
+   * completion timestamp.
+   * @param actor who does it
+   * @param id Camp id
+   */
+  public async completeSetupWizard(actor: Actor, id: string): Promise<CampEntity> {
+    const before = await this.camps.getByIdForUpdateOrThrow(id);
+
+    if (before.wizardCompletedAt !== null) {
+      return before;
+    }
+
+    const after = await this.camps.update(id, { wizardCompletedAt: this.clock.now() });
+
+    await this.audit.record(actor, {
+      action: 'camp.complete_setup_wizard',
+      target: { type: 'camp', id },
+      change: {
+        before: { wizardCompletedAt: before.wizardCompletedAt },
+        after: { wizardCompletedAt: after.wizardCompletedAt },
+      },
+    });
 
     return after;
   }

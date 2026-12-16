@@ -10,5 +10,11 @@ import { defineJob } from '../../../core/jobs/job.ts';
 export const sendTestCampEmailJob = defineJob({
   name: 'camps.send-test-email',
   scope: 'organisation',
-  payload: z.object({ campId: z.uuid(), type: z.enum(EMAIL_TYPES), adminId: z.uuid(), sealedDraft: z.base64() }),
+  payload: z.object({
+    campId: z.uuid(),
+    type: z.enum(EMAIL_TYPES),
+    adminId: z.uuid(),
+    sealedDraft: z.base64(),
+    includeBankAccount: z.boolean().default(false),
+  }),
 });

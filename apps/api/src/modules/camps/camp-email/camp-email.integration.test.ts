@@ -192,6 +192,71 @@ describe('camp emails', () => {
     expect(mail().sent).toEqual([]);
   });
 
+  it("includes the Camp's real name, contact and Organisation bank account in confirmation previews for Owners only", async () => {
+    await http()
+      .patch('/api/organisation-settings')
+      .set(owner.headers(organisationId))
+      .send({ bankAccount: '35-1000000005/0300' })
+      .expect(200);
+    await http()
+      .patch(`/api/camps/${campId}`)
+      .set(owner.headers(organisationId))
+      .send({ name: 'Tábor Březová', contactEmail: 'info@brezova.example.com' })
+      .expect(200);
+
+    const draft = { subject: 'Potvrzení na {{tabor}}', text: 'Dotazy na {{kontakt}}.' };
+    const ownerResponse = await http()
+      .post(`/api/camps/${campId}/email-texts/registration_confirmation/preview`)
+      .set(owner.headers(organisationId))
+      .send(draft)
+      .expect(200);
+
+    expect(ownerResponse.body.subject).toBe('Potvrzení na Tábor Březová');
+    expect(ownerResponse.body.html).toContain('Tábor Březová');
+    expect(ownerResponse.body.html).toContain('info@brezova.example.com');
+    expect(ownerResponse.body.html).toContain('35-1000000005/0300');
+    expect(ownerResponse.body.html).toContain('data:image/png;base64,');
+
+    const editor = await createAdmin(app(), {
+      memberOf: [organisationId],
+      permissions: {
+        registrations: 'none',
+        campSettings: 'write',
+        health: 'none',
+        oddily: 'none',
+        vedouci: 'none',
+      },
+    });
+    const editorResponse = await http()
+      .post(`/api/camps/${campId}/email-texts/registration_confirmation/preview`)
+      .set(editor.headers(organisationId))
+      .send(draft)
+      .expect(200);
+
+    expect(editorResponse.body.html).toContain('Tábor Březová');
+    expect(editorResponse.body.html).toContain('info@brezova.example.com');
+    expect(editorResponse.body.html).not.toContain('35-1000000005/0300');
+    expect(editorResponse.body.html).not.toContain('data:image/png;base64,');
+
+    await http()
+      .post(`/api/camps/${campId}/email-texts/registration_confirmation/test`)
+      .set(owner.headers(organisationId))
+      .send(draft)
+      .expect(204);
+    await http()
+      .post(`/api/camps/${campId}/email-texts/registration_confirmation/test`)
+      .set(editor.headers(organisationId))
+      .send(draft)
+      .expect(204);
+    await jobs().drain();
+
+    const ownerMail = mail().sent.find((message) => message.to.includes(owner.email));
+    const editorMail = mail().sent.find((message) => message.to.includes(editor.email));
+
+    expect(ownerMail?.html).toContain('35-1000000005/0300');
+    expect(editorMail?.html).not.toContain('35-1000000005/0300');
+  });
+
   it('stores notification recipients and the contact-edit lock date on the Camp', async () => {
     const updated = await http()
       .patch(`/api/camps/${campId}`)

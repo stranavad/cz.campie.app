@@ -9,20 +9,22 @@ import { cn } from '@/lib/utils';
 
 interface OrganisationStatusNoticeProps {
   organisation: Account['memberships'][number]['organisation'];
+  // When the Wave 1 setup guide is visible, it incorporates the pending notice so the two do not stack.
+  hidePending?: boolean;
 }
 
 const LOOKS = {
-  pending: { panel: 'bg-warning text-warning-foreground', tone: 'warning', icon: ClockIcon },
+  pending: { panel: 'border border-border bg-warning/25 text-foreground', tone: 'warning', icon: ClockIcon },
   suspended: { panel: 'bg-danger text-danger-foreground', tone: 'danger', icon: OctagonPauseIcon },
 } as const;
 
 // What the Organisation's status means for the Owner: waiting for the operator, or suspended.
-export function OrganisationStatusNotice({ organisation }: OrganisationStatusNoticeProps) {
+export function OrganisationStatusNotice({ organisation, hidePending = false }: OrganisationStatusNoticeProps) {
   const { t } = useTranslation('adminHome');
   const { status, displayName } = organisation;
 
-  // A live Organisation needs no notice.
-  if (status === 'approved') {
+  // A live Organisation needs no notice; a pending one with an active setup guide shows it unified there.
+  if (status === 'approved' || (status === 'pending' && hidePending)) {
     return null;
   }
 

@@ -72,8 +72,8 @@ export function AdminHomePage() {
           ) : undefined
         }
       />
-      <OrganisationStatusNotice organisation={page.organisation} />
-      {page.canReadCamps ? <SetupSteps organisationId={page.organisationId} isOwner={page.isOwner} /> : null}
+      <OrganisationStatusNotice organisation={page.organisation} hidePending={page.showSetupGuide} />
+      {page.canReadCamps ? <SetupSteps organisation={page.organisation} isOwner={page.isOwner} /> : null}
       {page.turnus !== undefined ? (
         <>
           <OccupancyHero organisationId={page.organisationId} turnus={page.turnus} />

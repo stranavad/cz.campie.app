@@ -2,6 +2,7 @@ import { vocativeOf } from '@repo/schema/shared';
 
 import { membershipAllows, useAccountQuery, useCurrentMembership } from '@/core/account';
 import { useSelectedTurnus } from '@/core/selected-turnus';
+import { useSetupProgressQuery } from '@/core/setup-progress';
 
 const SPECIALIST_AREAS = ['health', 'oddily', 'vedouci'] as const;
 
@@ -14,6 +15,8 @@ export function useAdminHome() {
   const { turnusId, turnusy, isPending: isTurnusPending } = useSelectedTurnus();
   const canReadRegistrations = membershipAllows(membership, 'registrations', 'read');
   const canReadCamps = membershipAllows(membership, 'campSettings', 'read');
+  const organisationId = membership?.organisation.id ?? '';
+  const setupProgress = useSetupProgressQuery(organisationId, canReadCamps);
   const specialistAreas: readonly SpecialistArea[] = SPECIALIST_AREAS.filter((area) =>
     membershipAllows(membership, area, 'read'),
   );
@@ -22,7 +25,7 @@ export function useAdminHome() {
 
   return {
     ...state,
-    organisationId: membership?.organisation.id ?? '',
+    organisationId,
     organisation: membership?.organisation,
     isOperator: account.data?.operator === true,
     // Addresses the admin by first name, as Czech does, once they gave one.
@@ -35,6 +38,7 @@ export function useAdminHome() {
     isTurnusPending,
     specialistAreas,
     canReadCamps,
+    showSetupGuide: canReadCamps && setupProgress.data !== undefined && setupProgress.data.wizardCompletedAt === null,
     isOwner: membership?.owner === true,
     hasNothingToShow: !canReadRegistrations && !canReadCamps && specialistAreas.length === 0,
   };

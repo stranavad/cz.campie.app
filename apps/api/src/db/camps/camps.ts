@@ -39,6 +39,7 @@ export const camps = p.snakeCase.table.withRLS(
     // No foreign key to files, as on organisations: the logo and photo are replaced or removed through the Camp.
     logoFileId: p.uuid(),
     photoFileId: p.uuid(),
+    wizardCompletedAt: p.timestamp({ withTimezone: true }),
   },
   // A slug is unique within the Organisation through camp_slugs, which holds former ones too. The colour is
   // written into pages', emails' and documents' CSS; anything but a hex colour could carry more CSS.

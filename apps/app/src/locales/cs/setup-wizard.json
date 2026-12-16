@@ -1,0 +1,235 @@
+{
+  "loading": "Načítáme průvodce nastavením…",
+  "error": "Průvodce nastavením se nepodařilo načíst. Zkuste stránku načíst znovu.",
+  "noAccess": "K nastavení táborů nemáte přístup.",
+  "readOnly": "Nastavení tábora můžete jen prohlížet. Úpravy udělá správce s právem úprav táborů.",
+  "noCamp": {
+    "title": "Zatím nemáte žádný tábor",
+    "description": "Nejdříve založte první tábor, pak ho společně nastavíme krok za krokem.",
+    "action": "Založit tábor"
+  },
+  "header": {
+    "back": "Zpět na přehled",
+    "title": "Průvodce nastavením",
+    "subtitle": "Připravte tábor {{camp}} k otevření přihlášek. Kdykoli se můžete vrátit tam, kde jste skončili."
+  },
+  "pending": {
+    "title": "Organizaci schvalujeme",
+    "description": "Mezitím můžete v klidu připravit celý tábor. Jakmile organizaci schválíme, přihlášky se zpřístupní na adrese {{address}}."
+  },
+  "steps": {
+    "nav": "Kroky průvodce",
+    "progress": "Krok {{current}} z {{total}} · Hotovo {{done}} z {{total}}",
+    "done": "Hotovo",
+    "bankAccount": "Bankovní účet",
+    "campDetails": "Stránka a upozornění",
+    "turnus": "První turnus",
+    "registrationForm": "Přihláška",
+    "launch": "Náhled a spuštění"
+  },
+  "nav": {
+    "back": "Předchozí krok",
+    "skip": "Přeskočit zatím",
+    "next": "Další krok",
+    "saveAndContinue": "Uložit a pokračovat",
+    "saving": "Ukládáme…"
+  },
+  "failure": "Změny se nepodařilo uložit. Zkontrolujte zadané údaje a zkuste to znovu.",
+  "step1": {
+    "title": "Bankovní účet pro platby",
+    "description": "Zadejte účet, na který budou rodiče posílat platby za tábor. Variabilní symbol přidělíme každé přihlášce automaticky.",
+    "bankAccount": "Číslo účtu",
+    "bankAccountHint": "Český formát účtu, například 35-1000000005/0300.",
+    "bankAccountPlaceholder": "35-1000000005/0300",
+    "invalidAccount": "Zadejte platné české číslo účtu včetně kódu banky.",
+    "comgateNote": "Platby kartou přes Comgate nejsou potřeba hned - můžete je zapnout kdykoli později v Nastavení organizace.",
+    "ownerOnly": {
+      "title": "Bankovní účet nastavuje vlastník organizace",
+      "done": "Bankovní účet je už v organizaci nastavený.",
+      "missing": "Požádejte vlastníka organizace, aby bankovní účet doplnil v Nastavení organizace."
+    },
+    "preview": {
+      "title": "Takhle uvidí platbu rodič",
+      "subtitle": "Ukázka QR platby a variabilního symbolu pro {{camp}}",
+      "empty": "Jakmile zadáte platné číslo účtu, ukáže se tu živý náhled QR platby.",
+      "amountLabel": "Ukázková částka",
+      "amountValue": "4 500 Kč",
+      "accountLabel": "Číslo účtu",
+      "vsLabel": "Variabilní symbol",
+      "vsValue": "27123456",
+      "qrAlt": "Ukázkový QR kód pro platbu tábora",
+      "qrHint": "Rodič naskenuje kód v aplikaci banky"
+    }
+  },
+  "step2": {
+    "title": "Stránka tábora a upozornění",
+    "description": "Přidejte krátký popis a fotku pro rodiče, vyberte barvu tábora a zkontrolujte, kam mají chodit zprávy o nových přihláškách.",
+    "descriptionLabel": "Popis tábora pro rodiče",
+    "descriptionHint": "Krátce napište, co děti na táboře čeká. Zobrazí se na veřejné stránce tábora.",
+    "descriptionPlaceholder": "Týden v přírodě plný her, výletů a nových kamarádů…",
+    "photoTitle": "Fotka tábora (nepovinné)",
+    "photoHint": "Obrázek JPG, PNG nebo WebP, nejvýše 5 MB.",
+    "photoUpload": "Nahrát fotku",
+    "photoReplace": "Nahrát jinou fotku",
+    "photoRemove": "Odebrat fotku",
+    "photoAlt": "Fotka tábora",
+    "photoFailed": "Fotku se nepodařilo nahrát. Použijte JPG, PNG nebo WebP do 5 MB.",
+    "accentTitle": "Barva tábora",
+    "accentHint": "Odstín pro text a tmavý režim dopočítáme automaticky.",
+    "notificationsLabel": "Posílat mi e-mail o každé nové přihlášce",
+    "notificationsDescription": "Hned jak se někdo přihlásí, dostanete stručnou zprávu do schránky.",
+    "notificationsEmails": "E-mail pro upozornění",
+    "notificationsEmailsHint": "Můžete zadat jeden e-mail nebo více adres oddělených čárkou.",
+    "notificationsEmailsPlaceholder": "tabor@spolek.cz",
+    "notificationsInvalid": "Zadejte platnou e-mailovou adresu.",
+    "preview": {
+      "title": "Živý náhled karty tábora",
+      "emptyDescription": "Tady se ukáže krátký popis tábora pro rodiče.",
+      "cta": "Přihlásit dítě"
+    }
+  },
+  "step3": {
+    "title": "První turnus a cena",
+    "description": "Nastavte termín, místo, kapacitu a cenu prvního turnusu. Další turnusy můžete přidat hned po uložení.",
+    "savedNotice": "Turnus byl uložen.",
+    "savedListTitle": "Připravené turnusy",
+    "addAnother": "+ Přidat další turnus",
+    "continueToForm": "Pokračovat na formulář",
+    "editTurnus": "Upravit",
+    "cancelEdit": "Zrušit",
+    "saveTurnus": "Uložit turnus",
+    "basicGroup": "Termín, místo a kapacita",
+    "pricingGroup": "Cena a způsob platby",
+    "openingGroup": "Otevření přihlášek",
+    "fields": {
+      "name": "Název turnusu",
+      "namePlaceholder": "1. turnus",
+      "place": "Místo konání",
+      "placePlaceholder": "Táborová základna u řeky",
+      "startDate": "Začátek",
+      "endDate": "Konec",
+      "capacity": "Kapacita dětí",
+      "minAge": "Věk od (nepovinné)",
+      "maxAge": "Věk do (nepovinné)",
+      "basePrice": "Cena za dítě (Kč)",
+      "deposit": "Záloha za dítě (Kč)",
+      "depositDueDays": "Splatnost zálohy (dní od přihlášení)",
+      "balanceDueDate": "Splatnost doplatku",
+      "fullDueDate": "Splatnost celé částky (nepovinné)",
+      "opensAt": "Přihlášky se otevřou",
+      "closesAt": "Přihlášky se uzavřou (nepovinné)"
+    },
+    "paymentModes": {
+      "full": "Platba najednou",
+      "fullHint": "Rodič zaplatí celou cenu tábora jedním převodem.",
+      "deposit": "Záloha + doplatek",
+      "depositHint": "Nejdříve záloha se splatností 14 dní, zbytek do data doplatku."
+    },
+    "openingModes": {
+      "immediatePending": "Otevřít hned po schválení",
+      "immediateApproved": "Otevřít přihlášky hned",
+      "immediateHint": "Přihlášky poběží bez čekání na konkrétní hodinu.",
+      "scheduled": "Naplánovat otevření s odpočtem",
+      "scheduledHint": "Rodiče uvidí termín i živý odpočet do spuštění přihlášek."
+    },
+    "summary": {
+      "dates": "{{start}} - {{end}}",
+      "capacity": "{{capacity}} dětí",
+      "deposit": "záloha {{amount}}",
+      "noDeposit": "platba najednou"
+    }
+  },
+  "step4": {
+    "title": "Přihlašovací formulář",
+    "description": "Formulář má předvyplněné nejčastější otázky a prohlášení. Zkontrolujte je a formulář zveřejněte - teprve pak se rodiče mohou přihlásit.",
+    "publishedBadge": "Zveřejněno (verze {{version}})",
+    "unpublishedBadge": "Zatím nezveřejněno",
+    "standardTitle": "Další otázky v přihlášce",
+    "standardNote": "Vyberte, co se chcete ptát o dítěti a o zákonném zástupci.",
+    "states": {
+      "off": "Neptat se",
+      "optional": "Nepovinné",
+      "required": "Povinné"
+    },
+    "scopes": {
+      "participant": "O dítěti",
+      "registration": "O přihlášce a dopravě"
+    },
+    "declarationsTitle": "Prohlášení na konci přihlášky",
+    "declarationsNote": "Rodiče je zaškrtnou před odesláním. U prohlášení s odkazem na dokument přidejte webovou adresu nebo PDF.",
+    "missingDocumentBadge": "Chybí odkaz nebo PDF",
+    "missingDocumentHint": "Doplňte odkaz na stránku nebo nahrajte PDF, aby si rodiče měli co přečíst.",
+    "missingDocumentSummary_one": "{{count}} prohlášení čeká na doplnění odkazu nebo PDF.",
+    "missingDocumentSummary_few": "{{count}} prohlášení čekají na doplnění odkazu nebo PDF.",
+    "missingDocumentSummary_many": "{{count}} prohlášení čeká na doplnění odkazu nebo PDF.",
+    "missingDocumentSummary_other": "{{count}} prohlášení čeká na doplnění odkazu nebo PDF.",
+    "declarationText": "Text prohlášení",
+    "declarationMandatory": "Povinné zaškrtnout",
+    "declarationUrl": "Odkaz na stránku (https://...)",
+    "declarationUploadPdf": "Nahrát PDF",
+    "declarationOpenPdf": "Otevřít nahrané PDF",
+    "declarationRemovePdf": "Odebrat PDF",
+    "declarationRemove": "Odebrat",
+    "declarationAdd": "Přidat prohlášení",
+    "declarationUploadFailed": "PDF se nepodařilo nahrát. Nahrát jde jen soubor PDF.",
+    "customFieldsHint": "Potřebujete vlastní otázky nebo složitější volby? Kdykoli je doplníte v Nastavení tábora - Formulář.",
+    "openFullBuilder": "Otevřít plný editor formuláře",
+    "publishAndContinue": "Uložit a zveřejnit přihlášku",
+    "saveDraftOnly": "Jen uložit koncept",
+    "continueToPreview": "Pokračovat na náhled",
+    "draftSaved": "Koncept formuláře byl uložen.",
+    "publishedSuccess": "Přihlašovací formulář byl zveřejněn.",
+    "invalidDraft": "Zkontrolujte prohlášení - každé musí mít text a platný odkaz začínající https:// nebo http://.",
+    "invalidForm": "Zkontrolujte nastavení otázek formuláře a zkuste ho uložit znovu."
+  },
+  "step5": {
+    "title": "Náhled očima rodiče a spuštění",
+    "description": "Prohlédněte si, co přesně uvidí rodiče pro {{camp}} - veřejnou stránku, přihlašovací formulář i potvrzovací e-mail.",
+    "tabs": {
+      "label": "Náhled očima rodiče",
+      "page": "Veřejná stránka",
+      "form": "Přihlašovací formulář",
+      "email": "Potvrzovací e-mail"
+    },
+    "pageTab": {
+      "tryForm": "Vyzkoušet přihlášku",
+      "noTurnus": "Zatím jste nepřidali žádný turnus - můžete se vrátit na krok 3.",
+      "goToTurnus": "Přidat turnus"
+    },
+    "formTab": {
+      "heading": "Přihláška na {{camp}}",
+      "turnusLabel": "Vybraný turnus",
+      "turnusInfo": "{{name}} · {{start}} - {{end}} · {{price}}",
+      "note": "Toto je živý náhled přihlášky - nic, co tu vyplníte, se neukládá.",
+      "childSection": "Údaje o dítěti",
+      "guardianSection": "Údaje o zákonném zástupci",
+      "declarationsSection": "Prohlášení",
+      "unpublishedWarning": "Přihlašovací formulář ještě není zveřejněný - zobrazujeme rozpracovaný koncept.",
+      "goToForm": "Zveřejnit formulář"
+    },
+    "emailTab": {
+      "subject": "Předmět: {{subject}}",
+      "iframeTitle": "Náhled potvrzovacího e-mailu",
+      "loading": "Připravujeme náhled e-mailu…",
+      "error": "Náhled e-mailu se nepodařilo načíst.",
+      "sendTest": "Poslat zkušební e-mail mně",
+      "sendingTest": "Odesíláme…",
+      "testSent": "Zkušební e-mail jsme odeslali na {{email}}.",
+      "testThrottled": "Zkušebních e-mailů už bylo moc za sebou. Zkuste to za chvíli.",
+      "testFailed": "Zkušební e-mail se nepodařilo odeslat.",
+      "noBankAccountHint": "Bankovní účet zatím není doplněný, takže v e-mailu ještě není QR platba."
+    },
+    "launch": {
+      "titleApproved": "Všechno je připravené ke spuštění",
+      "titlePending": "Tábor je připravený, organizaci schvalujeme",
+      "approvedDescription": "Sdílejte odkaz na stránku tábora na svém webu nebo sociálních sítích:",
+      "pendingDescription": "Jakmile organizaci schválíme, přihlášky poběží na této adrese:",
+      "pendingBadge": "Čeká na schválení organizace",
+      "copyUrl": "Zkopírovat odkaz",
+      "copiedUrl": "Odkaz zkopírován",
+      "missingHint": "Ještě můžete doplnit: {{items}}.",
+      "finish": "Hotovo, přejít na přehled",
+      "finishing": "Dokončujeme…"
+    }
+  }
+}

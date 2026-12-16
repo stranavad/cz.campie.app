@@ -18,6 +18,8 @@ import type { Actor } from '../../../../core/audit/actor.ts';
 import { AuditService } from '../../../../core/audit/audit.service.ts';
 import { UnitOfWork } from '../../../../core/database/unit-of-work.ts';
 import type { InlineImage } from '../../../../core/emails/email.service.ts';
+import { PaymentBlock, QR_PLATBA_CONTENT_ID } from '../../../../core/emails/payment-block.email.tsx';
+import { qrPlatbaPng } from '../../../../core/emails/qr-platba.ts';
 import { JobQueue } from '../../../../core/jobs/job-queue.ts';
 import { Clock } from '../../../../core/ports/clock/clock.port.ts';
 import { CampRepository } from '../../../../repositories/camps/camp/camp.repository.ts';
@@ -34,8 +36,7 @@ import { PriceAdjustmentRepository } from '../../../../repositories/registration
 import type { RegistrationEntity } from '../../../../repositories/registrations/registration/registration.entity.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
 import { CampEmailService } from '../../../camps/camp-email/services/camp-email.service.ts';
-import { PaymentBlock, QR_PLATBA_CONTENT_ID } from '../../payment/payment-block.email.tsx';
-import { qrPlatbaPng, registrationPaymentOf } from '../../payment/payment-instructions.helper.ts';
+import { registrationPaymentOf } from '../../payment/payment-instructions.helper.ts';
 import { sendPaymentReceivedJob } from '../send-payment-received.job.ts';
 
 // A Registration's money as the ledger, the Price adjustments and the frozen lines give it.

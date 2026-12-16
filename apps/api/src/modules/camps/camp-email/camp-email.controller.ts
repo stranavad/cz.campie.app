@@ -14,8 +14,8 @@ import {
 } from '@repo/schema/emails';
 
 import { Access } from '../../../core/access/access.decorator.ts';
-import { Requires } from '../../../core/access/permission.ts';
-import { RequestActor } from '../../../core/access/request-actor.decorator.ts';
+import { Requires, type MemberAccess } from '../../../core/access/permission.ts';
+import { RequestActor, RequestMember } from '../../../core/access/request-actor.decorator.ts';
 import type { Actor } from '../../../core/audit/actor.ts';
 import { Endpoint, EndpointBody, EndpointParams } from '../../../core/http/endpoint.decorator.ts';
 import { CampEmailService } from './services/camp-email.service.ts';
@@ -53,19 +53,21 @@ export class CampEmailController {
   @Endpoint(previewCampEmailTextEndpoint)
   @Requires('campSettings', 'read')
   public preview(
+    @RequestMember() member: MemberAccess,
     @EndpointParams(previewCampEmailTextEndpoint) { campId, type }: CampEmailTextParams,
     @EndpointBody(previewCampEmailTextEndpoint) body: CampEmailDraftBody,
   ): Promise<EmailPreview> {
-    return this.campEmails.preview(campId, type, body);
+    return this.campEmails.preview(campId, type, body, member.owner);
   }
 
   @Endpoint(sendTestCampEmailEndpoint)
   @Requires('campSettings', 'write')
   public sendTest(
     @RequestActor() actor: Actor,
+    @RequestMember() member: MemberAccess,
     @EndpointParams(sendTestCampEmailEndpoint) { campId, type }: CampEmailTextParams,
     @EndpointBody(sendTestCampEmailEndpoint) draft: CampEmailDraftBody,
   ): Promise<void> {
-    return this.campEmails.requestTest(actor, campId, type, draft);
+    return this.campEmails.requestTest(actor, campId, type, draft, member.owner);
   }
 }

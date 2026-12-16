@@ -48,11 +48,3 @@ export function registrationPaymentOf(of: {
 export function qrPlatbaSvg(qrPlatba: string): Promise<string> {
   return qrcode.toString(qrPlatba, { ...QR_OPTIONS, type: 'svg' });
 }
-
-/**
- * Draw a QR platba as a PNG, for an email.
- * @param qrPlatba the payment descriptor
- */
-export function qrPlatbaPng(qrPlatba: string): Promise<Buffer> {
-  return qrcode.toBuffer(qrPlatba, { ...QR_OPTIONS, type: 'png', width: 320 });
-}

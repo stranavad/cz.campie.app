@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { createElement } from 'react';
 
 import {
   campEmailDraftBodySchema,
@@ -16,15 +17,25 @@ import {
   type EmailTextErrorCode,
   type EmailType,
 } from '@repo/schema/emails';
+import { paymentInstructionsOf } from '@repo/schema/payments';
+import { addDays, pragueDateOf } from '@repo/schema/shared';
 
 import type { Actor } from '../../../../core/audit/actor.ts';
 import { AuditService } from '../../../../core/audit/audit.service.ts';
 import type { Env } from '../../../../core/config/env.schema.ts';
 import { UnitOfWork } from '../../../../core/database/unit-of-work.ts';
-import { EmailService, type EmailOptions, type EmailSender } from '../../../../core/emails/email.service.ts';
+import {
+  EmailService,
+  type EmailOptions,
+  type EmailSender,
+  type InlineImage,
+} from '../../../../core/emails/email.service.ts';
+import { PaymentBlock, QR_PLATBA_CONTENT_ID } from '../../../../core/emails/payment-block.email.tsx';
+import { qrPlatbaDataUrl, qrPlatbaPng } from '../../../../core/emails/qr-platba.ts';
 import type { Encrypted } from '../../../../core/encryption/cipher.ts';
 import { EncryptionService } from '../../../../core/encryption/encryption.service.ts';
 import { JobQueue } from '../../../../core/jobs/job-queue.ts';
+import { Clock } from '../../../../core/ports/clock/clock.port.ts';
 import { RateLimiter, type RequestLimit } from '../../../../core/rate-limits/rate-limiter.ts';
 import { AdminRepository } from '../../../../repositories/admins/admin/admin.repository.ts';
 import {
@@ -33,6 +44,7 @@ import {
 } from '../../../../repositories/camps/camp-email-text/camp-email-text.repository.ts';
 import type { CampEntity } from '../../../../repositories/camps/camp/camp.entity.ts';
 import { CampRepository } from '../../../../repositories/camps/camp/camp.repository.ts';
+import type { OrganisationEntity } from '../../../../repositories/organisations/organisation/organisation.entity.ts';
 import { OrganisationRepository } from '../../../../repositories/organisations/organisation/organisation.repository.ts';
 import { CAMP_EMAILS, type CampEmailProps } from '../camp-email.email.tsx';
 import { sendTestCampEmailJob } from '../send-test-email.job.ts';
@@ -69,6 +81,7 @@ export class CampEmailService {
     private readonly audit: AuditService,
     private readonly jobs: JobQueue,
     private readonly rateLimiter: RateLimiter,
+    private readonly clock: Clock,
     private readonly unitOfWork: UnitOfWork,
     config: ConfigService<Env, true>,
   ) {
@@ -147,9 +160,21 @@ export class CampEmailService {
    * @param campId Camp id
    * @param type the email type
    * @param draft the subject and text to try
+   * @param includeBankAccount whether to include the Organisation's bank account (Owners only)
    */
-  public async preview(campId: string, type: EmailType, draft: CampEmailDraftBody): Promise<EmailPreview> {
-    const { template, props, sender } = await this.sampleOf(await this.camps.getByIdOrThrow(campId), type, draft);
+  public async preview(
+    campId: string,
+    type: EmailType,
+    draft: CampEmailDraftBody,
+    includeBankAccount: boolean,
+  ): Promise<EmailPreview> {
+    const { template, props, sender } = await this.sampleOf(
+      await this.camps.getByIdOrThrow(campId),
+      type,
+      draft,
+      'preview',
+      includeBankAccount,
+    );
 
     return this.emails.preview(template, props, sender);
   }
@@ -161,10 +186,17 @@ export class CampEmailService {
    * @param campId Camp id
    * @param type the email type
    * @param draft the subject and text to try
+   * @param includeBankAccount whether to include the Organisation's bank account (Owners only)
    * @throws {BadRequestException} email_placeholders_unknown when the subject or text uses a placeholder
    * the type does not offer
    */
-  public async requestTest(actor: Actor, campId: string, type: EmailType, draft: CampEmailDraftBody): Promise<void> {
+  public async requestTest(
+    actor: Actor,
+    campId: string,
+    type: EmailType,
+    draft: CampEmailDraftBody,
+    includeBankAccount: boolean,
+  ): Promise<void> {
     if (actor.kind !== 'admin' && actor.kind !== 'operator') {
       throw new Error('Only an admin is sent a test email');
     }
@@ -178,7 +210,13 @@ export class CampEmailService {
 
     const sealedDraft = (await this.encryption.cipher()).encrypt(JSON.stringify(draft)).toString('base64');
 
-    this.jobs.enqueue(sendTestCampEmailJob, { adminId: actor.identity, campId, type, sealedDraft });
+    this.jobs.enqueue(sendTestCampEmailJob, {
+      adminId: actor.identity,
+      campId,
+      type,
+      sealedDraft,
+      includeBankAccount,
+    });
   }
 
   /**
@@ -188,16 +226,29 @@ export class CampEmailService {
    * @param campId Camp id
    * @param type the email type
    * @param sealedDraft the subject and text to try, as requestTest sealed them
+   * @param includeBankAccount whether to include the Organisation's bank account (Owners only)
    */
-  public async sendTest(adminId: string, campId: string, type: EmailType, sealedDraft: string): Promise<void> {
+  public async sendTest(
+    adminId: string,
+    campId: string,
+    type: EmailType,
+    sealedDraft: string,
+    includeBankAccount: boolean,
+  ): Promise<void> {
     const admin = await this.admins.getByIdOrThrow(adminId);
     const cipher = await this.encryption.cipher();
     const draft = campEmailDraftBodySchema.parse(
       JSON.parse(cipher.decrypt(Buffer.from(sealedDraft, 'base64') as Encrypted)),
     );
-    const { template, props, sender } = await this.sampleOf(await this.camps.getByIdOrThrow(campId), type, draft);
+    const { template, props, sender, inlineImages } = await this.sampleOf(
+      await this.camps.getByIdOrThrow(campId),
+      type,
+      draft,
+      'send',
+      includeBankAccount,
+    );
 
-    await this.emails.send(template, props, { to: [admin.email], sender });
+    await this.emails.send(template, props, { to: [admin.email], sender, inlineImages });
   }
 
   /**
@@ -259,15 +310,59 @@ export class CampEmailService {
 
   /**
    * Fill a draft of an email type with made-up data, as the Camp would send it: never a real Registration's,
-   * and a login link's button leads nowhere.
+   * and a login link's button leads nowhere. Confirmation previews carry the Organisation's real bank account
+   * only for Owners.
    * @param camp the Camp
    * @param type the email type
    * @param draft the subject and text to try
+   * @param mode preview embeds QR as a data URL; send attaches it as an inline PNG
+   * @param includeBankAccount whether to include the Organisation's real bank account
    */
-  private async sampleOf(camp: CampEntity, type: EmailType, draft: CampEmailDraftBody) {
+  private async sampleOf(
+    camp: CampEntity,
+    type: EmailType,
+    draft: CampEmailDraftBody,
+    mode: 'preview' | 'send',
+    includeBankAccount: boolean,
+  ) {
     const { stream } = EMAIL_TYPE_SPECS[type];
-    const sender = await this.senderOf(camp);
+    const organisation = await this.organisations.getByIdOrThrow(this.unitOfWork.organisationId);
+    const sender = senderFrom(camp, organisation);
     const values = valuesFor(type, { ...SAMPLE_PLACEHOLDER_VALUES, tabor: camp.name, kontakt: sender.replyTo });
+    const inlineImages: InlineImage[] = [];
+    let payment: CampEmailProps['payment'];
+
+    if (type === 'registration_confirmation') {
+      const sampleDueDate = addDays(pragueDateOf(this.clock.now()), 14);
+      const instructions = paymentInstructionsOf({
+        invoice: null,
+        total: 13_000,
+        depositTotal: null,
+        paid: 0,
+        depositDueDate: sampleDueDate,
+        balanceDueDate: sampleDueDate,
+        account: includeBankAccount ? organisation.bankAccount : null,
+        variableSymbol: SAMPLE_PLACEHOLDER_VALUES.variabilni_symbol,
+        message: camp.name,
+      });
+
+      let qrImageSrc: string | undefined;
+
+      if (instructions.qrPlatba !== null) {
+        if (mode === 'preview') {
+          qrImageSrc = await qrPlatbaDataUrl(instructions.qrPlatba);
+        } else {
+          inlineImages.push({
+            contentId: QR_PLATBA_CONTENT_ID,
+            filename: 'qr-platba.png',
+            contentType: 'image/png',
+            content: await qrPlatbaPng(instructions.qrPlatba),
+          });
+        }
+      }
+
+      payment = createElement(PaymentBlock, { payment: instructions, qrImageSrc });
+    }
 
     return {
       template: CAMP_EMAILS[stream],
@@ -275,9 +370,11 @@ export class CampEmailService {
         subject: fillPlaceholders(draft.subject, values),
         text: draft.text,
         values,
+        payment,
         ...(stream === 'auth' ? { actionHref: '#' } : {}),
       },
       sender,
+      inlineImages,
     };
   }
 
@@ -295,10 +392,12 @@ export class CampEmailService {
    * @param camp the Camp
    */
   private async senderOf(camp: CampEntity): Promise<EmailSender> {
-    const organisation = await this.organisations.getByIdOrThrow(this.unitOfWork.organisationId);
-
-    return { name: camp.name, replyTo: camp.contactEmail ?? organisation.contactEmail };
+    return senderFrom(camp, await this.organisations.getByIdOrThrow(this.unitOfWork.organisationId));
   }
+}
+
+function senderFrom(camp: CampEntity, organisation: OrganisationEntity): EmailSender {
+  return { name: camp.name, replyTo: camp.contactEmail ?? organisation.contactEmail };
 }
 
 /**

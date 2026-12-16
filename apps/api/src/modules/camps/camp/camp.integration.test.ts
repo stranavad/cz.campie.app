@@ -36,7 +36,7 @@ const NEW_CAMP = {
 type Admin = Awaited<ReturnType<typeof createAdmin>>;
 
 describe('camps', () => {
-  const { app, http, database, expectIsolated, expectPermission } = useTestApp();
+  const { app, http, clock, database, expectIsolated, expectPermission } = useTestApp();
 
   let organisationId: string;
   let campId: string;
@@ -87,6 +87,7 @@ describe('camps', () => {
       siblingDiscountAppliesTo: 'every_child',
       notificationEmails: [],
       contactEditLockDate: null,
+      wizardCompletedAt: null,
     });
     expect(
       await query('SELECT actor_identity, action, target_id FROM audit_entries WHERE target_id = $1', [
@@ -353,5 +354,55 @@ describe('camps', () => {
 
     expect(created.map((camp) => camp.slug)).toEqual(['tabor-na-vrsku', 'tabor']);
     expect((await publicCamp('tabor-na-vrsku')).status).toBe(200);
+  });
+
+  it('marks Wave 1 setup wizard complete, audited, idempotently, and while pending approval', async () => {
+    const firstTime = new Date('2027-02-01T09:00:00.000Z');
+    const laterTime = new Date('2027-02-01T10:00:00.000Z');
+    clock().set(firstTime);
+
+    const pendingId = await createOrganisation(app(), { status: 'pending' });
+    const pendingCampId = await createCamp(app(), pendingId, 'Čekající tábor', 'cekajici-tabor');
+    const pendingOwner = await createAdmin(app(), { memberOf: [pendingId], owner: true });
+
+    const first = await http()
+      .post(`/api/camps/${pendingCampId}/complete-setup-wizard`)
+      .set(pendingOwner.headers(pendingId))
+      .expect(200);
+    expect(first.body).toMatchObject({ id: pendingCampId, wizardCompletedAt: firstTime.toISOString() });
+
+    clock().set(laterTime);
+    const second = await http()
+      .post(`/api/camps/${pendingCampId}/complete-setup-wizard`)
+      .set(pendingOwner.headers(pendingId))
+      .expect(200);
+    expect(second.body).toMatchObject({ id: pendingCampId, wizardCompletedAt: firstTime.toISOString() });
+
+    expect(
+      await query(
+        'SELECT actor_identity, action, target_id, changes FROM audit_entries WHERE action = $1 AND target_id = $2',
+        ['camp.complete_setup_wizard', pendingCampId],
+      ),
+    ).toEqual([
+      {
+        actor_identity: pendingOwner.id,
+        action: 'camp.complete_setup_wizard',
+        target_id: pendingCampId,
+        changes: { wizardCompletedAt: { old: null, new: firstTime.toISOString() } },
+      },
+    ]);
+  });
+
+  it('requires Camp settings write and tenant isolation to complete the setup wizard', async () => {
+    await expectPermission(['campSettings', 'write'], organisationId, (headers) =>
+      http().post(`/api/camps/${campId}/complete-setup-wizard`).set(headers),
+    );
+
+    const otherId = await createOrganisation(app());
+    const otherOwner = await createAdmin(app(), { memberOf: [otherId], owner: true });
+
+    await expectIsolated(() =>
+      http().post(`/api/camps/${campId}/complete-setup-wizard`).set(otherOwner.headers(otherId)),
+    );
   });
 });
