@@ -45,12 +45,14 @@ import { Route as OrganisationPortalIndexRouteImport } from './routes/organisati
 import { Route as OrganisationPortalRegistrationIdRouteImport } from './routes/organisation/portal/$registrationId'
 import { Route as OrganisationPortalPotvrzeniEmailuRouteImport } from './routes/organisation/portal/potvrzeni-emailu'
 import { Route as OrganisationPortalPrihlaseniRouteImport } from './routes/organisation/portal/prihlaseni'
+import { Route as OrganisationPostaTokenRouteImport } from './routes/organisation/posta/$token'
 import { Route as PlatformKonzoleNahledRouteImport } from './routes/platform/konzole_.nahled'
 import { Route as PlatformPrihlaskyRegistrationIdRouteImport } from './routes/platform/prihlasky_.$registrationId'
 import { Route as PlatformPrihlaskyNovaRouteImport } from './routes/platform/prihlasky_.nova'
 import { Route as PlatformTaboryNahledRouteImport } from './routes/platform/tabory_.nahled'
 import { Route as PlatformVedouciVedouciIdRouteImport } from './routes/platform/vedouci_.$vedouciId'
 import { Route as OrganisationPortalRegistrationIdDokumentyRouteImport } from './routes/organisation/portal/$registrationId_.dokumenty'
+import { Route as OrganisationPortalRegistrationIdPostaRouteImport } from './routes/organisation/portal/$registrationId_.posta'
 import { Route as OrganisationPortalRegistrationIdSouhlasyRouteImport } from './routes/organisation/portal/$registrationId_.souhlasy'
 import { Route as OrganisationPortalRegistrationIdZdravotniListRouteImport } from './routes/organisation/portal/$registrationId_.zdravotni-list'
 
@@ -241,6 +243,11 @@ const OrganisationPortalPrihlaseniRoute =
     path: '/portal/prihlaseni',
     getParentRoute: () => OrganisationRouteRoute,
   } as any)
+const OrganisationPostaTokenRoute = OrganisationPostaTokenRouteImport.update({
+  id: '/posta/$token',
+  path: '/posta/$token',
+  getParentRoute: () => OrganisationRouteRoute,
+} as any)
 const PlatformKonzoleNahledRoute = PlatformKonzoleNahledRouteImport.update({
   id: '/konzole_/nahled',
   path: '/konzole/nahled',
@@ -272,6 +279,12 @@ const OrganisationPortalRegistrationIdDokumentyRoute =
   OrganisationPortalRegistrationIdDokumentyRouteImport.update({
     id: '/portal/$registrationId_/dokumenty',
     path: '/portal/$registrationId/dokumenty',
+    getParentRoute: () => OrganisationRouteRoute,
+  } as any)
+const OrganisationPortalRegistrationIdPostaRoute =
+  OrganisationPortalRegistrationIdPostaRouteImport.update({
+    id: '/portal/$registrationId_/posta',
+    path: '/portal/$registrationId/posta',
     getParentRoute: () => OrganisationRouteRoute,
   } as any)
 const OrganisationPortalRegistrationIdSouhlasyRoute =
@@ -322,6 +335,7 @@ export interface FileRoutesByFullPath {
   '/organisation/portal/$registrationId': typeof OrganisationPortalRegistrationIdRoute
   '/organisation/portal/potvrzeni-emailu': typeof OrganisationPortalPotvrzeniEmailuRoute
   '/organisation/portal/prihlaseni': typeof OrganisationPortalPrihlaseniRoute
+  '/organisation/posta/$token': typeof OrganisationPostaTokenRoute
   '/platform/konzole/nahled': typeof PlatformKonzoleNahledRoute
   '/platform/prihlasky/$registrationId': typeof PlatformPrihlaskyRegistrationIdRoute
   '/platform/prihlasky/nova': typeof PlatformPrihlaskyNovaRoute
@@ -330,6 +344,7 @@ export interface FileRoutesByFullPath {
   '/organisation/$campSlug/': typeof OrganisationCampSlugIndexRoute
   '/organisation/portal/': typeof OrganisationPortalIndexRoute
   '/organisation/portal/$registrationId/dokumenty': typeof OrganisationPortalRegistrationIdDokumentyRoute
+  '/organisation/portal/$registrationId/posta': typeof OrganisationPortalRegistrationIdPostaRoute
   '/organisation/portal/$registrationId/souhlasy': typeof OrganisationPortalRegistrationIdSouhlasyRoute
   '/organisation/portal/$registrationId/zdravotni-list': typeof OrganisationPortalRegistrationIdZdravotniListRoute
 }
@@ -366,6 +381,7 @@ export interface FileRoutesByTo {
   '/organisation/portal/$registrationId': typeof OrganisationPortalRegistrationIdRoute
   '/organisation/portal/potvrzeni-emailu': typeof OrganisationPortalPotvrzeniEmailuRoute
   '/organisation/portal/prihlaseni': typeof OrganisationPortalPrihlaseniRoute
+  '/organisation/posta/$token': typeof OrganisationPostaTokenRoute
   '/platform/konzole/nahled': typeof PlatformKonzoleNahledRoute
   '/platform/prihlasky/$registrationId': typeof PlatformPrihlaskyRegistrationIdRoute
   '/platform/prihlasky/nova': typeof PlatformPrihlaskyNovaRoute
@@ -374,6 +390,7 @@ export interface FileRoutesByTo {
   '/organisation/$campSlug': typeof OrganisationCampSlugIndexRoute
   '/organisation/portal': typeof OrganisationPortalIndexRoute
   '/organisation/portal/$registrationId/dokumenty': typeof OrganisationPortalRegistrationIdDokumentyRoute
+  '/organisation/portal/$registrationId/posta': typeof OrganisationPortalRegistrationIdPostaRoute
   '/organisation/portal/$registrationId/souhlasy': typeof OrganisationPortalRegistrationIdSouhlasyRoute
   '/organisation/portal/$registrationId/zdravotni-list': typeof OrganisationPortalRegistrationIdZdravotniListRoute
 }
@@ -413,6 +430,7 @@ export interface FileRoutesById {
   '/organisation/portal/$registrationId': typeof OrganisationPortalRegistrationIdRoute
   '/organisation/portal/potvrzeni-emailu': typeof OrganisationPortalPotvrzeniEmailuRoute
   '/organisation/portal/prihlaseni': typeof OrganisationPortalPrihlaseniRoute
+  '/organisation/posta/$token': typeof OrganisationPostaTokenRoute
   '/platform/konzole_/nahled': typeof PlatformKonzoleNahledRoute
   '/platform/prihlasky_/$registrationId': typeof PlatformPrihlaskyRegistrationIdRoute
   '/platform/prihlasky_/nova': typeof PlatformPrihlaskyNovaRoute
@@ -421,6 +439,7 @@ export interface FileRoutesById {
   '/organisation/$campSlug/': typeof OrganisationCampSlugIndexRoute
   '/organisation/portal/': typeof OrganisationPortalIndexRoute
   '/organisation/portal/$registrationId_/dokumenty': typeof OrganisationPortalRegistrationIdDokumentyRoute
+  '/organisation/portal/$registrationId_/posta': typeof OrganisationPortalRegistrationIdPostaRoute
   '/organisation/portal/$registrationId_/souhlasy': typeof OrganisationPortalRegistrationIdSouhlasyRoute
   '/organisation/portal/$registrationId_/zdravotni-list': typeof OrganisationPortalRegistrationIdZdravotniListRoute
 }
@@ -461,6 +480,7 @@ export interface FileRouteTypes {
     | '/organisation/portal/$registrationId'
     | '/organisation/portal/potvrzeni-emailu'
     | '/organisation/portal/prihlaseni'
+    | '/organisation/posta/$token'
     | '/platform/konzole/nahled'
     | '/platform/prihlasky/$registrationId'
     | '/platform/prihlasky/nova'
@@ -469,6 +489,7 @@ export interface FileRouteTypes {
     | '/organisation/$campSlug/'
     | '/organisation/portal/'
     | '/organisation/portal/$registrationId/dokumenty'
+    | '/organisation/portal/$registrationId/posta'
     | '/organisation/portal/$registrationId/souhlasy'
     | '/organisation/portal/$registrationId/zdravotni-list'
   fileRoutesByTo: FileRoutesByTo
@@ -505,6 +526,7 @@ export interface FileRouteTypes {
     | '/organisation/portal/$registrationId'
     | '/organisation/portal/potvrzeni-emailu'
     | '/organisation/portal/prihlaseni'
+    | '/organisation/posta/$token'
     | '/platform/konzole/nahled'
     | '/platform/prihlasky/$registrationId'
     | '/platform/prihlasky/nova'
@@ -513,6 +535,7 @@ export interface FileRouteTypes {
     | '/organisation/$campSlug'
     | '/organisation/portal'
     | '/organisation/portal/$registrationId/dokumenty'
+    | '/organisation/portal/$registrationId/posta'
     | '/organisation/portal/$registrationId/souhlasy'
     | '/organisation/portal/$registrationId/zdravotni-list'
   id:
@@ -551,6 +574,7 @@ export interface FileRouteTypes {
     | '/organisation/portal/$registrationId'
     | '/organisation/portal/potvrzeni-emailu'
     | '/organisation/portal/prihlaseni'
+    | '/organisation/posta/$token'
     | '/platform/konzole_/nahled'
     | '/platform/prihlasky_/$registrationId'
     | '/platform/prihlasky_/nova'
@@ -559,6 +583,7 @@ export interface FileRouteTypes {
     | '/organisation/$campSlug/'
     | '/organisation/portal/'
     | '/organisation/portal/$registrationId_/dokumenty'
+    | '/organisation/portal/$registrationId_/posta'
     | '/organisation/portal/$registrationId_/souhlasy'
     | '/organisation/portal/$registrationId_/zdravotni-list'
   fileRoutesById: FileRoutesById
@@ -823,6 +848,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganisationPortalPrihlaseniRouteImport
       parentRoute: typeof OrganisationRouteRoute
     }
+    '/organisation/posta/$token': {
+      id: '/organisation/posta/$token'
+      path: '/posta/$token'
+      fullPath: '/organisation/posta/$token'
+      preLoaderRoute: typeof OrganisationPostaTokenRouteImport
+      parentRoute: typeof OrganisationRouteRoute
+    }
     '/platform/konzole_/nahled': {
       id: '/platform/konzole_/nahled'
       path: '/konzole/nahled'
@@ -865,6 +897,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganisationPortalRegistrationIdDokumentyRouteImport
       parentRoute: typeof OrganisationRouteRoute
     }
+    '/organisation/portal/$registrationId_/posta': {
+      id: '/organisation/portal/$registrationId_/posta'
+      path: '/portal/$registrationId/posta'
+      fullPath: '/organisation/portal/$registrationId/posta'
+      preLoaderRoute: typeof OrganisationPortalRegistrationIdPostaRouteImport
+      parentRoute: typeof OrganisationRouteRoute
+    }
     '/organisation/portal/$registrationId_/souhlasy': {
       id: '/organisation/portal/$registrationId_/souhlasy'
       path: '/portal/$registrationId/souhlasy'
@@ -889,9 +928,11 @@ interface OrganisationRouteRouteChildren {
   OrganisationPortalRegistrationIdRoute: typeof OrganisationPortalRegistrationIdRoute
   OrganisationPortalPotvrzeniEmailuRoute: typeof OrganisationPortalPotvrzeniEmailuRoute
   OrganisationPortalPrihlaseniRoute: typeof OrganisationPortalPrihlaseniRoute
+  OrganisationPostaTokenRoute: typeof OrganisationPostaTokenRoute
   OrganisationCampSlugIndexRoute: typeof OrganisationCampSlugIndexRoute
   OrganisationPortalIndexRoute: typeof OrganisationPortalIndexRoute
   OrganisationPortalRegistrationIdDokumentyRoute: typeof OrganisationPortalRegistrationIdDokumentyRoute
+  OrganisationPortalRegistrationIdPostaRoute: typeof OrganisationPortalRegistrationIdPostaRoute
   OrganisationPortalRegistrationIdSouhlasyRoute: typeof OrganisationPortalRegistrationIdSouhlasyRoute
   OrganisationPortalRegistrationIdZdravotniListRoute: typeof OrganisationPortalRegistrationIdZdravotniListRoute
 }
@@ -904,10 +945,13 @@ const OrganisationRouteRouteChildren: OrganisationRouteRouteChildren = {
   OrganisationPortalPotvrzeniEmailuRoute:
     OrganisationPortalPotvrzeniEmailuRoute,
   OrganisationPortalPrihlaseniRoute: OrganisationPortalPrihlaseniRoute,
+  OrganisationPostaTokenRoute: OrganisationPostaTokenRoute,
   OrganisationCampSlugIndexRoute: OrganisationCampSlugIndexRoute,
   OrganisationPortalIndexRoute: OrganisationPortalIndexRoute,
   OrganisationPortalRegistrationIdDokumentyRoute:
     OrganisationPortalRegistrationIdDokumentyRoute,
+  OrganisationPortalRegistrationIdPostaRoute:
+    OrganisationPortalRegistrationIdPostaRoute,
   OrganisationPortalRegistrationIdSouhlasyRoute:
     OrganisationPortalRegistrationIdSouhlasyRoute,
   OrganisationPortalRegistrationIdZdravotniListRoute:

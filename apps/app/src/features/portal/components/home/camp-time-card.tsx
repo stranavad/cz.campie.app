@@ -7,6 +7,7 @@ import { IconTile } from '@/components/icon-tile';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { CampTimeCampLetters } from '@/features/portal/components/home/camp-time-camp-letters';
 import { CampTimeHealthIncidents } from '@/features/portal/components/home/shared-health-incidents';
 
 interface CampTimeCardProps {
@@ -16,7 +17,7 @@ interface CampTimeCardProps {
 }
 
 // Shown at the top of Portal Home while a Turnus is running (startDate..endDate in Europe/Prague):
-// day progress, mount point for Camp letters (117) and shared Health incidents (113), and quick contacts.
+// day progress, Camp letters and shared Health incidents, and quick contacts.
 export function CampTimeCard({ registration, day, totalDays }: CampTimeCardProps) {
   const { t } = useTranslation('portal');
 
@@ -29,6 +30,7 @@ export function CampTimeCard({ registration, day, totalDays }: CampTimeCardProps
         <h3 className="text-heading min-w-0 flex-1">{t('campTime.title', { day, total: totalDays })}</h3>
       </div>
       <Progress value={day / totalDays} label={t('campTime.progress', { day, total: totalDays })} className="h-2" />
+      <CampTimeCampLetters registration={registration} />
       <CampTimeHealthIncidents registration={registration} />
       <div className="flex flex-wrap gap-2 pt-0.5">
         {registration.camp.contactPhone === null ? null : (

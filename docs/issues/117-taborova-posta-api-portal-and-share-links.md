@@ -1,6 +1,6 @@
 # 117 - Táborová pošta: encrypted letters, target-day quota, portal UI and share links
 
-Status: ready-for-agent
+Status: done
 Stage: 3
 Episode: E16 Pošta
 Blocked by: 12, 40, 122
@@ -41,14 +41,26 @@ Build the Guardian and relative-facing side of the new **Táborová pošta** (Ca
 
 ## Acceptance criteria
 
-- [ ] Writing succeeds inside `Turnus.startDate - 14 days .. Turnus.endDate` and returns 403 outside (clock-tested) or for Cancelled Participants or when `campLetters` is off.
-- [ ] Global rate limit (`default 1`) blocks a second letter for the same `(participantId, targetDeliveryDate)` across different Guardians, `access emails` and share links with 429/409; deleting a `pending` letter frees the slot; admin-declining a letter keeps the slot consumed.
-- [ ] A share-link writer who types a Guardian's email CANNOT read, edit or delete that Guardian's letters; revoking a share link deletes its `pending` letters and frees their slots; Guardians can cancel `pending` share-link letters for their child.
-- [ ] Guardian 1 cannot see Guardian 2's letter text, only `takenDates`; editing/deleting a `printed` or `declined` letter returns 409.
-- [ ] Relative share link works during the Turnus letter window with zero exposure of Registration finances/Consents/health, and fails after `Turnus.endDate`, after revocation, or when `campLettersShareLinksEnabled` is off.
-- [ ] All letter text and photos are stored strictly encrypted; `Erasure` deletes letters, photos, share links and scrubs all `camp_letter.*` audit entries; tenant isolation verified.
+- [x] Writing succeeds inside `Turnus.startDate - 14 days .. Turnus.endDate` and returns 403 outside (clock-tested) or for Cancelled Participants or when `campLetters` is off.
+- [x] Global rate limit (`default 1`) blocks a second letter for the same `(participantId, targetDeliveryDate)` across different Guardians, `access emails` and share links with 429/409; deleting a `pending` letter frees the slot; admin-declining a letter keeps the slot consumed.
+- [x] A share-link writer who types a Guardian's email CANNOT read, edit or delete that Guardian's letters; revoking a share link deletes its `pending` letters and frees their slots; Guardians can cancel `pending` share-link letters for their child.
+- [x] Guardian 1 cannot see Guardian 2's letter text, only `takenDates`; editing/deleting a `printed` or `declined` letter returns 409.
+- [x] Relative share link works during the Turnus letter window with zero exposure of Registration finances/Consents/health, and fails after `Turnus.endDate`, after revocation, or when `campLettersShareLinksEnabled` is off.
+- [x] All letter text and photos are stored strictly encrypted; `Erasure` deletes letters, photos, share links and scrubs all `camp_letter.*` audit entries; tenant isolation verified.
 
 ## Notes
 
 - Spec sections: Camp letters (Táborová pošta); Encryption; Files; Removing a Registration.
 - Codebase seams: `packages/schema/src/camps/camp/camp.resource.ts` (`CAMP_MODULES`), `apps/app/src/features/portal/`, `apps/api/src/core/files/file.service.ts`.
+
+## Comments
+
+- Shipped the Guardian and relative-facing **Táborová pošta** (Camp letters) module:
+  - Camp module switches (`campLetters` in `CAMP_MODULES`/`SWITCHABLE_MODULES` and `campLettersShareLinksEnabled` on `camps`), reserved Camp slug `'posta'`, and RLS-protected `camp_letters` and `camp_letter_share_links` tables with cascading Participant/share-link FKs.
+  - Encrypted letter payloads (`encrypted_payload`) and photos (`FileService` with EXIF/metadata stripping), Europe/Prague writing window (`Turnus.startDate - 14d .. Turnus.endDate`), transactional per-`(participantId, targetDeliveryDate)` daily limit (`CAMP_LETTERS_DAILY_LIMIT_PER_PARTICIPANT`, default `1`, returning `409 camp_letter_daily_limit`), strict portal session scoping (`guardian` / `access_email`) and per-writer cookie scoping (`__Host-camp_letter_writer`, matching the existing `__Host-` session cookie convention) on `/posta/$token`.
+  - Guardian priority controls (share-link revocation deleting pending letters + photos, 1-click cancellation of pending share-link letters), Portal Home Camp-time / pre-camp calendar dots, live A5 preview with client-side photo resizing, `share_link` audit actor kind with zero email/text leakage, and `erase_registration_protected()` scrubbing.
+- Independent review fixes applied before merge:
+  - Enforced a single deadlock-free lock hierarchy (`registrations` -> `participants` -> `camp_letter_share_links` -> `camp_letters`) across portal writes, share-link writes, share-link revocation and Turnus moves, eliminating the concurrent revoke-vs-create race.
+  - Collected `camp_letters.photo_file_id` atomically via `DELETE ... RETURNING` in `ErasureRepository.erase()` so concurrent photo uploads cannot orphan stored objects during Erasure.
+  - Wired Turnus move (`AdminRegistrationService.move`) to lock Participants and delete pending Camp letters and their photos.
+  - Made `writerEmail` optional on share-link letter edits, added composer recovery if photo upload fails after letter creation, mapped all field validation and delete errors to Czech messages, keyed `CampLetterShareLinksCard` by selected Participant, deduplicated `ParticipantDotsList`, and removed a duplicate `campLetterWriterKind` key in `audit.json`.

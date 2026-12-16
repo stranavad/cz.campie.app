@@ -1,3 +1,23 @@
+import {
+  cancelShareLinkCampLetterEndpoint,
+  createCampLetterShareLinkEndpoint,
+  createPortalCampLetterEndpoint,
+  createShareLinkCampLetterEndpoint,
+  deletePortalCampLetterEndpoint,
+  deletePortalCampLetterPhotoEndpoint,
+  deleteShareLinkCampLetterEndpoint,
+  deleteShareLinkCampLetterPhotoEndpoint,
+  getPortalCampLettersEndpoint,
+  getShareLinkCampLettersEndpoint,
+  revokeCampLetterShareLinkEndpoint,
+  updatePortalCampLetterEndpoint,
+  updateShareLinkCampLetterEndpoint,
+  uploadPortalCampLetterPhotoEndpoint,
+  uploadShareLinkCampLetterPhotoEndpoint,
+  type PortalCampLetterBody,
+  type ShareLinkCampLetterBody,
+  type UpdateShareLinkCampLetterBody,
+} from '@repo/schema/camp-letters';
 import { getGuardianChecklistEndpoint } from '@repo/schema/checklist';
 import {
   getGuardianConsentEndpoint,
@@ -110,4 +130,33 @@ export const portalService = {
     apiClient.request(downloadHealthRecordAttachmentEndpoint, { params }),
   removeHealthAttachment: (params: GuardianHealthAttachmentParams) =>
     apiClient.request(removeHealthRecordAttachmentEndpoint, { params }),
+  campLetters: (registrationId: string, signal?: AbortSignal) =>
+    apiClient.request(getPortalCampLettersEndpoint, { params: { registrationId }, signal }),
+  createCampLetter: (participantId: string, body: PortalCampLetterBody) =>
+    apiClient.request(createPortalCampLetterEndpoint, { params: { participantId }, body }),
+  updateCampLetter: (letterId: string, body: PortalCampLetterBody) =>
+    apiClient.request(updatePortalCampLetterEndpoint, { params: { letterId }, body }),
+  deleteCampLetter: (letterId: string) => apiClient.request(deletePortalCampLetterEndpoint, { params: { letterId } }),
+  uploadCampLetterPhoto: (letterId: string, file: File) =>
+    apiClient.request(uploadPortalCampLetterPhotoEndpoint, { params: { letterId }, file }),
+  deleteCampLetterPhoto: (letterId: string) =>
+    apiClient.request(deletePortalCampLetterPhotoEndpoint, { params: { letterId } }),
+  createCampLetterShareLink: (participantId: string) =>
+    apiClient.request(createCampLetterShareLinkEndpoint, { params: { participantId } }),
+  revokeCampLetterShareLink: (participantId: string, shareLinkId: string) =>
+    apiClient.request(revokeCampLetterShareLinkEndpoint, { params: { participantId, shareLinkId } }),
+  cancelShareLinkCampLetter: (participantId: string, letterId: string) =>
+    apiClient.request(cancelShareLinkCampLetterEndpoint, { params: { participantId, letterId } }),
+  shareLinkCampLetters: (token: string, signal?: AbortSignal) =>
+    apiClient.request(getShareLinkCampLettersEndpoint, { params: { token }, signal }),
+  createShareLinkCampLetter: (token: string, body: ShareLinkCampLetterBody) =>
+    apiClient.request(createShareLinkCampLetterEndpoint, { params: { token }, body }),
+  updateShareLinkCampLetter: (token: string, letterId: string, body: UpdateShareLinkCampLetterBody) =>
+    apiClient.request(updateShareLinkCampLetterEndpoint, { params: { token, letterId }, body }),
+  deleteShareLinkCampLetter: (token: string, letterId: string) =>
+    apiClient.request(deleteShareLinkCampLetterEndpoint, { params: { token, letterId } }),
+  uploadShareLinkCampLetterPhoto: (token: string, letterId: string, file: File) =>
+    apiClient.request(uploadShareLinkCampLetterPhotoEndpoint, { params: { token, letterId }, file }),
+  deleteShareLinkCampLetterPhoto: (token: string, letterId: string) =>
+    apiClient.request(deleteShareLinkCampLetterPhotoEndpoint, { params: { token, letterId } }),
 };

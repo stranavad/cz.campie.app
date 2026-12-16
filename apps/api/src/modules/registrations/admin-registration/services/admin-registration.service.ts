@@ -39,9 +39,11 @@ import type { Actor } from '../../../../core/audit/actor.ts';
 import { AuditService } from '../../../../core/audit/audit.service.ts';
 import type { OrganisationCipher } from '../../../../core/encryption/cipher.ts';
 import { EncryptionService } from '../../../../core/encryption/encryption.service.ts';
+import { FileService } from '../../../../core/files/file.service.ts';
 import { JobQueue } from '../../../../core/jobs/job-queue.ts';
 import { Clock } from '../../../../core/ports/clock/clock.port.ts';
 import { generateSessionToken, hashSessionToken } from '../../../../core/sessions/session-token.ts';
+import { CampLetterRepository } from '../../../../repositories/camp-letters/camp-letter/camp-letter.repository.ts';
 import type { CampEntity } from '../../../../repositories/camps/camp/camp.entity.ts';
 import { CampRepository } from '../../../../repositories/camps/camp/camp.repository.ts';
 import { DiscountCodeRepository } from '../../../../repositories/camps/discount-code/discount-code.repository.ts';
@@ -227,10 +229,12 @@ export class AdminRegistrationService {
     private readonly discountCodes: DiscountCodeRepository,
     private readonly forms: RegistrationFormRepository,
     private readonly oddily: OddilRepository,
+    private readonly campLetters: CampLetterRepository,
     private readonly emailChanges: GuardianEmailChangeRepository,
     private readonly details: RegistrationDetailService,
     private readonly audit: AuditService,
     private readonly encryption: EncryptionService,
+    private readonly files: FileService,
     private readonly jobs: JobQueue,
     private readonly clock: Clock,
   ) {}
@@ -541,7 +545,22 @@ export class AdminRegistrationService {
       });
 
       await this.registrations.setTurnus(registrationId, turnusId, dueDates);
-      const oddilCleared = await this.oddily.clearTurnusStateForParticipants(participants.map(({ id }) => id));
+      const participantIds = participants.map(({ id }) => id);
+      const oddilCleared = await this.oddily.clearTurnusStateForParticipants(participantIds);
+
+      // Lock each Participant before clearing pending Camp letters so a concurrent letter creation cannot
+      // read the old turnusId and commit after cleanup runs.
+      for (const participantId of participantIds) {
+        await this.registrations.lockParticipantOrThrow(participantId);
+      }
+
+      const removedLetters = await this.campLetters.removePendingByParticipants(participantIds);
+
+      for (const { photoFileId } of removedLetters) {
+        if (photoFileId !== null) {
+          await this.files.remove(photoFileId);
+        }
+      }
       await this.audit.record(admin.actor, {
         action: 'registration.move',
         target: { type: 'registration', id: registrationId },

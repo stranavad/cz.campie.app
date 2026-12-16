@@ -16,6 +16,7 @@ const campBasicsSchema = campFieldsSchema.pick({
   modules: true,
   contactEditLockDate: true,
   guardianRegistrationConfirmationEnabled: true,
+  campLettersShareLinksEnabled: true,
 });
 
 export const campFormSchema = campBasicsSchema.extend({ contactEditLockDate: z.string() });
@@ -50,6 +51,7 @@ export function campFormValues(camp: Camp): CampFormValues {
     modules: camp.modules,
     contactEditLockDate: camp.contactEditLockDate ?? '',
     guardianRegistrationConfirmationEnabled: camp.guardianRegistrationConfirmationEnabled,
+    campLettersShareLinksEnabled: camp.campLettersShareLinksEnabled,
   };
 }
 
@@ -71,9 +73,11 @@ const CAMP_FORM_BLANK: CampFormValues = {
     oddily: false,
     vedouci: false,
     invoiceRequests: false,
+    campLetters: false,
   },
   contactEditLockDate: '',
   guardianRegistrationConfirmationEnabled: true,
+  campLettersShareLinksEnabled: true,
 };
 
 export const campFormOptions = formOptions({

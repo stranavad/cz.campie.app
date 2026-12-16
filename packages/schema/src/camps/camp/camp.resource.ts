@@ -13,6 +13,8 @@ export const CAMP_MODULES = [
   'vedouci',
   // "Platba fakturou": offers guardians an Invoice request on the form and in the portal.
   'invoiceRequests',
+  // "Táborová pošta": encrypted online letters to Participants during camp.
+  'campLetters',
 ] as const;
 
 export type CampModule = (typeof CAMP_MODULES)[number];
@@ -46,6 +48,9 @@ export const campSchema = z.object({
   // Whether guardians may self-download Potvrzení o přihlášení a platbě once their share is paid in full
   // (active only while the generatedDocuments module is enabled).
   guardianRegistrationConfirmationEnabled: z.boolean(),
+  // Whether guardians may generate child-scoped relative share links for Táborová pošta
+  // (active only while the campLetters module is enabled).
+  campLettersShareLinksEnabled: z.boolean(),
   // When the organiser completed Wave 1 of the Camp Setup Wizard; null until then.
   wizardCompletedAt: z.iso.datetime().nullable(),
   // True when Oddíly is enabled while the registration form does not collect gender.

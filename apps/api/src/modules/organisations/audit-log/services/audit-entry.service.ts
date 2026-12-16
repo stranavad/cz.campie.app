@@ -107,6 +107,10 @@ export class AuditEntryService {
       return { ...nobody, email: entry.actorIdentity };
     }
 
+    if (entry.actorKind === 'share_link') {
+      return nobody;
+    }
+
     return people.get(entry.actorIdentity) ?? nobody;
   }
 

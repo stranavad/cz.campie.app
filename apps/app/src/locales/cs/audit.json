@@ -3,6 +3,7 @@
     "admin": "Správce",
     "guardian": "Zákonný zástupce",
     "operator": "Podpora platformy",
+    "share_link": "Sdílený odkaz",
     "system": "Systém"
   },
   "actorWithName": "{{name}} - {{kind}}",
@@ -40,6 +41,18 @@
     "camp_email_text": {
       "remove": "Obnovení výchozího e-mailu tábora",
       "update": "Úprava e-mailu tábora"
+    },
+    "camp_letter": {
+      "cancel_share_link": "Zrušení dopisu ze sdíleného odkazu",
+      "create": "Napsání dopisu Táborové pošty",
+      "delete": "Smazání dopisu Táborové pošty",
+      "photo_remove": "Odebrání fotky u dopisu Táborové pošty",
+      "photo_upload": "Nahrání fotky k dopisu Táborové pošty",
+      "update": "Úprava dopisu Táborové pošty"
+    },
+    "camp_letter_share_link": {
+      "create": "Vytvoření sdíleného odkazu pro Táborovou poštu",
+      "revoke": "Zrušení sdíleného odkazu pro Táborovou poštu"
     },
     "camp_photo": { "remove": "Odebrání fotky tábora", "update": "Nahrání fotky tábora" },
     "claimed_discount": { "verify": "Ověření slevy účastníka" },
@@ -369,6 +382,12 @@
     "fromDate": "Účast od",
     "toDate": "Účast do",
     "guardianRegistrationConfirmationEnabled": "Samoobslužné potvrzení o přihlášení a platbě",
+    "campLettersShareLinksEnabled": "Sdílené odkazy pro Táborovou poštu",
+    "targetDeliveryDate": "Datum doručení dopisu",
+    "campLetterWriterKind": "Odesílatel dopisu",
+    "hasPhoto": "Přiložená fotka",
+    "campLetterPayload": "Obsah dopisu",
+    "deletedPendingLetters": "Zrušené čekající dopisy",
     "guardianPosition": "Zákonný zástupce č.",
     "phone": "Telefon",
     "allowWrites": "Smí měnit údaje",
@@ -437,7 +456,13 @@
       "healthRecord": "Zdravotní záznam",
       "campHealthLog": "Zdravotní deník",
       "oddily": "Oddíly",
-      "vedouci": "Vedoucí"
+      "vedouci": "Vedoucí",
+      "campLetters": "Táborová pošta"
+    },
+    "campLetterWriterKind": {
+      "guardian": "Zákonný zástupce",
+      "access_email": "E-mail s přístupem",
+      "share_link": "Sdílený odkaz"
     },
     "siblingDiscountMode": {
       "every_child": "Každému dítěti",

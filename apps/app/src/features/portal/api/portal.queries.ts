@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import type {
+  PortalCampLetterBody,
+  ShareLinkCampLetterBody,
+  UpdateShareLinkCampLetterBody,
+} from '@repo/schema/camp-letters';
 import type { GuardianConsent, GuardianConsentParams, SignConsentBody } from '@repo/schema/consents';
 import type { UploadDocumentParams } from '@repo/schema/documents';
 import type {
@@ -325,5 +330,146 @@ export const useRemoveHealthAttachmentMutation = (registrationId: string) => {
               },
       );
     },
+  });
+};
+
+export const usePortalCampLettersQuery = (registrationId: string, enabled = true) =>
+  useQuery({
+    queryKey: portalKeys.campLetters(registrationId),
+    queryFn: ({ signal }) => portalService.campLetters(registrationId, signal),
+    enabled,
+    refetchInterval: LINK_REFRESH_MS,
+    retry: false,
+  });
+
+export const useCreatePortalCampLetterMutation = (registrationId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ participantId, body }: { participantId: string; body: PortalCampLetterBody }) =>
+      portalService.createCampLetter(participantId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: portalKeys.campLetters(registrationId) }),
+  });
+};
+
+export const useUpdatePortalCampLetterMutation = (registrationId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ letterId, body }: { letterId: string; body: PortalCampLetterBody }) =>
+      portalService.updateCampLetter(letterId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: portalKeys.campLetters(registrationId) }),
+  });
+};
+
+export const useDeletePortalCampLetterMutation = (registrationId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (letterId: string) => portalService.deleteCampLetter(letterId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: portalKeys.campLetters(registrationId) }),
+  });
+};
+
+export const useUploadPortalCampLetterPhotoMutation = (registrationId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ letterId, file }: { letterId: string; file: File }) =>
+      portalService.uploadCampLetterPhoto(letterId, file),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: portalKeys.campLetters(registrationId) }),
+  });
+};
+
+export const useDeletePortalCampLetterPhotoMutation = (registrationId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (letterId: string) => portalService.deleteCampLetterPhoto(letterId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: portalKeys.campLetters(registrationId) }),
+  });
+};
+
+export const useCreateCampLetterShareLinkMutation = (registrationId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (participantId: string) => portalService.createCampLetterShareLink(participantId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: portalKeys.campLetters(registrationId) }),
+  });
+};
+
+export const useRevokeCampLetterShareLinkMutation = (registrationId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ participantId, shareLinkId }: { participantId: string; shareLinkId: string }) =>
+      portalService.revokeCampLetterShareLink(participantId, shareLinkId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: portalKeys.campLetters(registrationId) }),
+  });
+};
+
+export const useCancelShareLinkCampLetterMutation = (registrationId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ participantId, letterId }: { participantId: string; letterId: string }) =>
+      portalService.cancelShareLinkCampLetter(participantId, letterId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: portalKeys.campLetters(registrationId) }),
+  });
+};
+
+export const useShareLinkCampLettersQuery = (token: string) =>
+  useQuery({
+    queryKey: portalKeys.shareLinkCampLetters(token),
+    queryFn: ({ signal }) => portalService.shareLinkCampLetters(token, signal),
+    refetchInterval: LINK_REFRESH_MS,
+    retry: false,
+  });
+
+export const useCreateShareLinkCampLetterMutation = (token: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: ShareLinkCampLetterBody) => portalService.createShareLinkCampLetter(token, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: portalKeys.shareLinkCampLetters(token) }),
+  });
+};
+
+export const useUpdateShareLinkCampLetterMutation = (token: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ letterId, body }: { letterId: string; body: UpdateShareLinkCampLetterBody }) =>
+      portalService.updateShareLinkCampLetter(token, letterId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: portalKeys.shareLinkCampLetters(token) }),
+  });
+};
+
+export const useDeleteShareLinkCampLetterMutation = (token: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (letterId: string) => portalService.deleteShareLinkCampLetter(token, letterId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: portalKeys.shareLinkCampLetters(token) }),
+  });
+};
+
+export const useUploadShareLinkCampLetterPhotoMutation = (token: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ letterId, file }: { letterId: string; file: File }) =>
+      portalService.uploadShareLinkCampLetterPhoto(token, letterId, file),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: portalKeys.shareLinkCampLetters(token) }),
+  });
+};
+
+export const useDeleteShareLinkCampLetterPhotoMutation = (token: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (letterId: string) => portalService.deleteShareLinkCampLetterPhoto(token, letterId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: portalKeys.shareLinkCampLetters(token) }),
   });
 };

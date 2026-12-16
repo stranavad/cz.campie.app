@@ -38,6 +38,8 @@ export const guardianRegistrationSchema = z.object({
     campHealthLog: z.boolean(),
     // Whether the guardian may add an Invoice request.
     invoiceRequests: z.boolean(),
+    // Whether the Camp has Táborová pošta (Camp letters) enabled.
+    campLetters: z.boolean(),
   }),
   turnus: z.object({
     id: z.uuid(),

@@ -125,6 +125,7 @@ export class GuardianRegistrationService {
         healthRecord: healthRecordActive,
         campHealthLog: isLegalGuardian && camp.modules.includes('campHealthLog'),
         invoiceRequests: camp.modules.includes('invoiceRequests'),
+        campLetters: camp.modules.includes('campLetters'),
       },
       turnus: {
         id: turnus.id,

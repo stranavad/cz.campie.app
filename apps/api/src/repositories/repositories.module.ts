@@ -9,6 +9,8 @@ import { PasswordResetRepository } from './admins/password-reset/password-reset.
 import { TotpCredentialRepository } from './admins/totp-credential/totp-credential.repository.ts';
 import { AuditEntryRepository } from './audit/audit-entry/audit-entry.repository.ts';
 import { PlatformAuditEntryRepository } from './audit/platform-audit-entry/platform-audit-entry.repository.ts';
+import { CampLetterShareLinkRepository } from './camp-letters/camp-letter-share-link/camp-letter-share-link.repository.ts';
+import { CampLetterRepository } from './camp-letters/camp-letter/camp-letter.repository.ts';
 import { CampEmailTextRepository } from './camps/camp-email-text/camp-email-text.repository.ts';
 import { CampRepository } from './camps/camp/camp.repository.ts';
 import { DiscountCodeRepository } from './camps/discount-code/discount-code.repository.ts';
@@ -84,6 +86,8 @@ const REPOSITORIES = [
   UndeliverableEmailRepository,
   CampRepository,
   CampEmailTextRepository,
+  CampLetterRepository,
+  CampLetterShareLinkRepository,
   TurnusRepository,
   DiscountCodeRepository,
   RegistrationFormRepository,

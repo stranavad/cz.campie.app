@@ -4,6 +4,8 @@ import { and, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import { UnitOfWork } from '../../../core/database/unit-of-work.ts';
 import {
   attendanceConfirmations,
+  campLetters,
+  campLetterShareLinks,
   claimedDiscountVerifications,
   consentSignatures,
   declarationAnswers,
@@ -76,8 +78,8 @@ export class ErasureRepository {
    * @param turnusId the Registration's Turnus id (also sweeps Turnus-level printouts that could hold this family)
    * @param participantIds its Participant ids
    * @param erasedAt when
-   * @returns file ids of deleted PDF jobs (collected atomically under DELETE row locks so an in-flight
-   * PDF worker racing this erasure cannot leave an orphaned file behind)
+   * @returns file ids of deleted PDF jobs and Camp letter photos (collected atomically under DELETE row locks
+   * so an in-flight PDF worker or concurrent photo upload racing this erasure cannot leave an orphaned file behind)
    */
   public async erase(
     registrationId: string,
@@ -93,9 +95,15 @@ export class ErasureRepository {
       eq(generatedPdfJobs.requestedByActorId, registrationId),
     );
     let deletedPdfJobs: { fileId: string | null }[];
+    let deletedLetterPhotos: { fileId: string | null }[] = [];
 
     if (ids.length > 0) {
       await db.delete(attendanceConfirmations).where(inArray(attendanceConfirmations.participantId, ids));
+      deletedLetterPhotos = await db
+        .delete(campLetters)
+        .where(inArray(campLetters.participantId, ids))
+        .returning({ fileId: campLetters.photoFileId });
+      await db.delete(campLetterShareLinks).where(inArray(campLetterShareLinks.participantId, ids));
       await db.delete(claimedDiscountVerifications).where(inArray(claimedDiscountVerifications.participantId, ids));
       await db.delete(documentUploads).where(inArray(documentUploads.participantId, ids));
       await db.delete(internalDocuments).where(inArray(internalDocuments.participantId, ids));
@@ -140,6 +148,6 @@ export class ErasureRepository {
       })
       .where(eq(participants.registrationId, registrationId));
 
-    return deletedPdfJobs.flatMap(({ fileId }) => (fileId === null ? [] : [fileId]));
+    return [...deletedPdfJobs, ...deletedLetterPhotos].flatMap(({ fileId }) => (fileId === null ? [] : [fileId]));
   }
 }

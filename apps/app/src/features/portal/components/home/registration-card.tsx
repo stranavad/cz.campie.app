@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { campTimeProgressOf, type GuardianRegistration } from '@repo/schema/portal';
 
+import { PreCampLettersCard } from '@/features/portal/components/home/camp-time-camp-letters';
 import { CampTimeCard } from '@/features/portal/components/home/camp-time-card';
 import { ChecklistCard } from '@/features/portal/components/home/checklist-card';
 import { ConfirmationsCard } from '@/features/portal/components/home/confirmations-card';
@@ -46,6 +47,7 @@ export function RegistrationCard({ registration, now }: RegistrationCardProps) {
   return (
     <article className="flex flex-col gap-4">
       <RegistrationSummary registration={registration} />
+      <PreCampLettersCard registration={registration} now={now} />
       <SharedHealthIncidentsCard registration={registration} />
       <ChecklistCard registrationId={registration.id} />
       <GeneratedDocumentsCard registration={registration} />

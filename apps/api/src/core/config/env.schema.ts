@@ -190,6 +190,8 @@ const requestLimits = z
     BULK_MAIL_HOURLY_LIMIT_PER_ORGANISATION: positiveInteger,
     BULK_MAIL_DAILY_LIMIT_PER_ORGANISATION: positiveInteger,
     BULK_MAIL_PACE_MS: positiveInteger,
+    CAMP_LETTER_SHARE_LINK_LIMIT_PER_IP: positiveInteger,
+    CAMP_LETTER_SHARE_LINK_LIMIT_PER_LINK: positiveInteger,
   })
   .transform((env) => {
     const windowMs = env.REQUEST_LIMIT_WINDOW_MINUTES * 60 * 1000;
@@ -259,6 +261,12 @@ const requestLimits = z
           env.PAYMENT_REMINDER_LIMIT_PER_ORGANISATION,
           env.PAYMENT_REMINDER_LIMIT_PER_ORGANISATION,
         ),
+        // Anonymous relative Camp letter actions on a share link: per IP address and per share link.
+        campLetterShareLink: limitOf(
+          'camp-letter-share-link',
+          env.CAMP_LETTER_SHARE_LINK_LIMIT_PER_IP,
+          env.CAMP_LETTER_SHARE_LINK_LIMIT_PER_LINK,
+        ),
       },
       // Per-Organisation outbound bulk mail recipient caps and BullMQ worker pacing, shared across
       // payment reminders, open-items reminders and free-form Turnus messages.
@@ -308,6 +316,8 @@ export const envSchema = z
     REDIS_URL: z.url(),
     // auto runs queued jobs in this process; manual leaves them queued until a test drains them.
     JOB_WORKER: z.enum(['auto', 'manual']),
+    // Maximum Camp letters per Participant per target delivery date across all writers (Guardians, access emails, share links).
+    CAMP_LETTERS_DAILY_LIMIT_PER_PARTICIPANT: positiveInteger.default(1),
   })
   .and(database)
   .and(clock)

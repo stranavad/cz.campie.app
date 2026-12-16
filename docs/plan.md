@@ -227,7 +227,7 @@ A free starter kit for camp organisers on the marketing website (`apps/web`): gu
 
 | #   | Issue                                                                          | Episode   | Status          | Blocked by    |
 | --- | ------------------------------------------------------------------------------ | --------- | --------------- | ------------- |
-| 117 | Táborová pošta: encrypted letters, target-day quota, portal UI and share links | E16 Pošta | ready-for-agent | 12, 40, 122   |
+| 117 | Táborová pošta: encrypted letters, target-day quota, portal UI and share links | E16 Pošta | done            | 12, 40, 122   |
 | 118 | Táborová pošta: admin moderation cockpit and 2x A5 duplex stationery PDF       | E16 Pošta | ready-for-agent | 106, 109, 117 |
 
 ## After the season

@@ -33,6 +33,7 @@ export class CampEntity {
   public readonly notificationEmails: readonly string[];
   public readonly contactEditLockDate: string | null;
   public readonly guardianRegistrationConfirmationEnabled: boolean;
+  public readonly campLettersShareLinksEnabled: boolean;
   public readonly accentColour: string | null;
   public readonly logoFileId: string | null;
   public readonly photoFileId: string | null;
@@ -55,6 +56,7 @@ export class CampEntity {
     this.notificationEmails = row.notificationEmails;
     this.contactEditLockDate = row.contactEditLockDate;
     this.guardianRegistrationConfirmationEnabled = row.guardianRegistrationConfirmationEnabled;
+    this.campLettersShareLinksEnabled = row.campLettersShareLinksEnabled;
     this.accentColour = row.accentColour;
     this.logoFileId = row.logoFileId;
     this.photoFileId = row.photoFileId;
@@ -77,6 +79,7 @@ export class CampEntity {
       notificationEmails: [...this.notificationEmails],
       contactEditLockDate: this.contactEditLockDate,
       guardianRegistrationConfirmationEnabled: this.guardianRegistrationConfirmationEnabled,
+      campLettersShareLinksEnabled: this.campLettersShareLinksEnabled,
       wizardCompletedAt: this.wizardCompletedAt?.toISOString() ?? null,
       oddilyGenderWarning,
     };

@@ -76,6 +76,7 @@
     "oddily": "Oddíly",
     "vedouci": "Vedoucí",
     "invoiceRequests": "Platba fakturou",
+    "campLetters": "Táborová pošta",
     "descriptions": {
       "consents": "Rodiče podepíší souhlasy v portálu",
       "documents": "Soubory ke stažení a dokumenty, které rodiče odevzdají ke kontrole",
@@ -84,13 +85,18 @@
       "campHealthLog": "Šifrovaný zdravotnický deník ošetření a klíšťat během turnusu s možností sdílet vybrané záznamy rodičům v portálu",
       "oddily": "Rozřazení dětí do oddílů, hlídání vyváženosti a kamarádských vazeb",
       "vedouci": "Evidence vedoucích, přiřazení k turnusům a oddílům, ověření výpisu a dokumenty",
-      "invoiceRequests": "Rodiče mohou požádat o fakturu na firmu za část nebo celou cenu; fakturu vystavíte ve svém účetním programu"
+      "invoiceRequests": "Rodiče mohou požádat o fakturu na firmu za část nebo celou cenu; fakturu vystavíte ve svém účetním programu",
+      "campLetters": "Otevře se rodičům 14 dní před začátkem turnusu, výchozí limit 1 dopis na dítě a den doručení"
     },
     "oddilyGenderWarning": "Pro správné vyvážení oddílů zapněte v přihlašovacím formuláři pole Pohlaví.",
     "openRegistrationForm": "Otevřít formulář",
     "guardianRegistrationConfirmation": {
       "label": "Potvrzení o přihlášení a platbě v portálu",
       "description": "Rodič si stáhne sám po zaplacení např. pro příspěvek zaměstnavatele před táborem. Potvrzení o skutečné účasti vystavujete ručně u jednotlivých dětí."
+    },
+    "campLettersShareLinks": {
+      "label": "Sdílené odkazy pro prarodiče a příbuzné",
+      "description": "Zákonní zástupci mohou pro každé dítě vytvořit odvolatelný odkaz, přes který příbuzní napíšou dopis bez přístupu k platbám, souhlasům nebo zdravotním údajům."
     }
   },
   "moduleBanner": {

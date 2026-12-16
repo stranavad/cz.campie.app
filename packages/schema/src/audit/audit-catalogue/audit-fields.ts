@@ -53,6 +53,7 @@ export const AUDIT_FIELDS = {
     notificationEmails: list('notificationEmails'),
     contactEditLockDate: date('contactEditLockDate'),
     guardianRegistrationConfirmationEnabled: yesNo('guardianRegistrationConfirmationEnabled'),
+    campLettersShareLinksEnabled: yesNo('campLettersShareLinksEnabled'),
     accentColour: text('accentColour'),
     wizardCompletedAt: datetime('wizardCompletedAt'),
   },
@@ -62,6 +63,15 @@ export const AUDIT_FIELDS = {
     subject: text('subject'),
     text: text('text'),
     enabled: yesNo('enabled'),
+  },
+  camp_letter: {
+    targetDeliveryDate: date('targetDeliveryDate'),
+    writerKind: oneOf('campLetterWriterKind', 'campLetterWriterKind'),
+    hasPhoto: yesNo('hasPhoto'),
+    payload: text('campLetterPayload'),
+  },
+  camp_letter_share_link: {
+    deletedPendingLetters: text('deletedPendingLetters'),
   },
   claimed_discount: { label: text('discountLabel'), amount: money('amount'), verifiedAt: datetime('verifiedAt') },
   consent: {

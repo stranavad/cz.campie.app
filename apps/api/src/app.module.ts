@@ -19,6 +19,7 @@ import { PdfRendererModule } from './core/ports/pdf-renderer/pdf-renderer.module
 import { RateLimitsModule } from './core/rate-limits/rate-limits.module.ts';
 import { SessionsModule } from './core/sessions/sessions.module.ts';
 import { AdminsModule } from './modules/admins/admins.module.ts';
+import { CampLettersModule } from './modules/camp-letters/camp-letters.module.ts';
 import { CampsModule } from './modules/camps/camps.module.ts';
 import { ConsentsModule } from './modules/consents/consents.module.ts';
 import { ConsoleModule } from './modules/console/console.module.ts';
@@ -65,6 +66,7 @@ export class AppModule {
         OrganisationsModule,
         AdminsModule,
         CampsModule,
+        CampLettersModule,
         RegistrationsModule,
         PortalModule,
         ConsentsModule,

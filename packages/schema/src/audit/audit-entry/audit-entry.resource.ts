@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const AUDIT_ACTOR_KINDS = ['admin', 'guardian', 'operator', 'system'] as const;
+export const AUDIT_ACTOR_KINDS = ['admin', 'guardian', 'operator', 'share_link', 'system'] as const;
 
 // Whether an entry's record is still there: removed since, or an Erased Registration (or one of its
 // Participants), which is named by nothing personal.

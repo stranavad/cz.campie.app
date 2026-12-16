@@ -19,6 +19,7 @@ const SWITCHABLE_MODULES = [
   'oddily',
   'vedouci',
   'invoiceRequests',
+  'campLetters',
 ] as const;
 
 // The parts of the Camp guardians see, switched on or off.
@@ -56,6 +57,25 @@ export const CampModulesCard = withForm({
                           <SettingSwitch
                             label={t('modules.guardianRegistrationConfirmation.label')}
                             description={t('modules.guardianRegistrationConfirmation.description')}
+                            checked={field.state.value}
+                            onCheckedChange={field.handleChange}
+                            className="ml-4 border-t border-border-subtle py-3 pl-3"
+                          />
+                        )}
+                      </form.AppField>
+                    ) : null
+                  }
+                </form.Subscribe>
+              ) : null}
+              {module === 'campLetters' ? (
+                <form.Subscribe selector={(state) => state.values.modules.campLetters}>
+                  {(campLettersEnabled) =>
+                    campLettersEnabled ? (
+                      <form.AppField name="campLettersShareLinksEnabled">
+                        {(field) => (
+                          <SettingSwitch
+                            label={t('modules.campLettersShareLinks.label')}
+                            description={t('modules.campLettersShareLinks.description')}
                             checked={field.state.value}
                             onCheckedChange={field.handleChange}
                             className="ml-4 border-t border-border-subtle py-3 pl-3"

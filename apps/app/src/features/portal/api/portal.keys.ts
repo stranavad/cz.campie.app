@@ -7,6 +7,8 @@ export const portalKeys = {
   healthRecords: (registrationId: string) => [...portalKeys.all, 'health-records', registrationId] as const,
   healthIncidents: (registrationId: string) => [...portalKeys.all, 'health-incidents', registrationId] as const,
   documents: (registrationId: string) => [...portalKeys.all, 'documents', registrationId] as const,
+  campLetters: (registrationId: string) => [...portalKeys.all, 'camp-letters', registrationId] as const,
+  shareLinkCampLetters: (token: string) => ['public-camp-letters', token] as const,
   consents: (registrationId: string) => [...portalKeys.all, 'consents', registrationId] as const,
   consent: (registrationId: string, participantId: string, consentId: string) =>
     [...portalKeys.consents(registrationId), participantId, consentId] as const,

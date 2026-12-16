@@ -5,5 +5,7 @@ export { EditPage } from '@/features/portal/components/edit-page';
 export { ConsentsPage } from '@/features/portal/components/consents-page';
 export { DocumentsPage } from '@/features/portal/components/documents-page';
 export { HealthRecordPage } from '@/features/portal/components/health-record-page';
+export { CampLettersPage } from '@/features/portal/components/camp-letters-page';
+export { ShareLinkCampLettersPage } from '@/features/portal/components/share-link-camp-letters-page';
 export { SignOutButton } from '@/features/portal/components/shared/sign-out-button';
 export { portalParticipantSearchSchema } from '@/features/portal/schemas/participant-search.schema';

@@ -44,12 +44,12 @@ export class ErasureService {
     await this.registrations.cancelParticipants(
       participants.filter(({ status }) => status === 'registered').map(({ id }) => id),
     );
-    // Gathered before the rows naming them go; PDF job file ids come back atomically from the DELETE so an
-    // in-flight worker racing this erasure cannot leave an orphaned file behind. Each file is removed through
-    // the file service, which deletes its stored object once this commits.
+    // Gathered before the rows naming them go; PDF job and Camp letter photo file ids come back atomically
+    // from the DELETEs so an in-flight worker or concurrent upload racing this erasure cannot leave an orphaned
+    // file behind. Each file is removed through the file service, which deletes its stored object once this commits.
     const participantFileIds = await this.erasure.listFilesOf(ids);
-    const pdfJobFileIds = await this.erasure.erase(registration.id, registration.turnusId, ids, this.clock.now());
-    const fileIds = [...new Set([...participantFileIds, ...pdfJobFileIds])];
+    const deletedFileIds = await this.erasure.erase(registration.id, registration.turnusId, ids, this.clock.now());
+    const fileIds = [...new Set([...participantFileIds, ...deletedFileIds])];
 
     for (const fileId of fileIds) {
       await this.files.remove(fileId);

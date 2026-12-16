@@ -84,6 +84,10 @@
     "./printouts": {
       "types": "./dist/printouts/index.d.ts",
       "default": "./dist/printouts/index.js"
+    },
+    "./camp-letters": {
+      "types": "./dist/camp-letters/index.d.ts",
+      "default": "./dist/camp-letters/index.js"
     }
   },
   "scripts": {
