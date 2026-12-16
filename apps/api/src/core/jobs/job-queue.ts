@@ -29,6 +29,7 @@ interface GatheredJob {
   readonly name: string;
   readonly data: JobEnvelope;
   readonly delayMs: number | undefined;
+  readonly attempts: number | undefined;
 }
 
 @Injectable()
@@ -86,7 +87,13 @@ export class JobQueue implements OnModuleDestroy {
     // is visible; all of a unit of work's jobs in one round trip per queue, as a reminder to a whole Turnus makes many.
     this.unitOfWork.gatherAfterCommit(
       this,
-      { queue: job.queue ?? JOB_QUEUE, name: job.name, data: envelope, delayMs: options.delayMs },
+      {
+        queue: job.queue ?? JOB_QUEUE,
+        name: job.name,
+        data: envelope,
+        delayMs: options.delayMs,
+        attempts: job.attempts,
+      },
       (jobs) => this.send(jobs),
     );
   }
@@ -116,8 +123,10 @@ export class JobQueue implements OnModuleDestroy {
     for (const organisationId of organisationIds) {
       const envelope: JobEnvelope = { organisationId, payload };
 
-      this.unitOfWork.gatherAfterCommit(this, { queue, name: job.name, data: envelope, delayMs: undefined }, (jobs) =>
-        this.send(jobs),
+      this.unitOfWork.gatherAfterCommit(
+        this,
+        { queue, name: job.name, data: envelope, delayMs: undefined, attempts: job.attempts },
+        (jobs) => this.send(jobs),
       );
     }
   }
@@ -165,7 +174,7 @@ export class JobQueue implements OnModuleDestroy {
     const added = Promise.all(
       [...byQueue.entries()].map(([queueName, queued]) =>
         this.queues[queueName].addBulk(
-          queued.map(({ name, data, delayMs }, index) => {
+          queued.map(({ name, data, delayMs, attempts }, index) => {
             // Stagger each Organisation's bulk mail batch so a large send from one Organisation interleaves
             // fairly with other Organisations' reminders instead of monopolising the paced queue.
             const effectiveDelay =
@@ -174,7 +183,10 @@ export class JobQueue implements OnModuleDestroy {
             return {
               name,
               data,
-              opts: effectiveDelay === undefined ? {} : { delay: effectiveDelay },
+              opts: {
+                ...(effectiveDelay === undefined ? {} : { delay: effectiveDelay }),
+                ...(attempts === undefined ? {} : { attempts }),
+              },
             };
           }),
         ),

@@ -159,7 +159,11 @@
       "update_note": "Úprava poznámky k oddílům u účastníka"
     },
     "open_items_reminder": { "send": "Rozeslání připomínky chybějících věcí turnusu" },
-    "organisation": { "create": "Založení organizace", "update": "Úprava nastavení organizace" },
+    "organisation": {
+      "create": "Založení organizace",
+      "full_export": { "create": "Spuštění plného exportu organizace" },
+      "update": "Úprava nastavení organizace"
+    },
     "participant": {
       "cancel": "Zrušení účasti",
       "create": "Přidání účastníka",

@@ -5,6 +5,10 @@ import { CampsModule } from '../camps/camps.module.ts';
 import { AuditLogController } from './audit-log/audit-log.controller.ts';
 import { AuditEntryService } from './audit-log/services/audit-entry.service.ts';
 import { AuditLogService } from './audit-log/services/audit-log.service.ts';
+import { BuildOrganisationFullExportHandler, SendFullExportAlertHandler } from './full-export/full-export.handlers.ts';
+import { OrganisationFullExportController } from './full-export/organisation-full-export.controller.ts';
+import { OrganisationFullExportBuilderService } from './full-export/services/organisation-full-export-builder.service.ts';
+import { OrganisationFullExportService } from './full-export/services/organisation-full-export.service.ts';
 import { PublicLogoController } from './logo/public-logo.controller.ts';
 import { LogoService } from './logo/services/logo.service.ts';
 import { OrganisationSettingsController } from './organisation-settings/organisation-settings.controller.ts';
@@ -31,10 +35,15 @@ import { SupportAccessController } from './support-access/support-access.control
     SetupProgressController,
     SupportAccessController,
     AuditLogController,
+    OrganisationFullExportController,
   ],
   providers: [
     OrganisationService,
     OrganisationSettingsService,
+    OrganisationFullExportService,
+    OrganisationFullExportBuilderService,
+    SendFullExportAlertHandler,
+    BuildOrganisationFullExportHandler,
     PaymentGatewayService,
     SetupProgressService,
     SupportAccessService,
@@ -43,6 +52,6 @@ import { SupportAccessController } from './support-access/support-access.control
     LogoService,
     OrganisationSignedUpHandler,
   ],
-  exports: [OrganisationService, PaymentGatewayService, AuditEntryService],
+  exports: [OrganisationService, OrganisationFullExportService, PaymentGatewayService, AuditEntryService],
 })
 export class OrganisationsModule {}

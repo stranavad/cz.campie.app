@@ -143,17 +143,19 @@ export class EmailService {
   /**
    * Render an email of the platform itself and send it under the product's name. Sent from an
    * Organisation's unit of work, about that Organisation (an invitation, an Owner change), it is skipped
-   * like the Organisation's own mail while the Organisation is suspended.
+   * like the Organisation's own mail while the Organisation is suspended unless ignoreSuspension is set
+   * (for security alerts such as a full Organisation export).
    * @param template the email's template
    * @param props what the template shows besides the brand
-   * @param options the recipients
+   * @param options the recipients and optional suspension override
    */
   public async sendForPlatform<Props extends object>(
     template: EmailTemplate<Props>,
     props: Props,
-    { to }: { readonly to: readonly string[] },
+    { to, ignoreSuspension = false }: { readonly to: readonly string[]; readonly ignoreSuspension?: boolean },
   ): Promise<void> {
     if (
+      !ignoreSuspension &&
       this.unitOfWork.inOrganisation &&
       this.skippedForSuspension(await this.organisations.getByIdOrThrow(this.unitOfWork.organisationId))
     ) {

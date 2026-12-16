@@ -6,6 +6,7 @@ import { Alert } from '@/components/ui/alert';
 import { LoginRedirect } from '@/core/account';
 import { LogoField } from '@/core/branding';
 import { BrandingForm } from '@/features/organisation-settings/components/branding-form/branding-form';
+import { FullExportSection } from '@/features/organisation-settings/components/full-export-section/full-export-section';
 import { IdentityForm } from '@/features/organisation-settings/components/identity-form/identity-form';
 import { PaymentsSection } from '@/features/organisation-settings/components/payments-section/payments-section';
 import { SupportAccessSection } from '@/features/organisation-settings/components/support-access-section/support-access-section';
@@ -53,6 +54,7 @@ export function OrganisationSettingsPage() {
         <hr className="border-border-subtle" />
         <SupportAccessSection organisationId={page.organisationId} />
       </SettingsSection>
+      <FullExportSection organisationId={page.organisationId} />
     </>
   );
 }

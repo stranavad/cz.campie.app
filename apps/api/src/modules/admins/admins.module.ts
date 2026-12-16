@@ -66,6 +66,6 @@ import { TotpController } from './totp/totp.controller.ts';
     TotpResetHandler,
     RecoveryCodesRegeneratedHandler,
   ],
-  exports: [AdminService, MembershipService, TotpService, EmailVerificationService],
+  exports: [AdminService, LoginService, MembershipService, TotpService, EmailVerificationService],
 })
 export class AdminsModule {}

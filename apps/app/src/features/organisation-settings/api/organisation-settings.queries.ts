@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { skipToken, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type {
   AuditLogQuery,
@@ -6,6 +6,7 @@ import type {
   OrganisationSettings,
   PaymentGatewaySettings,
   SetPaymentGatewayKeysBody,
+  StartOrganisationFullExportBody,
 } from '@repo/schema/organisations';
 
 import { accountKeys } from '@/core/account';
@@ -123,3 +124,49 @@ export const useAuditLogQuery = (organisationId: string, filters: Omit<AuditLogQ
     getNextPageParam: (page) => page.next,
     enabled,
   });
+
+const FULL_EXPORT_POLLS = 180;
+
+export const useFullExportsQuery = (organisationId: string) =>
+  useQuery({
+    queryKey: organisationSettingsKeys.fullExports(organisationId),
+    queryFn: ({ signal }) => organisationSettingsService.listFullExports(organisationId, signal),
+    enabled: organisationId !== '',
+  });
+
+export const useStartFullExportMutation = (organisationId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: StartOrganisationFullExportBody) =>
+      organisationSettingsService.startFullExport(organisationId, body),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: organisationSettingsKeys.fullExports(organisationId) });
+    },
+  });
+};
+
+export const useFullExportQuery = (organisationId: string, exportId: string | null) => {
+  const queryKey = organisationSettingsKeys.fullExport(organisationId, exportId ?? '');
+  const polls = useQueryClient().getQueryState(queryKey)?.dataUpdateCount ?? 0;
+  const query = useQuery({
+    queryKey,
+    queryFn:
+      exportId === null || organisationId === ''
+        ? skipToken
+        : ({ signal }) => organisationSettingsService.getFullExport(organisationId, exportId, signal),
+    refetchInterval: ({ state }) => {
+      if (state.status === 'error' || state.data?.status === 'expired' || state.data?.status === 'failed') {
+        return false;
+      }
+
+      if (state.data?.status === 'ready') {
+        return 4 * 60_000;
+      }
+
+      return state.dataUpdateCount < FULL_EXPORT_POLLS ? 2000 : false;
+    },
+  });
+
+  return { ...query, gaveUp: query.data?.status === 'pending' && polls >= FULL_EXPORT_POLLS };
+};

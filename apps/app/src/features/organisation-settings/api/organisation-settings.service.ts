@@ -1,8 +1,10 @@
 import { listMembersEndpoint } from '@repo/schema/admins';
 import {
+  getOrganisationFullExportEndpoint,
   getPaymentGatewaySettingsEndpoint,
   grantSupportAccessEndpoint,
   listAuditLogEndpoint,
+  listOrganisationFullExportsEndpoint,
   listSupportGrantsEndpoint,
   removeOrganisationLogoEndpoint,
   removePaymentGatewayKeysEndpoint,
@@ -10,9 +12,11 @@ import {
   revokeSupportAccessEndpoint,
   setOrganisationLogoEndpoint,
   setPaymentGatewayKeysEndpoint,
+  startOrganisationFullExportEndpoint,
   type AuditLogQuery,
   type GrantSupportAccessBody,
   type SetPaymentGatewayKeysBody,
+  type StartOrganisationFullExportBody,
 } from '@repo/schema/organisations';
 
 import { apiClient } from '@/lib/api';
@@ -39,4 +43,10 @@ export const organisationSettingsService = {
     apiClient.request(revokeSupportAccessEndpoint, { organisationId, params: { grantId } }),
   auditLog: (organisationId: string, query: AuditLogQuery, signal?: AbortSignal) =>
     apiClient.request(listAuditLogEndpoint, { organisationId, query, signal }),
+  listFullExports: (organisationId: string, signal?: AbortSignal) =>
+    apiClient.request(listOrganisationFullExportsEndpoint, { organisationId, signal }),
+  startFullExport: (organisationId: string, body: StartOrganisationFullExportBody) =>
+    apiClient.request(startOrganisationFullExportEndpoint, { organisationId, body }),
+  getFullExport: (organisationId: string, exportId: string, signal?: AbortSignal) =>
+    apiClient.request(getOrganisationFullExportEndpoint, { organisationId, params: { exportId }, signal }),
 };

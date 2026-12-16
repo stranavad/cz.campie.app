@@ -12,6 +12,7 @@ import { GuardianLoginLinkRepository } from '../../../repositories/sessions/guar
 import { GuardianSessionRepository } from '../../../repositories/sessions/guardian-session/guardian-session.repository.ts';
 import { TurnusCleanupService } from '../../camps/cleanup/services/turnus-cleanup.service.ts';
 import { GeneratedPdfJobService } from '../../documents/pdf-jobs/services/generated-pdf-job.service.ts';
+import { OrganisationFullExportService } from '../../organisations/full-export/services/organisation-full-export.service.ts';
 import { ParticipantExportService } from '../../registrations/participant-export/services/participant-export.service.ts';
 import { VedouciExportService } from '../../vedouci/export/services/vedouci-export.service.ts';
 import { organisationHousekeepingJob } from '../housekeeping.jobs.ts';
@@ -41,6 +42,7 @@ export class HousekeepingService {
     private readonly emailChanges: GuardianEmailChangeRepository,
     private readonly exports: ParticipantExportService,
     private readonly vedouciExports: VedouciExportService,
+    private readonly fullExports: OrganisationFullExportService,
     private readonly pdfJobs: GeneratedPdfJobService,
     private readonly turnusCleanup: TurnusCleanupService,
     private readonly jobs: JobQueue,
@@ -84,6 +86,7 @@ export class HousekeepingService {
     await this.emailChanges.removeExpired(before);
     await this.exports.expireOld();
     await this.vedouciExports.expireOld();
+    await this.fullExports.expireOld();
     await this.pdfJobs.expireOld();
     await this.turnusCleanup.sendDueCleanupReminders();
   }

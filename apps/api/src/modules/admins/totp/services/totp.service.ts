@@ -118,6 +118,48 @@ export class TotpService {
   }
 
   /**
+   * Tell whether an admin currently has confirmed two-step login enabled.
+   * @param adminId admin id
+   */
+  public isEnabled(adminId: string): Promise<boolean> {
+    return this.credentials.isEnabled(adminId);
+  }
+
+  /**
+   * Verify a fresh 6-digit TOTP code (never a recovery code) for a sensitive step-up action, consuming its
+   * time step and counting failures against the admin's TOTP rate limit.
+   * @param adminId the signed-in admin
+   * @param code the code from their authenticator app
+   * @throws {HttpException} 429 totp_throttled when the admin entered too many wrong codes
+   */
+  public async verifyFreshCode(adminId: string, code: string): Promise<boolean> {
+    const credential = await this.credentials.getByAdmin(adminId);
+
+    if (credential === null || !credential.confirmed) {
+      return false;
+    }
+
+    if ((await this.rateLimiter.take(this.failures, adminId)) === null) {
+      throw totpError('totp_throttled');
+    }
+
+    const secret = this.encryption.openPlatformSecret(secretContext(adminId), credential.sealedSecret);
+    const step = matchTotpStep(secret, code, this.clock.now());
+
+    if (step === null) {
+      return false;
+    }
+
+    if (!(await this.credentials.useStep(adminId, step))) {
+      return false;
+    }
+
+    this.unitOfWork.afterCommit(() => this.rateLimiter.clear(this.failures, adminId));
+
+    return true;
+  }
+
+  /**
    * Give an admin a new secret for their authenticator app, replacing one they have not confirmed.
    * @param adminId the signed-in admin
    * @throws {HttpException} 409 when the admin's TOTP is already on

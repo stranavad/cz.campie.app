@@ -16,7 +16,7 @@ export const files = p.snakeCase.table.withRLS(
     // Text with a check rather than an enum: a spreadsheet's type is longer than an enum label may be.
     contentType: p.text().$type<FileContentType>().notNull(),
     name: encrypted().notNull(),
-    size: p.integer().notNull(),
+    size: p.bigint({ mode: 'number' }).notNull(),
   },
   () => [
     p.check(

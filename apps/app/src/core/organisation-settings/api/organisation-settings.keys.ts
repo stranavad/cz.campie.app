@@ -8,4 +8,8 @@ export const organisationSettingsKeys = {
   members: (organisationId: string) => [...organisationSettingsKeys.detail(organisationId), 'members'] as const,
   paymentGateway: (organisationId: string) =>
     [...organisationSettingsKeys.detail(organisationId), 'payment-gateway'] as const,
+  fullExports: (organisationId: string) =>
+    [...organisationSettingsKeys.detail(organisationId), 'full-exports'] as const,
+  fullExport: (organisationId: string, exportId: string) =>
+    [...organisationSettingsKeys.detail(organisationId), 'full-export', exportId] as const,
 };

@@ -1,7 +1,8 @@
+import { Readable } from 'node:stream';
 import { ConflictException, Controller, Delete, HttpCode, Param, Post, UseGuards } from '@nestjs/common';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { fileLinkSchema, type FileLink } from '@repo/schema/files';
+import { fileLinkSchema, ZIP_CONTENT_TYPE, type FileLink } from '@repo/schema/files';
 
 import { createAdmin, createOrganisation, type RequestHeaders } from '../../testing/fixtures.ts';
 import { withClient } from '../../testing/services/postgres.ts';
@@ -54,6 +55,35 @@ class TestFilesController {
   @HttpCode(204)
   public remove(@Param('id') id: string) {
     return this.files.remove(id);
+  }
+
+  @Post('stream-zip')
+  public async storeZipStream() {
+    // Larger than 64 KiB so multiple AES-256-GCM segments are streamed.
+    const zipBytes = Buffer.concat([
+      Buffer.from('504b0304', 'hex'),
+      Buffer.from('fake-secret-archive-marker'),
+      Buffer.alloc(90 * 1024, 0x42),
+    ]);
+
+    return this.files.storeStream(
+      {
+        name: 'archiv.zip',
+        contentType: ZIP_CONTENT_TYPE,
+        stream: Readable.from([zipBytes.subarray(0, 20_000), zipBytes.subarray(20_000)]),
+      },
+      { allow: [ZIP_CONTENT_TYPE] },
+    );
+  }
+
+  @Post('stream-zip-too-large')
+  public async storeZipStreamTooLarge() {
+    const zipBytes = Buffer.concat([Buffer.from('504b0304', 'hex'), Buffer.alloc(1024, 0x41)]);
+
+    return this.files.storeStream(
+      { name: 'velky.zip', contentType: ZIP_CONTENT_TYPE, stream: Readable.from([zipBytes]) },
+      { allow: [ZIP_CONTENT_TYPE], maxBytes: 512 },
+    );
   }
 }
 
@@ -355,5 +385,52 @@ describe('files', () => {
     // Another Organisation cannot copy Organisation A's file.
     const asB = await asAdminOf(organisationB);
     await expectIsolated(() => http().post(`/api/test-files/${copyId}/copy`).set(asB));
+  });
+
+  it('stream-encrypts a multi-segment ZIP archive via storeStream, rejects ZIP on standard uploads, and enforces maxBytes', async () => {
+    const organisationId = await createOrganisation(app());
+    const headers = await asAdminOf(organisationId);
+
+    // Standard Guardian/admin uploads never allow application/zip.
+    const zipUpload = await send(
+      organisationId,
+      Buffer.concat([Buffer.from('504b0304', 'hex'), Buffer.from('zip')]),
+      'archiv.zip',
+    );
+    expect(zipUpload.status).toBe(400);
+    expect(zipUpload.body).toMatchObject({ code: 'file_type_not_allowed' });
+
+    // Internal storeStream encrypts multi-segment ZIP ciphertext and serves exact plaintext via download link.
+    const stored = await http().post('/api/test-files/stream-zip').set(headers);
+    expect(stored.status).toBe(201);
+    const { id, size } = stored.body as { id: string; size: number };
+    expect(size).toBe(4 + 'fake-secret-archive-marker'.length + 90 * 1024);
+
+    const storedCiphertext = [...files().objects.values()][0];
+    expect(storedCiphertext).toBeDefined();
+    expect(storedCiphertext?.subarray(0, 4).equals(Buffer.from('504b0304', 'hex'))).toBe(false);
+    expect(storedCiphertext?.includes('fake-secret-archive-marker')).toBe(false);
+
+    const link = await requestLink(organisationId, id);
+    const download = await http()
+      .get(link.url)
+      .buffer(true)
+      .parse((response, done) => {
+        const chunks: Buffer[] = [];
+        response.on('data', (chunk: Buffer) => chunks.push(chunk));
+        response.on('end', () => done(null, Buffer.concat(chunks)));
+      });
+    expect(download.status).toBe(200);
+    expect(download.headers['content-type']).toBe(ZIP_CONTENT_TYPE);
+    expect(download.headers['content-length']).toBe(String(size));
+    expect((download.body as Buffer).subarray(0, 4)).toEqual(Buffer.from('504b0304', 'hex'));
+    expect((download.body as Buffer).includes('fake-secret-archive-marker')).toBe(true);
+
+    // Exceeding maxBytes rejects with 413 and leaves no extra stored object or DB row.
+    const tooLarge = await http().post('/api/test-files/stream-zip-too-large').set(headers);
+    expect(tooLarge.status).toBe(413);
+    expect(tooLarge.body).toMatchObject({ code: 'file_too_large' });
+    expect(files().objects.size).toBe(1);
+    expect(await countFileRecords()).toBe(1);
   });
 });

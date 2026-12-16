@@ -126,6 +126,7 @@ export const AUDIT_ACTIONS = {
   'oddil.update_note': { area: 'oddily', targets: ['participant'] },
   'open_items_reminder.send': { area: 'registrations', targets: ['turnus'] },
   'organisation.create': { area: 'organisation', targets: ['organisation'] },
+  'organisation.full_export.create': { area: 'exports', targets: ['organisation'] },
   'organisation.update': { area: 'organisation', targets: ['organisation'] },
   'participant.cancel': { area: 'registrations', targets: ['participant'] },
   'participant.create': { area: 'registrations', targets: ['participant'] },

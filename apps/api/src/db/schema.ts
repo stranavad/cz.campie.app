@@ -29,6 +29,7 @@ export { turnusy } from './camps/turnusy.ts';
 export { files } from './files/files.ts';
 export { appRole } from './helpers/organisation.ts';
 export { legalAcceptances, legalDocument } from './organisations/legal-acceptances.ts';
+export { organisationFullExports, organisationFullExportStatus } from './organisations/organisation-full-exports.ts';
 export { organisationKeys } from './organisations/organisation-keys.ts';
 export { operators } from './operators/operators.ts';
 export { organisations, organisationStatus } from './organisations/organisations.ts';

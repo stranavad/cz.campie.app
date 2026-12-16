@@ -5,7 +5,13 @@ import { UnrecoverableError } from 'bullmq';
 import { UnitOfWork } from '../database/unit-of-work.ts';
 import { jobFailedJob } from './job-failed.job.ts';
 import { JobQueue } from './job-queue.ts';
-import { isRecurring, jobEnvelope, JobHandler, type RecurringJobDefinition } from './job.ts';
+import {
+  isRecurring,
+  jobEnvelope,
+  JobHandler,
+  ManualUnitOfWorkJobHandler,
+  type RecurringJobDefinition,
+} from './job.ts';
 
 // A queued job as the runner needs it: its name, the envelope stored with it, and how many of its
 // attempts failed before this one, of how many it has.
@@ -17,15 +23,17 @@ export interface QueuedJob {
   readonly opts: { readonly attempts?: number | undefined };
 }
 
+type AnyJobHandler = JobHandler | ManualUnitOfWorkJobHandler;
+
 // A plain instanceof would narrow to a handler of any job, typed any.
-function isJobHandler(value: unknown): value is JobHandler {
-  return value instanceof JobHandler;
+function isJobHandler(value: unknown): value is AnyJobHandler {
+  return value instanceof JobHandler || value instanceof ManualUnitOfWorkJobHandler;
 }
 
 @Injectable()
 export class JobRunner implements OnModuleInit {
   private readonly logger = new Logger(JobRunner.name);
-  private readonly handlers = new Map<string, JobHandler>();
+  private readonly handlers = new Map<string, AnyJobHandler>();
 
   constructor(
     private readonly discovery: DiscoveryService,
@@ -92,7 +100,7 @@ export class JobRunner implements OnModuleInit {
    * @throws {UnrecoverableError} for a malformed envelope or payload, an Organisation job without an
    * Organisation or a platform job with one, none of which a retry mends
    */
-  private async runWith(handler: JobHandler, job: QueuedJob): Promise<void> {
+  private async runWith(handler: AnyJobHandler, job: QueuedJob): Promise<void> {
     const envelope = jobEnvelope.safeParse(job.data);
 
     if (!envelope.success) {
@@ -106,6 +114,15 @@ export class JobRunner implements OnModuleInit {
     }
 
     const { organisationId } = envelope.data;
+
+    if (handler instanceof ManualUnitOfWorkJobHandler) {
+      if (organisationId === null) {
+        throw new UnrecoverableError(`Job ${job.name} has no Organisation and is not a platform job`);
+      }
+
+      return handler.handle(payload.data, organisationId);
+    }
+
     const work = () => handler.handle(payload.data);
 
     if (handler.job.scope === 'platform') {

@@ -8,6 +8,7 @@ import { FileService } from '../../../../core/files/file.service.ts';
 import { Clock } from '../../../../core/ports/clock/clock.port.ts';
 import { ErasureRepository } from '../../../../repositories/registrations/erasure/erasure.repository.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
+import { OrganisationFullExportService } from '../../../organisations/full-export/services/organisation-full-export.service.ts';
 
 // Erasing a Registration to an anonymous accounting tombstone, at an Owner's request. Permission (Owners) is
 // the route's.
@@ -16,6 +17,7 @@ export class ErasureService {
   constructor(
     private readonly registrations: RegistrationRepository,
     private readonly erasure: ErasureRepository,
+    private readonly fullExports: OrganisationFullExportService,
     private readonly files: FileService,
     private readonly audit: AuditService,
     private readonly clock: Clock,
@@ -54,6 +56,9 @@ export class ErasureService {
     for (const fileId of fileIds) {
       await this.files.remove(fileId);
     }
+
+    // Expire any pending or ready full Organisation export so the erased family's data never stays downloadable.
+    await this.fullExports.expireAll();
 
     await this.audit.record(actor, {
       action: 'registration.erase',

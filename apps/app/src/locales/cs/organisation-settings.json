@@ -133,5 +133,38 @@
     "without_few": "{{count}} členové ho zatím nemají.",
     "without_many": "{{count}} člena ho zatím nemá.",
     "without_other": "{{count}} členů ho zatím nemá."
+  },
+  "fullExport": {
+    "title": "Stáhnout všechna data organizace",
+    "intro": "Kompletní archiv (ZIP) všech táborů, přihlášek, plateb, zdravotních údajů, dokumentů, vedoucích a historie změn - vhodný pro vlastní zálohu nebo odchod z platformy.",
+    "noticeTitle": "Před spuštěním exportu",
+    "noticeStepUp": "Vyžaduje čerstvé ověření totožnosti (kód z ověřovací aplikace nebo aktuální heslo).",
+    "noticeOwnersEmail": "Všichni vlastníci organizace ihned dostanou bezpečnostní e-mail o spuštění exportu.",
+    "noticeExpiry": "Archiv je na serveru uložený šifrovaně a odkaz ke stažení vyprší za 1 hodinu - poté se soubor do 2 hodin automaticky smaže.",
+    "start": "Stáhnout všechna data organizace",
+    "working": "Připravujeme šifrovaný archiv…",
+    "workingHint": "Příprava může u větších organizací trvat několik minut. Stránku můžete nechat otevřenou nebo se vrátit později.",
+    "readyTitle": "Archiv je připravený ke stažení",
+    "readyMeta": "Velikost: {{size}} - odkaz vyprší {{until}}.",
+    "download": "Stáhnout archiv (ZIP)",
+    "expired": "Platnost odkazu pro stažení posledního exportu vypršela (1 hodina). Pro stažení spusťte nový export.",
+    "failed": "Příprava exportu se nepodařila. Zkuste to prosím znovu.",
+    "slow": "Export stále probíhá na pozadí. Zkuste stránku za chvíli obnovit.",
+    "loadError": "Stav exportu se nepodařilo načíst.",
+    "dialog": {
+      "title": "Ověření pro plný export",
+      "descriptionTotp": "Zadejte aktuální 6místný kód z ověřovací aplikace. Všem vlastníkům organizace ihned odešleme bezpečnostní upozornění.",
+      "descriptionPassword": "Pro potvrzení zadejte své aktuální heslo. Všem vlastníkům organizace ihned odešleme bezpečnostní upozornění.",
+      "totpLabel": "Kód z ověřovací aplikace",
+      "passwordLabel": "Aktuální heslo",
+      "confirm": "Ověřit a spustit export",
+      "submitting": "Ověřujeme…",
+      "cancel": "Zrušit",
+      "invalidTotp": "Zadaný kód není platný nebo už byl použitý.",
+      "invalidPassword": "Zadané heslo není správné.",
+      "throttled": "Příliš mnoho neúspěšných pokusů. Zkuste to prosím později.",
+      "inProgress": "Jeden plný export organizace už právě probíhá. Vyčkejte prosím na jeho dokončení.",
+      "failure": "Export se nepodařilo spustit. Zkuste to prosím znovu."
+    }
   }
 }

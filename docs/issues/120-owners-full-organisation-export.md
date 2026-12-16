@@ -1,6 +1,6 @@
 # 120 - Owner's full Organisation export (step-up auth, streamed encrypted ZIP, 1h TTL)
 
-Status: ready-for-agent
+Status: done
 Stage: After the season
 Episode: E18 Post-season
 Blocked by: 12, 67, 105, 111, 113, 117
@@ -34,12 +34,22 @@ Build the Owner's full Organisation export (for leaving the platform or keeping 
 
 ## Acceptance criteria
 
-- [ ] Non-Owner admin receives 403; Owner with wrong password or wrong TOTP code receives 403 and no job starts.
-- [ ] Valid step-up request emails every Owner of the Organisation, audits `organisation.full_export.create`, and produces a valid decrypted ZIP containing the expected Excel workbooks and decrypted files across Camps, Health records, Camp health log, Invoice files, Camp letters and Vedoucí.
-- [ ] Stored ZIP object in `FileStorage` is encrypted ciphertext (not readable plaintext ZIP) and is deleted by housekeeping after 1 hour (clock-tested).
-- [ ] Tenant isolation: Organisation A's export never contains Organisation B's rows or files, and Organisation B cannot poll or download Organisation A's export.
+- [x] Non-Owner admin receives 403; Owner with wrong password or wrong TOTP code receives 403 and no job starts.
+- [x] Valid step-up request emails every Owner of the Organisation, audits `organisation.full_export.create`, and produces a valid decrypted ZIP containing the expected Excel workbooks and decrypted files across Camps, Health records, Camp health log, Invoice files, Camp letters and Vedoucí.
+- [x] Stored ZIP object in `FileStorage` is encrypted ciphertext (not readable plaintext ZIP) and is deleted by housekeeping after 1 hour (clock-tested).
+- [x] Tenant isolation: Organisation A's export never contains Organisation B's rows or files, and Organisation B cannot poll or download Organisation A's export.
 
 ## Notes
 
 - Spec sections: Export; Encryption; Files.
 - Port from Domino (ZIP folder/collision conventions only; Campie streams instead of `Buffer.concat`, encrypts at rest instead of public S3, includes Excel + health + invoices + vedouci + letters, and expires in 1 hour): `apps/api/src/participant-export/services/participant-export-process.service.ts`.
+
+## Comments
+
+### 2026-12-16 - Shipped
+
+- Migrated `files.size` to `bigint`, added `application/zip` to internal `FILE_CONTENT_TYPES` (still excluded from `UPLOAD_CONTENT_TYPES`), and added `FileService.storeStream` plus `FileService.storeFromFile` with exact `encryptedStreamLength` calculation so up to 2 GiB ZIP archives stream-encrypt directly from disk to storage without buffering in RAM, writing a second temp copy, or holding a DB transaction open.
+- Added RLS table `organisation_full_exports`, `@Requires('owner')` endpoints (`POST/GET /organisation/full-export`, `GET /organisation/full-export/:exportId`), fresh step-up verification (single-use TOTP via `TotpService.verifyFreshCode` or password via `LoginService.confirmPassword`, rate-limited), `auth`-stream security alerts to all Owners (`ignoreSuspension: true`), audit entry (`organisation.full_export.create`), and hourly housekeeping cleanup with strict 1-hour expiry enforcement.
+- Added `ManualUnitOfWorkJobHandler` for Neon-safe short batched DB reads per Camp/Turnus/finance/audit log, streaming decrypted files into a temp-file-backed `archiver` ZIP with live 2 GiB `sizeGuard`, deterministic path sanitization and `_2`/`_3` collision handling, `chybejici-soubory.txt` manifest for missing stored objects, and fatal failure on corrupt ciphertext.
+- Review hardening fixes: moved ZIP encryption and upload outside any DB transaction, fixed unhandled promise rejection and hang risks on stream errors, capped job retries at `attempts: 1`, serialized starts with `pg_advisory_xact_lock` + 409 `full_export_in_progress`, wired `ErasureService.erase` to immediately expire active full exports and remove their ZIPs, cleaned up the audit entry shape, and corrected Czech UI/email copy.
+- Added Owner-only `"Stáhnout všechna data organizace"` section and step-up dialog in `Organizace -> Nastavení`. Note: `ALTER TABLE files ALTER COLUMN size TYPE bigint` acquires an exclusive lock during migration while rewriting the `files` table.

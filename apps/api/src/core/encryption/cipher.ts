@@ -166,6 +166,21 @@ function guarded(done: TransformCallback, step: () => void): void {
 }
 
 /**
+ * Compute the exact ciphertext byte length produced by OrganisationCipher.encryptStream() for a given
+ * plaintext byte length: 17-byte header plus one 16-byte GCM tag per 64 KiB segment (minimum 1 segment).
+ * @param plaintextBytes non-negative safe integer plaintext byte count
+ */
+export function encryptedStreamLength(plaintextBytes: number): number {
+  if (!Number.isSafeInteger(plaintextBytes) || plaintextBytes < 0) {
+    throw new Error('plaintextBytes must be a non-negative safe integer');
+  }
+
+  const segments = plaintextBytes === 0 ? 1 : Math.ceil(plaintextBytes / SEGMENT_BYTES);
+
+  return HEADER_BYTES + plaintextBytes + segments * TAG_BYTES;
+}
+
+/**
  * Generate a new Organisation data key, wrapped by the master key and bound to the Organisation, so a
  * wrapped key moved to another Organisation does not unwrap.
  * @param masterKey the platform master key

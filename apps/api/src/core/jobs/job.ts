@@ -23,6 +23,17 @@ export interface JobDefinition<Payload extends z.ZodType = z.ZodType> {
   // Whether the Platform operator is emailed once the job fails for good, for work nobody else would notice
   // missing, such as a generated PDF.
   readonly alertWhenFailed?: boolean;
+  // Override BullMQ's default retry attempts (e.g. 1 for a large non-retriable archive export).
+  readonly attempts?: number;
+  // When true, the runner invokes the handler without wrapping it in a single long-lived transaction;
+  // the handler opens short batched units of work itself for its Organisation.
+  readonly manualUnitOfWork?: boolean;
+}
+
+// An Organisation job that manages its own short batched units of work (never holds one long DB transaction).
+export interface ManualUnitOfWorkJobDefinition<Payload extends z.ZodType = z.ZodType> extends JobDefinition<Payload> {
+  readonly scope: 'organisation';
+  readonly manualUnitOfWork: true;
 }
 
 const noPayload = z.object({});
@@ -47,6 +58,10 @@ export function isRecurring(job: JobDefinition): job is RecurringJobDefinition {
  * Declare a job: its name in the queue, its scope and the schema of its payload.
  * @param job the definition
  */
+export function defineJob<Payload extends z.ZodType>(
+  job: ManualUnitOfWorkJobDefinition<Payload>,
+): ManualUnitOfWorkJobDefinition<Payload>;
+export function defineJob<Payload extends z.ZodType>(job: JobDefinition<Payload>): JobDefinition<Payload>;
 export function defineJob<Payload extends z.ZodType>(job: JobDefinition<Payload>): JobDefinition<Payload> {
   return job;
 }
@@ -59,11 +74,20 @@ export function defineRecurringJob(job: { name: string; everyMs: number }): Recu
   return { ...job, scope: 'platform', payload: noPayload };
 }
 
-// Runs one job. A provider extending this class handles its job; the runner finds it when the app starts.
+// Runs one job inside its runner-managed unit of work. A provider extending this class handles its job.
 export abstract class JobHandler<Job extends JobDefinition = JobDefinition> {
   public abstract readonly job: Job;
 
   public abstract handle(payload: JobPayload<Job>): Promise<void>;
+}
+
+// Runs an Organisation job that opens its own short batched units of work instead of one long transaction.
+export abstract class ManualUnitOfWorkJobHandler<
+  Job extends ManualUnitOfWorkJobDefinition = ManualUnitOfWorkJobDefinition,
+> {
+  public abstract readonly job: Job;
+
+  public abstract handle(payload: JobPayload<Job>, organisationId: string): Promise<void>;
 }
 
 // What a queued job carries besides its name: the Organisation it belongs to (null for a platform job)
