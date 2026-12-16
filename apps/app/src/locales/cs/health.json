@@ -194,5 +194,196 @@
       "document_review_stale": "Dokument se mezitím změnil. Obnovili jsme aktuální stav.",
       "unexpected": "Akci se nepodařilo provést. Zkuste to prosím znovu."
     }
+  },
+  "tabs": {
+    "label": "Sekce zdravotníka",
+    "records": "Zdravotní listy",
+    "log": "Zdravotnický deník"
+  },
+  "log": {
+    "searchPlaceholder": "Hledat dítě nebo oddíl...",
+    "showCancelled": "Zobrazit stornované",
+    "count_one": "{{count}} záznam",
+    "count_few": "{{count}} záznamy",
+    "count_many": "{{count}} záznamu",
+    "count_other": "{{count}} záznamů",
+    "error": "Zdravotnický deník se nepodařilo načíst. Zkuste stránku načíst znovu.",
+    "emptyTitle": "Zdravotnický deník je zatím prázdný",
+    "emptyDescriptionWrite": "Přidejte první záznam ošetření nebo klíště pomocí tlačítek výše.",
+    "emptyDescriptionRead": "V tomto turnusu zatím nejsou zapsány žádné záznamy ani klíšťata.",
+    "noMatches": "Žádný záznam neodpovídá hledanému dítěti nebo oddílu.",
+    "cancelledBadge": "Stornováno",
+    "cancelReasonLabel": "Důvod storna",
+    "cancelledAt": "Stornováno {{date}}",
+    "cancelledByAt": "Stornoval(a) {{author}} · {{date}}",
+    "incidentMeta": "{{date}} · Podepsal(a): {{signature}}",
+    "retry": "Zkusit znovu",
+    "actions": {
+      "newIncident": "+ Nový záznam",
+      "newTick": "+ Klíště",
+      "correct": "Opravit záznam",
+      "cancel": "Stornovat chybný záznam"
+    },
+    "badges": {
+      "sharedWithGuardians": "Zobrazeno rodičům",
+      "internalOnly": "Pouze pro zdravotníka",
+      "emailSent": "E-mail odeslán"
+    },
+    "fields": {
+      "occurredAt": "Kdy se stalo",
+      "description": "Co se stalo",
+      "procedure": "Provedené ošetření / postup",
+      "signature": "Kdo zapsal / podepsal",
+      "guardianDescription": "Znění pro rodiče"
+    },
+    "picker": {
+      "searchPlaceholder": "Hledat dítě nebo oddíl...",
+      "empty": "Žádné dítě neodpovídá hledání.",
+      "change": "Změnit dítě"
+    },
+    "savedDrafts": {
+      "title_one": "Máte rozpracovaný záznam v tomto prohlížeči ({{count}})",
+      "title_few": "Máte rozpracované záznamy v tomto prohlížeči ({{count}})",
+      "title_many": "Máte rozpracované záznamy v tomto prohlížeči ({{count}})",
+      "title_other": "Máte rozpracované záznamy v tomto prohlížeči ({{count}})",
+      "resume": "Pokračovat",
+      "discard": "Zahodit",
+      "discardAria": "Zahodit rozpracovaný záznam pro {{name}}"
+    },
+    "safetyHeader": {
+      "title": "Bezpečnostní přehled ze zdravotního listu",
+      "showFullRecord": "Zobrazit celý zdravotní list",
+      "hideFullRecord": "Skrýt zdravotní list",
+      "dietLine": "Dieta: {{value}}",
+      "loadError": "Plný zdravotní list se nepodařilo načíst (slabý signál?). Zkontrolujte alergie a léky před podáním ošetření.",
+      "caveSummaryOnly": "Dítě má v přehledu označené CAVE - detail se nepodařilo načíst.",
+      "summaryFlagsTitle": "Upozornění z přehledu:",
+      "recordOnPaper": "Zdravotní list je odevzdán na papíře - před ošetřením zkontrolujte papírový formulář.",
+      "recordInProgress": "Zdravotní list je rozpracovaný (nedokončený) - některé údaje mohou chybět.",
+      "recordMissing": "Zdravotní list není vyplněn.",
+      "noAlerts": "Bez CAVE, EpiPenu, alergií a pravidelných léků ve zdravotním listu."
+    },
+    "revisions": {
+      "toggle": "Upraveno · zobrazit původní znění",
+      "hide": "Skrýt původní znění",
+      "error": "Historii úprav se nepodařilo načíst.",
+      "versionLabel": "Původní verze č. {{number}}",
+      "savedAt": "Uloženo {{date}}",
+      "savedByAt": "{{author}} · {{date}}",
+      "fieldLine": "{{label}}: {{value}}"
+    },
+    "composer": {
+      "createTitle": "Nový záznam do zdravotnického deníku",
+      "createHint": "Záznam je uložený šifrovaně. Rozpracovaný text se průběžně ukládá v prohlížeči.",
+      "correctTitle": "Opravit záznam",
+      "correctHint": "Původní verze zůstane uložená v historii",
+      "participantLabel": "Dítě",
+      "draftRestored": "Obnovili jsme rozpracovaný koncept z tohoto prohlížeče.",
+      "discardDraft": "Vymazat koncept",
+      "signaturePlaceholder": "např. Jana Nováková",
+      "descriptionPlaceholder": "Stručně popište úraz, potíže nebo nález...",
+      "procedurePlaceholder": "Jak bylo dítě ošetřeno, podané léky, další postup...",
+      "visibleToGuardians": "Zobrazit rodičům v portálu",
+      "visibleToGuardiansHint": "Rodiče uvidí jen datum a klidné znění pro rodiče - nikdy interní popis ani historii úprav.",
+      "copyForGuardians": "Zkopírovat text a upravit",
+      "guardianDescriptionPlaceholder": "Klidné shrnutí pro rodiče v portálu...",
+      "guardianPrivacyHint": "Zobrazí se pouze zákonným zástupcům po přihlášení do portálu.",
+      "notifyGuardians": "Odeslat rodičům upozornění e-mailem",
+      "notifyHint": "Odešle klidný e-mail s odkazem do portálu bez zdravotních detailů v těle zprávy.",
+      "notifyDisabledHint": "E-mailové upozornění je v nastavení tábora vypnuté - záznam se zobrazí jen v portálu.",
+      "alreadyNotifiedHint": "Rodičům už upozornění odešlo ({{date}}). Zaškrtněte jen pokud chcete poslat další e-mail.",
+      "cancel": "Zrušit",
+      "saving": "Ukládáme…",
+      "saveCreate": "Uložit záznam",
+      "saveCorrection": "Uložit opravu",
+      "validation": {
+        "participantRequired": "Vyberte dítě, kterého se záznam týká.",
+        "occurredAtInvalid": "Zadejte platné datum a čas události.",
+        "descriptionRequired": "Vyplňte, co se stalo.",
+        "procedureRequired": "Vyplňte provedené ošetření nebo postup.",
+        "signatureRequired": "Vyplňte, kdo záznam zapsal / podepsal.",
+        "guardianDescriptionRequired": "Při sdílení rodičům vyplňte znění pro rodiče."
+      }
+    },
+    "cancelDialog": {
+      "title": "Stornovat chybný záznam",
+      "incidentDescription": "Záznam se nesmaže - zůstane uložený v historii jako stornovaný s uvedeným důvodem.",
+      "tickDescription": "Klíště zůstane v historii jako stornované a čísla ostatních klíšťat se neposunou. Pro opravu místa klíště stornujte a přidejte nové.",
+      "guardianHideNotice": "Tento záznam je sdílený rodičům - po stornování z jejich portálu okamžitě zmizí.",
+      "presets": {
+        "wrongChild": "Zapsáno jinému dítěti",
+        "duplicate": "Duplicitní záznam",
+        "other": "Jiný důvod"
+      },
+      "reasonLabel": "Důvod stornování",
+      "reasonPlaceholder": "Uveďte krátký důvod...",
+      "cancel": "Zavřít",
+      "confirm": "Stornovat záznam",
+      "submitting": "Stornujeme…"
+    },
+    "tick": {
+      "title": "Klíště #{{number}}",
+      "titleWithCancelled": "Klíště #{{number}} (č. {{cancelled}} stornováno)",
+      "foundAt": "Nalezeno {{date}}",
+      "foundByAt": "Nalezeno {{date}} · {{author}}",
+      "sideAndStatus": "{{side}} · {{status}}",
+      "sides": {
+        "front": "Přední strana",
+        "back": "Zadní strana"
+      },
+      "sideSwitchLabel": "Strana těla",
+      "svgAria": {
+        "front": "Silueta těla - přední strana",
+        "back": "Silueta těla - zadní strana"
+      },
+      "svgInteractiveAria": {
+        "front": "Silueta těla - přední strana, klepnutím nebo šipkami umístěte bod klíštěte",
+        "back": "Silueta těla - zadní strana, klepnutím nebo šipkami umístěte bod klíštěte"
+      },
+      "pinAria": "Klíště #{{number}} ({{side}})",
+      "pendingPinAria": "Nové klíště #{{number}}",
+      "removal": {
+        "removed_whole": "Vytaženo celé",
+        "head_left": "Zůstala hlavička",
+        "to_doctor": "K lékaři"
+      },
+      "showOnMap": "Mapa těla",
+      "listHeading_one": "Zaznamenaná klíšťata ({{count}})",
+      "listHeading_few": "Zaznamenaná klíšťata ({{count}})",
+      "listHeading_many": "Zaznamenaná klíšťata ({{count}})",
+      "listHeading_other": "Zaznamenaná klíšťata ({{count}})",
+      "noTicksForParticipant": "U tohoto dítěte zatím nejsou zaznamenaná žádná klíšťata.",
+      "cancelledSummary": "Stornovaná čísla: č. {{numbers}} (číslování ostatních klíšťat se nemění).",
+      "composerTitle": "Zapsat klíště",
+      "composerHint": "Klepněte na místo nálezu na siluetě těla. Klíšťata se rodičům v portálu nikdy nezobrazují.",
+      "tapToPlace": "Klepněte na tělo pro umístění bodu (bude zapsáno jako Klíště #{{number}}).",
+      "pinPlacedConfirmation": "Umístěno Klíště #{{number}} ({{side}}) - klepnutím na jiné místo bod posunete.",
+      "clearPin": "Zrušit bod",
+      "removalLabel": "Stav odstranění",
+      "foundAtLabel": "Kdy nalezeno",
+      "noteLabel": "Poznámka (nepovinné)",
+      "notePlaceholder": "např. Dezinfikováno Betadine, zarudnutí bez otoku...",
+      "save": "Uložit klíště",
+      "mapDialogTitle": "Mapa klíšťat - {{name}}",
+      "mapDialogDescription": "Klepnutím na číslo na siluetě nebo v seznamu níže zvýrazníte konkrétní klíště.",
+      "closeMap": "Zavřít",
+      "validation": {
+        "participantRequired": "Vyberte dítě.",
+        "pinRequired": "Klepnutím na siluetu těla vyberte místo nálezu klíštěte.",
+        "foundAtInvalid": "Zadejte platné datum a čas nálezu."
+      },
+      "alreadySavedConflict": "Klíště #{{number}} se už uložilo při předchozím pokusu s původními údaji. Pro změnu místa nebo poznámky jej prosím stornujte v deníku a přidejte nové."
+    },
+    "failure": {
+      "network": "Nepodařilo se uložit (slabý signál?) - text zůstal zachován",
+      "health_incident_cancelled": "Stornovaný záznam už nelze upravovat.",
+      "health_incident_stale": "Záznam mezitím upravil někdo jiný. Obnovili jsme aktuální znění - zavřete okno a opravu uložte znovu.",
+      "health_incident_not_visible_to_guardians": "Upozornění e-mailem lze odeslat jen u záznamu viditelného rodičům.",
+      "health_incident_guardian_description_required": "Při sdílení rodičům je nutné vyplnit znění pro rodiče.",
+      "health_incident_notification_unavailable": "E-mailové upozornění není u tohoto tábora zapnuté.",
+      "health_tick_cancelled": "Toto klíště už bylo stornováno.",
+      "health_log_id_conflict": "Tento záznam už existuje pod jiným účastníkem. Zkuste prosím otevřít nový záznam.",
+      "unexpected": "Nepodařilo se uložit - text zůstal zachován. Zkuste to prosím znovu."
+    }
   }
 }

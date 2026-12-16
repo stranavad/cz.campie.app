@@ -2,6 +2,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/r
 
 import { accountKeys } from '@/core/account/api/account.keys';
 import { accountService } from '@/core/account/api/account.service';
+import { clearAllHealthIncidentDrafts } from '@/lib/utils';
 
 export const accountQueryOptions = () =>
   queryOptions({
@@ -19,7 +20,10 @@ export const useLogOutMutation = () => {
 
   return useMutation({
     mutationFn: accountService.logOut,
-    onSuccess: () => queryClient.clear(),
+    onSuccess: () => {
+      clearAllHealthIncidentDrafts();
+      queryClient.clear();
+    },
   });
 };
 
@@ -33,6 +37,9 @@ export const useLeaveSupportMutation = () => {
 
   return useMutation({
     mutationFn: accountService.leaveSupport,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: accountKeys.all }),
+    onSuccess: () => {
+      clearAllHealthIncidentDrafts();
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all });
+    },
   });
 };

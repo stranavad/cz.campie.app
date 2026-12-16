@@ -7,10 +7,24 @@ export const Route = createFileRoute('/platform/zdravotnik')({
   validateSearch: z.object({
     participant: z.uuid().optional().catch(undefined),
     turnus: z.uuid().optional().catch(undefined),
+    tab: z.enum(['listy', 'denik']).optional().catch(undefined),
   }),
   component: function HealthWorkspaceRoute() {
-    const { participant, turnus } = Route.useSearch();
+    const { participant, turnus, tab } = Route.useSearch();
+    const navigate = Route.useNavigate();
 
-    return <HealthWorkspacePage initialParticipantId={participant} initialTurnusId={turnus} />;
+    return (
+      <HealthWorkspacePage
+        initialParticipantId={participant}
+        initialTurnusId={turnus}
+        initialTab={tab}
+        onTabChange={(nextTab) => {
+          void navigate({
+            search: (previous) => ({ ...previous, tab: nextTab }),
+            replace: true,
+          });
+        }}
+      />
+    );
   },
 });

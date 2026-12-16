@@ -1,6 +1,6 @@
 # 114 - Camp health log: mobile zdravotník UI and thumb-friendly SVG Tick map
 
-Status: ready-for-agent
+Status: done
 Stage: 3
 Episode: E14 Health log
 Blocked by: 109, 113
@@ -30,13 +30,23 @@ Build the Camp health log UI inside `/platform/zdravotnik`, engineered for fast 
 
 ## Acceptance criteria
 
-- [ ] Works cleanly at 390px and 1440px in both light and dark themes with zero raw colours, zero native pickers, and all strings via Czech i18n.
-- [ ] `health: read` sees the unified timeline, revision history, and SVG Tick pins with all mutation controls hidden.
-- [ ] Selecting a Participant in the incident/Tick composer displays their actual structured Health record safety header (CAVE, EpiPen, allergies, medications).
-- [ ] Network failure during incident submit preserves typed fields and offers retry; `sessionStorage` draft survives accidental reload.
-- [ ] `pnpm --filter app check-types`, `lint` and `build` pass.
+- [x] Works cleanly at 390px and 1440px in both light and dark themes with zero raw colours, zero native pickers, and all strings via Czech i18n.
+- [x] `health: read` sees the unified timeline, revision history, and SVG Tick pins with all mutation controls hidden.
+- [x] Selecting a Participant in the incident/Tick composer displays their actual structured Health record safety header (CAVE, EpiPen, allergies, medications).
+- [x] Network failure during incident submit preserves typed fields and offers retry; `sessionStorage` draft survives accidental reload.
+- [x] `pnpm --filter app check-types`, `lint` and `build` pass.
 
 ## Notes
 
 - Spec sections: Health record and Camp health log.
 - Port from Domino (UX lessons only; Campie replaces raster `body.png` with vector SVG and shows the real structured Health record): `apps/portal/src/pages/admin/HealthIncidents.vue`, `apps/portal/src/components/admin/TickBodyManager.vue`.
+
+## Comments
+
+### 2026-12-16 - Shipped Camp health log UI and SVG Tick map
+
+- Unified `/platform/zdravotnik` into module-gated `Zdravotní listy` and `Zdravotnický deník` tabs with `?tab=` URL persistence, and populated `campHealthLogEnabled` plus `Oddíl` names on the Turnus Health record endpoints.
+- Built the mobile-first `Zdravotnický deník` timeline (newest-first incidents and Ticks, child/Oddíl search, sticky `+ Nový záznam` and `+ Klíště` actions gated on `health: write`, collapsed muted rows behind `Zobrazit stornované`, lazy revision history, and 1-tap soft-cancellation reason chips).
+- Built the 30-second Health incident composer with pinned `ClinicalSafetyHeader` (CAVE, EpiPen, allergies, diet, medications, registration health note, `tel:` Guardian buttons, expandable full Health record), hidden-by-default Guardian portal sharing with 1-click copy helper, and weak-signal `sessionStorage` draft persistence with a reload recovery banner.
+- Built the vector SVG `TickBodyMap` / `TickBodySvg` using semantic theme tokens only, full-width phone `Přední strana | Zadní strana` switching, side-by-side desktop view, keyboard-accessible pin placement, numbered pins + tappable list, and explicit cancelled-number annotations.
+- Review fixes: added client UUIDv7 idempotency for retried incident/Tick creates (reconciling post-failure edits without dropping data or sending duplicate Guardian emails) and `expectedRevisionNumber` optimistic concurrency on incident corrections; scoped `sessionStorage` drafts by Organisation and cleared them on logout, support-access leave, and 401 expiry; prevented wrong-child draft carry-over; hardened `ClinicalSafetyHeader` so failed fetches, paper records, and `in_progress` records never show a false all-clear.

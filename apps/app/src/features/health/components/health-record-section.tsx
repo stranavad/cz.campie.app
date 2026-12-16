@@ -2,7 +2,7 @@ import { FileTextIcon, HeartPulseIcon, PaperclipIcon, PencilIcon, RotateCcwIcon,
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { chosenOption, type AnswerValue, type FormField } from '@repo/schema/form-engine';
+import type { AnswerValue, FormField } from '@repo/schema/form-engine';
 import {
   HEALTH_ATTACHMENT_CONTENT_TYPES,
   HEALTH_ATTACHMENT_LABEL_MAX,
@@ -28,6 +28,7 @@ import {
 import { AdminHealthRecordEditor } from '@/features/health/components/admin-health-record-editor';
 import { ReopenHealthRecordDialog } from '@/features/health/components/reopen-health-record-dialog';
 import {
+  formatHealthAnswer,
   groupAdminHealthFields,
   healthFailureKeyOf,
   statusKeyOf,
@@ -65,45 +66,11 @@ export function HealthRecordSection({ organisationId, detail, canWrite }: Health
   const { record } = detail;
 
   function formatFieldValue(field: FormField, value: AnswerValue | undefined): string | null {
-    if (value === undefined || value === null || value === '') {
-      return null;
-    }
-
-    if (typeof value === 'boolean') {
-      return value ? t('record.yes') : t('record.no');
-    }
-
-    const option = chosenOption(field, value);
-
-    if (option !== null) {
-      if (option.label !== null) {
-        return option.label;
-      }
-
-      if (option.labelKey !== null) {
-        return tCommon(option.labelKey, { defaultValue: option.value });
-      }
-    }
-
-    if (Array.isArray(value)) {
-      if (value.length === 0) {
-        return null;
-      }
-
-      if (field.tier === 'custom' && 'options' in field.field && Array.isArray(field.field.options)) {
-        const optionMap = new Map(field.field.options.map((opt) => [opt.id, opt.label]));
-
-        return value.map((id) => optionMap.get(id) ?? id).join(', ');
-      }
-
-      return value.join(', ');
-    }
-
-    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
-      return czechDate(value);
-    }
-
-    return String(value);
+    return formatHealthAnswer(field, value, {
+      yes: t('record.yes'),
+      no: t('record.no'),
+      translateCommon: (key, defaultValue) => tCommon(key, { defaultValue }),
+    });
   }
 
   function fieldLabel(field: FormField): string {

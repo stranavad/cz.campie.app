@@ -80,6 +80,7 @@ import type {
   HealthRecordEntity,
 } from '../../../../repositories/health/health-record/health-record.entity.ts';
 import { HealthRecordRepository } from '../../../../repositories/health/health-record/health-record.repository.ts';
+import { OddilRepository } from '../../../../repositories/oddily/oddil/oddil.repository.ts';
 import { OrganisationRepository } from '../../../../repositories/organisations/organisation/organisation.repository.ts';
 import type { ParticipantEntity } from '../../../../repositories/registrations/participant/participant.entity.ts';
 import type { RegistrationEntity } from '../../../../repositories/registrations/registration/registration.entity.ts';
@@ -193,6 +194,7 @@ export class AdminHealthRecordService {
     private readonly registrationForms: RegistrationFormRepository,
     private readonly healthForms: HealthFormRepository,
     private readonly healthRecords: HealthRecordRepository,
+    private readonly oddily: OddilRepository,
     private readonly documentTypes: DocumentTypeRepository,
     private readonly documentUploads: DocumentUploadRepository,
     private readonly campEmails: CampEmailService,
@@ -238,6 +240,9 @@ export class AdminHealthRecordService {
     const guardiansByRegistration = await this.registrations.listGuardiansOf(registrationIds);
     const records = await this.healthRecords.listByParticipants(participantIds);
     const recordByParticipant = new Map(records.map((row) => [row.participantId, row]));
+    const oddilByParticipant = camp.modules.includes('oddily')
+      ? await this.loadOddilNamesForTurnus(turnus.id, participantIds)
+      : new Map<string, string>();
 
     const healthDocTypes = (await this.documentTypes.listByCamp(camp.id)).filter((docType) =>
       healthDocumentApplies(docType, turnus.id),
@@ -272,6 +277,7 @@ export class AdminHealthRecordService {
         endDate: turnus.endDate,
       },
       healthRecordEnabled: camp.modules.includes('healthRecord'),
+      campHealthLogEnabled: camp.modules.includes('campHealthLog'),
       healthRecordPublished: latestVersion !== null,
       completeByDate,
       turnusStarted,
@@ -306,7 +312,7 @@ export class AdminHealthRecordService {
           lastName: participant.lastName,
           birthDate: participant.birthDate,
           ageOnStart: participant.birthDate === null ? null : ageOnStart(participant.birthDate, turnus.startDate),
-          oddil: null,
+          oddil: oddilByParticipant.get(participant.id) ?? null,
           birthNumber,
           insurer: resolveClinicalInsurer(payload.answers, regAnswers),
           guardians,
@@ -981,6 +987,9 @@ export class AdminHealthRecordService {
     }
 
     const reopenEmailEnabled = await this.campEmails.isEnabled(camp.id, 'health_record_reopened');
+    const oddilByParticipant = camp.modules.includes('oddily')
+      ? await this.loadOddilNamesForTurnus(turnus.id, [participant.id])
+      : new Map<string, string>();
 
     return {
       participant: {
@@ -991,7 +1000,7 @@ export class AdminHealthRecordService {
         birthDate: participant.birthDate,
         ageOnStart: participant.birthDate === null ? null : ageOnStart(participant.birthDate, turnus.startDate),
         status: participant.status,
-        oddil: null,
+        oddil: oddilByParticipant.get(participant.id) ?? null,
         birthNumber,
         insurer: resolveClinicalInsurer(healthAnswers, regAnswers),
         guardians,
@@ -1005,6 +1014,7 @@ export class AdminHealthRecordService {
         endDate: turnus.endDate,
       },
       healthRecordEnabled: camp.modules.includes('healthRecord'),
+      campHealthLogEnabled: camp.modules.includes('campHealthLog'),
       healthRecordPublished: latestVersion !== null,
       completeByDate: context.completeByDate,
       turnusStarted: context.turnusStarted,
@@ -1014,5 +1024,39 @@ export class AdminHealthRecordService {
       healthDocuments,
       reopenEmailEnabled,
     };
+  }
+
+  /**
+   * Resolve each Participant's Oddíl name in a Turnus when Oddíly is enabled.
+   * @param turnusId Turnus id
+   * @param participantIds Participant ids
+   */
+  private async loadOddilNamesForTurnus(
+    turnusId: string,
+    participantIds: readonly string[],
+  ): Promise<Map<string, string>> {
+    if (participantIds.length === 0) {
+      return new Map();
+    }
+
+    const oddilyList = await this.oddily.listByTurnus(turnusId);
+
+    if (oddilyList.length === 0) {
+      return new Map();
+    }
+
+    const nameById = new Map(oddilyList.map((oddil) => [oddil.id, oddil.name]));
+    const assignments = await this.oddily.listAssignmentsOf(participantIds);
+    const result = new Map<string, string>();
+
+    for (const [participantId, oddilId] of assignments) {
+      const name = nameById.get(oddilId);
+
+      if (name !== undefined) {
+        result.set(participantId, name);
+      }
+    }
+
+    return result;
   }
 }

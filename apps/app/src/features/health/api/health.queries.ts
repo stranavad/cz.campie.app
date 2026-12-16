@@ -2,6 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { ChildRequirementParams } from '@repo/schema/documents';
 import type {
+  CancelHealthLogEntryBody,
+  CorrectHealthIncidentBody,
+  CreateHealthIncidentBody,
+  CreateParticipantTickBody,
   MarkHealthRecordOnPaperBody,
   ReopenHealthRecordBody,
   SaveAdminHealthRecordBody,
@@ -121,4 +125,87 @@ export function useHealthDocumentReviewMutations(organisationId: string, turnusI
       onSuccess: refresh,
     }),
   };
+}
+
+export function useTurnusHealthLogQuery(
+  organisationId: string,
+  turnusId: string | null,
+  options: { participantId?: string; includeCancelled?: boolean },
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: healthKeys.turnusLog(organisationId, turnusId ?? '', options),
+    queryFn: ({ signal }) => healthService.turnusHealthLog(organisationId, turnusId ?? '', options, signal),
+    enabled: enabled && organisationId !== '' && turnusId !== null && turnusId !== '',
+  });
+}
+
+export function useHealthIncidentRevisionsQuery(organisationId: string, incidentId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: healthKeys.incidentRevisions(organisationId, incidentId),
+    queryFn: ({ signal }) => healthService.incidentRevisions(organisationId, incidentId, signal),
+    enabled: enabled && organisationId !== '' && incidentId !== '',
+  });
+}
+
+export function useCreateHealthIncidentMutation(organisationId: string, turnusId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: CreateHealthIncidentBody) => healthService.createHealthIncident(organisationId, turnusId, body),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: healthKeys.turnusLogScope(organisationId, turnusId) });
+    },
+  });
+}
+
+export function useCorrectHealthIncidentMutation(organisationId: string, turnusId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ incidentId, body }: { incidentId: string; body: CorrectHealthIncidentBody }) =>
+      healthService.correctHealthIncident(organisationId, incidentId, body),
+    onSuccess: async (_data, variables) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: healthKeys.turnusLogScope(organisationId, turnusId) }),
+        queryClient.invalidateQueries({ queryKey: healthKeys.incidentRevisions(organisationId, variables.incidentId) }),
+      ]);
+    },
+  });
+}
+
+export function useCancelHealthIncidentMutation(organisationId: string, turnusId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ incidentId, body }: { incidentId: string; body: CancelHealthLogEntryBody }) =>
+      healthService.cancelHealthIncident(organisationId, incidentId, body),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: healthKeys.turnusLogScope(organisationId, turnusId) });
+    },
+  });
+}
+
+export function useCreateParticipantTickMutation(organisationId: string, turnusId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: CreateParticipantTickBody) =>
+      healthService.createParticipantTick(organisationId, turnusId, body),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: healthKeys.turnusLogScope(organisationId, turnusId) });
+    },
+  });
+}
+
+export function useCancelParticipantTickMutation(organisationId: string, turnusId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ tickId, body }: { tickId: string; body: CancelHealthLogEntryBody }) =>
+      healthService.cancelParticipantTick(organisationId, tickId, body),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: healthKeys.turnusLogScope(organisationId, turnusId) });
+    },
+  });
 }

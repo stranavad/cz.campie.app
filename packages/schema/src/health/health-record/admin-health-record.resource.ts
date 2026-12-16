@@ -47,7 +47,6 @@ export const turnusHealthRecordItemSchema = z.object({
   lastName: z.string(),
   birthDate: calendarDateSchema.nullable(),
   ageOnStart: z.number().int().nullable(),
-  // Populated once E13 Oddíly lands; null until then.
   oddil: z.string().nullable(),
   birthNumber: z.string().nullable(),
   insurer: z.string().nullable(),
@@ -72,6 +71,7 @@ export const turnusHealthRecordsSchema = z.object({
     endDate: calendarDateSchema,
   }),
   healthRecordEnabled: z.boolean(),
+  campHealthLogEnabled: z.boolean(),
   healthRecordPublished: z.boolean(),
   completeByDate: calendarDateSchema.nullable(),
   turnusStarted: z.boolean(),
@@ -151,6 +151,7 @@ export const adminParticipantHealthRecordDetailSchema = z.object({
     endDate: calendarDateSchema,
   }),
   healthRecordEnabled: z.boolean(),
+  campHealthLogEnabled: z.boolean(),
   healthRecordPublished: z.boolean(),
   completeByDate: calendarDateSchema.nullable(),
   turnusStarted: z.boolean(),

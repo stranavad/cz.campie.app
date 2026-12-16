@@ -9,6 +9,7 @@ import { healthIncidentRevisions, healthIncidents, participantTicks } from '../.
 import { HealthIncidentEntity, HealthIncidentRevisionEntity, ParticipantTickEntity } from './health-log.entity.ts';
 
 export interface CreateHealthIncidentRow {
+  readonly id?: string;
   readonly turnusId: string;
   readonly participantId: string;
   readonly occurredAt: Date;
@@ -33,6 +34,7 @@ export interface UpdateHealthIncidentMetadata {
 }
 
 export interface CreateParticipantTickRow {
+  readonly id?: string;
   readonly turnusId: string;
   readonly participantId: string;
   readonly sequenceNumber: number;
@@ -154,21 +156,17 @@ export class HealthLogRepository {
   }
 
   /**
-   * Insert a new Health incident header row.
-   * @param input incident fields
-   * @throws {Error} when the database returns no row
+   * Insert a new Health incident header row, returning null if a row with the supplied id already exists.
+   * @param input incident fields (optional client-supplied UUIDv7 id for idempotent retry)
    */
-  public async createIncident(input: CreateHealthIncidentRow): Promise<HealthIncidentEntity> {
+  public async createIncidentIfAbsent(input: CreateHealthIncidentRow): Promise<HealthIncidentEntity | null> {
     const [row] = await this.unitOfWork.db
       .insert(healthIncidents)
       .values({ ...input, organisationId: this.unitOfWork.organisationId })
+      .onConflictDoNothing({ target: healthIncidents.id })
       .returning();
 
-    if (row === undefined) {
-      throw new Error('Failed to create health_incidents row');
-    }
-
-    return new HealthIncidentEntity(row);
+    return row === undefined ? null : new HealthIncidentEntity(row);
   }
 
   /**
@@ -318,21 +316,27 @@ export class HealthLogRepository {
   }
 
   /**
-   * Insert a new append-only Tick row.
-   * @param input Tick fields
-   * @throws {Error} when the database returns no row
+   * Insert a new append-only Tick row, returning null if a row with the supplied id already exists.
+   * @param input Tick fields (optional client-supplied UUIDv7 id for idempotent retry)
    */
-  public async createTick(input: CreateParticipantTickRow): Promise<ParticipantTickEntity> {
+  public async createTickIfAbsent(input: CreateParticipantTickRow): Promise<ParticipantTickEntity | null> {
     const [row] = await this.unitOfWork.db
       .insert(participantTicks)
       .values({ ...input, organisationId: this.unitOfWork.organisationId })
+      .onConflictDoNothing({ target: participantTicks.id })
       .returning();
 
-    if (row === undefined) {
-      throw new Error('Failed to create participant_ticks row');
-    }
+    return row === undefined ? null : new ParticipantTickEntity(row);
+  }
 
-    return new ParticipantTickEntity(row);
+  /**
+   * Get a Tick by id, or null when missing in the current Organisation.
+   * @param id Tick id
+   */
+  public async getTickById(id: string): Promise<ParticipantTickEntity | null> {
+    const [row] = await this.unitOfWork.db.select().from(participantTicks).where(eq(participantTicks.id, id));
+
+    return row === undefined ? null : new ParticipantTickEntity(row);
   }
 
   /**
@@ -341,13 +345,13 @@ export class HealthLogRepository {
    * @throws {NotFoundException} when no Tick has this id in the current Organisation
    */
   public async getTickByIdOrThrow(id: string): Promise<ParticipantTickEntity> {
-    const [row] = await this.unitOfWork.db.select().from(participantTicks).where(eq(participantTicks.id, id));
+    const tick = await this.getTickById(id);
 
-    if (row === undefined) {
+    if (tick === null) {
       throw new NotFoundException();
     }
 
-    return new ParticipantTickEntity(row);
+    return tick;
   }
 
   /**

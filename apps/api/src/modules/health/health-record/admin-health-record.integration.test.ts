@@ -769,4 +769,48 @@ describe('admin Health records (/platform/zdravotnik)', () => {
     expect(reopened.body.record.answers).toEqual({ insurer: '111', allergiesFood: 'Jahody' });
     expect(reopened.body.record.answers.bedwetting).toBeUndefined();
   });
+
+  it('reports campHealthLogEnabled and populates Oddíl names when Oddíly is enabled', async () => {
+    const campBefore = (await http().get(`/api/camps/${campId}`).set(owner).expect(200)).body as {
+      modules: Record<string, boolean>;
+    };
+
+    await http()
+      .patch(`/api/camps/${campId}`)
+      .set(owner)
+      .send({ modules: { ...campBefore.modules, oddily: true, campHealthLog: true } })
+      .expect(200);
+
+    const oddil = (
+      await http().post(`/api/turnusy/${turnusId}/oddily`).set(owner).send({ name: 'Medvědi' }).expect(201)
+    ).body as { id: string };
+
+    await http()
+      .put(`/api/turnusy/${turnusId}/oddily/participants/${childIds[0]}/assignment`)
+      .set(owner)
+      .send({ oddilId: oddil.id })
+      .expect(200);
+
+    const listOn = await http().get(listPath()).set(healthReader).expect(200);
+    expect(listOn.body.campHealthLogEnabled).toBe(true);
+    expect(listOn.body.participants).toContainEqual(
+      expect.objectContaining({ participantId: childIds[0], oddil: 'Medvědi' }),
+    );
+
+    const detailOn = await http().get(detailPath(childIds[0])).set(healthReader).expect(200);
+    expect(detailOn.body.participant.oddil).toBe('Medvědi');
+
+    // Disabling Oddíly hides the Oddíl name again while keeping campHealthLogEnabled accurate.
+    await http()
+      .patch(`/api/camps/${campId}`)
+      .set(owner)
+      .send({ modules: { ...campBefore.modules, oddily: false, campHealthLog: false } })
+      .expect(200);
+
+    const listOff = await http().get(listPath()).set(healthReader).expect(200);
+    expect(listOff.body.campHealthLogEnabled).toBe(false);
+    expect(listOff.body.participants).toContainEqual(
+      expect.objectContaining({ participantId: childIds[0], oddil: null }),
+    );
+  });
 });

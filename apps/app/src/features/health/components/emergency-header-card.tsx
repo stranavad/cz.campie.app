@@ -9,15 +9,15 @@ import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { DescriptionItem, DescriptionList } from '@/components/ui/description-list';
-import { isKnownInsurerCode } from '@/features/health/helpers/health-triage.helper';
+import {
+  extractHealthAllergies,
+  isKnownInsurerCode,
+  nonEmptyText,
+} from '@/features/health/helpers/health-triage.helper';
 import { cn } from '@/lib/utils';
 
 interface EmergencyHeaderCardProps {
   detail: AdminParticipantHealthRecordDetail;
-}
-
-function textValue(value: unknown): string | null {
-  return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
 }
 
 // Emergency 155 header card on the clinical detail view: birthNumber, insurer, EpiPen alert (always shown
@@ -29,15 +29,8 @@ export function EmergencyHeaderCard({ detail }: EmergencyHeaderCardProps) {
   const { participant, record } = detail;
   const answers = record?.answers ?? {};
   const hasEpipen = record?.flags.hasEpipen === true;
-  const caveText = textValue(answers.cave);
-  const allergies = [
-    { kind: 'food' as const, value: textValue(answers.allergiesFood) },
-    { kind: 'insect' as const, value: textValue(answers.allergiesInsect) },
-    { kind: 'medication' as const, value: textValue(answers.allergiesMedication) },
-    { kind: 'other' as const, value: textValue(answers.allergiesOther) },
-  ].filter(
-    (entry): entry is { kind: 'food' | 'insect' | 'medication' | 'other'; value: string } => entry.value !== null,
-  );
+  const caveText = nonEmptyText(answers.cave);
+  const allergies = extractHealthAllergies(record?.answers);
   const medications = record?.medications ?? [];
   const insurerDisplay =
     participant.insurer === null

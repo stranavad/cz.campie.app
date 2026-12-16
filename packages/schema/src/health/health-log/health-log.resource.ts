@@ -17,10 +17,12 @@ export const HEALTH_LOG_CANCEL_REASON_MAX = 500;
 
 export const HEALTH_LOG_ERROR_CODES = [
   'health_incident_cancelled',
+  'health_incident_stale',
   'health_incident_not_visible_to_guardians',
   'health_incident_guardian_description_required',
   'health_incident_notification_unavailable',
   'health_tick_cancelled',
+  'health_log_id_conflict',
   'health_log_guardian_only',
 ] as const;
 

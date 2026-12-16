@@ -298,6 +298,41 @@ export class AdminHealthLogService {
 
     const { registration, participant } = await this.lockActiveParticipantForTurnus(turnus.id, body.participantId);
 
+    if (body.id !== undefined) {
+      const existing = await this.healthLog.getIncidentById(body.id);
+
+      if (existing !== null) {
+        if (existing.turnusId !== turnus.id || existing.participantId !== participant.id) {
+          throw conflict('health_log_id_conflict', 'The Health incident id already belongs to another entry');
+        }
+
+        const revisions = await this.healthLog.listRevisions(existing.id);
+        const latest = revisions.at(-1);
+
+        if (latest === undefined) {
+          throw new Error('Health incident has no revisions');
+        }
+
+        const cipher = await this.encryption.cipher();
+        const people = await this.admins.listPeopleByIds([
+          ...new Set(
+            [existing.createdByAdminId, existing.cancelledByAdminId].filter((id): id is string => id !== null),
+          ),
+        ]);
+        const oddilByParticipant = await this.loadOddilyForTurnus(turnus.id, [participant.id]);
+
+        return this.presentIncident(
+          existing,
+          latest,
+          revisions.length,
+          participant,
+          oddilByParticipant.get(participant.id) ?? null,
+          people,
+          cipher,
+        );
+      }
+    }
+
     const cipher = await this.encryption.cipher();
     const now = this.clock.now();
     const occurredAt = new Date(body.occurredAt);
@@ -309,7 +344,8 @@ export class AdminHealthLogService {
       guardianDescription: body.guardianDescription,
     };
 
-    const incident = await this.healthLog.createIncident({
+    const incident = await this.healthLog.createIncidentIfAbsent({
+      ...(body.id === undefined ? {} : { id: body.id }),
       turnusId: turnus.id,
       participantId: participant.id,
       occurredAt,
@@ -318,6 +354,10 @@ export class AdminHealthLogService {
       createdAt: now,
       createdByAdminId: adminId,
     });
+
+    if (incident === null) {
+      throw conflict('health_log_id_conflict', 'The Health incident id is already in use');
+    }
 
     const revision = await this.healthLog.createRevision({
       incidentId: incident.id,
@@ -393,6 +433,10 @@ export class AdminHealthLogService {
 
     if (latest === undefined) {
       throw new Error('Health incident has no revisions');
+    }
+
+    if (body.expectedRevisionNumber !== undefined && latest.revisionNumber !== body.expectedRevisionNumber) {
+      throw conflict('health_incident_stale', 'The Health incident was updated by someone else');
     }
 
     const cipher = await this.encryption.cipher();
@@ -530,10 +574,29 @@ export class AdminHealthLogService {
     // Lock Registration then Participant so concurrent Erasure/Move and Tick sequence assignment serialize cleanly.
     const { participant } = await this.lockActiveParticipantForTurnus(turnus.id, body.participantId);
 
+    if (body.id !== undefined) {
+      const existing = await this.healthLog.getTickById(body.id);
+
+      if (existing !== null) {
+        if (existing.turnusId !== turnus.id || existing.participantId !== participant.id) {
+          throw conflict('health_log_id_conflict', 'The Tick id already belongs to another entry');
+        }
+
+        const cipher = await this.encryption.cipher();
+        const people = await this.admins.listPeopleByIds([
+          ...new Set([existing.foundByAdminId, existing.cancelledByAdminId].filter((id): id is string => id !== null)),
+        ]);
+        const oddilByParticipant = await this.loadOddilyForTurnus(turnus.id, [participant.id]);
+
+        return this.presentTick(existing, participant, oddilByParticipant.get(participant.id) ?? null, people, cipher);
+      }
+    }
+
     const sequenceNumber = await this.healthLog.nextTickSequenceNumber(participant.id);
     const cipher = await this.encryption.cipher();
     const now = this.clock.now();
-    const tick = await this.healthLog.createTick({
+    const tick = await this.healthLog.createTickIfAbsent({
+      ...(body.id === undefined ? {} : { id: body.id }),
       turnusId: turnus.id,
       participantId: participant.id,
       sequenceNumber,
@@ -546,6 +609,10 @@ export class AdminHealthLogService {
       foundByAdminId: adminId,
       createdAt: now,
     });
+
+    if (tick === null) {
+      throw conflict('health_log_id_conflict', 'The Tick id is already in use');
+    }
 
     await this.audit.record(actor, {
       action: 'health_log.tick_create',

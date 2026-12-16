@@ -1,10 +1,11 @@
-import type { FormField } from '@repo/schema/form-engine';
+import { chosenOption, type Answers, type AnswerValue, type FormField } from '@repo/schema/form-engine';
 import {
   HEALTH_INSURER_CODES,
   healthFormFields,
   type HealthFormDefinition,
   type TurnusHealthRecordItem,
 } from '@repo/schema/health';
+import { czechDate } from '@repo/schema/shared';
 
 import { HttpError } from '@/lib/api';
 
@@ -61,7 +62,7 @@ export function matchesParticipantSearch(item: TurnusHealthRecordItem, query: st
     return true;
   }
 
-  return searchableText(`${item.firstName} ${item.lastName} ${item.firstName}`).includes(needle);
+  return searchableText(`${item.firstName} ${item.lastName} ${item.firstName} ${item.oddil ?? ''}`).includes(needle);
 }
 
 export function statusKeyOf(
@@ -77,6 +78,80 @@ export function statusKeyOf(
 
 export function isKnownInsurerCode(value: string): boolean {
   return HEALTH_INSURER_CODES.some((code) => code === value);
+}
+
+export function nonEmptyText(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
+}
+
+export type HealthAllergyKind = 'food' | 'insect' | 'medication' | 'other';
+
+export interface HealthAllergyItem {
+  readonly kind: HealthAllergyKind;
+  readonly value: string;
+}
+
+export function extractHealthAllergies(answers: Answers | undefined): HealthAllergyItem[] {
+  if (answers === undefined) {
+    return [];
+  }
+
+  return [
+    { kind: 'food' as const, value: nonEmptyText(answers.allergiesFood) },
+    { kind: 'insect' as const, value: nonEmptyText(answers.allergiesInsect) },
+    { kind: 'medication' as const, value: nonEmptyText(answers.allergiesMedication) },
+    { kind: 'other' as const, value: nonEmptyText(answers.allergiesOther) },
+  ].filter((entry): entry is HealthAllergyItem => entry.value !== null);
+}
+
+export function formatHealthAnswer(
+  field: FormField,
+  value: AnswerValue | undefined,
+  labels: {
+    readonly yes: string;
+    readonly no: string;
+    readonly translateCommon: (key: string, defaultValue: string) => string;
+  },
+): string | null {
+  if (value === undefined || value === null || value === '') {
+    return null;
+  }
+
+  if (typeof value === 'boolean') {
+    return value ? labels.yes : labels.no;
+  }
+
+  const option = chosenOption(field, value);
+
+  if (option !== null) {
+    if (option.label !== null) {
+      return option.label;
+    }
+
+    if (option.labelKey !== null) {
+      return labels.translateCommon(option.labelKey, option.value);
+    }
+  }
+
+  if (Array.isArray(value)) {
+    if (value.length === 0) {
+      return null;
+    }
+
+    if (field.tier === 'custom' && 'options' in field.field && Array.isArray(field.field.options)) {
+      const optionMap = new Map(field.field.options.map((opt) => [opt.id, opt.label]));
+
+      return value.map((id) => optionMap.get(id) ?? id).join(', ');
+    }
+
+    return value.join(', ');
+  }
+
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return czechDate(value);
+  }
+
+  return String(value);
 }
 
 export function groupAdminHealthFields(definition: HealthFormDefinition): {

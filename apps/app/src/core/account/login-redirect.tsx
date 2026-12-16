@@ -1,5 +1,7 @@
 import { Navigate, useLocation } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+
+import { clearAllHealthIncidentDrafts } from '@/lib/utils';
 
 // Sends a signed-out admin to the login, which brings them back here.
 export function LoginRedirect() {
@@ -7,6 +9,10 @@ export function LoginRedirect() {
   const current = useLocation({ select: (location) => location.publicHref });
   // The address asked for, kept from the first render: the redirect itself changes the location.
   const [address] = useState(current);
+
+  useEffect(() => {
+    clearAllHealthIncidentDrafts();
+  }, []);
 
   return <Navigate to="/platform/prihlaseni" search={{ zpet: address === '/' ? undefined : address }} replace />;
 }

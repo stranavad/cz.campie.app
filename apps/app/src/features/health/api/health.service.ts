@@ -8,13 +8,24 @@ import {
   type ReturnDocumentBody,
 } from '@repo/schema/documents';
 import {
+  cancelHealthIncidentEndpoint,
+  cancelParticipantTickEndpoint,
+  correctHealthIncidentEndpoint,
+  createHealthIncidentEndpoint,
+  createParticipantTickEndpoint,
   getAdminParticipantHealthRecordEndpoint,
+  listHealthIncidentRevisionsEndpoint,
+  listTurnusHealthLogEndpoint,
   listTurnusHealthRecordsEndpoint,
   markHealthRecordOnPaperEndpoint,
   removeAdminHealthRecordAttachmentEndpoint,
   reopenHealthRecordEndpoint,
   saveAdminHealthRecordEndpoint,
   uploadAdminHealthRecordAttachmentEndpoint,
+  type CancelHealthLogEntryBody,
+  type CorrectHealthIncidentBody,
+  type CreateHealthIncidentBody,
+  type CreateParticipantTickBody,
   type MarkHealthRecordOnPaperBody,
   type ReopenHealthRecordBody,
   type SaveAdminHealthRecordBody,
@@ -61,4 +72,31 @@ export const healthService = {
     apiClient.request(markDocumentOnPaperEndpoint, { organisationId, params }),
   uploadHealthDocumentOnBehalf: (organisationId: string, params: ChildRequirementParams, file: File) =>
     apiClient.request(uploadDocumentOnBehalfEndpoint, { organisationId, params, file }),
+  turnusHealthLog: (
+    organisationId: string,
+    turnusId: string,
+    options: { participantId?: string; includeCancelled?: boolean },
+    signal?: AbortSignal,
+  ) =>
+    apiClient.request(listTurnusHealthLogEndpoint, {
+      organisationId,
+      params: { turnusId },
+      query: {
+        ...(options.participantId === undefined ? {} : { participantId: options.participantId }),
+        ...(options.includeCancelled === true ? { includeCancelled: 'true' as const } : {}),
+      },
+      signal,
+    }),
+  incidentRevisions: (organisationId: string, incidentId: string, signal?: AbortSignal) =>
+    apiClient.request(listHealthIncidentRevisionsEndpoint, { organisationId, params: { incidentId }, signal }),
+  createHealthIncident: (organisationId: string, turnusId: string, body: CreateHealthIncidentBody) =>
+    apiClient.request(createHealthIncidentEndpoint, { organisationId, params: { turnusId }, body }),
+  correctHealthIncident: (organisationId: string, incidentId: string, body: CorrectHealthIncidentBody) =>
+    apiClient.request(correctHealthIncidentEndpoint, { organisationId, params: { incidentId }, body }),
+  cancelHealthIncident: (organisationId: string, incidentId: string, body: CancelHealthLogEntryBody) =>
+    apiClient.request(cancelHealthIncidentEndpoint, { organisationId, params: { incidentId }, body }),
+  createParticipantTick: (organisationId: string, turnusId: string, body: CreateParticipantTickBody) =>
+    apiClient.request(createParticipantTickEndpoint, { organisationId, params: { turnusId }, body }),
+  cancelParticipantTick: (organisationId: string, tickId: string, body: CancelHealthLogEntryBody) =>
+    apiClient.request(cancelParticipantTickEndpoint, { organisationId, params: { tickId }, body }),
 };

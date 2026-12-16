@@ -948,4 +948,146 @@ describe('Camp health log (append-only incidents, Ticks and Guardian portal shar
       expect(row.ip_address).toBeNull();
     }
   });
+
+  it('deduplicates retried incident and Tick creates by client id and rejects stale incident corrections', async () => {
+    const incidentId = '0196e1a2-7b3c-7d4e-8f5a-1234567890ab';
+    const tickId = '0196e1a2-7b3c-7d4e-8f5a-1234567890ac';
+
+    const incidentBody = {
+      id: incidentId,
+      participantId: childIds[0],
+      occurredAt: '2027-07-05T11:00:00Z',
+      description: 'Odřené koleno na hřišti',
+      procedure: 'Vyčištěno, přelepeno',
+      signature: 'MUDr. Jana Zdravotnice',
+      guardianDescription: 'Drobné odření kolene, ošetřeno na ošetřovně.',
+      visibleToGuardians: true,
+      notifyGuardians: true,
+    };
+
+    const firstIncident = await http()
+      .post(`/api/turnusy/${turnusId}/health-incidents`)
+      .set(healthWriter)
+      .send(incidentBody)
+      .expect(201);
+
+    const retryIncident = await http()
+      .post(`/api/turnusy/${turnusId}/health-incidents`)
+      .set(healthWriter)
+      .send(incidentBody)
+      .expect(201);
+
+    expect(retryIncident.body.id).toBe(incidentId);
+    expect(retryIncident.body).toEqual(firstIncident.body);
+
+    // Only one row, one revision, one create audit entry, and one round of guardian emails (2 guardians)
+    expect(await query(`SELECT id FROM health_incidents WHERE id = $1`, [incidentId])).toHaveLength(1);
+    expect(await query(`SELECT id FROM health_incident_revisions WHERE incident_id = $1`, [incidentId])).toHaveLength(
+      1,
+    );
+    expect(
+      await query(`SELECT id FROM audit_entries WHERE action = 'health_log.incident_create' AND target_id = $1`, [
+        childIds[0],
+      ]),
+    ).toHaveLength(1);
+
+    await jobs().drain();
+    expect(mail().sent).toHaveLength(2);
+
+    // Reusing the same id for a different Participant fails with 409 health_log_id_conflict
+    const wrongParticipant = await http()
+      .post(`/api/turnusy/${turnusId}/health-incidents`)
+      .set(healthWriter)
+      .send({ ...incidentBody, participantId: childIds[1] })
+      .expect(409);
+
+    expect(wrongParticipant.body.code).toBe('health_log_id_conflict');
+
+    // Reusing the same id from another Organisation fails with 409 without leaking the original row
+    const otherOrgId = await createOrganisation(app(), { status: 'approved' });
+    const otherCampId = await createCamp(app(), otherOrgId, 'Druhý tábor', 'druhy-tabor');
+    const otherOwner = (await createAdmin(app(), { memberOf: [otherOrgId], owner: true })).headers(otherOrgId);
+    const otherSubmitted = await submitRegistration(app(), otherOrgId, otherCampId, {
+      answers: { guardianEmail: OTHER_GUARDIAN },
+      children: [{ firstName: 'Karel', lastName: 'Jiny', birthDate: '2016-05-01' }],
+    });
+    const [otherParticipant] = await query<{ id: string }>(`SELECT id FROM participants WHERE registration_id = $1`, [
+      otherSubmitted.id,
+    ]);
+    const [otherRegRow] = await query<{ turnus_id: string }>(`SELECT turnus_id FROM registrations WHERE id = $1`, [
+      otherSubmitted.id,
+    ]);
+
+    const crossOrgConflict = await http()
+      .post(`/api/turnusy/${otherRegRow?.turnus_id}/health-incidents`)
+      .set(otherOwner)
+      .send({
+        ...incidentBody,
+        participantId: otherParticipant?.id,
+        visibleToGuardians: false,
+        guardianDescription: null,
+        notifyGuardians: false,
+      })
+      .expect(409);
+
+    expect(crossOrgConflict.body.code).toBe('health_log_id_conflict');
+
+    // Retrying a Tick create with the same client id returns the same Tick and sequence number without duplicating
+    const tickBody = {
+      id: tickId,
+      participantId: childIds[0],
+      side: 'front',
+      xPct: 42.5,
+      yPct: 68.25,
+      removalStatus: 'removed_whole',
+      foundAt: '2027-07-05T11:30:00Z',
+      note: 'Vytaženo celé pinzetou',
+    };
+
+    const firstTick = await http().post(`/api/turnusy/${turnusId}/ticks`).set(healthWriter).send(tickBody).expect(201);
+
+    const retryTick = await http().post(`/api/turnusy/${turnusId}/ticks`).set(healthWriter).send(tickBody).expect(201);
+
+    expect(retryTick.body).toEqual(firstTick.body);
+    expect(retryTick.body.sequenceNumber).toBe(1);
+    expect(await query(`SELECT id FROM participant_ticks WHERE participant_id = $1`, [childIds[0]])).toHaveLength(1);
+
+    // Optimistic concurrency on corrections: revision 1 -> 2 succeeds, then stale expectedRevisionNumber=1 returns 409
+    const corrected = await http()
+      .patch(`/api/health-incidents/${incidentId}`)
+      .set(healthWriter)
+      .send({
+        expectedRevisionNumber: 1,
+        occurredAt: '2027-07-05T11:00:00Z',
+        description: 'Odřené pravé koleno na hřišti',
+        procedure: 'Vyčištěno, přelepeno náplastí',
+        signature: 'MUDr. Jana Zdravotnice',
+        guardianDescription: 'Drobné odření kolene, ošetřeno na ošetřovně.',
+        visibleToGuardians: true,
+        notifyGuardians: false,
+      })
+      .expect(200);
+
+    expect(corrected.body.revisionCount).toBe(2);
+
+    const stale = await http()
+      .patch(`/api/health-incidents/${incidentId}`)
+      .set(healthWriter)
+      .send({
+        expectedRevisionNumber: 1,
+        occurredAt: '2027-07-05T11:00:00Z',
+        description: 'Zastaralý přepis',
+        procedure: 'Zastaralý postup',
+        signature: 'MUDr. Jana Zdravotnice',
+        guardianDescription: 'Zastaralé',
+        visibleToGuardians: true,
+        notifyGuardians: false,
+      })
+      .expect(409);
+
+    expect(stale.body.code).toBe('health_incident_stale');
+    expect(await query(`SELECT id FROM health_incident_revisions WHERE incident_id = $1`, [incidentId])).toHaveLength(
+      2,
+    );
+  });
 });

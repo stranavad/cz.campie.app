@@ -86,6 +86,7 @@ export type ListTurnusHealthLogQuery = z.output<typeof listTurnusHealthLogQueryS
 
 export const createHealthIncidentBodySchema = z
   .object({
+    id: z.uuid().optional(),
     participantId: z.uuid(),
     occurredAt: z.iso.datetime(),
     description: requiredMultiline(HEALTH_INCIDENT_TEXT_MAX),
@@ -101,6 +102,7 @@ export type CreateHealthIncidentBody = z.input<typeof createHealthIncidentBodySc
 
 export const correctHealthIncidentBodySchema = z
   .object({
+    expectedRevisionNumber: z.number().int().min(1).optional(),
     occurredAt: z.iso.datetime(),
     description: requiredMultiline(HEALTH_INCIDENT_TEXT_MAX),
     procedure: requiredMultiline(HEALTH_INCIDENT_TEXT_MAX),
@@ -120,6 +122,7 @@ export const cancelHealthLogEntryBodySchema = z.object({
 export type CancelHealthLogEntryBody = z.input<typeof cancelHealthLogEntryBodySchema>;
 
 export const createParticipantTickBodySchema = z.object({
+  id: z.uuid().optional(),
   participantId: z.uuid(),
   side: z.enum(TICK_SIDES),
   xPct: z.number().min(0).max(100),
