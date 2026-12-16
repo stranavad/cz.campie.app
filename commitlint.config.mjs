@@ -1,6 +1,6 @@
 // Commit message rules, checked by the Husky commit-msg hook. See docs/git.md.
 
-const RELATES_LINE = /^Relates: docs\/issues\/\d{2}-[a-z0-9-]+\.md$/;
+const RELATES_LINE = /^Relates: docs\/issues\/\d{2,}-[a-z0-9-]+\.md$/;
 const AI_ATTRIBUTION = /co-authored-by|generated (with|by)|\b(claude|anthropic|copilot|chatgpt|openai|gemini)\b/i;
 
 /** Lines after the header, without git's comment lines. */
