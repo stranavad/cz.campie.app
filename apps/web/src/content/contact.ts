@@ -7,7 +7,7 @@ export const contact = {
   hero: {
     eyebrow: 'Kontakt',
     title: 'Napište nám',
-    lead: 'Chcete Campie vyzkoušet, nebo se na něco zeptat? Napište nám.',
+    lead: 'Chcete Campie vyzkoušet, nebo se na něco zeptat? Napište mi. Přihlášku vám rád nastavím sám: pošlete mi tu současnou (Word, PDF, Google formulář) a do 48 hodin ji máte v Campie.',
   } satisfies PageHero,
   email: site.email,
   about: {

@@ -57,10 +57,10 @@ const sitePages = {
     slug: 'kontakt',
     title: 'Kontakt - Campie, přihlášky na tábor online',
     description:
-      'Chcete Campie vyzkoušet pro svůj tábor, nebo se na něco zeptat? Napište nám na info@campie.cz nebo přes formulář.',
+      'Chcete Campie vyzkoušet, nebo se na něco zeptat? Napište na info@campie.cz - současnou přihlášku vám do 48 hodin nastavíme v Campie.',
     og: { eyebrow: contact.hero.eyebrow, title: contact.hero.title },
     breadcrumb: contact.hero.eyebrow,
-    lastModified: '2026-11-10',
+    lastModified: '2026-12-17',
   },
   weby: {
     path: '/weby-pro-tabory',
