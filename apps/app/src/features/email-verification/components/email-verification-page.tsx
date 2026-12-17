@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { useVerifyEmailMutation } from '@/features/email-verification/api/email-verification.queries';
-import { HttpError } from '@/lib/api';
+import { useEmailVerificationPage } from '@/features/email-verification/components/use-email-verification-page.hook';
 
 interface EmailVerificationPageProps {
   token: string;
@@ -15,31 +14,30 @@ interface EmailVerificationPageProps {
 // opening, so a mail client that opens links ahead of the reader does not use it up unseen.
 export function EmailVerificationPage({ token }: EmailVerificationPageProps) {
   const { t } = useTranslation('emailVerification');
-  const verify = useVerifyEmailMutation();
-  const isLinkInvalid = verify.error instanceof HttpError && verify.error.code === 'email_verification_invalid';
+  const { confirm, isDone, isPending, failure } = useEmailVerificationPage(token);
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col py-4 sm:py-10">
       <Card className="gap-4 sm:p-7">
         <h1 className="text-card-title">{t('title')}</h1>
-        {verify.isSuccess ? (
+        {isDone ? (
           <>
             <Alert variant="success" className="font-semibold">
               <output className="block">{t('done')}</output>
             </Alert>
-            <Link to="/platform" className={buttonVariants({ size: 'lg', className: 'w-full' })}>
-              {t('continue')}
+            <Link to="/platform/prihlaseni" className={buttonVariants({ size: 'lg', className: 'w-full' })}>
+              {t('logIn')}
             </Link>
           </>
         ) : (
           <>
             <p className="text-muted-foreground">{t('intro')}</p>
-            {verify.isError ? (
+            {failure === null ? null : (
               <Alert variant="danger" role="alert">
-                {t(isLinkInvalid ? 'failure.email_verification_invalid' : 'failure.unexpected')}
+                {t(`failure.${failure}`)}
               </Alert>
-            ) : null}
-            <Button size="lg" disabled={verify.isPending || token === ''} onClick={() => verify.mutate({ token })}>
+            )}
+            <Button size="lg" disabled={isPending || token === ''} onClick={confirm}>
               {t('submit')}
             </Button>
           </>
