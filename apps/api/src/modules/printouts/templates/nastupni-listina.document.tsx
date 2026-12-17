@@ -1,4 +1,4 @@
-import type { NastupniBoardingGroup, NastupniListinaModel } from '@repo/schema/printouts';
+import type { NastupniBoardingGroup, NastupniChecklistColumn, NastupniListinaModel } from '@repo/schema/printouts';
 
 import type { Letterhead } from '../../../core/documents/document-layout.tsx';
 import { LandscapePrintoutLayout, PRINTOUT_COLORS, PrintoutFooter, PrintoutHeader } from './printout-layout.tsx';
@@ -8,6 +8,99 @@ export interface NastupniListinaProps {
   readonly generatedAtLabel: string;
   readonly showOddil: boolean;
   readonly model: NastupniListinaModel;
+}
+
+// A4 landscape (297mm) minus left/right page margins (10mm each).
+const PRINT_WIDTH_MM = 277;
+const INDEX_COL_MM = 8;
+const PHONE_COL_MM = 28;
+const CHECKIN_COL_MM = 16;
+const BEZINFEKCNOST_COL_MM = 25;
+const MIN_CHECKLIST_COL_MM = 15;
+const PREFERRED_MIN_CHECKLIST_COL_MM = 16;
+const MAX_CHECKLIST_COL_MM = 36;
+// Approximate glyph width of 7.5pt bold Noto Sans plus horizontal cell padding.
+const HEADER_CHAR_MM = 1.65;
+const HEADER_PADDING_MM = 4;
+
+interface ColumnWidths {
+  readonly index: string;
+  readonly participant: string;
+  readonly oddil: string;
+  readonly guardian: string;
+  readonly phone: string;
+  readonly missing: string;
+  readonly checklist: readonly string[];
+  readonly checkin: string;
+  readonly bezinfekcnost: string;
+}
+
+function toPercent(mm: number): string {
+  return `${((mm / PRINT_WIDTH_MM) * 100).toFixed(2)}%`;
+}
+
+function idealChecklistColumnMm(label: string): number {
+  const trimmed = label.trim();
+  const longestWordLength = trimmed.split(/\s+/).reduce((max, word) => Math.max(max, word.length), 0);
+  const longestWordMm = longestWordLength * HEADER_CHAR_MM + HEADER_PADDING_MM;
+  const twoLineMm = Math.ceil(trimmed.length / 2) * HEADER_CHAR_MM + HEADER_PADDING_MM + 1;
+
+  return Math.min(MAX_CHECKLIST_COL_MM, Math.max(PREFERRED_MIN_CHECKLIST_COL_MM, longestWordMm, twoLineMm));
+}
+
+function sizeChecklistColumnsMm(columns: readonly NastupniChecklistColumn[], showOddil: boolean): number[] {
+  if (columns.length === 0) {
+    return [];
+  }
+
+  const budgetMm = showOddil ? 105 : 120;
+  const ideals = columns.map((column) => idealChecklistColumnMm(column.label));
+  const totalIdeal = ideals.reduce((sum, width) => sum + width, 0);
+
+  if (totalIdeal <= budgetMm) {
+    return ideals;
+  }
+
+  // Keep short labels (e.g. "Platba") readable at MIN_CHECKLIST_COL_MM and compress only the excess width.
+  const floorTotal = columns.length * MIN_CHECKLIST_COL_MM;
+  const excessBudget = Math.max(0, budgetMm - floorTotal);
+  const totalExcess = ideals.reduce((sum, width) => sum + Math.max(0, width - MIN_CHECKLIST_COL_MM), 0);
+
+  if (totalExcess === 0) {
+    return ideals.map(() => budgetMm / columns.length);
+  }
+
+  return ideals.map(
+    (width) => MIN_CHECKLIST_COL_MM + (Math.max(0, width - MIN_CHECKLIST_COL_MM) / totalExcess) * excessBudget,
+  );
+}
+
+function computeColumnWidths(
+  columns: readonly NastupniChecklistColumn[],
+  showOddil: boolean,
+  isCompact: boolean,
+): ColumnWidths {
+  const fixedUtilityMm = INDEX_COL_MM + PHONE_COL_MM + CHECKIN_COL_MM + BEZINFEKCNOST_COL_MM;
+  const checklistMm = isCompact ? [] : sizeChecklistColumnsMm(columns, showOddil);
+  const missingMm = isCompact ? (showOddil ? 86 : 98) : 0;
+  const variableMm = isCompact ? missingMm : checklistMm.reduce((sum, width) => sum + width, 0);
+  const textBudgetMm = PRINT_WIDTH_MM - fixedUtilityMm - variableMm;
+
+  const participantMm = showOddil ? textBudgetMm * 0.39 : textBudgetMm * 0.52;
+  const oddilMm = showOddil ? textBudgetMm * 0.24 : 0;
+  const guardianMm = textBudgetMm - participantMm - oddilMm;
+
+  return {
+    index: toPercent(INDEX_COL_MM),
+    participant: toPercent(participantMm),
+    oddil: toPercent(oddilMm),
+    guardian: toPercent(guardianMm),
+    phone: toPercent(PHONE_COL_MM),
+    missing: toPercent(missingMm),
+    checklist: checklistMm.map(toPercent),
+    checkin: toPercent(CHECKIN_COL_MM),
+    bezinfekcnost: toPercent(BEZINFEKCNOST_COL_MM),
+  };
 }
 
 const STYLES = `
@@ -93,16 +186,22 @@ const STYLES = `
     padding: 3.5pt 4pt;
     border: 0.5pt solid ${PRINTOUT_COLORS.border};
     vertical-align: bottom;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   table.boarding td {
     padding: 3.5pt 4pt;
     border: 0.5pt solid ${PRINTOUT_COLORS.border};
     font-size: 8.5pt;
     vertical-align: middle;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
-  .center { text-align: center; }
+  table.boarding th.center,
+  table.boarding td.center {
+    text-align: center;
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
 `;
 
 function BoardingSheet({
@@ -123,6 +222,7 @@ function BoardingSheet({
   pageBreak: boolean;
 }) {
   const isCompact = model.checklistMode === 'compact';
+  const widths = computeColumnWidths(model.columns, showOddil, isCompact);
 
   return (
     <section className={pageBreak ? 'sheet page-break' : 'sheet'} data-boarding-group={group.id}>
@@ -164,26 +264,31 @@ function BoardingSheet({
         <table className="boarding" data-checklist-mode={model.checklistMode}>
           <thead>
             <tr>
-              <th className="center" style={{ width: '3.5%' }}>
+              <th className="center nowrap" style={{ width: widths.index }}>
                 #
               </th>
-              <th style={{ width: showOddil ? '16%' : '19%' }}>Příjmení a jméno</th>
-              {showOddil ? <th style={{ width: '10%' }}>Oddíl</th> : null}
-              <th style={{ width: showOddil ? '15%' : '17%' }}>Zákonný zástupce</th>
-              <th style={{ width: '11.5%' }}>Telefon</th>
+              <th style={{ width: widths.participant }}>Příjmení a jméno</th>
+              {showOddil ? <th style={{ width: widths.oddil }}>Oddíl</th> : null}
+              <th style={{ width: widths.guardian }}>Zákonný zástupce</th>
+              <th style={{ width: widths.phone }}>Telefon</th>
               {isCompact ? (
-                <th style={{ width: showOddil ? '31%' : '36%' }}>Chybí</th>
+                <th style={{ width: widths.missing }}>Chybí</th>
               ) : (
-                model.columns.map((column) => (
-                  <th key={column.key} className="center" data-checklist-col={column.key}>
+                model.columns.map((column, index) => (
+                  <th
+                    key={column.key}
+                    className="center"
+                    data-checklist-col={column.key}
+                    style={{ width: widths.checklist[index] }}
+                  >
                     {column.label}
                   </th>
                 ))
               )}
-              <th className="center" style={{ width: '6.5%' }}>
+              <th className="center nowrap" style={{ width: widths.checkin }}>
                 Nástup
               </th>
-              <th className="center" style={{ width: '6.5%' }}>
+              <th className="center nowrap" style={{ width: widths.bezinfekcnost }}>
                 Bezinfekčnost
               </th>
             </tr>

@@ -71,7 +71,7 @@ const STYLES = `
     justify-content: space-between;
     align-items: flex-end;
     gap: 14mm;
-    margin-top: 26pt;
+    margin-top: 18pt;
     break-inside: avoid;
   }
   .issued {
@@ -79,6 +79,7 @@ const STYLES = `
   }
   .signatory {
     width: 72mm;
+    padding-top: 28mm;
     text-align: center;
   }
   .signatory-line {
