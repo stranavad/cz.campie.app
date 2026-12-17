@@ -252,15 +252,15 @@ export const home = {
 
   testimonials: {
     id: 'tabory',
-    eyebrow: '08 / Tábory s Campie',
-    title: 'Tábory, které už papírování neřeší',
-    lead: `Campie vzniklo na táboře, ne v kanceláři: vyrostlo z přihláškového systému, který si napsal [letní dětský tábor Domino u Plzně](${site.origin.url}).`,
+    eyebrow: '08 / Odkud Campie je',
+    title: 'Napsal jsem ho pro vlastní tábor',
+    lead: `Campie vyrostlo z přihláškového systému, který jsem napsal pro [letní dětský tábor Domino u Plzně](${site.origin.url}), kde jsem hlavní vedoucí. První sezónu si prošel ostrým provozem na Dominu a teď už náš tábor běží přímo na Campie - i proto jsou pro mě bezpečnost a stabilita klíčové. Teď ho otevírám dalším táborům.`,
     items: [
       {
         quote:
           'Campie nám před táborem ušetřilo desítky hodin se správou přihlášek a komunikací s rodiči. Během tábora jsem se jako hlavní vedoucí mohl naplno věnovat dětem a programu a neřešit, kdo co nezaplatil a komu chybí jaký papír.',
         name: 'David Stráňava',
-        role: `hlavní vedoucí, [${site.origin.name}](${site.origin.url})`,
+        role: `autor Campie a hlavní vedoucí, [${site.origin.name}](${site.origin.url})`,
       },
     ],
   },
