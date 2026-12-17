@@ -51,6 +51,7 @@ export const faq = [
   },
   {
     question: 'Umíte náhradníky?',
-    answer: 'Zatím ne. Plný turnus se zavře a další dítě můžete přidat ručně.',
+    answer:
+      'Zatím ne, ale pořadník náhradníků máme v plánu. Do té doby se plný turnus zavře a další dítě přidáte ručně, třeba až se uvolní místo. Pokud jsou pro vás náhradníci zásadní, napište nám - podle zájmu je zařadíme dřív.',
   },
 ] as const satisfies readonly FaqItem[];

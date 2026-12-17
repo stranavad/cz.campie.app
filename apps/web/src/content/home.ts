@@ -11,6 +11,7 @@ export const home = {
     lead: 'Přihlášky, platby, souhlasy, zdravotní list, oddíly i táborová pošta na jednom místě. Rodiče všechno vyřídí z mobilu, vy máte klid před táborem i na něm.',
     primary: { label: 'Založit tábor zdarma', href: 'app:/registrace-organizace' } satisfies Cta,
     secondary: { label: 'Podívat se, jak to vidí rodič', href: '/#rodice' } satisfies Cta,
+    demoBadge: 'Ukázka',
     checklistLabel: 'Ukázka: co ještě zbývá u jednoho dítěte, chybí posudek od lékaře',
     adminLabel: 'Ukázka: přehled turnusu v administraci tábora',
     phoneLabel: 'Ukázka: stránka tábora s výběrem turnusu na mobilu rodiče',

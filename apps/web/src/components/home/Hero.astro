@@ -9,6 +9,8 @@ import AdminOverview from '../screens/AdminOverview.astro';
 import PhoneCamp from '../screens/PhoneCamp.astro';
 
 const { hero } = home;
+const demoBadgeClass =
+  'pointer-events-none inline-flex h-6 items-center rounded-full border border-line2 bg-card/95 px-2.5 font-mono text-[11px] font-semibold tracking-[0.06em] text-muted uppercase shadow-xs backdrop-blur-xs';
 ---
 
 <section class="overflow-hidden border-b border-line bg-paper pt-[clamp(64px,7.5cqw,112px)] text-ink">
@@ -26,16 +28,26 @@ const { hero } = home;
       <ArrowLink cta={hero.secondary} class="text-ink" />
     </div>
     <div class="relative mt-[clamp(24px,3.2cqw,44px)] flex w-full justify-center">
-      <ScreenFrame
-        kind="window"
-        label={hero.adminLabel}
-        class="hidden h-[435px] w-[870px] rounded-t-[20px] border-b-0 shadow-xl lg:block"
-      >
-        <div class="origin-top-left scale-[0.68]">
-          <AdminOverview />
-        </div>
-      </ScreenFrame>
-      <ChildChecklist label={hero.checklistLabel} class="mt-1 mb-11 w-[240px] lg:hidden" />
+      <div class="relative hidden lg:block">
+        <span aria-hidden="true" class:list={[demoBadgeClass, 'absolute top-3 right-3 z-10']}>
+          {hero.demoBadge}
+        </span>
+        <ScreenFrame
+          kind="window"
+          label={hero.adminLabel}
+          class="h-[435px] w-[870px] rounded-t-[20px] border-b-0 shadow-xl"
+        >
+          <div class="origin-top-left scale-[0.68]">
+            <AdminOverview />
+          </div>
+        </ScreenFrame>
+      </div>
+      <div class="relative mt-1 mb-11 w-[240px] lg:hidden">
+        <span aria-hidden="true" class:list={[demoBadgeClass, 'absolute -top-3 right-3 z-10']}>
+          {hero.demoBadge}
+        </span>
+        <ChildChecklist label={hero.checklistLabel} class="w-full" />
+      </div>
       <ChildChecklist
         label={hero.checklistLabel}
         class="absolute top-14 left-0 hidden w-[214px] -rotate-2 shadow-lg lg:flex"
