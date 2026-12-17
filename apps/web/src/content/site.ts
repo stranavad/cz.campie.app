@@ -21,6 +21,7 @@ export const site = {
   operator: {
     name: 'David Stráňava',
     ico: '21766941',
+    address: 'Žitná 606/29, Nové Město, 110 00 Praha 1',
   },
   // The camp whose own registration system Campie grew out of; the home page and the footer link it.
   origin: {
@@ -118,7 +119,7 @@ export const footer = {
   navLabel: 'Patička',
   brand:
     'Systém pro dětské tábory - přihlášky, platby, zdraví, oddíly i táborová pošta. Průvodce a vzory zdarma pro všechny pořadatele.',
-  contactLine: `${site.email} · ${site.operator.name}, IČO: ${site.operator.ico}`,
+  contactLine: `${site.email} · ${site.operator.name}, IČO: ${site.operator.ico} · ${site.operator.address}`,
   columns: {
     product: { title: site.name, links: [features, pricing, security, login, signup] },
     camps: { title: 'Pro tábory', links: [weby, contact] },

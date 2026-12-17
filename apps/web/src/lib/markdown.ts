@@ -113,7 +113,7 @@ function contactMarkdown(): string {
     contact.hero.lead,
     `E-mail: [${contact.email}](mailto:${contact.email})`,
     `## ${contact.about.title}`,
-    `${contact.about.name}, ${contact.about.ico}. ${contact.about.text}`,
+    `${contact.about.name}, ${contact.about.ico}, ${contact.about.address}. ${contact.about.text}`,
   ]);
 }
 

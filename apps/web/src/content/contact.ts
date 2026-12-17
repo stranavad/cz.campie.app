@@ -17,6 +17,7 @@ export const contact = {
     photoCaption: 'Dejv na táboře',
     text: 'Campie vzniklo na táboře, ne v kanceláři.',
     ico: `IČO: ${site.operator.ico}`,
+    address: site.operator.address,
   },
   form: {
     label: 'Kontaktní formulář',

@@ -12,7 +12,7 @@
       {
         "heading": "Úvodní ustanovení",
         "paragraphs": [
-          "Provozovatelem platformy {{productName}} dostupné na adrese {{platformDomain}} je David Stráňava, IČO 21766941, se sídlem V korytech 2894/6, Záběhlice, 106 00 Praha 10, fyzická osoba podnikající podle živnostenského zákona, zapsaná v živnostenském rejstříku, kontaktní e-mail info@campie.cz (dále jen „provozovatel“).",
+          "Provozovatelem platformy {{productName}} dostupné na adrese {{platformDomain}} je David Stráňava, IČO 21766941, se sídlem {{operatorAddress}}, fyzická osoba podnikající podle živnostenského zákona, zapsaná v živnostenském rejstříku, kontaktní e-mail info@campie.cz (dále jen „provozovatel“).",
           "Organizací se rozumí právnická osoba nebo podnikající fyzická osoba, která se na platformě zaregistrovala, aby přes ni přijímala přihlášky na své tábory (dále jen „organizace“). Organizace jedná při užívání platformy v rámci své podnikatelské nebo jiné samostatné činnosti, nikoli jako spotřebitel.",
           "Vlastníkem se rozumí uživatel organizace s plným oprávněním včetně nastavení organizace, správy uživatelů, platebních klíčů, přístupu podpory a výmazu přihlášek. Správcem se rozumí každý uživatel organizace, kterého organizace na platformu pozvala.",
           "Nedílnou součástí smlouvy podle těchto podmínek je Smlouva o zpracování osobních údajů, kterou organizace přijímá spolu s nimi."
@@ -132,7 +132,7 @@
         "heading": "Smluvní strany",
         "paragraphs": [
           "Správcem je organizace, jejíž identifikační údaje (název, IČO, sídlo a statutární zástupce) byly zadány při registraci organizace na platformě (dále jen „správce“).",
-          "Zpracovatelem je provozovatel platformy {{productName}}: David Stráňava, IČO 21766941, se sídlem V korytech 2894/6, Záběhlice, 106 00 Praha 10, fyzická osoba podnikající podle živnostenského zákona, zapsaná v živnostenském rejstříku (dále jen „zpracovatel“). Kontaktní e-mail pro ochranu osobních údajů je info@campie.cz. Zpracovatel nejmenoval pověřence pro ochranu osobních údajů.",
+          "Zpracovatelem je provozovatel platformy {{productName}}: David Stráňava, IČO 21766941, se sídlem {{operatorAddress}}, fyzická osoba podnikající podle živnostenského zákona, zapsaná v živnostenském rejstříku (dále jen „zpracovatel“). Kontaktní e-mail pro ochranu osobních údajů je info@campie.cz. Zpracovatel nejmenoval pověřence pro ochranu osobních údajů.",
           "Smlouva se uzavírá tím, že osoba oprávněná jednat za správce ji přijme při registraci organizace. Platforma ukládá, kdo, kdy a kterou verzi smlouvy přijal."
         ]
       },
@@ -289,7 +289,7 @@
         "heading": "Kdo je za data odpovědný",
         "paragraphs": [
           "Za údaje o dětech, rodičích a dalších osobách odpovídá jako správce organizace, která tábor pořádá. S dotazy a žádostmi o přístup, opravu nebo výmaz se obracejte na ni.",
-          "Za údaje o uživatelích organizací a o organizacích samotných odpovídá jako správce provozovatel platformy: David Stráňava, IČO 21766941, se sídlem V korytech 2894/6, Záběhlice, 106 00 Praha 10, fyzická osoba podnikající podle živnostenského zákona, zapsaná v živnostenském rejstříku, info@campie.cz. Podrobnosti obsahují Zásady ochrany osobních údajů.",
+          "Za údaje o uživatelích organizací a o organizacích samotných odpovídá jako správce provozovatel platformy: David Stráňava, IČO 21766941, se sídlem {{operatorAddress}}, fyzická osoba podnikající podle živnostenského zákona, zapsaná v živnostenském rejstříku, info@campie.cz. Podrobnosti obsahují Zásady ochrany osobních údajů.",
           "Změny v seznamu poskytovatelů oznamuje provozovatel vlastníkům organizací e-mailem předem, jak stanoví Smlouva o zpracování osobních údajů."
         ]
       }
@@ -304,7 +304,7 @@
       {
         "heading": "Kdo je správce",
         "paragraphs": [
-          "Správcem je David Stráňava, IČO 21766941, se sídlem V korytech 2894/6, Záběhlice, 106 00 Praha 10, fyzická osoba podnikající podle živnostenského zákona, zapsaná v živnostenském rejstříku (dále jen „provozovatel“).",
+          "Správcem je David Stráňava, IČO 21766941, se sídlem {{operatorAddress}}, fyzická osoba podnikající podle živnostenského zákona, zapsaná v živnostenském rejstříku (dále jen „provozovatel“).",
           "S dotazy a žádostmi k osobním údajům pište na info@campie.cz. Provozovatel nejmenoval pověřence pro ochranu osobních údajů."
         ]
       },
@@ -360,7 +360,7 @@
         "heading": "Změny zásad",
         "paragraphs": [
           "Provozovatel může tyto zásady upravit, když se změní zpracování nebo právní předpisy. Podstatné změny oznámí uživatelům e-mailem předem.",
-          "Tyto zásady jsou účinné od 11. 11. 2026."
+          "Tyto zásady jsou účinné od 17. 12. 2026."
         ]
       }
     ]

@@ -15,7 +15,11 @@ await i18next.use(initReactI18next).init({
   interpolation: {
     // React escapes rendered text already.
     escapeValue: false,
-    defaultVariables: { productName: config.productName, platformDomain: config.platformDomain },
+    defaultVariables: {
+      productName: config.productName,
+      platformDomain: config.platformDomain,
+      operatorAddress: config.operatorAddress,
+    },
   },
 });
 
