@@ -39,6 +39,19 @@ const BASE_STYLES = `
   .fact { display: flex; gap: 6pt; padding: 3pt 0; border-bottom: 0.5pt solid ${RULE}; }
   .fact-label { flex: 0 0 40mm; color: ${MUTED}; }
   .fact-value { min-width: 0; overflow-wrap: anywhere; }
+  .doc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12pt;
+    padding-bottom: 8pt;
+    margin-bottom: 18pt;
+  }
+  .doc-brand { display: flex; align-items: center; gap: 8pt; }
+  .doc-logo { height: 14mm; width: auto; }
+  .doc-display-name { font-size: 14pt; font-weight: 700; }
+  .doc-legal { text-align: right; font-size: 8pt; color: ${MUTED}; line-height: 1.35; }
+  .doc-title { font-size: 18pt; margin-bottom: 14pt; }
 `;
 
 /**
@@ -62,31 +75,19 @@ export function DocumentLayout({
         <style dangerouslySetInnerHTML={{ __html: BASE_STYLES }} />
       </head>
       <body>
-        <header
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '12pt',
-            paddingBottom: '8pt',
-            marginBottom: '18pt',
-            borderBottom: `2pt solid ${letterhead.accentColour}`,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8pt' }}>
-            {letterhead.logo === null ? null : (
-              <img src={letterhead.logo} alt="" style={{ height: '14mm', width: 'auto' }} />
-            )}
-            <span style={{ fontSize: '14pt', fontWeight: 700 }}>{letterhead.displayName}</span>
+        <header className="doc-header" style={{ borderBottom: `2pt solid ${letterhead.accentColour}` }}>
+          <div className="doc-brand">
+            {letterhead.logo === null ? null : <img className="doc-logo" src={letterhead.logo} alt="" />}
+            <span className="doc-display-name">{letterhead.displayName}</span>
           </div>
-          <div style={{ textAlign: 'right', fontSize: '8pt', color: MUTED, lineHeight: 1.35 }}>
+          <div className="doc-legal">
             <div>{letterhead.legalName}</div>
             <div>IČO {letterhead.ico}</div>
             <div>{letterhead.address}</div>
           </div>
         </header>
         <main>
-          <h1 style={{ fontSize: '18pt', marginBottom: '14pt' }}>{title}</h1>
+          <h1 className="doc-title">{title}</h1>
           {children}
         </main>
       </body>

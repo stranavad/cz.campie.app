@@ -69,49 +69,80 @@ const CHECKED = '#1c1917';
 // The checkbox's tick as a CSS image, so the markup's only SVGs stay the QR platby.
 const TICK = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")`;
 
-// One A4 page whatever was answered: the content stops well above the page's foot rather than spill onto
-// a second, leaving room for a letterhead whose name wraps. The price and payment come first, so a cut
-// only ever takes answers or declarations. The cards echo the frontend's without its fills, for print.
+// One A4 page whatever was answered: tighter margins, letterhead and spacing fit typical Registrations at
+// full size without clipping, and a Chromium shrink-to-fit fallback scales unusually long forms down so
+// nothing (especially Prohlášení) is cut off or spills onto a second page.
 const pageStyles = (accentText: string) => `
+  @page { size: A4; margin: 10mm 14mm 10mm; }
+  .doc-header { padding-bottom: 5pt; margin-bottom: 7pt; }
+  .doc-logo { height: 10mm; }
+  .doc-display-name { font-size: 12pt; }
+  .doc-legal { font-size: 7.5pt; line-height: 1.25; }
+  .doc-title { font-size: 14pt; margin-bottom: 6pt; }
   .prihlaska {
-    max-height: 205mm;
-    overflow: hidden;
-    font-size: 8.5pt;
-    line-height: 1.35;
+    font-size: 8pt;
+    line-height: 1.3;
     font-variant-numeric: tabular-nums;
   }
-  .prihlaska h2 { font-size: 10pt; font-weight: 700; color: ${accentText}; margin: 10pt 0 3.5pt; }
-  .prihlaska .card { border: 0.75pt solid ${CARD_EDGE}; border-radius: 6pt; padding: 1pt 9pt; }
+  .prihlaska h2 { font-size: 9pt; font-weight: 700; color: ${accentText}; margin: 6pt 0 2.5pt; }
+  .prihlaska .card { border: 0.75pt solid ${CARD_EDGE}; border-radius: 5pt; padding: 1.5pt 8pt; }
   .prihlaska .card:empty { display: none; }
-  .prihlaska .fact { padding: 1.75pt 0; }
+  .prihlaska .fact { padding: 1.25pt 0; }
   .prihlaska .fact:last-child { border-bottom: none; }
-  .prihlaska .columns .fact-label { flex-basis: 30mm; }
-  .prihlaska .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10pt; }
+  .prihlaska .columns .fact-label { flex-basis: 28mm; }
+  .prihlaska .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8pt; }
   .prihlaska .guardian + .guardian, .prihlaska .guardian + .fact { border-top: 0.75pt solid ${CARD_EDGE}; }
   .prihlaska .guardian .fact:first-child .fact-value { font-weight: 600; }
-  .prihlaska .note { padding: 4pt 0 5pt; }
-  .prihlaska table { width: 100%; border-collapse: collapse; margin: 1.5pt 0; }
-  .prihlaska td { padding: 1.75pt 0; vertical-align: top; }
+  .prihlaska .note { padding: 3pt 0 4pt; }
+  .prihlaska table { width: 100%; border-collapse: collapse; margin: 1pt 0; }
+  .prihlaska td { padding: 1.25pt 0; vertical-align: top; }
   .prihlaska td.amount { text-align: right; white-space: nowrap; }
-  .prihlaska tr.total td { border-top: 0.75pt solid ${CARD_EDGE}; padding-top: 3.5pt; font-weight: 700; }
-  .prihlaska .payment { display: flex; gap: 12pt; align-items: center; }
-  .prihlaska .qrs { display: flex; gap: 6pt; padding: 5pt 0; }
-  .prihlaska .qr { flex: 0 0 30mm; width: 30mm; margin: 0; text-align: center; font-size: 7.5pt; }
-  .prihlaska .qr div { width: 30mm; height: 30mm; }
+  .prihlaska tr.total td { border-top: 0.75pt solid ${CARD_EDGE}; padding-top: 2.5pt; font-weight: 700; }
+  .prihlaska .payment { display: flex; gap: 10pt; align-items: center; }
+  .prihlaska .qrs { display: flex; gap: 5pt; padding: 2pt 0; }
+  .prihlaska .qr { flex: 0 0 24mm; width: 24mm; margin: 0; text-align: center; font-size: 7pt; }
+  .prihlaska .qr div { width: 24mm; height: 24mm; }
   .prihlaska .qr svg { width: 100%; height: 100%; }
-  .prihlaska .declarations { padding: 3pt 0; }
-  .prihlaska .declaration { display: flex; gap: 6pt; align-items: flex-start; padding: 1.5pt 0; line-height: 1.4; break-inside: avoid; }
+  .prihlaska .declarations { padding: 1.5pt 0; }
+  .prihlaska .declaration { display: flex; gap: 5pt; align-items: flex-start; padding: 1pt 0; line-height: 1.3; break-inside: avoid; }
   .prihlaska .checkbox {
-    flex: 0 0 9pt;
-    height: 9pt;
-    margin-top: 1.4pt;
+    flex: 0 0 8.5pt;
+    height: 8.5pt;
+    margin-top: 1.2pt;
     border: 0.75pt solid ${BOX_EDGE};
-    border-radius: 2.25pt;
+    border-radius: 2pt;
   }
   .prihlaska .checkbox.checked {
     border-color: ${CHECKED};
-    background: ${CHECKED} ${TICK} center / 7pt no-repeat;
+    background: ${CHECKED} ${TICK} center / 6.5pt no-repeat;
   }
+`;
+
+// Runs in Gotenberg's Chromium before printing: leaves normal Přihlášky untouched and scales unusually dense
+// ones to fit inside the 277 mm printable height of one A4 page (10 mm top and bottom margins).
+const FIT_TO_ONE_PAGE_SCRIPT = `
+  (function () {
+    function fit() {
+      document.body.style.zoom = '';
+      var probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;top:0;left:0;height:276mm;width:1px;visibility:hidden;pointer-events:none';
+      document.body.appendChild(probe);
+      var maxHeight = probe.getBoundingClientRect().height;
+      probe.remove();
+      var contentHeight = document.body.scrollHeight;
+      if (maxHeight > 0 && contentHeight > maxHeight) {
+        var scale = Math.max(0.55, Math.floor((maxHeight / contentHeight) * 990) / 1000);
+        document.body.style.zoom = String(scale);
+        var fittedHeight = document.body.getBoundingClientRect().height;
+        if (fittedHeight > maxHeight) {
+          var refined = Math.max(0.5, Math.floor((scale * (maxHeight / fittedHeight)) * 990) / 1000);
+          document.body.style.zoom = String(refined);
+        }
+      }
+    }
+    fit();
+    window.addEventListener('load', fit);
+  })();
 `;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -265,5 +296,6 @@ export const PrihlaskaDocument: DocumentTemplate<PrihlaskaProps> = ({ letterhead
         </Section>
       )}
     </div>
+    <script dangerouslySetInnerHTML={{ __html: FIT_TO_ONE_PAGE_SCRIPT }} />
   </DocumentLayout>
 );
