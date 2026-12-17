@@ -257,9 +257,10 @@
     "email": "E-mail",
     "phone": "Telefon",
     "save": "Uložit",
-    "preview": "Ukázat dopad na cenu",
     "failed": "Změnu se nepodařilo uložit. Zkontrolujte údaje.",
-    "noPriceChange": "Cena se nezmění.",
+    "priceChanged": "Cena se mezitím změnila. Zkontrolujte nový dopad na cenu a uložte znovu.",
+    "pricePreviewFailed": "Nepodařilo se spočítat dopad na cenu.",
+    "retryPreview": "Zkusit znovu",
     "priceChange": "Přidají se tyto řádky ceny:",
     "line": "{{label}}: {{amount}}",
     "kinds": {

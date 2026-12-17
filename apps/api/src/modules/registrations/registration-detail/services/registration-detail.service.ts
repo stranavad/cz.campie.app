@@ -338,18 +338,44 @@ function answerRows(
   const fieldsOf = (definition: FormDefinition) =>
     formFields(definition, REGISTRATION_FIELD_CATALOGUE, scope).filter(({ tier }) => tier !== 'core');
   const asked = fieldsOf(version);
-  const latestKeys = new Set(fieldsOf(latest).map(({ key }) => key));
+  const latestFields = fieldsOf(latest);
+  const latestByKey = new Map(latestFields.map((field) => [field.key, field]));
+  const latestKeys = new Set(latestFields.map(({ key }) => key));
   const known = new Set([...asked.map(({ key }) => key), ...latestKeys]);
   const shown = (field: (typeof asked)[number], state: AnswerRow['state']): AnswerRow => {
     const value = answers[field.key] ?? null;
+    const current = latestByKey.get(field.key);
+    const option = chosenOption(field, value) ?? (current === undefined ? null : chosenOption(current, value));
+    const displayCustomField = (() => {
+      if (field.tier !== 'custom') {
+        return null;
+      }
 
-    const option = chosenOption(field, value);
+      const versionField = field.field;
+
+      if (
+        current?.tier === 'custom' &&
+        (versionField.type === 'single_choice' || versionField.type === 'multiple_choice') &&
+        current.field.type === versionField.type
+      ) {
+        return {
+          ...versionField,
+          options: [
+            ...versionField.options,
+            ...current.field.options.filter(({ id }) => !versionField.options.some((existing) => existing.id === id)),
+          ],
+        };
+      }
+
+      return versionField;
+    })();
 
     return {
       key: field.key,
       label: field.tier === 'custom' ? field.field.label : null,
       labelKey: field.tier === 'standard' ? field.labelKey : null,
-      value: field.tier === 'custom' && value !== null ? withOptionLabels(field.field, value) : value,
+      value: displayCustomField !== null && value !== null ? withOptionLabels(displayCustomField, value) : value,
+      rawValue: value,
       option: option === null ? null : { label: option.label, labelKey: option.labelKey },
       state,
       health: sensitive.get(field.key) === 'health',
@@ -359,7 +385,7 @@ function answerRows(
 
   return [
     ...asked.map((field) => shown(field, latestKeys.has(field.key) ? 'answered' : 'removed')),
-    ...fieldsOf(latest)
+    ...latestFields
       .filter(({ key }) => !asked.some((field) => field.key === key))
       .map((field) => shown(field, 'added')),
     ...Object.entries(answers)
@@ -376,6 +402,7 @@ function answerRows(
           label: standard === undefined ? (field?.label ?? key) : null,
           labelKey: standard?.labelKey ?? null,
           value: field === undefined || value === null ? value : withOptionLabels(field, value),
+          rawValue: value,
           option: null,
           state: 'removed',
           health: sensitive.get(key) === 'health',

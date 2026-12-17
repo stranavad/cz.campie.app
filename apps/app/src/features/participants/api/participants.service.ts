@@ -89,14 +89,18 @@ export const participantsService = {
     apiClient.request(addPriceAdjustmentEndpoint, { organisationId, params: { registrationId }, body }),
   verifyClaimedDiscount: (organisationId: string, registrationId: string, body: VerifyClaimedDiscountBody) =>
     apiClient.request(verifyClaimedDiscountEndpoint, { organisationId, params: { registrationId }, body }),
-  previewAnswers: (organisationId: string, registrationId: string, body: EditAnswersBody) =>
-    apiClient.request(previewEditAnswersEndpoint, { organisationId, params: { registrationId }, body }),
+  previewAnswers: (organisationId: string, registrationId: string, body: EditAnswersBody, signal?: AbortSignal) =>
+    apiClient.request(previewEditAnswersEndpoint, { organisationId, params: { registrationId }, body, signal }),
   editAnswers: (organisationId: string, registrationId: string, body: SaveEditAnswersBody) =>
     apiClient.request(editAnswersEndpoint, { organisationId, params: { registrationId }, body }),
   editHealthAnswers: (organisationId: string, registrationId: string, body: EditAnswersBody) =>
     apiClient.request(editHealthAnswersEndpoint, { organisationId, params: { registrationId }, body }),
-  previewParticipant: (organisationId: string, registrationId: string, body: AddParticipantBody) =>
-    apiClient.request(previewAddParticipantEndpoint, { organisationId, params: { registrationId }, body }),
+  previewParticipant: (
+    organisationId: string,
+    registrationId: string,
+    body: AddParticipantBody,
+    signal?: AbortSignal,
+  ) => apiClient.request(previewAddParticipantEndpoint, { organisationId, params: { registrationId }, body, signal }),
   addParticipant: (organisationId: string, registrationId: string, body: SaveAddParticipantBody) =>
     apiClient.request(addParticipantEndpoint, { organisationId, params: { registrationId }, body }),
   move: (organisationId: string, registrationId: string, turnusId: string) =>

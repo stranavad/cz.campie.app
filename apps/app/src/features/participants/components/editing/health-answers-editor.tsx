@@ -16,6 +16,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RegistrationField } from '@/core/registration-form';
 import { useEditHealthAnswersMutation } from '@/features/participants/api/participants.queries';
+import {
+  changedAnswers,
+  formErrorCodeOf,
+  initialAnswersOf,
+  readSaveError,
+} from '@/features/participants/components/editing/answers-editor.helper';
 import { EditorTile } from '@/features/participants/components/editing/editor-tile';
 
 interface ScopeHealthEditorProps {
@@ -29,20 +35,32 @@ interface ScopeHealthEditorProps {
 
 function ScopeHealthEditor(props: ScopeHealthEditorProps) {
   const { t } = useTranslation('participants');
+  const { t: tCommon } = useTranslation();
   const editHealth = useEditHealthAnswersMutation(props.organisationId, props.registrationId);
   const [answers, setAnswers] = useState<Answers>(props.initial);
   const fields = formFields(props.definition, REGISTRATION_FIELD_CATALOGUE, props.scope).filter(
     (field) => fieldSensitivity(field) === 'health',
   );
-  const changed = Object.fromEntries(
-    fields
-      .filter(({ key }) => JSON.stringify(answers[key] ?? null) !== JSON.stringify(props.initial[key] ?? null))
-      .map(({ key }) => [key, answers[key] ?? null]),
-  );
+  const changed = changedAnswers(fields, answers, props.initial);
+  const saveError = readSaveError(editHealth.error);
 
   if (fields.length === 0) {
     return null;
   }
+
+  const fieldError = (key: string): string | null => {
+    const match = saveError.fields.find((error) => error.path.at(-1) === key);
+
+    if (match === undefined) {
+      return null;
+    }
+
+    const code = formErrorCodeOf(match.code);
+
+    return code === null
+      ? tCommon('form.errors.form_answer_invalid')
+      : tCommon(`form.errors.${code}`, { ...match.params });
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -51,10 +69,17 @@ function ScopeHealthEditor(props: ScopeHealthEditorProps) {
           key={field.key}
           field={field}
           value={answers[field.key]}
-          onChange={(value: AnswerValue) => setAnswers({ ...answers, [field.key]: value })}
+          message={fieldError(field.key)}
+          onChange={(value: AnswerValue) => {
+            setAnswers({ ...answers, [field.key]: value });
+
+            if (editHealth.isError) {
+              editHealth.reset();
+            }
+          }}
         />
       ))}
-      {editHealth.isError ? (
+      {saveError.code !== null && saveError.fields.length === 0 ? (
         <p role="alert" className="text-sm text-destructive">
           {t('edit.failed')}
         </p>
@@ -86,9 +111,7 @@ export function HealthAnswersEditor({ organisationId, detail }: HealthAnswersEdi
   const hasParticipantHealth = formFields(detail.latestDefinition, REGISTRATION_FIELD_CATALOGUE, 'participant').some(
     (field) => fieldSensitivity(field) === 'health',
   );
-  const answersOf = (rows: RegistrationDetail['registrationAnswers']) =>
-    Object.fromEntries(rows.filter(({ state }) => state !== 'removed').map(({ key, value }) => [key, value]));
-  const registrationInitial = answersOf(detail.registrationAnswers);
+  const registrationInitial = initialAnswersOf(detail.registrationAnswers);
 
   return (
     <Card>
@@ -114,7 +137,7 @@ export function HealthAnswersEditor({ organisationId, detail }: HealthAnswersEdi
       ) : null}
       {hasParticipantHealth
         ? detail.participants.map((participant) => {
-            const initial = answersOf(participant.answers);
+            const initial = initialAnswersOf(participant.answers);
 
             return (
               <EditorTile

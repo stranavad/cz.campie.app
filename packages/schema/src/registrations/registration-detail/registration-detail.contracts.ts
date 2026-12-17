@@ -20,13 +20,15 @@ import { REGISTRATION_SOURCES } from '../registration/registration-source.ts';
 export const ANSWER_STATES = ['answered', 'added', 'removed'] as const;
 
 // One question and its answer: labelled as the Registration's form version asked it, a later field as the
-// latest version does; a chosen option by its label; null when unanswered.
+// latest version does; `value` has chosen custom options replaced by their labels for display, while
+// `rawValue` keeps the stored answer (option ids for custom choices) for editing; null when unanswered.
 export const answerRowSchema = z.object({
   key: z.string(),
   label: z.string().nullable(),
   // For a core or standard field the app names, its i18n key.
   labelKey: z.string().nullable(),
   value: answerValueSchema,
+  rawValue: answerValueSchema,
   // The option a standard choice's answer chose, as the form named it: the platform's by its i18n key, a
   // boarding place by its label; null for any other answer.
   option: z.object({ label: z.string().nullable(), labelKey: z.string().nullable() }).nullable(),

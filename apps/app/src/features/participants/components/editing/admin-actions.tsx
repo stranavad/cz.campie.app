@@ -1,15 +1,12 @@
 import { useTranslation } from 'react-i18next';
 
+import { REGISTRATION_FIELD_CATALOGUE } from '@repo/schema/camps';
+import { fieldSensitivity, formFields } from '@repo/schema/form-engine';
 import type { RegistrationDetail } from '@repo/schema/registrations';
 
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  useAddParticipantMutation,
-  useEditAnswersMutation,
-  usePreviewAnswersMutation,
-  usePreviewParticipantMutation,
-} from '@/features/participants/api/participants.queries';
 import { AnswersEditor } from '@/features/participants/components/editing/answers-editor';
+import { initialAnswersOf } from '@/features/participants/components/editing/answers-editor.helper';
 import { EditorTile } from '@/features/participants/components/editing/editor-tile';
 import { GuardianEditor } from '@/features/participants/components/editing/guardian-editor';
 
@@ -20,22 +17,25 @@ interface AdminActionsProps {
   canWriteHealth: boolean;
 }
 
-// What an admin with Registrations write changes on a Registration: guardians, answers and a new child, each
-// change of price shown before it is saved. Moving to another Turnus is in the header's menu.
+// What an admin with Registrations write changes on a Registration: guardians, answers and a new child, with
+// any change of price shown live before saving. Moving to another Turnus is in the header's menu.
 export function AdminActions({ organisationId, detail, canWriteHealth }: AdminActionsProps) {
   const { t } = useTranslation('participants');
-  const previewAnswers = usePreviewAnswersMutation(organisationId, detail.id);
-  const editAnswers = useEditAnswersMutation(organisationId, detail.id);
-  const previewParticipant = usePreviewParticipantMutation(organisationId, detail.id);
-  const addParticipant = useAddParticipantMutation(organisationId, detail.id);
-  const editor = { definition: detail.latestDefinition, withHealth: canWriteHealth };
-  const answersOf = (participant: RegistrationDetail['participants'][number]) => ({
+  const shared = {
+    organisationId,
+    registrationId: detail.id,
+    definition: detail.latestDefinition,
+    withHealth: canWriteHealth,
+  };
+  const hasRegistrationFields = formFields(detail.latestDefinition, REGISTRATION_FIELD_CATALOGUE, 'registration')
+    .filter((field) => canWriteHealth || fieldSensitivity(field) !== 'health')
+    .some((field) => field.tier !== 'core');
+  const registrationInitial = initialAnswersOf(detail.registrationAnswers);
+  const participantInitialOf = (participant: RegistrationDetail['participants'][number]) => ({
     firstName: participant.firstName,
     lastName: participant.lastName,
     birthDate: participant.birthDate,
-    ...Object.fromEntries(
-      participant.answers.filter(({ state }) => state !== 'removed').map(({ key, value }) => [key, value]),
-    ),
+    ...initialAnswersOf(participant.answers),
   });
 
   return (
@@ -52,58 +52,39 @@ export function AdminActions({ organisationId, detail, canWriteHealth }: AdminAc
           guardian={guardian}
         />
       ))}
-      <EditorTile title={t('edit.registrationAnswers')}>
-        <AnswersEditor
-          key={`registration-${detail.ledger.total}`}
-          {...editor}
-          scope="registration"
-          initial={{}}
-          onPreview={(answers) => previewAnswers.mutateAsync({ registration: answers, participants: [] })}
-          onSave={(answers, expectedLines) =>
-            editAnswers.mutate({ registration: answers, participants: [], expectedLines })
-          }
-          isSaving={editAnswers.isPending}
-          failed={editAnswers.isError}
-        />
-      </EditorTile>
-      {detail.participants.map((participant) => (
-        <EditorTile
-          key={participant.id}
-          title={t('name', { first: participant.firstName, last: participant.lastName })}
-        >
+      {hasRegistrationFields ? (
+        <EditorTile title={t('edit.registrationAnswers')}>
           <AnswersEditor
-            key={`${participant.id}-${detail.ledger.total}`}
-            {...editor}
-            scope="participant"
-            initial={answersOf(participant)}
-            onPreview={(answers) =>
-              previewAnswers.mutateAsync({
-                registration: {},
-                participants: [{ participantId: participant.id, answers }],
-              })
-            }
-            onSave={(answers, expectedLines) =>
-              editAnswers.mutate({
-                registration: {},
-                participants: [{ participantId: participant.id, answers }],
-                expectedLines,
-              })
-            }
-            isSaving={editAnswers.isPending}
-            failed={editAnswers.isError}
+            key={`registration-${JSON.stringify(registrationInitial)}`}
+            {...shared}
+            target={{ kind: 'registration' }}
+            initial={registrationInitial}
           />
         </EditorTile>
-      ))}
+      ) : null}
+      {detail.participants.map((participant) => {
+        const initial = participantInitialOf(participant);
+
+        return (
+          <EditorTile
+            key={participant.id}
+            title={t('name', { first: participant.firstName, last: participant.lastName })}
+          >
+            <AnswersEditor
+              key={`${participant.id}-${JSON.stringify(initial)}`}
+              {...shared}
+              target={{ kind: 'participant', participantId: participant.id }}
+              initial={initial}
+            />
+          </EditorTile>
+        );
+      })}
       <EditorTile title={t('edit.addParticipant')}>
         <AnswersEditor
           key={`new-${detail.participants.length}`}
-          {...editor}
-          scope="participant"
+          {...shared}
+          target={{ kind: 'addParticipant' }}
           initial={{}}
-          onPreview={(answers) => previewParticipant.mutateAsync({ answers })}
-          onSave={(answers, expectedLines) => addParticipant.mutate({ answers, expectedLines })}
-          isSaving={addParticipant.isPending}
-          failed={addParticipant.isError}
         />
       </EditorTile>
     </Card>

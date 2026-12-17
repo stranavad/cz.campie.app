@@ -351,7 +351,8 @@ describe('admin registrations', () => {
     };
 
     await edit('train');
-    // The camp raises the train's price; the train already charged is taken back at what it cost.
+    // The camp raises the train's price; the train already charged is taken back at what it cost, and
+    // picking it again charges today's price.
     await http()
       .put(`/api/camps/${campId}/registration-form/draft`)
       .set(owner)
@@ -365,6 +366,7 @@ describe('admin registrations', () => {
       });
     await http().post(`/api/camps/${campId}/registration-form/versions`).set(owner);
     await edit('bus');
+    await edit('train');
 
     expect((await lines(id)).slice(1)).toEqual([
       { kind: 'paid_extra', label: 'Doprava: Autobus', amount: 300 },
@@ -372,6 +374,85 @@ describe('admin registrations', () => {
       { kind: 'paid_extra', label: 'Doprava: Vlak', amount: 200 },
       { kind: 'paid_extra', label: 'Doprava: Vlak', amount: -200 },
       { kind: 'paid_extra', label: 'Doprava: Autobus', amount: 300 },
+      { kind: 'paid_extra', label: 'Doprava: Autobus', amount: -300 },
+      { kind: 'paid_extra', label: 'Doprava: Vlak', amount: 250 },
+    ]);
+  });
+
+  it('answers newly enabled standard fields and newly added choice options from a newer form version', async () => {
+    const { id } = (await create()).body;
+    const participantId = (
+      await query<{ id: string }>('SELECT id FROM participants WHERE registration_id = $1', [id])
+    )[0]?.id;
+
+    await http()
+      .put(`/api/camps/${campId}/registration-form/draft`)
+      .set(owner)
+      .send({
+        definition: {
+          standard: [
+            { key: 'tshirtSize', state: 'required' },
+            { key: 'guardianAddress', state: 'optional' },
+            { key: 'transport', state: 'optional', options: [{ id: 'stop-1', label: 'Brno, ÚAN' }] },
+          ],
+          custom: [
+            {
+              ...bus,
+              options: [...bus.options, { id: 'van', label: 'Mikrobus', surcharge: 450, needsVerification: false }],
+            },
+          ],
+        },
+        maxParticipants: 3,
+        declarations: [],
+      });
+    await http().post(`/api/camps/${campId}/registration-form/versions`).set(owner);
+
+    const change = {
+      registration: { guardianAddress: 'Polní 12, Brno', transport: 'stop-1' },
+      participants: [{ participantId, answers: { tshirtSize: '140', [BUS]: 'van' } }],
+    };
+    const preview = await http().post(`/api/registrations/${id}/answers/preview`).set(owner).send(change);
+
+    expect(preview.status).toBe(200);
+    expect(preview.body.lines).toEqual([
+      { kind: 'paid_extra', participant: 0, label: 'Doprava: Autobus', amount: -300 },
+      { kind: 'paid_extra', participant: 0, label: 'Doprava: Mikrobus', amount: 450 },
+    ]);
+
+    const saved = await http()
+      .put(`/api/registrations/${id}/answers`)
+      .set(owner)
+      .send({ ...change, expectedLines: preview.body.lines });
+
+    expect(saved.status).toBe(200);
+    expect(saved.body.registrationAnswers).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ key: 'guardianAddress', value: 'Polní 12, Brno', rawValue: 'Polní 12, Brno' }),
+        expect.objectContaining({ key: 'transport', value: 'stop-1', rawValue: 'stop-1' }),
+      ]),
+    );
+    expect(saved.body.participants[0].answers).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ key: 'tshirtSize', value: '140', rawValue: '140' }),
+        expect.objectContaining({ key: BUS, value: 'Mikrobus', rawValue: 'van' }),
+      ]),
+    );
+  });
+
+  it('previews adding a child even before core fields are filled in', async () => {
+    const { id } = (await create()).body;
+
+    const preview = await http()
+      .post(`/api/registrations/${id}/participants/preview`)
+      .set(owner)
+      .send({ answers: { [BUS]: 'train' } });
+
+    expect(preview.status).toBe(200);
+    expect(preview.body.lines).toEqual([
+      { kind: 'base_price', participant: 1, label: null, amount: 6500 },
+      { kind: 'paid_extra', participant: 1, label: 'Doprava: Vlak', amount: 200 },
+      { kind: 'sibling_discount', participant: 1, label: null, amount: -400 },
+      { kind: 'sibling_discount', participant: 0, label: null, amount: -400 },
     ]);
   });
 

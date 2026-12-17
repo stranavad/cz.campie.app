@@ -95,9 +95,24 @@ export const useVerifyClaimedDiscountMutation = (organisationId: string, registr
     participantsService.verifyClaimedDiscount(organisationId, registrationId, body),
   );
 
-export const usePreviewAnswersMutation = (organisationId: string, registrationId: string) =>
-  useMutation({
-    mutationFn: (body: EditAnswersBody) => participantsService.previewAnswers(organisationId, registrationId, body),
+export const useEditAnswersPreviewQuery = (
+  organisationId: string,
+  registrationId: string,
+  body: EditAnswersBody | null,
+) =>
+  useQuery({
+    queryKey: [...participantsKeys.editPreviewScope(organisationId, registrationId), body],
+    queryFn:
+      body === null
+        ? skipToken
+        : ({ signal }) => participantsService.previewAnswers(organisationId, registrationId, body, signal),
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery !== undefined &&
+      partialMatchKey(previousQuery.queryKey, participantsKeys.editPreviewScope(organisationId, registrationId))
+        ? previousData
+        : undefined,
+    staleTime: 0,
+    retry: false,
   });
 
 export const useEditAnswersMutation = (organisationId: string, registrationId: string) =>
@@ -105,10 +120,27 @@ export const useEditAnswersMutation = (organisationId: string, registrationId: s
     participantsService.editAnswers(organisationId, registrationId, body),
   );
 
-export const usePreviewParticipantMutation = (organisationId: string, registrationId: string) =>
-  useMutation({
-    mutationFn: (body: AddParticipantBody) =>
-      participantsService.previewParticipant(organisationId, registrationId, body),
+export const useAddParticipantPreviewQuery = (
+  organisationId: string,
+  registrationId: string,
+  body: AddParticipantBody | null,
+) =>
+  useQuery({
+    queryKey: [...participantsKeys.addParticipantPreviewScope(organisationId, registrationId), body],
+    queryFn:
+      body === null
+        ? skipToken
+        : ({ signal }) => participantsService.previewParticipant(organisationId, registrationId, body, signal),
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery !== undefined &&
+      partialMatchKey(
+        previousQuery.queryKey,
+        participantsKeys.addParticipantPreviewScope(organisationId, registrationId),
+      )
+        ? previousData
+        : undefined,
+    staleTime: 0,
+    retry: false,
   });
 
 export const useAddParticipantMutation = (organisationId: string, registrationId: string) =>

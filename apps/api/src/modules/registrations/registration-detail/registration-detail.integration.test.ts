@@ -109,9 +109,9 @@ describe('registration detail', () => {
           status: 'registered',
           prihlaska: { url: expect.stringMatching(/^\/api\/downloads\//) },
           answers: [
-            { key: RETURNING, label: 'Byl už u nás', value: true, state: 'answered' },
-            { key: DIET, label: 'Strava', value: 'Vegetariánská', state: 'removed' },
-            { key: SHIRT, label: 'Tričko', value: null, state: 'added' },
+            { key: RETURNING, label: 'Byl už u nás', value: true, rawValue: true, state: 'answered' },
+            { key: DIET, label: 'Strava', value: 'Vegetariánská', rawValue: 'veg', state: 'removed' },
+            { key: SHIRT, label: 'Tričko', value: null, rawValue: null, state: 'added' },
           ],
         },
       ],

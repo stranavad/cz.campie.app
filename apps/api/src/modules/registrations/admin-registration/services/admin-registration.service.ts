@@ -71,7 +71,6 @@ import {
   type OpenedAnswers,
 } from '../../answers/sealed-answers.helper.ts';
 import { emailChangeConfirmedJob } from '../../guardian-email/guardian-email-notice.job.ts';
-import { answeredDefinition } from '../../payment/claimed-discounts.helper.ts';
 import { regeneratePrihlaskaJob } from '../../prihlaska/regenerate-prihlaska.job.ts';
 import { RegistrationDetailService } from '../../registration-detail/services/registration-detail.service.ts';
 
@@ -80,8 +79,7 @@ interface Loaded {
   readonly registration: RegistrationEntity;
   readonly turnus: TurnusEntity;
   readonly camp: CampEntity;
-  // The fields an admin may answer: the Registration's own version's that the latest form still asks, as
-  // that version asked them, and fields added since, as the latest asks them.
+  // The fields an admin may answer: the Camp's latest published form (falling back to the Registration's own).
   readonly editable: FormDefinition;
   readonly participants: readonly ParticipantEntity[];
   readonly cipher: OrganisationCipher;
@@ -267,7 +265,7 @@ export class AdminRegistrationService {
    * @param body the answers
    */
   public async previewAnswers(admin: AdminAccess, registrationId: string, body: EditAnswersBody): Promise<PriceChange> {
-    return shown((await this.planAnswers(await this.load(registrationId, false), admin, body)).lines);
+    return shown((await this.planAnswers(await this.load(registrationId, false), admin, body, false)).lines);
   }
 
   /**
@@ -478,7 +476,7 @@ export class AdminRegistrationService {
     registrationId: string,
     body: AddParticipantBody,
   ): Promise<PriceChange> {
-    return shown((await this.planParticipant(await this.load(registrationId, false), admin, body)).lines);
+    return shown((await this.planParticipant(await this.load(registrationId, false), admin, body, false)).lines);
   }
 
   /**
@@ -784,12 +782,6 @@ export class AdminRegistrationService {
     const version = await this.forms.getVersionByIdOrThrow(registration.formVersionId);
     const latest = (await this.forms.getLatestVersion(camp.id))?.definition ?? version.definition;
     const published = (await this.forms.listPublished(camp.id)).map(({ definition }) => definition);
-    const asked = new Set(
-      (['registration', 'participant'] as const).flatMap((scope) =>
-        formFields(latest, REGISTRATION_FIELD_CATALOGUE, scope).map(({ key }) => key),
-      ),
-    );
-    const all = answeredDefinition(version.definition, latest);
     const participants = await this.registrations.listParticipants(registrationId);
     const cipher = await this.encryption.cipher();
     const openedRegistration = openForChange(cipher, registration);
@@ -801,10 +793,7 @@ export class AdminRegistrationService {
       registration,
       turnus,
       camp,
-      editable: {
-        standard: all.standard.filter(({ key }) => asked.has(key)),
-        custom: all.custom.filter(({ id }) => asked.has(id)),
-      },
+      editable: latest,
       participants,
       cipher,
       sensitive: sensitiveForChange(
@@ -829,6 +818,7 @@ export class AdminRegistrationService {
     loaded: Loaded,
     admin: AdminAccess,
     body: EditAnswersBody,
+    strict = true,
   ): Promise<{ registrationAnswers: Answers; children: Map<string, OpenParticipant>; lines: PriceLineFields[] }> {
     ensureHealthWritable(
       admin.health.write,
@@ -846,10 +836,12 @@ export class AdminRegistrationService {
 
       errors.push(...checked.errors.map((error) => ({ ...error, path: [...error.path] })));
 
-      // An admin may change an answer, but not empty one the form requires.
-      for (const field of fieldsOf(scope)) {
-        if (field.required && checked.value[field.key] === null) {
-          errors.push({ path: [...path, field.key], code: 'form_answer_required' });
+      // An admin may change an answer, but not empty one the form requires when saving.
+      if (strict) {
+        for (const field of fieldsOf(scope)) {
+          if (field.required && checked.value[field.key] === null) {
+            errors.push({ path: [...path, field.key], code: 'form_answer_required' });
+          }
         }
       }
 
@@ -962,6 +954,7 @@ export class AdminRegistrationService {
     loaded: Loaded,
     admin: AdminAccess,
     body: AddParticipantBody,
+    strict = true,
   ): Promise<{ child: OpenParticipant; position: number; lines: PriceLineFields[] }> {
     ensureHealthWritable(admin.health.write, [body.answers], loaded.sensitive);
 
@@ -969,25 +962,30 @@ export class AdminRegistrationService {
     const checked = checkAnswersTo(fields, body.answers, ['answers']);
     const errors: FieldError[] = checked.errors.map((error) => ({ ...error, path: [...error.path] }));
 
-    for (const field of fields) {
-      if (field.required && (checked.value[field.key] ?? null) === null) {
-        errors.push({ path: ['answers', field.key], code: 'form_answer_required' });
+    if (strict) {
+      for (const field of fields) {
+        if (field.required && (checked.value[field.key] ?? null) === null) {
+          errors.push({ path: ['answers', field.key], code: 'form_answer_required' });
+        }
       }
     }
 
     const { firstName, lastName, birthDate, ...rest } = checked.value;
 
-    // The core is required, so a child without a name or birth date has failed the check above.
+    // The core is required on save, so a child without a name or birth date has failed the check above.
     if (
       errors.length > 0 ||
-      typeof firstName !== 'string' ||
-      typeof lastName !== 'string' ||
-      typeof birthDate !== 'string'
+      (strict && (typeof firstName !== 'string' || typeof lastName !== 'string' || typeof birthDate !== 'string'))
     ) {
       throw invalid(errors);
     }
 
-    const child: OpenParticipant = { firstName, lastName, birthDate, answers: merged({}, rest) };
+    const child: OpenParticipant = {
+      firstName: typeof firstName === 'string' ? firstName : '',
+      lastName: typeof lastName === 'string' ? lastName : '',
+      birthDate: typeof birthDate === 'string' ? birthDate : '',
+      answers: merged({}, rest),
+    };
     const position = Math.max(-1, ...loaded.participants.map((participant) => participant.position)) + 1;
     const price = priceInForce(loaded.turnus, this.clock.now());
     const [surcharges] = surchargesOf(loaded.editable, {
