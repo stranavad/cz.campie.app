@@ -36,7 +36,7 @@ export function OddilyBoardContent({ page, board, index, turnusId }: OddilyBoard
       />
 
       {/* Desktop & tablet (>= md): horizontal board with drag-and-drop plus 1-click move pickers. */}
-      <div className="hidden min-w-0 items-start gap-4 overflow-x-auto pb-4 md:flex">
+      <div className="-mx-1 -mt-1 hidden min-w-0 items-start gap-4 overflow-x-auto px-1 pt-1 pb-4 md:flex">
         <OddilColumn
           oddil={null}
           index={-1}

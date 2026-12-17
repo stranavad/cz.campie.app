@@ -158,7 +158,7 @@ export function OddilColumn({
       onDrop={handleDrop}
       className={cn(
         'flex w-80 shrink-0 flex-col rounded-3xl border transition-[border-color,background-color,opacity]',
-        isUnassigned ? 'sticky left-0 z-10 border-border bg-muted' : 'border-border bg-card',
+        isUnassigned ? 'sticky left-1 z-10 border-border bg-muted' : 'border-border bg-card',
         isDragTarget && 'border-brand bg-brand-soft ring-2 ring-brand',
         isDraggingSelf && 'opacity-50',
       )}

@@ -88,26 +88,25 @@ export function VedouciDocumentsCard({ organisationId, vedouci, canWrite }: Vedo
 
   return (
     <Card className="gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <CardTitle>{t('documents.title')}</CardTitle>
-          <CardDescription>{t('documents.description')}</CardDescription>
-        </div>
-        {canWrite ? (
-          <div className="flex flex-col items-end gap-1">
-            <FileButton
-              label={uploadMutation.isPending ? t('documents.uploading') : t('documents.upload')}
-              accept={VEDOUCI_FILE_ACCEPT}
-              onFile={handleUpload}
-              disabled={uploadMutation.isPending}
-              describedBy="vedouci-doc-upload-hint"
-            />
-            <span id="vedouci-doc-upload-hint" className="text-xs text-muted-foreground">
-              {t('documents.uploadHint')}
-            </span>
-          </div>
-        ) : null}
+      <div className="flex flex-col gap-1">
+        <CardTitle>{t('documents.title')}</CardTitle>
+        <CardDescription>{t('documents.description')}</CardDescription>
       </div>
+
+      {canWrite ? (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <FileButton
+            label={uploadMutation.isPending ? t('documents.uploading') : t('documents.upload')}
+            accept={VEDOUCI_FILE_ACCEPT}
+            onFile={handleUpload}
+            disabled={uploadMutation.isPending}
+            describedBy="vedouci-doc-upload-hint"
+          />
+          <span id="vedouci-doc-upload-hint" className="text-xs text-muted-foreground">
+            {t('documents.uploadHint')}
+          </span>
+        </div>
+      ) : null}
 
       {errorMessage === null ? null : (
         <Alert variant="danger" role="alert">
