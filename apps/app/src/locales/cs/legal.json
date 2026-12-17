@@ -39,10 +39,11 @@
       {
         "heading": "Cena a platební podmínky",
         "paragraphs": [
-          "Cena za užívání platformy se sjednává individuálně mezi provozovatelem a organizací, a to písemně; postačí e-mail. Jednotný ceník provozovatel nevydává.",
-          "Dokud cena není sjednána, je užívání platformy bezplatné. Sjednaná cena se neuplatní zpětně za dobu před dohodou.",
-          "Sjednanou cenu provozovatel vyúčtuje fakturou zaslanou na fakturační e-mail organizace. Faktura je splatná do 14 dní od vystavení, pokud se strany nedohodnou jinak. Provozovatel není plátcem DPH.",
-          "Je-li organizace v prodlení s úhradou déle než 30 dní po písemné upomínce, může ji provozovatel pozastavit, dokud dluh neuhradí, ne však během probíhajícího turnusu organizace."
+          "Vyzkoušení platformy je bezplatné. Bezplatné je také užívání platformy organizací, které mají v sezóně nejvýše 30 přihlášených účastníků. Sezónou se rozumí kalendářní rok, ve kterém turnus začíná.",
+          "Organizace, která má v sezóně více než 30 přihlášených účastníků, platí za každého dalšího přihlášeného účastníka 29 Kč. Účastník se počítá jednou za sezónu. Účastník, jehož přihlášku organizace zrušila, se nepočítá. Aktuální ceník je zveřejněn na {{platformDomain}}/#cenik.",
+          "Termín a způsob vyúčtování si provozovatel s organizací sjedná individuálně, písemně; postačí e-mail. Pokud se nedohodnou jinak, provozovatel vyúčtuje cenu fakturou zaslanou na fakturační e-mail organizace po skončení přihlašování na sezónu. Faktura je splatná do 14 dní od vystavení. Provozovatel není plátcem DPH.",
+          "Je-li organizace v prodlení s úhradou déle než 30 dní po písemné upomínce, může ji provozovatel pozastavit, dokud dluh neuhradí, ne však během probíhajícího turnusu organizace.",
+          "Provozovatel může ceník změnit nejvýše jednou ročně, s oznámením nejméně 3 měsíce předem. Změna se nikdy nedotkne sezóny, ve které má organizace otevřené přihlašování."
         ]
       },
       {
@@ -100,7 +101,7 @@
         "heading": "Trvání a ukončení smlouvy",
         "paragraphs": [
           "Smlouva se uzavírá na dobu neurčitou.",
-          "Organizace může smlouvu kdykoli vypovědět e-mailem z kontaktního e-mailu organizace nebo e-mailem vlastníka, bez výpovědní doby. Vypořádání již zaplacené ceny se řídí dohodou o ceně.",
+          "Organizace může smlouvu kdykoli vypovědět e-mailem z kontaktního e-mailu organizace nebo e-mailem vlastníka, bez výpovědní doby. Za sezónu, ve které organizace smlouvu vypoví, zaplatí jen za účastníky přihlášené do dne výpovědi.",
           "Provozovatel může smlouvu vypovědět s výpovědní dobou 3 měsíce, která nesmí skončit během probíhajícího turnusu organizace. Při hrubém porušení podmínek může provozovatel od smlouvy odstoupit s okamžitou účinností.",
           "Před koncem smlouvy si organizace stáhne data, která potřebuje. Po skončení smlouvy provozovatel data organizace smaže postupem a ve lhůtách podle Smlouvy o zpracování osobních údajů."
         ]
@@ -117,7 +118,7 @@
         "paragraphs": [
           "Smlouva se řídí právem České republiky. Spory rozhodují obecné soudy České republiky.",
           "Pokud se některé ustanovení ukáže jako neplatné, ostatní ustanovení zůstávají v platnosti.",
-          "Tyto podmínky jsou účinné od 11. 11. 2026."
+          "Tyto podmínky jsou účinné od 17. 12. 2026."
         ]
       }
     ]
@@ -242,7 +243,7 @@
         "paragraphs": [
           "Ve věcech ochrany osobních údajů má tato smlouva přednost před Obchodními podmínkami.",
           "Změny této smlouvy se řídí stejným postupem jako změny Obchodních podmínek. Platforma eviduje, kterou verzi správce přijal.",
-          "Smlouva se řídí právem České republiky a je účinná od 11. 11. 2026."
+          "Smlouva se řídí právem České republiky a je účinná od 17. 12. 2026."
         ]
       }
     ]
