@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { PlusIcon } from 'lucide-react';
+import { BellIcon, ClipboardCheckIcon, DownloadIcon, FileCheck2Icon, PlusIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -12,30 +12,55 @@ interface ParticipantsActionsProps {
   onToggle: (panel: ParticipantsPanel) => void;
 }
 
-// The list's header actions: the tools that open under the header and a new Registration, once the
-// Organisation has a Turnus.
+// The list's header actions: a grouped icon toolbar for Turnus-level tools (reminders, confirmations, export,
+// consents) visually separated from the primary new-Registration action.
 export function ParticipantsActions({ canWrite, hasTurnus, panel, onToggle }: ParticipantsActionsProps) {
   const { t } = useTranslation('participants');
+
+  if (!hasTurnus) {
+    return null;
+  }
+
   const tool = (name: ParticipantsPanel) => ({
     type: 'button' as const,
-    variant: 'outline' as const,
+    variant: 'ghost' as const,
+    size: 'sm' as const,
     'aria-expanded': panel === name,
-    className: 'aria-expanded:border-brand/40 aria-expanded:bg-brand-soft aria-expanded:text-foreground',
+    className:
+      'rounded-xl text-nav-foreground hover:text-foreground aria-expanded:bg-brand-soft aria-expanded:text-foreground [&_svg]:text-subtle-foreground aria-expanded:[&_svg]:text-brand-soft-foreground',
     onClick: () => onToggle(name),
   });
 
   return (
     <>
-      {hasTurnus && canWrite ? (
+      <div className="flex flex-wrap items-center gap-0.5 rounded-2xl border border-border bg-card p-1">
+        {canWrite ? (
+          <Button {...tool('reminders')}>
+            <BellIcon aria-hidden="true" />
+            {t('actions.remind')}
+          </Button>
+        ) : null}
+        {canWrite ? (
+          <Button {...tool('confirmations')}>
+            <FileCheck2Icon aria-hidden="true" />
+            {t('actions.confirmations')}
+          </Button>
+        ) : null}
+        <Button {...tool('export')}>
+          <DownloadIcon aria-hidden="true" />
+          {t('actions.export')}
+        </Button>
+        <Button {...tool('consents')}>
+          <ClipboardCheckIcon aria-hidden="true" />
+          {t('consents.title')}
+        </Button>
+      </div>
+      {canWrite ? (
         <Link to="/platform/prihlasky/nova" className={buttonVariants()}>
           <PlusIcon aria-hidden="true" />
           {t('create.open')}
         </Link>
       ) : null}
-      {hasTurnus && canWrite ? <Button {...tool('reminders')}>{t('actions.remind')}</Button> : null}
-      {hasTurnus && canWrite ? <Button {...tool('confirmations')}>{t('actions.confirmations')}</Button> : null}
-      {hasTurnus ? <Button {...tool('export')}>{t('actions.export')}</Button> : null}
-      {hasTurnus ? <Button {...tool('consents')}>{t('consents.title')}</Button> : null}
     </>
   );
 }

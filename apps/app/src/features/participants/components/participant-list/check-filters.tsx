@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CHECK_FILTERS, type CheckFilter } from '@/features/participants/components/participants-search.constant';
+import { cn } from '@/lib/utils';
 
 interface CheckFiltersProps {
   checks: readonly CheckFilter[];
@@ -23,7 +24,12 @@ export function CheckFilters({ checks, onToggle }: CheckFiltersProps) {
 
   return (
     <Popover>
-      <PopoverTrigger className="group/filters flex h-11 max-w-full min-w-0 cursor-pointer items-center gap-2 rounded-full border border-control bg-card px-4 font-semibold transition-colors outline-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-popup-open:bg-muted">
+      <PopoverTrigger
+        className={cn(
+          'group/filters flex h-11 max-w-full min-w-0 cursor-pointer items-center gap-2 rounded-full border border-control bg-card px-4 font-semibold transition-colors outline-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-popup-open:bg-muted',
+          checks.length > 0 && 'border-brand/40 bg-brand-soft text-foreground hover:bg-brand-soft',
+        )}
+      >
         <span className="min-w-0 truncate">
           {t('filterPill.caption', { ns: 'common', label: t('filters.label'), value: chosen })}
         </span>

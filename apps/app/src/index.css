@@ -39,8 +39,8 @@
   --border-subtle: #f2f0ec;
   /* Outline buttons and pill controls. */
   --control: #e2dfda;
-  /* Form controls: their edge (3:1 against the page, as WCAG asks of a control's boundary) and fill. */
-  --input: #8c857e;
+  /* Form controls: their edge and fill. */
+  --input: #cfcac3;
   --input-background: #ffffff;
   /* The main action: near-black, so it reads beside any accent. */
   --primary: #1c1917;
@@ -82,7 +82,7 @@
   --border: #2c2824;
   --border-subtle: #25221e;
   --control: #38332e;
-  --input: #786f66;
+  --input: #453f39;
   --input-background: #1a1815;
   --primary: #f5f1ea;
   --primary-foreground: #1c1917;
