@@ -78,15 +78,18 @@ describe('ports', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it('creates a Comgate payment with the account it is given, in haléře', async () => {
+  it('creates a Comgate payment with the account it is given, in haléře, accepting Comgate pay subdomains', async () => {
     app = await bootApp({ env: PRODUCTION_ENV });
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      Response.json({
-        code: 0,
-        message: 'OK',
-        transId: 'AB12-CD34-EF56',
-        redirect: 'https://payments.comgate.cz/client/instructions/index?id=AB12-CD34-EF56',
-      }),
+      Response.json(
+        {
+          code: 0,
+          message: 'OK',
+          transId: 'AB12-CD34-EF56',
+          redirect: 'https://pay1.comgate.cz/init?id=AB12-CD34-EF56',
+        },
+        { status: 201 },
+      ),
     );
 
     const created = await app.get(PaymentGateway).createPayment({
@@ -111,26 +114,87 @@ describe('ports', () => {
     });
     expect(created).toEqual({
       transactionId: 'AB12-CD34-EF56',
-      redirectUrl: 'https://payments.comgate.cz/client/instructions/index?id=AB12-CD34-EF56',
+      redirectUrl: 'https://pay1.comgate.cz/init?id=AB12-CD34-EF56',
+    });
+  });
+
+  it('always sends test=true for Comgate test payments, even in production', async () => {
+    app = await bootApp({ env: PRODUCTION_ENV });
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json(
+        {
+          code: 0,
+          message: 'OK',
+          transId: 'TEST-1234-5678',
+          redirect: 'https://pay2.comgate.cz/init?id=TEST-1234-5678',
+        },
+        { status: 201 },
+      ),
+    );
+
+    const created = await app.get(PaymentGateway).createTestPayment({
+      credentials: { merchantId: '123456', secret: 'not-a-real-secret' },
+      referenceId: 'test-org',
+      amountCzk: 1,
+      label: 'Test propojeni',
+      email: 'info@example.test',
+      returnUrl: 'https://app.example.test/nastaveni',
+    });
+
+    const [, init] = fetchSpy.mock.calls[0] ?? [];
+    expect(JSON.parse(typeof init?.body === 'string' ? init.body : '')).toMatchObject({
+      price: 100,
+      curr: 'CZK',
+      test: true,
+    });
+    expect(created).toEqual({
+      transactionId: 'TEST-1234-5678',
+      redirectUrl: 'https://pay2.comgate.cz/init?id=TEST-1234-5678',
+    });
+  });
+
+  it('verifies Comgate credentials through method.json and classifies errors', async () => {
+    app = await bootApp({ env: PRODUCTION_ENV });
+    const credentials = { merchantId: '123456', secret: 'not-a-real-secret' };
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+    fetchSpy.mockResolvedValueOnce(Response.json({ methods: [{ id: 'CARD_CZ_COMGATE' }, { id: 'BANK_CZ_CSAS' }] }));
+    expect(await app.get(PaymentGateway).testConnection(credentials)).toEqual({ ok: true, methodCount: 2 });
+
+    fetchSpy.mockResolvedValueOnce(new Response('', { status: 401 }));
+    expect(await app.get(PaymentGateway).testConnection(credentials)).toEqual({
+      ok: false,
+      reason: 'invalid_credentials',
+    });
+
+    fetchSpy.mockResolvedValueOnce(new Response('', { status: 503 }));
+    expect(await app.get(PaymentGateway).testConnection(credentials)).toEqual({
+      ok: false,
+      reason: 'gateway_error',
     });
   });
 
   it('refuses a Comgate redirect anywhere but its payment pages', async () => {
     app = await bootApp({ env: PRODUCTION_ENV });
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      Response.json({ code: 0, transId: 'AB12-CD34-EF56', redirect: 'https://payments.example.test/pay' }),
-    );
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const input = {
+      credentials: { merchantId: '123456', secret: 'not-a-real-secret' },
+      referenceId: '0190d6c2-7a1e-7000-8000-000000000001',
+      amountCzk: 4200,
+      label: 'VS 27123456',
+      email: 'guardian@example.test',
+      returnUrl: 'https://tabor.example.test/platba?id=${id}',
+    };
 
-    await expect(
-      app.get(PaymentGateway).createPayment({
-        credentials: { merchantId: '123456', secret: 'not-a-real-secret' },
-        referenceId: '0190d6c2-7a1e-7000-8000-000000000001',
-        amountCzk: 4200,
-        label: 'VS 27123456',
-        email: 'guardian@example.test',
-        returnUrl: 'https://tabor.example.test/platba?id=${id}',
-      }),
-    ).rejects.toThrow('refused');
+    for (const badRedirect of [
+      'https://payments.example.test/pay',
+      'https://evil-comgate.cz/pay',
+      'https://pay1.comgate.cz.example.test/pay',
+      'http://pay1.comgate.cz/pay',
+    ]) {
+      fetchSpy.mockResolvedValueOnce(Response.json({ code: 0, transId: 'AB12-CD34-EF56', redirect: badRedirect }));
+      await expect(app.get(PaymentGateway).createPayment(input)).rejects.toThrow('refused');
+    }
   });
 
   it('reads a Comgate transaction, knows none the account does not, and fails when Comgate does', async () => {

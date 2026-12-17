@@ -1,10 +1,14 @@
 import { Controller } from '@nestjs/common';
 
 import {
+  createPaymentGatewayTestPaymentEndpoint,
   getPaymentGatewaySettingsEndpoint,
   removePaymentGatewayKeysEndpoint,
   setPaymentGatewayKeysEndpoint,
+  testPaymentGatewayConnectionEndpoint,
+  type PaymentGatewayConnectionTestResult,
   type PaymentGatewaySettings,
+  type PaymentGatewayTestPayment,
   type SetPaymentGatewayKeysBody,
 } from '@repo/schema/organisations';
 
@@ -37,5 +41,15 @@ export class PaymentGatewayController {
   @Endpoint(removePaymentGatewayKeysEndpoint)
   public async removeKeys(@RequestActor() actor: Actor): Promise<PaymentGatewaySettings> {
     return this.gateway.removeKeys(actor);
+  }
+
+  @Endpoint(testPaymentGatewayConnectionEndpoint)
+  public async testConnection(): Promise<PaymentGatewayConnectionTestResult> {
+    return this.gateway.testConnection();
+  }
+
+  @Endpoint(createPaymentGatewayTestPaymentEndpoint)
+  public async createTestPayment(): Promise<PaymentGatewayTestPayment> {
+    return this.gateway.createTestPayment();
   }
 }

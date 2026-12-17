@@ -1,30 +1,62 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
-import type { PaymentGatewaySettings, SetPaymentGatewayKeysBody } from '@repo/schema/organisations';
+import type {
+  PaymentGatewayConnectionTestResult,
+  PaymentGatewayErrorCode,
+  PaymentGatewaySettings,
+  PaymentGatewayTestPayment,
+  SetPaymentGatewayKeysBody,
+} from '@repo/schema/organisations';
 
 import type { Actor } from '../../../../core/audit/actor.ts';
 import { AuditService } from '../../../../core/audit/audit.service.ts';
+import type { Env } from '../../../../core/config/env.schema.ts';
+import { UnitOfWork } from '../../../../core/database/unit-of-work.ts';
 import { EncryptionService } from '../../../../core/encryption/encryption.service.ts';
 import { Clock } from '../../../../core/ports/clock/clock.port.ts';
-import type { PaymentGatewayCredentials } from '../../../../core/ports/payment-gateway/payment-gateway.port.ts';
+import {
+  PaymentGateway,
+  type PaymentGatewayCredentials,
+} from '../../../../core/ports/payment-gateway/payment-gateway.port.ts';
+import { OrganisationRepository } from '../../../../repositories/organisations/organisation/organisation.repository.ts';
 import { PaymentGatewayAccountRepository } from '../../../../repositories/organisations/payment-gateway-account/payment-gateway-account.repository.ts';
+
+function notConfigured(): ConflictException {
+  const code: PaymentGatewayErrorCode = 'payment_gateway_not_configured';
+
+  return new ConflictException({ code, message: 'No Comgate keys are configured' });
+}
 
 // The current Organisation's Comgate keys: the secret is stored encrypted, read only to talk to Comgate,
 // and never answered, logged or audited. Permission (Owners only) is the route's.
 @Injectable()
 export class PaymentGatewayService {
+  private readonly logger = new Logger(PaymentGatewayService.name);
+  private readonly scheme: string;
+  private readonly domain: string;
+
   constructor(
     private readonly accounts: PaymentGatewayAccountRepository,
+    private readonly organisations: OrganisationRepository,
+    private readonly unitOfWork: UnitOfWork,
+    private readonly gateway: PaymentGateway,
     private readonly encryption: EncryptionService,
     private readonly audit: AuditService,
     private readonly clock: Clock,
-  ) {}
+    config: ConfigService<Env, true>,
+  ) {
+    this.scheme = config.get('PLATFORM_SCHEME', { infer: true });
+    this.domain = config.get('PLATFORM_DOMAIN', { infer: true });
+  }
 
   /**
-   * Get the current Organisation's Comgate account as an Owner may see it.
+   * Get the current Organisation's Comgate account and portal setup URLs as an Owner may see them.
    */
   public async get(): Promise<PaymentGatewaySettings> {
-    return { merchantId: (await this.accounts.get())?.merchantId ?? null };
+    const account = await this.accounts.get();
+
+    return this.settingsWith(account?.merchantId ?? null);
   }
 
   /**
@@ -47,7 +79,7 @@ export class PaymentGatewayService {
       change: { before, after },
     });
 
-    return { merchantId: after.merchantId };
+    return this.settingsWith(after.merchantId);
   }
 
   /**
@@ -66,7 +98,58 @@ export class PaymentGatewayService {
       });
     }
 
-    return { merchantId: null };
+    return this.settingsWith(null);
+  }
+
+  /**
+   * Verify the current Organisation's saved Comgate keys against Comgate without creating a transaction.
+   * @throws {ConflictException} payment_gateway_not_configured when no keys are saved
+   */
+  public async testConnection(): Promise<PaymentGatewayConnectionTestResult> {
+    const credentials = await this.credentials();
+
+    if (credentials === null) {
+      throw notConfigured();
+    }
+
+    return this.gateway.testConnection(credentials);
+  }
+
+  /**
+   * Create a 1 CZK Comgate sandbox test payment (test=true) to verify checkout creation and redirection
+   * end to end without charging real money or touching any Registration ledger.
+   * @throws {ConflictException} payment_gateway_not_configured when no keys are saved
+   * @throws {ServiceUnavailableException} payment_gateway_test_failed when Comgate rejects the test payment
+   */
+  public async createTestPayment(): Promise<PaymentGatewayTestPayment> {
+    const credentials = await this.credentials();
+
+    if (credentials === null) {
+      throw notConfigured();
+    }
+
+    const organisation = await this.organisations.getByIdOrThrow(this.unitOfWork.organisationId);
+    const returnUrl = `${this.scheme}://app.${this.domain}/nastaveni`;
+
+    try {
+      const created = await this.gateway.createTestPayment({
+        credentials,
+        referenceId: `test-${organisation.id.slice(0, 8)}`,
+        amountCzk: 1,
+        label: 'Test propojeni',
+        email: organisation.contactEmail,
+        returnUrl,
+      });
+
+      return { redirectUrl: created.redirectUrl };
+    } catch (error) {
+      this.logger.warn(
+        `Comgate refused a test payment for Organisation ${organisation.id}: ${error instanceof Error ? error.message : 'unknown'}`,
+      );
+      const code: PaymentGatewayErrorCode = 'payment_gateway_test_failed';
+
+      throw new ServiceUnavailableException({ code, message: 'Comgate refused the test payment' });
+    }
   }
 
   /**
@@ -81,5 +164,15 @@ export class PaymentGatewayService {
     }
 
     return { merchantId: account.merchantId, secret: (await this.encryption.cipher()).decrypt(account.secret) };
+  }
+
+  private async settingsWith(merchantId: string | null): Promise<PaymentGatewaySettings> {
+    const organisation = await this.organisations.getByIdOrThrow(this.unitOfWork.organisationId);
+
+    return {
+      merchantId,
+      returnUrl: `${this.scheme}://${organisation.subdomain}.${this.domain}/platba?id=\${id}`,
+      webhookUrl: `${this.scheme}://app.${this.domain}/api/webhooks/comgate/${organisation.id}`,
+    };
   }
 }

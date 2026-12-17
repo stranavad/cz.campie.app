@@ -58,7 +58,63 @@
     "save": "Uložit klíče",
     "replace": "Nahradit klíče",
     "saved": "Klíče jsou uložené.",
-    "removed": "Platby kartou jsou vypnuté."
+    "removed": "Platby kartou jsou vypnuté.",
+    "guide": {
+      "title": "Jak nastavit propojení v klientském portálu Comgate",
+      "where": "V klientském portálu Comgate otevřete Integrace - Nastavení obchodů - Propojení obchodů - Nové propojení obchodu a vyplňte tyto hodnoty:",
+      "settingsTitle": "Základní nastavení propojení",
+      "settings": {
+        "active": {
+          "label": "Aktivní propojení",
+          "value": "Zapnuto (zaškrtnuto)."
+        },
+        "name": {
+          "label": "Název propojení",
+          "value": "Libovolný název pro váš přehled, např. {{productName}}."
+        },
+        "creationMode": {
+          "label": "Způsob vytvoření platby",
+          "value": "REST API - backend (důležité, jiné režimy nefungují)."
+        },
+        "allowedIps": {
+          "label": "Povolit všechny IP",
+          "value": "Zapnuto (Všechny IP adresy bez omezení)."
+        },
+        "emailNotifications": {
+          "label": "E-mailové notifikace",
+          "value": "Např. Jednoduché. Potvrzení o zaplacení posílá rodičům i {{productName}}."
+        },
+        "sdkAndShopify": {
+          "label": "Peněženky a SDK / Shopify",
+          "value": "Nechte vypnuté."
+        }
+      },
+      "urlsTitle": "Návratové URL",
+      "returnUrlLabel": "URL zaplacený, URL zrušený a URL nevyřízený",
+      "returnUrlHint": "Zadejte stejnou adresu do všech tří polí - parametr ${id} doplní Comgate automaticky.",
+      "webhookUrlLabel": "URL pro předání výsledku platby",
+      "webhookUrlHint": "Slouží pro potvrzení platby na pozadí, aby se platba spolehlivě připsala i v případě, že rodič zavře prohlížeč před návratem z brány.",
+      "credentialsHint": "Po uložení propojení v Comgate zkopírujte Identifikátor e-shopu (merchant) a vygenerovaný Secret do polí níže a uložte.",
+      "copy": "Zkopírovat",
+      "copied": "Zkopírováno"
+    },
+    "test": {
+      "checkConnection": "Ověřit propojení",
+      "testing": "Ověřujeme…",
+      "testPayment": "Testovací platba 1 Kč",
+      "creatingPayment": "Zakládáme testovací platbu…",
+      "hint": "Ověření propojení zkontroluje klíče bez založení platby. Testovací platba 1 Kč otevře testovací bránu Comgate - peníze se reálně nestrhnou a platba se nezapíše do žádné přihlášky.",
+      "connectionOk_zero": "Přihlašovací údaje jsou v pořádku, ale v Comgate zatím nejsou aktivní žádné platební metody.",
+      "connectionOk_one": "Propojení s Comgate funguje (aktivní {{count}} platební metoda).",
+      "connectionOk_few": "Propojení s Comgate funguje (aktivní {{count}} platební metody).",
+      "connectionOk_many": "Propojení s Comgate funguje (aktivních {{count}} platebních metod).",
+      "connectionOk_other": "Propojení s Comgate funguje (aktivních {{count}} platebních metod).",
+      "invalidCredentials": "Comgate odmítl přihlašovací údaje. Zkontrolujte identifikátor e-shopu, heslo (Secret) a povolené IP adresy v portálu Comgate.",
+      "gatewayError": "Nepodařilo se spojit s bránou Comgate. Zkuste to prosím znovu.",
+      "paymentReady": "Testovací platba 1 Kč je připravená (peníze se reálně nestrhnou).",
+      "openGateway": "Otevřít testovací bránu Comgate",
+      "paymentFailed": "Testovací platbu se nepodařilo založit. Zkontrolujte, že máte v Comgate nastavený způsob vytvoření platby na REST API - backend a správné klíče."
+    }
   },
   "supportAccess": {
     "title": "Přístup podpory {{productName}}",

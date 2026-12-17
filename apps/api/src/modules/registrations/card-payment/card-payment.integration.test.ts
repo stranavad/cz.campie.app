@@ -204,6 +204,20 @@ describe('card payments through Comgate', () => {
       expect(mail().sent.filter(({ subject }) => subject.startsWith('Přijali jsme platbu'))).toHaveLength(1);
     });
 
+    it('accepts Comgate v2.0 JSON push notifications as well as form-encoded ones', async () => {
+      const transactionId = await startedTransaction();
+      payments().settle(transactionId, 'paid');
+
+      const response = await http()
+        .post(`/api/webhooks/comgate/${organisationA}`)
+        .send({ transId: transactionId, status: 'PAID' });
+
+      expect(response.status).toBe(200);
+      expect(await gatewayEntries()).toEqual([
+        { organisation_id: organisationA, amount: 2000, gateway_transaction_id: transactionId },
+      ]);
+    });
+
     it('records nothing for a transaction pending, cancelled or unknown to Comgate', async () => {
       const pending = await startedTransaction();
       const cancelled = await startedTransaction();

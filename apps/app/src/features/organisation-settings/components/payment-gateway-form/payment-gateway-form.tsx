@@ -5,6 +5,8 @@ import { IconTile } from '@/components/icon-tile';
 import { Button } from '@/components/ui/button';
 import { FormMessage } from '@/features/organisation-settings/components/form-message';
 import { PaymentGatewayRemovalDialog } from '@/features/organisation-settings/components/payment-gateway-form/payment-gateway-removal-dialog';
+import { PaymentGatewaySetupGuide } from '@/features/organisation-settings/components/payment-gateway-form/payment-gateway-setup-guide';
+import { PaymentGatewayVerification } from '@/features/organisation-settings/components/payment-gateway-form/payment-gateway-verification';
 import { usePaymentGatewayForm } from '@/features/organisation-settings/components/payment-gateway-form/use-payment-gateway-form.hook';
 
 // The Organisation's own Comgate account for card payments, inside the Platby section; without it, bank
@@ -21,28 +23,48 @@ export function PaymentGatewayForm({ organisationId }: { organisationId: string 
         <p className="text-sm text-muted-foreground">{t('paymentGateway.intro')}</p>
       </div>
       {gateway.isLoading ? null : (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-muted p-3 pr-4">
-          <IconTile tone={isConfigured ? 'success' : 'neutral'} className={isConfigured ? undefined : 'bg-card'}>
-            <CreditCardIcon />
-          </IconTile>
-          <p className="min-w-0 flex-[1_1_12rem] text-sm font-semibold">
-            {gateway.merchantId === null
-              ? t('paymentGateway.none')
-              : t('paymentGateway.configured', { merchantId: gateway.merchantId })}
-          </p>
+        <>
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-muted p-3 pr-4">
+            <IconTile tone={isConfigured ? 'success' : 'neutral'} className={isConfigured ? undefined : 'bg-card'}>
+              <CreditCardIcon />
+            </IconTile>
+            <p className="min-w-0 flex-[1_1_12rem] text-sm font-semibold">
+              {gateway.merchantId === null
+                ? t('paymentGateway.none')
+                : t('paymentGateway.configured', { merchantId: gateway.merchantId })}
+            </p>
+            {isConfigured ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="text-danger-foreground"
+                disabled={gateway.isRemoving}
+                onClick={() => gateway.setAskingRemoval(true)}
+              >
+                {t('paymentGateway.remove')}
+              </Button>
+            ) : null}
+          </div>
           {isConfigured ? (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="text-danger-foreground"
-              disabled={gateway.isRemoving}
-              onClick={() => gateway.setAskingRemoval(true)}
-            >
-              {t('paymentGateway.remove')}
-            </Button>
+            <PaymentGatewayVerification
+              connectionTest={gateway.connectionTest}
+              isTestingConnection={gateway.isTestingConnection}
+              onTestConnection={gateway.testConnection}
+              testPaymentUrl={gateway.testPaymentUrl}
+              testPaymentFailed={gateway.testPaymentFailed}
+              isCreatingTestPayment={gateway.isCreatingTestPayment}
+              onStartTestPayment={gateway.startTestPayment}
+            />
           ) : null}
-        </div>
+          {gateway.returnUrl !== null && gateway.webhookUrl !== null ? (
+            <PaymentGatewaySetupGuide
+              returnUrl={gateway.returnUrl}
+              webhookUrl={gateway.webhookUrl}
+              defaultOpen={!isConfigured}
+            />
+          ) : null}
+        </>
       )}
       <PaymentGatewayRemovalDialog
         open={gateway.isAskingRemoval}

@@ -89,6 +89,16 @@ export const useRemovePaymentGatewayKeysMutation = (organisationId: string) =>
     organisationSettingsService.removePaymentGatewayKeys(organisationId),
   );
 
+export const useTestPaymentGatewayConnectionMutation = (organisationId: string) =>
+  useMutation({
+    mutationFn: () => organisationSettingsService.testPaymentGatewayConnection(organisationId),
+  });
+
+export const useCreatePaymentGatewayTestPaymentMutation = (organisationId: string) =>
+  useMutation({
+    mutationFn: () => organisationSettingsService.createPaymentGatewayTestPayment(organisationId),
+  });
+
 export const useSupportGrantsQuery = (organisationId: string) =>
   useQuery({
     queryKey: organisationSettingsKeys.supportAccess(organisationId),

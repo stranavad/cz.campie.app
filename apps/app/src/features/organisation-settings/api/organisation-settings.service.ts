@@ -1,6 +1,7 @@
 import { listMembersEndpoint } from '@repo/schema/admins';
 import {
   createApiKeyEndpoint,
+  createPaymentGatewayTestPaymentEndpoint,
   getOrganisationFullExportEndpoint,
   getPaymentGatewaySettingsEndpoint,
   grantSupportAccessEndpoint,
@@ -16,6 +17,7 @@ import {
   setOrganisationLogoEndpoint,
   setPaymentGatewayKeysEndpoint,
   startOrganisationFullExportEndpoint,
+  testPaymentGatewayConnectionEndpoint,
   updateApiKeyEndpoint,
   type AuditLogQuery,
   type CreateApiKeyBody,
@@ -41,6 +43,10 @@ export const organisationSettingsService = {
     apiClient.request(setPaymentGatewayKeysEndpoint, { organisationId, body }),
   removePaymentGatewayKeys: (organisationId: string) =>
     apiClient.request(removePaymentGatewayKeysEndpoint, { organisationId }),
+  testPaymentGatewayConnection: (organisationId: string) =>
+    apiClient.request(testPaymentGatewayConnectionEndpoint, { organisationId }),
+  createPaymentGatewayTestPayment: (organisationId: string) =>
+    apiClient.request(createPaymentGatewayTestPaymentEndpoint, { organisationId }),
   supportGrants: (organisationId: string, signal?: AbortSignal) =>
     apiClient.request(listSupportGrantsEndpoint, { organisationId, signal }),
   grantSupport: (organisationId: string, body: GrantSupportAccessBody) =>

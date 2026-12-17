@@ -32,12 +32,28 @@ export interface GatewayPayment {
   amountCzk: number;
 }
 
+export type PaymentGatewayConnectionTest =
+  | { readonly ok: true; readonly methodCount: number }
+  | { readonly ok: false; readonly reason: 'invalid_credentials' | 'gateway_error' };
+
 export abstract class PaymentGateway {
   /**
    * Create a card payment at the gateway.
    * @param input account, amount and what the payment is for
    */
   public abstract createPayment(input: CreatePaymentInput): Promise<CreatedPayment>;
+
+  /**
+   * Create a sandbox/test card payment at the gateway without charging real money, to verify the checkout flow.
+   * @param input account, amount and what the test payment is for
+   */
+  public abstract createTestPayment(input: CreatePaymentInput): Promise<CreatedPayment>;
+
+  /**
+   * Verify that the account credentials are accepted by the gateway without creating any transaction.
+   * @param credentials the account to check
+   */
+  public abstract testConnection(credentials: PaymentGatewayCredentials): Promise<PaymentGatewayConnectionTest>;
 
   /**
    * Ask the gateway for one of its transactions; rejects when the gateway cannot be reached, so the caller

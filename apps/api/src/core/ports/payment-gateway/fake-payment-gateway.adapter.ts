@@ -5,6 +5,7 @@ import {
   type CreatedPayment,
   type CreatePaymentInput,
   type GatewayPayment,
+  type PaymentGatewayConnectionTest,
   type PaymentGatewayCredentials,
   type PaymentStatus,
 } from './payment-gateway.port.ts';
@@ -19,8 +20,11 @@ interface FakeTransaction {
 // transaction only to the account that created it, as the gateway does.
 export class FakePaymentGateway extends PaymentGateway {
   public readonly created: (CreatedPayment & { input: CreatePaymentInput })[] = [];
-  // Set by a test to make the gateway refuse every new payment, as an outage would.
+  public readonly testPaymentsCreated: (CreatedPayment & { input: CreatePaymentInput })[] = [];
+  // Set by a test to make the gateway refuse every new payment or connection test, as an outage would.
   public failing = false;
+  // Set by a test to make connection tests reject credentials.
+  public invalidCredentials = false;
   private readonly transactions = new Map<string, FakeTransaction>();
 
   public createPayment(input: CreatePaymentInput): Promise<CreatedPayment> {
@@ -35,6 +39,31 @@ export class FakePaymentGateway extends PaymentGateway {
     this.transactions.set(transactionId, { input: structuredClone(input), status: 'pending' });
 
     return Promise.resolve(payment);
+  }
+
+  public createTestPayment(input: CreatePaymentInput): Promise<CreatedPayment> {
+    if (this.failing) {
+      return Promise.reject(new Error('The fake payment gateway is failing'));
+    }
+
+    const transactionId = `FAKE-TEST-${randomUUID()}`;
+    const payment = { transactionId, redirectUrl: `https://payment-gateway.invalid/test-pay/${transactionId}` };
+
+    this.testPaymentsCreated.push({ input: structuredClone(input), ...payment });
+
+    return Promise.resolve(payment);
+  }
+
+  public testConnection(_credentials: PaymentGatewayCredentials): Promise<PaymentGatewayConnectionTest> {
+    if (this.invalidCredentials) {
+      return Promise.resolve({ ok: false, reason: 'invalid_credentials' });
+    }
+
+    if (this.failing) {
+      return Promise.resolve({ ok: false, reason: 'gateway_error' });
+    }
+
+    return Promise.resolve({ ok: true, methodCount: 2 });
   }
 
   public getPayment(credentials: PaymentGatewayCredentials, transactionId: string): Promise<GatewayPayment | null> {
