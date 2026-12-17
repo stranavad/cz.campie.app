@@ -67,7 +67,7 @@
         "heading": "Přístup provozovatele k datům organizace",
         "paragraphs": [
           "Provozovatel do dat o dětech a rodičích běžně nevstupuje. Konzole provozovatele zobrazuje jen údaje o organizaci (identifikační údaje, stav schválení, souhrnné počty a zpětnou vazbu), nikoli přihlášky.",
-          "Do dat organizace provozovatel vstoupí jen v režimu podpory, který mu vlastník udělí na omezenou dobu (nejvýše 7 dní). V režimu podpory provozovatel vidí totéž co vlastník, včetně zdravotních údajů. Přístup je jen pro čtení, pokud vlastník výslovně nepovolí změny, a vlastník ho může kdykoli zrušit. Do historie organizace, kterou vlastník vidí, se zapisuje udělení a zrušení povolení, každý vstup provozovatele, každá jeho změna, každé zobrazení zdravotních údajů a každý export s citlivými údaji.",
+          "Do dat organizace provozovatel vstoupí jen v režimu podpory, který mu vlastník udělí na omezenou dobu (nejvýše 7 dní) a jen pro vybrané oblasti; zdravotní údaje jsou ve výchozím stavu vypnuté a provozovatel je vidí jen tehdy, když je vlastník výslovně povolí. Přístup je jen pro čtení, pokud vlastník výslovně nepovolí změny, a vlastník ho může kdykoli zrušit. Do historie organizace, kterou vlastník vidí, se zapisuje udělení a zrušení povolení, každý vstup provozovatele, každá jeho změna, každé zobrazení zdravotních údajů a každý export s citlivými údaji.",
           "Toto omezení je pravidlo aplikace, které platforma vynucuje a zaznamenává, nikoli kryptografická záruka: provozovatel spravuje servery a hlavní klíč, ze kterého se odvozují klíče organizací. Podrobnosti popisuje stránka o zpracování dat."
         ]
       },
@@ -172,7 +172,7 @@
         "heading": "Zabezpečení",
         "paragraphs": [
           "Každá organizace má vlastní datový klíč. Datový klíč je uložen zašifrovaný hlavním klíčem, který je uložen mimo databázi jako tajný údaj nasazení. Šifruje se algoritmem AES-256-GCM.",
-          "Datovým klíčem organizace se šifrují všechny nahrané a vytvořené soubory včetně jejich názvů (dokumenty od rodičů, přihlášky v PDF, podepsané souhlasy, exporty) a přístupové klíče k platební bráně. Úložiště souborů tak obsahuje jen šifrovaná data. Rodné číslo a zdravotní údaje platforma ukládá šifrovaně, jakmile je přihlašovací formulář nebo zdravotní záznam umožní sbírat.",
+          "Datovým klíčem organizace se šifrují všechny nahrané a vytvořené soubory včetně jejich názvů (dokumenty od rodičů, přihlášky v PDF, podepsané souhlasy, dokumenty a skeny výpisů vedoucích, tisky, exporty), přístupové klíče k platební bráně, rodná čísla dětí i vedoucích, zdravotní údaje z přihlašovacího formuláře, zdravotní listy, zdravotnický deník včetně mapy klíšťat a táborová pošta. Úložiště souborů tak obsahuje jen šifrovaná data.",
           "Data organizací jsou v databázi oddělena zabezpečením na úrovni řádků: databáze odmítne každý přístup mimo aktuální organizaci a aplikace se připojuje rolí, která toto omezení nemůže obejít.",
           "Uživatelé správce mají oprávnění po oblastech (přihlášky, nastavení táborů, zdraví a další) ve stupni žádné, čtení nebo zápis. Bez oprávnění ke zdraví se zdravotní údaje nezobrazí nikde, ani v exportech.",
           "Hesla se ukládají jen jako otisk algoritmem Argon2id, počet chybných přihlášení je omezen a platforma podporuje dvoufázové přihlášení, které je pro provozovatele povinné. Přihlášení je v zabezpečených cookies dostupných jen serveru, změny jsou chráněny proti CSRF a veškerá komunikace probíhá šifrovaně přes HTTPS.",
@@ -201,7 +201,7 @@
       {
         "heading": "Přístup zpracovatele k datům",
         "paragraphs": [
-          "Zpracovatel do osobních údajů v datech správce běžně nevstupuje. Vstoupí do nich jen v režimu podpory na základě časově omezeného povolení, které udělí vlastník správce, jen pro čtení, pokud vlastník nepovolí změny. V historii správce se zaznamená každý vstup zpracovatele, každá jeho změna, každé zobrazení zdravotních údajů a každý export s citlivými údaji; samotné prohlížení přihlášek se nezaznamenává.",
+          "Zpracovatel do osobních údajů v datech správce běžně nevstupuje. Vstoupí do nich jen v režimu podpory na základě časově omezeného povolení, které udělí vlastník správce jen pro vybrané oblasti (zdravotní údaje jsou ve výchozím stavu vypnuté) a jen pro čtení, pokud vlastník nepovolí změny. V historii správce se zaznamená každý vstup zpracovatele, každá jeho změna, každé zobrazení zdravotních údajů a každý export s citlivými údaji; samotné prohlížení přihlášek se nezaznamenává.",
           "Bez takového povolení může zpracovatel k datům přistoupit jen v nezbytném rozsahu, pokud to vyžaduje odstranění závažné technické poruchy, zabezpečení platformy nebo právní předpis. O takovém přístupu správce bez zbytečného odkladu informuje.",
           "Toto omezení je pravidlo aplikace a provozu, nikoli kryptografická záruka: zpracovatel spravuje servery a hlavní klíč, takže by technicky mohl šifrovaná data zpřístupnit. Platforma nenabízí šifrování klíči, které by držel jen správce."
         ]
@@ -258,7 +258,7 @@
         "paragraphs": [
           "Každá organizace má vlastní datový klíč. Ten je uložen zašifrovaný hlavním klíčem, který není v databázi, ale v tajných údajích nasazení. Šifruje se algoritmem AES-256-GCM.",
           "Šifrované jsou všechny nahrané a vytvořené soubory včetně jejich názvů: dokumenty od rodičů, přihlášky v PDF, podepsané souhlasy a exporty. Úložiště souborů tak drží jen šifrovaná data a soubory se stahují jen přes aplikaci, po ověření oprávnění. Šifrované jsou i přístupové klíče organizace k platební bráně Comgate.",
-          "Rodné číslo a zdravotní údaje dětí platforma zatím nesbírá. Až je přihlašovací formulář a zdravotní záznam umožní, budou uloženy šifrovaně stejným klíčem.",
+          "Datovým klíčem organizace se šifrují také rodná čísla dětí i vedoucích, zdravotní údaje z přihlášky (alergie a zdravotní poznámka), zdravotní listy, zdravotnický deník včetně mapy klíšťat a táborová pošta.",
           "Jména, e-maily, adresy a platby šifrované datovým klíčem nejsou, protože podle nich správci vyhledávají a párují platby. Chrání je oddělení dat organizací v databázi, oprávnění uživatelů a šifrované spojení přes HTTPS. Poskytovatelé databáze a úložiště navíc šifrují data na svých discích.",
           "Když se datový klíč organizace zničí, její šifrovaná data se stanou nečitelnými všude, i v zálohách."
         ]
@@ -268,7 +268,7 @@
         "paragraphs": [
           "Správci organizace podle oprávnění, která jim přidělil vlastník: ke každé oblasti (přihlášky, nastavení táborů, zdraví a další) žádné, čtení nebo zápis. Bez oprávnění ke zdraví se zdravotní údaje nezobrazí nikde, ani v exportech.",
           "Rodiče vidí jen své přihlášky, a to jen v organizaci, u které se přihlásili.",
-          "Provozovatel platformy vidí v konzoli jen údaje o organizacích: identifikační údaje, stav schválení, souhrnné počty a zpětnou vazbu. Do přihlášek vstoupí jen v režimu podpory, který mu vlastník udělí na omezenou dobu (nejvýše 7 dní), jen pro čtení, pokud vlastník nepovolí změny. V režimu podpory vidí totéž co vlastník, včetně zdravotních údajů. Vlastník ho může kdykoli zrušit. Do historie organizace se zapisuje každý vstup provozovatele, každá jeho změna, každé zobrazení zdravotních údajů a každý export s citlivými údaji; samotné prohlížení přihlášek se nezaznamenává.",
+          "Provozovatel platformy vidí v konzoli jen údaje o organizacích: identifikační údaje, stav schválení, souhrnné počty a zpětnou vazbu. Do dat organizace vstoupí jen v režimu podpory, který mu vlastník udělí na omezenou dobu (nejvýše 7 dní) a jen pro vybrané oblasti; zdravotní údaje jsou ve výchozím stavu vypnuté. Přístup je jen pro čtení, pokud vlastník nepovolí změny, a vlastník ho může kdykoli zrušit. Do historie organizace se zapisuje každý vstup provozovatele, každá jeho změna, každé zobrazení zdravotních údajů a každý export s citlivými údaji; samotné prohlížení přihlášek se nezaznamenává.",
           "Historie změn zaznamenává, kdo, kdy, z jaké IP adresy a co změnil. U šifrovaných údajů zaznamená jen to, které se změnily, ne jejich hodnoty."
         ]
       },
