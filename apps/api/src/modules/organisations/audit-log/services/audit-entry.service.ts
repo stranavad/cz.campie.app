@@ -10,6 +10,7 @@ import type { Person } from '@repo/schema/shared';
 import { UnitOfWork } from '../../../../core/database/unit-of-work.ts';
 import {
   admins,
+  apiKeys,
   camps,
   consents,
   consentVersions,
@@ -208,6 +209,8 @@ export class AuditEntryService {
           .select({ id: organisations.id, label: organisations.displayName })
           .from(organisations)
           .where(and(inArray(organisations.id, ids), eq(organisations.id, organisationId))),
+      api_key: (ids) =>
+        db.select({ id: apiKeys.id, label: apiKeys.name }).from(apiKeys).where(inArray(apiKeys.id, ids)),
       document_type: (ids) =>
         db
           .select({ id: documentTypes.id, label: documentTypes.name })

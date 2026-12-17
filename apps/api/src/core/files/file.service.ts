@@ -434,6 +434,24 @@ export class FileService {
   }
 
   /**
+   * Open a file of the current Organisation as a decrypted stream. Call only after verifying the
+   * caller may read the file in the current Organisation's unit of work.
+   * @param fileId the file's id
+   */
+  public async openById(fileId: string): Promise<FileDownload> {
+    const file = await this.files.getByIdOrThrow(fileId);
+    const cipher = await this.encryption.cipher();
+
+    return {
+      id: file.id,
+      contentType: file.contentType,
+      name: cipher.decrypt(file.name),
+      size: file.size,
+      content: await this.decrypted(this.unitOfWork.organisationId, file.id, cipher),
+    };
+  }
+
+  /**
    * Read a whole file of the current Organisation, decrypted, for the server's own use (a logo in a
    * generated document, an email's attachment). Call it only for files the reader may see.
    * @param fileId the file's id

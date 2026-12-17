@@ -27,6 +27,11 @@
       "replace_credentials": "Převzetí neověřeného účtu správce pozvánkou",
       "verify_email": "Ověření e-mailu správce"
     },
+    "api_key": {
+      "create": "Vytvoření API klíče",
+      "revoke": "Zneplatnění API klíče",
+      "update": "Úprava API klíče"
+    },
     "attendance_confirmation": {
       "delete": "Zrušení potvrzení o účasti účastníka",
       "email": "Odeslání potvrzení o účasti rodičům e-mailem",
@@ -237,6 +242,7 @@
   },
   "targets": {
     "admin": "Správce",
+    "api_key": "API klíč",
     "camp": "Tábor",
     "camp_email_text": "E-mail tábora",
     "consent": "Souhlas",
@@ -278,6 +284,10 @@
   "fields": {
     "email": "E-mail",
     "emailVerifiedAt": "E-mail ověřen",
+    "apiKey": "API klíč",
+    "apiKeyPrefix": "Prefix klíče",
+    "allowedReturnOrigins": "Povolené domény pro návrat z platby",
+    "registrationSource": "Zdroj",
     "name": "Název",
     "slug": "Adresa stránky",
     "websiteUrl": "Web",
@@ -594,6 +604,11 @@
       "health_log": "Zdravotnický deník turnusu",
       "tick_departure_slip": "Přehled klíšťat pro rodiče",
       "bezinfekcnost_vedoucich": "Bezinfekčnost vedoucích"
+    },
+    "registrationSource": {
+      "public": "Online formulář",
+      "api": "Externí API",
+      "admin": "Zadal správce"
     }
   }
 }

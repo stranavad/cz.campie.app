@@ -26,6 +26,7 @@ import { ConsoleModule } from './modules/console/console.module.ts';
 import { CampDocumentsModule } from './modules/documents/documents.module.ts';
 import { MailNotificationsModule } from './modules/emails/emails.module.ts';
 import { TurnusMessagesModule } from './modules/emails/turnus-message/turnus-messages.module.ts';
+import { ExternalV1Module } from './modules/external-v1/external-v1.module.ts';
 import { CampHealthModule } from './modules/health/health.module.ts';
 import { HousekeepingModule } from './modules/housekeeping/housekeeping.module.ts';
 import { OddilyModule } from './modules/oddily/oddily.module.ts';
@@ -78,6 +79,7 @@ export class AppModule {
         ConsoleModule,
         MailNotificationsModule,
         TurnusMessagesModule,
+        ExternalV1Module,
         HousekeepingModule,
       ],
     };

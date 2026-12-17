@@ -14,6 +14,7 @@ import {
   type PublicTurnus,
   type UpdateCampBody,
 } from '@repo/schema/camps';
+import type { ExternalV1CampSummary } from '@repo/schema/external-v1';
 import { slugify } from '@repo/schema/shared';
 
 import type { Actor } from '../../../../core/audit/actor.ts';
@@ -101,6 +102,26 @@ export class CampService {
     return (await this.camps.list()).map((camp) => ({
       ...publicOf(camp, organisation, cardPayments),
       ...(summaries.get(camp.id) ?? NO_TURNUSY),
+    }));
+  }
+
+  /**
+   * List the current Organisation's Camps for the external API v1, including whether each Camp has a
+   * published registration form.
+   */
+  public async listExternal(): Promise<ExternalV1CampSummary[]> {
+    const cardPayments = (await this.gatewayAccounts.get()) !== null;
+    const publishedCampIds = await this.registrationForms.listCampIdsWithPublishedForm();
+
+    return (await this.camps.list()).map((camp) => ({
+      id: camp.id,
+      name: camp.name,
+      slug: camp.slug,
+      websiteUrl: camp.websiteUrl,
+      description: camp.description,
+      cardPayments,
+      invoiceRequests: camp.modules.includes('invoiceRequests'),
+      hasPublishedForm: publishedCampIds.has(camp.id),
     }));
   }
 

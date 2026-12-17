@@ -23,6 +23,12 @@ export interface RequestLimit {
   readonly target: RateLimit;
 }
 
+// Per-API-key and per-Organisation ceilings for authenticated external API requests.
+export interface ApiKeyRequestLimit {
+  readonly key: RateLimit;
+  readonly organisation: RateLimit;
+}
+
 // An attempt counted against a limit. Release it once the attempt turns out not to count, such as a
 // login that succeeded.
 export interface Attempt {
@@ -129,6 +135,64 @@ export class RateLimiter implements OnModuleDestroy {
    */
   public async admitTarget(limit: RequestLimit, target: string): Promise<void> {
     if ((await this.take(limit.target, target)) === null) {
+      throw requestsThrottled();
+    }
+  }
+
+  /**
+   * Count an external API request against its per-API-key and per-Organisation ceilings.
+   * @param limit the API key and Organisation ceilings
+   * @param subjects the API key id and Organisation id
+   * @throws {HttpException} 429 requests_throttled when either limit is reached
+   */
+  public async admitKey(
+    limit: ApiKeyRequestLimit,
+    subjects: { apiKeyId: string; organisationId: string },
+  ): Promise<void> {
+    const byKey = await this.take(limit.key, subjects.apiKeyId);
+
+    if (byKey === null) {
+      throw requestsThrottled();
+    }
+
+    if ((await this.take(limit.organisation, subjects.organisationId)) === null) {
+      await byKey.release();
+
+      throw requestsThrottled();
+    }
+  }
+
+  /**
+   * Count an external API action against per-guardian IP, per-API-key, and per-target ceilings so
+   * spoofing X-Client-Ip can never bypass throttling.
+   * @param limit the per-IP and per-target limits
+   * @param apiKeyLimit the per-API-key ceiling for this action
+   * @param subjects the effective client IP, target id and API key id
+   * @throws {HttpException} 429 requests_throttled when any limit is reached
+   */
+  public async admitWithApiKey(
+    limit: RequestLimit,
+    apiKeyLimit: RateLimit,
+    subjects: { ipAddress: string; target: string; apiKeyId: string },
+  ): Promise<void> {
+    const byIp = await this.take(limit.ip, addressSubject(subjects.ipAddress));
+
+    if (byIp === null) {
+      throw requestsThrottled();
+    }
+
+    const byKey = await this.take(apiKeyLimit, subjects.apiKeyId);
+
+    if (byKey === null) {
+      await byIp.release();
+
+      throw requestsThrottled();
+    }
+
+    if ((await this.take(limit.target, subjects.target)) === null) {
+      await byKey.release();
+      await byIp.release();
+
       throw requestsThrottled();
     }
   }

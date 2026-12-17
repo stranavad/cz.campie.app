@@ -1,3 +1,6 @@
+export * from './api-keys/api-key.resource.ts';
+export * from './api-keys/api-keys.contracts.ts';
+export * from './api-keys/origin.ts';
 export * from './ico/ico.ts';
 export * from './legal-document/legal-document.resource.ts';
 export * from './organisation/organisation.resource.ts';

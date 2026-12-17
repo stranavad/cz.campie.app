@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 
 import { AdminsModule } from '../admins/admins.module.ts';
 import { CampsModule } from '../camps/camps.module.ts';
+import { ApiKeyController } from './api-keys/api-key.controller.ts';
+import { ApiKeyService } from './api-keys/services/api-key.service.ts';
 import { AuditLogController } from './audit-log/audit-log.controller.ts';
 import { AuditEntryService } from './audit-log/services/audit-entry.service.ts';
 import { AuditLogService } from './audit-log/services/audit-log.service.ts';
@@ -32,6 +34,7 @@ import { SupportAccessController } from './support-access/support-access.control
     OrganisationSettingsController,
     PublicLogoController,
     PaymentGatewayController,
+    ApiKeyController,
     SetupProgressController,
     SupportAccessController,
     AuditLogController,
@@ -45,6 +48,7 @@ import { SupportAccessController } from './support-access/support-access.control
     SendFullExportAlertHandler,
     BuildOrganisationFullExportHandler,
     PaymentGatewayService,
+    ApiKeyService,
     SetupProgressService,
     SupportAccessService,
     AuditLogService,
@@ -52,6 +56,12 @@ import { SupportAccessController } from './support-access/support-access.control
     LogoService,
     OrganisationSignedUpHandler,
   ],
-  exports: [OrganisationService, OrganisationFullExportService, PaymentGatewayService, AuditEntryService],
+  exports: [
+    OrganisationService,
+    OrganisationFullExportService,
+    PaymentGatewayService,
+    ApiKeyService,
+    AuditEntryService,
+  ],
 })
 export class OrganisationsModule {}

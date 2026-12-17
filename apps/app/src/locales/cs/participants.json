@@ -102,6 +102,7 @@
     "subtitle": "Přihláška {{symbol}} · {{camp}} - {{turnus}} · {{submitted}} · {{children}} · formulář verze {{version}}",
     "submitted": {
       "public": "odesláno online {{date}}",
+      "api": "odesláno přes externí API {{date}}",
       "admin": "zadal správce {{date}}"
     },
     "edit": "Upravit",

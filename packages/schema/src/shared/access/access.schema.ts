@@ -1,10 +1,12 @@
-// Headers the app sends with its API requests, lowercase as Node reads them.
+// Headers the app or external integrations send with API requests, lowercase as Node reads them.
 export const ACCESS_HEADERS = {
-  // Required on every mutating request. A cross-site page cannot add a custom header without a CORS
+  // Required on every mutating browser request. A cross-site page cannot add a custom header without a CORS
   // preflight, which the API never answers, so its forged requests arrive without it.
   csrf: 'x-csrf-protection',
   // The Organisation an admin request acts in, checked against the admin's memberships.
   organisation: 'x-organisation-id',
+  // Optional end-user IP forwarded by an authenticated server-to-server API key caller.
+  clientIp: 'x-client-ip',
 } as const;
 
 // Codes of a request refused before it reaches its route, which the app translates. A suspended
@@ -14,6 +16,9 @@ export const ACCESS_ERROR_CODES = [
   'csrf_header_missing',
   'organisation_unknown',
   'organisation_suspended',
+  'organisation_not_approved',
+  'api_key_invalid',
+  'client_ip_invalid',
   'permission_denied',
   'not_operator',
   'second_factor_required',

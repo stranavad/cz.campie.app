@@ -165,5 +165,58 @@
       "inProgress": "Jeden plný export organizace už právě probíhá. Vyčkejte prosím na jeho dokončení.",
       "failure": "Export se nepodařilo spustit. Zkuste to prosím znovu."
     }
+  },
+  "apiKeys": {
+    "title": "API klíče",
+    "intro": "Klíče pro propojení vlastního webu tábora s veřejným přihlašovacím API (server-to-server). Nikdy je nevkládejte do kódu v prohlížeči.",
+    "create": "Vytvořit API klíč",
+    "empty": "Organizace zatím nemá žádný API klíč.",
+    "loadError": "API klíče se nepodařilo načíst.",
+    "active": "Aktivní",
+    "revoked": "Zneplatněný",
+    "prefix": "Prefix:",
+    "prefixMasked": "{{prefix}}…",
+    "origins": "Povolené domény pro návrat z platby:",
+    "originsNone": "Žádné (platba kartou se vrátí na stránku organizace)",
+    "createdAt": "Vytvořeno {{at}}",
+    "lastUsedAt": "Naposledy použito {{at}}",
+    "lastUsedNever": "Zatím nepoužito",
+    "revokedAt": "Zneplatněno {{at}}",
+    "edit": "Upravit",
+    "revoke": "Zneplatnit",
+    "nameLabel": "Název klíče",
+    "namePlaceholder": "Např. Web tábora (produkce)",
+    "originsLabel": "Povolené domény pro návrat z platby (jedna na řádek)",
+    "originsPlaceholder": "https://www.muj-tabor.cz",
+    "originsHint": "Zadejte jen samotnou adresu bez cesty na konci (např. https://www.muj-tabor.cz). Používá se pro návrat z platební brány Comgate.",
+    "cancel": "Zrušit",
+    "save": "Uložit",
+    "saving": "Ukládáme…",
+    "invalidOrigin": "Zadejte platné domény ve tvaru https://domena.cz bez cesty a bez lomítka na konci.",
+    "alreadyRevoked": "Zneplatněný API klíč už nelze upravit ani znovu zneplatnit.",
+    "createDialog": {
+      "title": "Vytvořit API klíč",
+      "description": "Klíč platí pro všechny tábory organizace a slouží jen k načítání veřejných informací a odesílání přihlášek.",
+      "submit": "Vytvořit klíč",
+      "submitting": "Vytváříme…",
+      "failure": "API klíč se nepodařilo vytvořit. Zkuste to prosím znovu.",
+      "createdTitle": "API klíč je vytvořený",
+      "createdWarning": "Zkopírujte si tajný klíč hned teď - z bezpečnostních důvodů ho už nikdy znovu nezobrazíme.",
+      "copy": "Zkopírovat klíč",
+      "copied": "Zkopírováno",
+      "done": "Hotovo"
+    },
+    "editDialog": {
+      "title": "Upravit API klíč",
+      "description": "Změňte název klíče nebo seznam povolených domén pro návrat z platby kartou.",
+      "failure": "Změny API klíče se nepodařilo uložit. Zkuste to prosím znovu."
+    },
+    "revokeDialog": {
+      "title": "Zneplatnit API klíč?",
+      "description": "Klíč „{{name}}“ bude natrvalo zneplatněný a všechny weby, které ho používají, okamžitě ztratí přístup k API.",
+      "confirm": "Zneplatnit klíč",
+      "cancel": "Ponechat aktivní",
+      "failure": "API klíč se nepodařilo zneplatnit. Zkuste to prosím znovu."
+    }
   }
 }

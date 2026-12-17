@@ -2,11 +2,13 @@ import { skipToken, useInfiniteQuery, useMutation, useQuery, useQueryClient } fr
 
 import type {
   AuditLogQuery,
+  CreateApiKeyBody,
   GrantSupportAccessBody,
   OrganisationSettings,
   PaymentGatewaySettings,
   SetPaymentGatewayKeysBody,
   StartOrganisationFullExportBody,
+  UpdateApiKeyBody,
 } from '@repo/schema/organisations';
 
 import { accountKeys } from '@/core/account';
@@ -170,4 +172,32 @@ export const useFullExportQuery = (organisationId: string, exportId: string | nu
   });
 
   return { ...query, gaveUp: query.data?.status === 'pending' && polls >= FULL_EXPORT_POLLS };
+};
+
+export const useApiKeysQuery = (organisationId: string) =>
+  useQuery({
+    queryKey: organisationSettingsKeys.apiKeys(organisationId),
+    queryFn: ({ signal }) => organisationSettingsService.listApiKeys(organisationId, signal),
+    enabled: organisationId !== '',
+  });
+
+export const useApiKeyMutations = (organisationId: string) => {
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: organisationSettingsKeys.apiKeys(organisationId) });
+
+  return {
+    create: useMutation({
+      mutationFn: (body: CreateApiKeyBody) => organisationSettingsService.createApiKey(organisationId, body),
+      onSuccess: refresh,
+    }),
+    update: useMutation({
+      mutationFn: ({ apiKeyId, body }: { apiKeyId: string; body: UpdateApiKeyBody }) =>
+        organisationSettingsService.updateApiKey(organisationId, apiKeyId, body),
+      onSuccess: refresh,
+    }),
+    revoke: useMutation({
+      mutationFn: (apiKeyId: string) => organisationSettingsService.revokeApiKey(organisationId, apiKeyId),
+      onSuccess: refresh,
+    }),
+  };
 };

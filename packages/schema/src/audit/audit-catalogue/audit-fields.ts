@@ -33,6 +33,12 @@ export const AUDIT_FIELDS = {
     firstName: text('firstName'),
     lastName: text('lastName'),
   },
+  api_key: {
+    name: text('name'),
+    keyPrefix: text('apiKeyPrefix'),
+    allowedReturnOrigins: list('allowedReturnOrigins'),
+    revokedAt: datetime('revokedAt'),
+  },
   attendance_confirmation: {
     fromDate: date('fromDate'),
     toDate: date('toDate'),
@@ -245,6 +251,8 @@ export const AUDIT_FIELDS = {
   },
   registration: {
     variableSymbol: text('variableSymbol'),
+    source: oneOf('registrationSource', 'registrationSource'),
+    apiKey: text('apiKey'),
     turnus: text('turnus'),
     paymentChoice: oneOf('paymentChoice', 'paymentChoice'),
     depositTotal: money('depositTotal'),

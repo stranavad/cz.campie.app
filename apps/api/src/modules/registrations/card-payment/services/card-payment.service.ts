@@ -1,15 +1,28 @@
-import { ConflictException, Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 
+import type {
+  ExternalV1CardPaymentErrorCode,
+  ExternalV1CardPaymentResult,
+  ExternalV1StartedCardPayment,
+} from '@repo/schema/external-v1';
 import type { StartPortalCardPaymentBody } from '@repo/schema/portal';
 import type { CardPaymentErrorCode, CardPaymentRedirect, CardPaymentResult } from '@repo/schema/registrations';
 
+import type { ApiKeyScope } from '../../../../core/access/request-scope.ts';
 import type { Env } from '../../../../core/config/env.schema.ts';
 import { UnitOfWork } from '../../../../core/database/unit-of-work.ts';
 import { Clock } from '../../../../core/ports/clock/clock.port.ts';
 import { PaymentGateway } from '../../../../core/ports/payment-gateway/payment-gateway.port.ts';
-import { RateLimiter, type RequestLimit } from '../../../../core/rate-limits/rate-limiter.ts';
+import { RateLimiter, type RateLimit, type RequestLimit } from '../../../../core/rate-limits/rate-limiter.ts';
 import { CampRepository } from '../../../../repositories/camps/camp/camp.repository.ts';
 import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.repository.ts';
 import { publicLogoUrl } from '../../../../repositories/organisations/organisation/organisation.entity.ts';
@@ -41,6 +54,8 @@ export class CardPaymentService {
   private readonly notificationLimit: RequestLimit;
   private readonly paymentLimit: RequestLimit;
   private readonly resultLimit: RequestLimit;
+  private readonly apiKeyPaymentLimit: RateLimit;
+  private readonly apiKeyResultLimit: RateLimit;
   private readonly scheme: string;
   private readonly domain: string;
 
@@ -64,6 +79,8 @@ export class CardPaymentService {
     this.notificationLimit = limits.gatewayNotification;
     this.paymentLimit = limits.cardPayment;
     this.resultLimit = limits.cardPaymentResult;
+    this.apiKeyPaymentLimit = limits.apiKeyCardPayment;
+    this.apiKeyResultLimit = limits.apiKeyCardPaymentResult;
     this.scheme = config.get('PLATFORM_SCHEME', { infer: true });
     this.domain = config.get('PLATFORM_DOMAIN', { infer: true });
   }
@@ -82,7 +99,47 @@ export class CardPaymentService {
       throw new NotFoundException();
     }
 
-    return this.start(registration, (await this.ledger.balanceOf(registration.id)).amountDue.amount);
+    const { redirectUrl } = await this.startPayment(
+      registration,
+      (await this.ledger.balanceOf(registration.id)).amountDue.amount,
+    );
+
+    return { redirectUrl };
+  }
+
+  /**
+   * Start a card payment for an external API v1 caller, validating optional `returnUrl` against the
+   * calling API key's `allowedReturnOrigins` and returning both `redirectUrl` and `transactionId`.
+   * @param idempotencyKey the submission's idempotency key
+   * @param returnUrl optional return URL on an allowlisted origin
+   * @param apiKey authenticated API key context
+   * @throws {BadRequestException} return_url_not_allowed when returnUrl is invalid or not in allowedReturnOrigins
+   * @throws {NotFoundException} when no matching Registration was submitted in the last day
+   */
+  public async startExternal(
+    idempotencyKey: string,
+    returnUrl: string | undefined,
+    apiKey: ApiKeyScope,
+  ): Promise<ExternalV1StartedCardPayment> {
+    await this.rateLimiter.admitWithApiKey(this.paymentLimit, this.apiKeyPaymentLimit, {
+      ipAddress: apiKey.clientIp,
+      target: this.unitOfWork.organisationId,
+      apiKeyId: apiKey.id,
+    });
+
+    const resolvedReturnUrl =
+      returnUrl === undefined ? undefined : buildExternalReturnUrl(returnUrl, apiKey.allowedReturnOrigins);
+    const registration = await this.registrations.getByIdempotencyKey(idempotencyKey);
+
+    if (!openedBySubmittedKey(registration, this.clock.now())) {
+      throw new NotFoundException();
+    }
+
+    return this.startPayment(
+      registration,
+      (await this.ledger.balanceOf(registration.id)).amountDue.amount,
+      resolvedReturnUrl,
+    );
   }
 
   /**
@@ -109,7 +166,12 @@ export class CardPaymentService {
 
     const balance = await this.ledger.balanceOf(registration.id);
 
-    return this.start(registration, body.amount === 'due_now' ? balance.amountDue.amount : balance.guardian.balance);
+    const { redirectUrl } = await this.startPayment(
+      registration,
+      body.amount === 'due_now' ? balance.amountDue.amount : balance.guardian.balance,
+    );
+
+    return { redirectUrl };
   }
 
   /**
@@ -158,6 +220,45 @@ export class CardPaymentService {
       accentColour,
       logoUrl: logoFileId === null ? null : publicLogoUrl(logoFileId),
       websiteUrl: turnus.websiteUrl ?? camp.websiteUrl,
+    };
+  }
+
+  /**
+   * Fetch a card payment result for an external API v1 caller, checking Comgate when still pending and
+   * recording paid transactions identically to `result`.
+   * @param transactionId Comgate transaction id
+   * @param apiKey authenticated API key context
+   * @throws {NotFoundException} when no matching card payment exists in the Organisation or Registration was Erased
+   */
+  public async resultExternal(transactionId: string, apiKey: ApiKeyScope): Promise<ExternalV1CardPaymentResult> {
+    await this.rateLimiter.admitWithApiKey(this.resultLimit, this.apiKeyResultLimit, {
+      ipAddress: apiKey.clientIp,
+      target: this.unitOfWork.organisationId,
+      apiKeyId: apiKey.id,
+    });
+
+    const payment = await this.cardPayments.getByTransactionId(transactionId);
+
+    if (payment === null) {
+      throw new NotFoundException();
+    }
+
+    const registration = await this.registrations.getByIdOrThrow(payment.registrationId);
+
+    if (registration.erasedAt !== null) {
+      throw new NotFoundException();
+    }
+
+    const state = await this.stateOf(registration.id, transactionId);
+    const participants = await this.registrations.listParticipants(registration.id);
+
+    return {
+      state,
+      amount: payment.amount,
+      registrationId: registration.id,
+      variableSymbol: registration.variableSymbol,
+      firstNames: participants.map(({ firstName }) => firstName),
+      payment: state === 'paid' ? null : await this.ledger.paymentInstructionsOf(registration.id),
     };
   }
 
@@ -214,11 +315,16 @@ export class CardPaymentService {
    * refuses only the card payment; bank transfer stays.
    * @param registration the Registration
    * @param amount what to pay
+   * @param customReturnUrl optional allowlisted return URL for external API callers
    * @throws {ConflictException} card_payment_nothing_due when nothing is to be paid; card_payment_unavailable
    * when the Organisation has no Comgate keys
    * @throws {ServiceUnavailableException} card_payment_unavailable when Comgate fails
    */
-  private async start(registration: RegistrationEntity, amount: number): Promise<CardPaymentRedirect> {
+  private async startPayment(
+    registration: RegistrationEntity,
+    amount: number,
+    customReturnUrl?: string,
+  ): Promise<ExternalV1StartedCardPayment> {
     if (amount <= 0) {
       throw refused('card_payment_nothing_due');
     }
@@ -231,6 +337,7 @@ export class CardPaymentService {
 
     const organisation = await this.organisations.getByIdOrThrow(this.unitOfWork.organisationId);
     const [guardian] = await this.registrations.listGuardians(registration.id);
+    const returnUrl = customReturnUrl ?? `${this.scheme}://${organisation.subdomain}.${this.domain}/platba?id=\${id}`;
     let created;
 
     try {
@@ -240,7 +347,7 @@ export class CardPaymentService {
         amountCzk: amount,
         label: `VS ${registration.variableSymbol}`,
         email: guardian?.email ?? '',
-        returnUrl: `${this.scheme}://${organisation.subdomain}.${this.domain}/platba?id=\${id}`,
+        returnUrl,
       });
     } catch (error) {
       this.logger.warn(
@@ -258,7 +365,7 @@ export class CardPaymentService {
       createdAt: this.clock.now(),
     });
 
-    return { redirectUrl: created.redirectUrl };
+    return { redirectUrl: created.redirectUrl, transactionId: created.transactionId };
   }
 
   /**
@@ -284,4 +391,47 @@ export class CardPaymentService {
 
     return payment?.status === 'cancelled' ? 'failed' : 'pending';
   }
+}
+
+/**
+ * Validate an external caller's card-payment returnUrl against the API key's allowedReturnOrigins and
+ * attach Comgate's `id=${id}` placeholder unless the caller already included `${id}`.
+ * @param returnUrl caller-supplied return URL
+ * @param allowedReturnOrigins allowlisted canonical origins configured on the API key
+ * @throws {BadRequestException} return_url_not_allowed when the URL is invalid or its origin is not allowlisted
+ */
+function buildExternalReturnUrl(returnUrl: string, allowedReturnOrigins: readonly string[]): string {
+  const reject = (): BadRequestException => {
+    const code: ExternalV1CardPaymentErrorCode = 'return_url_not_allowed';
+
+    return new BadRequestException({ code, message: 'The returnUrl origin is not allowed for this API key' });
+  };
+
+  let parsed: URL;
+
+  try {
+    parsed = new URL(returnUrl);
+  } catch {
+    throw reject();
+  }
+
+  if (
+    parsed.username !== '' ||
+    parsed.password !== '' ||
+    (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') ||
+    !allowedReturnOrigins.includes(parsed.origin)
+  ) {
+    throw reject();
+  }
+
+  if (returnUrl.includes('${id}')) {
+    return returnUrl;
+  }
+
+  const hashIndex = returnUrl.indexOf('#');
+  const beforeHash = hashIndex === -1 ? returnUrl : returnUrl.slice(0, hashIndex);
+  const hash = hashIndex === -1 ? '' : returnUrl.slice(hashIndex);
+  const separator = beforeHash.includes('?') ? '&' : '?';
+
+  return `${beforeHash}${separator}id=\${id}${hash}`;
 }

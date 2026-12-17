@@ -4,7 +4,7 @@ Status: ready-for-agent
 
 This spec describes a **new, separate platform**, not a change to Tábor Domino. Tábor Domino is the source of domain knowledge and of code to port, and is not the first tenant.
 
-Decision source: the scoping session of 2026-10-07/08 (29 questions), the stage 1 grilling of 2026-10-15 (18 questions; glossary in `CONTEXT.md`, decisions in `docs/adr/`), and the remaining-stages, UI restyle, Camp letters and 5-persona audit grilling of 2026-12-15 (55 questions). Divergences from Tábor Domino's glossary and ADRs are listed under Further Notes.
+Decision source: the scoping session of 2026-10-07/08 (29 questions), the stage 1 grilling of 2026-10-15 (18 questions; glossary in `CONTEXT.md`, decisions in `docs/adr/`), the remaining-stages, UI restyle, Camp letters and 5-persona audit grilling of 2026-12-15 (55 questions), and the external registration API grilling of 2026-12-17 (21 questions; ADR-0006). Divergences from Tábor Domino's glossary and ADRs are listed under Further Notes.
 
 ## Problem Statement
 
@@ -306,6 +306,14 @@ The data model is designed for all three stages from the start, so later modules
 208. As an admin with Registrations write, I want to decline an inappropriate Camp letter internally (without emailing the guardian) or undo an accidental decline, so that staff keep camp mail safe and calm.
 209. As an admin, I want to see which Participants have received zero Camp letters so far, so that leaders can support homesick children early.
 
+### External registration API
+
+210. As an Owner of an approved Organisation, I want to create, label, configure allowed return origins for, and revoke Organisation-scoped API keys (with the secret shown once), so that my camp's own website can connect to Campie safely and rotate keys without downtime.
+211. As a camp website integrator, I want to read my Organisation's Camps, Turnusy (dates, prices, age limits, availability, remaining places), and a fully resolved registration form schema (core, enabled standard and custom fields with Czech labels, options, surcharges and declarations) over a versioned server-to-server API, so that the camp's own site can build the form dynamically without hardcoding Campie internals.
+212. As a camp website integrator, I want to preview prices and validate Discount codes, stream uploaded declaration PDFs, submit Registrations with idempotency keys, fetch submitted Přihlášky, start Comgate card payments returning to an allowlisted URL on my own website, and read payment results, so that Guardians complete registration and payment entirely on the camp's domain.
+213. As a camp website integrator, I want interactive Swagger documentation and an OpenAPI 3.1 specification backed by a strict additive-only versioning policy, so that I can build against `/v1` knowing Campie UI refactors will never break my site.
+214. As an admin, I want Registrations submitted through an API key to be marked with source `api` and carry the API key reference in the Audit log alongside the Guardian's email and forwarded IP address, so that accountability and legal declaration proof remain intact.
+
 ## Implementation Decisions
 
 ### Architecture
@@ -555,6 +563,18 @@ One engine serves both the registration form and the Health record.
 - Signup records the accepted terms and data processing agreement version with time and user.
 - The repository is public from the first commit under AGPL-3.0, with no secrets and no Domino-specific names or texts.
 
+### External registration API
+
+- Dedicated, versioned, server-to-server REST API hosted at `https://api.<PLATFORM_DOMAIN>/v1/...` (locally `http://api.localhost/v1/...`), routed through Traefik and Caddy to keep ADR-0001's `X-Edge-Secret` and `X-Proxy-Secret` boundary intact, with no cookies, no CSRF header and no cross-origin browser CORS. See ADR-0006.
+- Authenticated by `Authorization: Bearer cmp_<token>` using Organisation-scoped **API keys** created and permanently revoked by **Owners** in Organisation settings (multiple named keys per Organisation, secret revealed once, stored hashed with a visible display prefix, throttled `lastUsedAt`, every create/update/revoke audited). Keys work only while the Organisation is approved and grant access exclusively to the public registration flow (never admin endpoints, other Registrations or Health records).
+- Campie's hosted registration page (`{subdomain}.<PLATFORM_DOMAIN>/{camp-slug}/prihlaska`) stays active alongside external API use by default, and the Guardian portal (`{subdomain}.<PLATFORM_DOMAIN>/portal`) always remains hosted on Campie.
+- Pure Campie native model addressed by `:campSlug` (with former-slug fallback): `GET /v1/camps`, `GET /v1/camps/:campSlug`, `GET /v1/camps/:campSlug/turnusy`, `GET /v1/camps/:campSlug/registration-form`, `GET /v1/camps/:campSlug/declarations/:declarationId/file`, `POST /v1/camps/:campSlug/price-preview`, `POST /v1/camps/:campSlug/registrations`, `POST /v1/camps/:campSlug/registrations/prihlasky`, `POST /v1/card-payments`, `GET /v1/card-payments/:transactionId`.
+- `GET /v1/camps/:campSlug/registration-form` returns a fully resolved, self-describing field schema (core fields, enabled standard fields and custom fields in display order, each with `key`, `kind`, `scope`, `type`, resolved Czech `label`, `hint`, `required`, and merged options including platform options such as `'own'` transport plus Camp boarding places), plus `version`, `maxParticipants` and `declarations`.
+- To keep Guardians off Campie's domain during registration and payment: `POST /v1/card-payments` stays separate from submission (so a Comgate outage never blocks securing a place) and validates an optional `returnUrl` against `allowedReturnOrigins` configured by the Owner on the API key (`https://` origins, plus `http://localhost` only in non-production); `GET /v1/card-payments/:transactionId` returns status and fallback bank/QR instructions; declaration PDFs stream via an authenticated endpoint so links never expire mid-form; Přihláška download links are absolute signed URLs on `api.<PLATFORM_DOMAIN>/downloads/{token}`.
+- Optional `X-Client-Ip` header (single valid IPv4/IPv6) from the authenticated server supplies the Guardian's IP for `declarationAnswers.ipAddress`, `Audit entry` IP and per-guardian rate limits, always bounded by per-API-key and per-Organisation ceilings. External sites handle their own bot protection (such as Cloudflare Turnstile) on their own server before calling `/v1`; Campie stores no external Turnstile secrets and delivers no webhooks or deploy hooks in v1.
+- External submissions set Registration `source: 'api'`, keep `Audit entry` actor `kind: 'guardian'` (Guardian email + IP), and record the API key id and name in audit metadata.
+- Decoupled `/v1` Zod contracts in `packages/schema` generate an OpenAPI 3.1 document served publicly at `GET /v1/openapi.json` alongside bundled interactive Swagger UI at `GET /v1/docs` (no DTO classes, no `@nestjs/swagger` decorators, no external CDN). `v1` is strictly additive-only; any breaking change requires `v2`, enforced via a CI-checked `openapi/v1.json` snapshot.
+
 ## Testing Decisions
 
 A good test here exercises behaviour a camp or guardian could observe and would survive a rewrite of the internals. It does not assert on query shapes, mocked call sequences or private functions.
@@ -580,6 +600,7 @@ There is no browser-level seam in v1.
 - **Lifecycle.** Approval gating of publishing, suspension, support access expiry, erasure removing rows and objects, post-Turnus cleanup.
 - **Emails.** The right recipients, per-email switches, the login link always sent.
 - **Audit.** Changes, health views and sensitive exports produce entries; encrypted values are absent from them.
+- **External API.** API key auth, revocation and Organisation approval/suspension gating; tenant isolation across Organisations; resolved form schema with Czech labels and merged options; `allowedReturnOrigins` validation on card-payment `returnUrl`; `X-Client-Ip` recording and per-key / per-Organisation rate-limit ceilings; `source: 'api'` and API key metadata in Audit entries; OpenAPI snapshot drift check.
 
 **Prior art in Domino:**
 
@@ -591,7 +612,7 @@ There is no browser-level seam in v1.
 
 - Kalendář
 - Waitlist (náhradníci) and automatic cancellation of unpaid Registrations
-- Embedding the form in the camp's own website, custom domains, a WordPress plugin, custom CSS
+- Embedding the form as a browser widget/iframe in the camp's own website, browser CORS on `/v1`, webhooks/deploy-hook triggers, custom domains, a WordPress plugin, custom CSS
 - Billing of Organisations: subscriptions, invoices to camps, plan limits
 - A second payment gateway, bank statement import, and automatic bank matching (Fio matching is the first candidate after the pilot)
 - Issuing invoices (faktury) in Campie, an accounting-program integration and accounting exports; Invoice requests only collect billing details and hold the invoices the camp uploads

@@ -33,6 +33,7 @@ import { HealthLogRepository } from './health/health-log/health-log.repository.t
 import { HealthRecordRepository } from './health/health-record/health-record.repository.ts';
 import { OddilRepository } from './oddily/oddil/oddil.repository.ts';
 import { OperatorRepository } from './operators/operator/operator.repository.ts';
+import { ApiKeyRepository } from './organisations/api-key/api-key.repository.ts';
 import { LegalAcceptanceRepository } from './organisations/legal-acceptance/legal-acceptance.repository.ts';
 import { OrganisationFullExportRepository } from './organisations/organisation-full-export/organisation-full-export.repository.ts';
 import { OrganisationKeyRepository } from './organisations/organisation-key/organisation-key.repository.ts';
@@ -57,6 +58,7 @@ import { VedouciRepository } from './vedouci/vedouci/vedouci.repository.ts';
 
 const REPOSITORIES = [
   OrganisationRepository,
+  ApiKeyRepository,
   OrganisationFullExportRepository,
   OrganisationKeyRepository,
   PaymentGatewayAccountRepository,

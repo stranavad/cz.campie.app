@@ -21,6 +21,27 @@ export default defineConfig({
       // The Host header is kept and X-Forwarded-Host is added, as the deployed Caddy proxy does, so the
       // API sees which Organisation's subdomain was called (ADR-0001).
       '/api': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:3000', xfwd: true },
+      // External API host locally (`http://api.localhost/v1/*` and `/downloads/*`).
+      '/v1': {
+        target: process.env.API_PROXY_TARGET ?? 'http://localhost:3000',
+        xfwd: true,
+        rewrite: (path) => `/api${path}`,
+        bypass: (req) => {
+          const host = req.headers.host?.split(':')[0]?.toLowerCase();
+
+          return host === 'api.localhost' ? undefined : req.url;
+        },
+      },
+      '/downloads': {
+        target: process.env.API_PROXY_TARGET ?? 'http://localhost:3000',
+        xfwd: true,
+        rewrite: (path) => `/api${path}`,
+        bypass: (req) => {
+          const host = req.headers.host?.split(':')[0]?.toLowerCase();
+
+          return host === 'api.localhost' ? undefined : req.url;
+        },
+      },
     },
   },
 });

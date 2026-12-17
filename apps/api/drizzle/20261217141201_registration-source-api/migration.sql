@@ -1,0 +1,1 @@
+ALTER TYPE "registration_source" ADD VALUE 'api' BEFORE 'admin';

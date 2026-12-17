@@ -28,6 +28,7 @@ export { turnusCleanups } from './camps/turnus-cleanups.ts';
 export { turnusy } from './camps/turnusy.ts';
 export { files } from './files/files.ts';
 export { appRole } from './helpers/organisation.ts';
+export { apiKeys } from './organisations/api-keys.ts';
 export { legalAcceptances, legalDocument } from './organisations/legal-acceptances.ts';
 export { organisationFullExports, organisationFullExportStatus } from './organisations/organisation-full-exports.ts';
 export { organisationKeys } from './organisations/organisation-keys.ts';

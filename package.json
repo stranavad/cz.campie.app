@@ -12,6 +12,8 @@
     "test": "turbo run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "openapi:generate": "pnpm --filter @repo/schema build && node scripts/openapi-v1.mjs",
+    "openapi:check": "pnpm --filter @repo/schema build && node scripts/openapi-v1.mjs --check",
     "docker:up": "docker compose up --detach --build --wait",
     "docker:down": "docker compose down",
     "prepare": "husky"

@@ -62,6 +62,12 @@ function plain(value: unknown): string {
       return [firstName, lastName].filter((part) => typeof part === 'string' && part !== '').join(' ');
     }
 
+    const { name } = value as { name?: unknown };
+
+    if (typeof name === 'string' && name !== '') {
+      return name;
+    }
+
     return Object.values(value)
       .filter((part) => part !== null && part !== '' && typeof part !== 'object')
       .map(plain)

@@ -192,6 +192,11 @@ const requestLimits = z
     BULK_MAIL_PACE_MS: positiveInteger,
     CAMP_LETTER_SHARE_LINK_LIMIT_PER_IP: positiveInteger,
     CAMP_LETTER_SHARE_LINK_LIMIT_PER_LINK: positiveInteger,
+    API_KEY_LIMIT_PER_KEY: positiveInteger,
+    API_KEY_LIMIT_PER_ORGANISATION: positiveInteger,
+    API_KEY_PRICE_PREVIEW_LIMIT_PER_KEY: positiveInteger,
+    API_KEY_SUBMISSION_LIMIT_PER_KEY: positiveInteger,
+    API_KEY_CARD_PAYMENT_LIMIT_PER_KEY: positiveInteger,
   })
   .transform((env) => {
     const windowMs = env.REQUEST_LIMIT_WINDOW_MINUTES * 60 * 1000;
@@ -267,6 +272,36 @@ const requestLimits = z
           env.CAMP_LETTER_SHARE_LINK_LIMIT_PER_IP,
           env.CAMP_LETTER_SHARE_LINK_LIMIT_PER_LINK,
         ),
+        // External API key ceilings, so rotating X-Client-Ip can never bypass throttling.
+        apiKeyRequest: {
+          key: { name: 'api-key-request-key', max: env.API_KEY_LIMIT_PER_KEY, windowMs },
+          organisation: { name: 'api-key-request-org', max: env.API_KEY_LIMIT_PER_ORGANISATION, windowMs },
+        },
+        apiKeyPricePreview: {
+          name: 'api-key-price-preview-key',
+          max: env.API_KEY_PRICE_PREVIEW_LIMIT_PER_KEY,
+          windowMs,
+        },
+        apiKeySubmission: {
+          name: 'api-key-submission-key',
+          max: env.API_KEY_SUBMISSION_LIMIT_PER_KEY,
+          windowMs,
+        },
+        apiKeySubmittedPrihlasky: {
+          name: 'api-key-submitted-prihlasky-key',
+          max: env.API_KEY_SUBMISSION_LIMIT_PER_KEY,
+          windowMs,
+        },
+        apiKeyCardPayment: {
+          name: 'api-key-card-payment-key',
+          max: env.API_KEY_CARD_PAYMENT_LIMIT_PER_KEY,
+          windowMs,
+        },
+        apiKeyCardPaymentResult: {
+          name: 'api-key-card-payment-result-key',
+          max: env.API_KEY_CARD_PAYMENT_LIMIT_PER_KEY,
+          windowMs,
+        },
       },
       // Per-Organisation outbound bulk mail recipient caps and BullMQ worker pacing, shared across
       // payment reminders, open-items reminders and free-form Turnus messages.

@@ -12,4 +12,5 @@ export const organisationSettingsKeys = {
     [...organisationSettingsKeys.detail(organisationId), 'full-exports'] as const,
   fullExport: (organisationId: string, exportId: string) =>
     [...organisationSettingsKeys.detail(organisationId), 'full-export', exportId] as const,
+  apiKeys: (organisationId: string) => [...organisationSettingsKeys.detail(organisationId), 'api-keys'] as const,
 };

@@ -1,24 +1,47 @@
-import { ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import { isIP } from 'node:net';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 
 import { PERMISSION_AREAS, type Permissions } from '@repo/schema/admins';
+import { API_KEY_PREFIX } from '@repo/schema/organisations';
 import type { AccessErrorCode } from '@repo/schema/shared';
 
 import { MembershipRepository } from '../../repositories/admins/membership/membership.repository.ts';
 import { TotpCredentialRepository } from '../../repositories/admins/totp-credential/totp-credential.repository.ts';
 import { OperatorRepository } from '../../repositories/operators/operator/operator.repository.ts';
+import { ApiKeyRepository } from '../../repositories/organisations/api-key/api-key.repository.ts';
 import { OrganisationRepository } from '../../repositories/organisations/organisation/organisation.repository.ts';
 import { SupportGrantRepository } from '../../repositories/organisations/support-grant/support-grant.repository.ts';
 import type { Env } from '../config/env.schema.ts';
 import { UnitOfWork } from '../database/unit-of-work.ts';
 import { Clock } from '../ports/clock/clock.port.ts';
+import { RateLimiter, type ApiKeyRequestLimit } from '../rate-limits/rate-limiter.ts';
 import { SessionService } from '../sessions/session.service.ts';
 import { parseHost } from './host.ts';
 import { OrganisationHostCache } from './organisation-host-cache.ts';
 import type { RequestScope } from './request-scope.ts';
 
 const uuid = z.uuid();
+const BEARER_HEADER_PATTERN = /^Bearer\s+(\S+)$/i;
+const API_KEY_LAST_USED_THROTTLE_MS = 5 * 60 * 1000;
+
+/**
+ * Build the unauthorized refusal for missing, malformed, unknown or revoked API keys.
+ * @param message detail for logs
+ */
+function apiKeyInvalid(message: string): UnauthorizedException {
+  const code: AccessErrorCode = 'api_key_invalid';
+
+  return new UnauthorizedException({ code, message });
+}
 
 /**
  * Keep a value from a header or path only if it is an id, so a malformed one is never queried.
@@ -51,20 +74,24 @@ function refusal(code: AccessErrorCode, message: string): ForbiddenException {
 @Injectable()
 export class AccessService {
   private readonly platformDomain: string;
+  private readonly apiKeyRequestLimit: ApiKeyRequestLimit;
 
   constructor(
     private readonly unitOfWork: UnitOfWork,
     private readonly organisations: OrganisationRepository,
+    private readonly apiKeys: ApiKeyRepository,
     private readonly memberships: MembershipRepository,
     private readonly operators: OperatorRepository,
     private readonly sessions: SessionService,
     private readonly supportGrants: SupportGrantRepository,
     private readonly totpCredentials: TotpCredentialRepository,
+    private readonly rateLimiter: RateLimiter,
     private readonly clock: Clock,
     private readonly hosts: OrganisationHostCache,
     config: ConfigService<Env, true>,
   ) {
     this.platformDomain = config.get('PLATFORM_DOMAIN', { infer: true });
+    this.apiKeyRequestLimit = config.get('requestLimits', { infer: true }).apiKeyRequest;
   }
 
   /**
@@ -333,6 +360,97 @@ export class AccessService {
     }
 
     return { access: 'gateway', organisationId: organisation.id };
+  }
+
+  /**
+   * Resolve a server-to-server request authenticated by an Organisation-scoped Bearer API key.
+   * Refuses missing/malformed/unknown/revoked keys with 401 `api_key_invalid`, pending or suspended
+   * Organisations with 403, invalid `X-Client-Ip` with 400 `client_ip_invalid`, and enforces per-key
+   * and per-Organisation request ceilings.
+   * @param authorization Authorization header value, if any
+   * @param clientIpHeader optional X-Client-Ip header value
+   * @param peerIp request peer IP fallback
+   * @throws {UnauthorizedException} api_key_invalid when the key is missing, malformed, unknown or revoked
+   * @throws {ForbiddenException} organisation_not_approved or organisation_suspended when not approved
+   * @throws {BadRequestException} client_ip_invalid when X-Client-Ip is present but not a single valid IP
+   */
+  public async resolveApiKey(
+    authorization: string | undefined,
+    clientIpHeader: string | undefined,
+    peerIp: string | undefined,
+  ): Promise<RequestScope> {
+    const match = authorization === undefined ? null : BEARER_HEADER_PATTERN.exec(authorization.trim());
+    const token = match?.[1];
+
+    if (token === undefined || !token.startsWith(API_KEY_PREFIX) || token.length <= API_KEY_PREFIX.length) {
+      throw apiKeyInvalid('A valid Bearer API key is required');
+    }
+
+    const keyHash = createHash('sha256').update(token).digest('hex');
+    const found = await this.unitOfWork.runForPlatform(() => this.apiKeys.lookupByHash(keyHash));
+
+    if (found === null || found.revokedAt !== null) {
+      throw apiKeyInvalid('The API key is invalid or revoked');
+    }
+
+    if (found.organisationStatus === 'suspended') {
+      throw refusal('organisation_suspended', 'The Organisation is suspended');
+    }
+
+    if (found.organisationStatus !== 'approved') {
+      throw refusal('organisation_not_approved', 'The Organisation is not approved');
+    }
+
+    const clientIp = this.resolveClientIp(clientIpHeader, peerIp);
+
+    await this.rateLimiter.admitKey(this.apiKeyRequestLimit, {
+      apiKeyId: found.id,
+      organisationId: found.organisationId,
+    });
+
+    const now = this.clock.now();
+    const cutoff = new Date(now.getTime() - API_KEY_LAST_USED_THROTTLE_MS);
+
+    if (found.lastUsedAt === null || found.lastUsedAt.getTime() <= cutoff.getTime()) {
+      await this.unitOfWork.run(found.organisationId, () => this.apiKeys.touchLastUsed(found.id, now, cutoff));
+    }
+
+    return {
+      access: 'api-key',
+      organisationId: found.organisationId,
+      apiKey: {
+        id: found.id,
+        name: found.name,
+        allowedReturnOrigins: found.allowedReturnOrigins,
+        clientIp,
+      },
+    };
+  }
+
+  /**
+   * Parse optional X-Client-Ip as a single IPv4 or IPv6 address, falling back to caller IP when omitted.
+   * @param clientIpHeader optional X-Client-Ip header value
+   * @param peerIp caller peer IP address
+   * @throws {BadRequestException} client_ip_invalid when X-Client-Ip is malformed
+   */
+  private resolveClientIp(clientIpHeader: string | undefined, peerIp: string | undefined): string {
+    if (clientIpHeader !== undefined && clientIpHeader.trim() !== '') {
+      const candidate = clientIpHeader.trim();
+
+      if (isIP(candidate) === 0) {
+        const code: AccessErrorCode = 'client_ip_invalid';
+
+        throw new BadRequestException({ code, message: 'X-Client-Ip must be a single valid IPv4 or IPv6 address' });
+      }
+
+      return candidate;
+    }
+
+    if (peerIp === undefined) {
+      throw new Error('The request has no peer address');
+    }
+
+    return peerIp;
   }
 
   /**

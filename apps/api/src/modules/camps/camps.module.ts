@@ -48,6 +48,7 @@ import { TurnusController } from './turnus/turnus.controller.ts';
     TurnusCleanupReminderHandler,
     DiscountCodeService,
     RegistrationFormService,
+    PricePreviewService,
     CampEmailService,
     SendTestCampEmailHandler,
     PricePreviewService,
@@ -59,6 +60,7 @@ import { TurnusController } from './turnus/turnus.controller.ts';
     TurnusCleanupService,
     DiscountCodeService,
     RegistrationFormService,
+    PricePreviewService,
     CampEmailService,
   ],
 })

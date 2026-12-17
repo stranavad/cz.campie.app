@@ -2,9 +2,21 @@ import type { Request } from 'express';
 
 import type { MemberAccess } from './permission.ts';
 
+export interface ApiKeyScope {
+  readonly id: string;
+  readonly name: string;
+  readonly allowedReturnOrigins: readonly string[];
+  readonly clientIp: string;
+}
+
 // What the access guard resolved for a request: the Organisation its unit of work runs in, and who acts.
 export type RequestScope =
   | { readonly access: 'public' | 'gateway'; readonly organisationId: string }
+  | {
+      readonly access: 'api-key';
+      readonly organisationId: string;
+      readonly apiKey: ApiKeyScope;
+    }
   | {
       readonly access: 'guardian';
       readonly organisationId: string;

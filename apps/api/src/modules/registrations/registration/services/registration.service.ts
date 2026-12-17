@@ -43,6 +43,7 @@ import type {
 import { pragueDateOf, type FieldError } from '@repo/schema/shared';
 
 import type { AdminAccess } from '../../../../core/access/admin-access.ts';
+import type { ApiKeyScope } from '../../../../core/access/request-scope.ts';
 import type { Actor } from '../../../../core/audit/actor.ts';
 import { AuditService } from '../../../../core/audit/audit.service.ts';
 import type { Env } from '../../../../core/config/env.schema.ts';
@@ -52,7 +53,7 @@ import { EncryptionService } from '../../../../core/encryption/encryption.servic
 import { FileService } from '../../../../core/files/file.service.ts';
 import { JobQueue } from '../../../../core/jobs/job-queue.ts';
 import { Clock } from '../../../../core/ports/clock/clock.port.ts';
-import { RateLimiter, type RequestLimit } from '../../../../core/rate-limits/rate-limiter.ts';
+import { RateLimiter, type RateLimit, type RequestLimit } from '../../../../core/rate-limits/rate-limiter.ts';
 import type { CampEntity } from '../../../../repositories/camps/camp/camp.entity.ts';
 import { CampRepository } from '../../../../repositories/camps/camp/camp.repository.ts';
 import type { DiscountCodeEntity } from '../../../../repositories/camps/discount-code/discount-code.entity.ts';
@@ -127,6 +128,10 @@ export class RegistrationService {
   private readonly logger = new Logger(RegistrationService.name);
   private readonly limit: RequestLimit;
   private readonly prihlaskyLimit: RequestLimit;
+  private readonly apiKeySubmissionLimit: RateLimit;
+  private readonly apiKeyPrihlaskyLimit: RateLimit;
+  private readonly scheme: string;
+  private readonly domain: string;
 
   constructor(
     private readonly registrations: RegistrationRepository,
@@ -151,6 +156,10 @@ export class RegistrationService {
 
     this.limit = limits.submission;
     this.prihlaskyLimit = limits.submittedPrihlasky;
+    this.apiKeySubmissionLimit = limits.apiKeySubmission;
+    this.apiKeyPrihlaskyLimit = limits.apiKeySubmittedPrihlasky;
+    this.scheme = config.get('PLATFORM_SCHEME', { infer: true });
+    this.domain = config.get('PLATFORM_DOMAIN', { infer: true });
   }
 
   /**
@@ -168,6 +177,48 @@ export class RegistrationService {
    */
   public async submit(slug: string, body: SubmitRegistrationBody, ipAddress: string): Promise<SubmittedRegistration> {
     await this.rateLimiter.admitAddress(this.limit, ipAddress);
+
+    return this.submitGuardian(slug, body, ipAddress, 'public');
+  }
+
+  /**
+   * Submit a Registration through the versioned external API v1: enforces per-guardian IP, per-API-key
+   * and per-Organisation ceilings, stores `source: 'api'`, records forwarded `X-Client-Ip` on declarations
+   * and the Audit entry, and attaches the API key reference to audit metadata.
+   * @param slug the Camp's slug or a former one
+   * @param body the submission payload
+   * @param apiKey authenticated API key context
+   */
+  public async submitExternal(
+    slug: string,
+    body: SubmitRegistrationBody,
+    apiKey: ApiKeyScope,
+  ): Promise<SubmittedRegistration> {
+    await this.rateLimiter.admitAddress(this.limit, apiKey.clientIp);
+    await this.rateLimiter.admitTarget(
+      { ip: this.apiKeySubmissionLimit, target: this.apiKeySubmissionLimit },
+      apiKey.id,
+    );
+
+    return this.submitGuardian(slug, body, apiKey.clientIp, 'api', { id: apiKey.id, name: apiKey.name });
+  }
+
+  /**
+   * Shared guardian submission flow used by both Campie's public form and the external API v1.
+   * @param slug the Camp's slug or a former one
+   * @param body the Turnus, answers, payment choice, code, declarations and Invoice request
+   * @param ipAddress effective guardian IP address
+   * @param source whether submitted on Campie's public form or via the external API
+   * @param apiKey API key metadata for audit logging on external API submissions
+   * @throws {BadRequestException} submission_invalid with the reasons in `fields`
+   */
+  private async submitGuardian(
+    slug: string,
+    body: SubmitRegistrationBody,
+    ipAddress: string,
+    source: 'public' | 'api',
+    apiKey?: { readonly id: string; readonly name: string },
+  ): Promise<SubmittedRegistration> {
     await this.registrations.lockIdempotencyKey(body.idempotencyKey);
     const earlier = await this.registrations.getByIdempotencyKey(body.idempotencyKey);
 
@@ -232,7 +283,8 @@ export class RegistrationService {
       now,
       ipAddress,
       actor,
-      source: 'public',
+      source,
+      apiKey,
       sendConfirmation: true,
       invoiceRequest: body.invoiceRequest,
     });
@@ -254,6 +306,43 @@ export class RegistrationService {
     ipAddress: string,
   ): Promise<SubmittedPrihlasky> {
     await this.rateLimiter.admit(this.prihlaskyLimit, { ipAddress, target: this.unitOfWork.organisationId });
+
+    return this.loadSubmittedPrihlasky(slug, idempotencyKey, false);
+  }
+
+  /**
+   * Look up submitted Přihlášky for an external API v1 caller, returning absolute signed download URLs
+   * on `api.<PLATFORM_DOMAIN>/downloads/{token}`.
+   * @param slug the Camp's slug or a former one
+   * @param body the submission's idempotency key
+   * @param apiKey authenticated API key context
+   */
+  public async submittedPrihlaskyExternal(
+    slug: string,
+    { idempotencyKey }: GetSubmittedPrihlaskyBody,
+    apiKey: ApiKeyScope,
+  ): Promise<SubmittedPrihlasky> {
+    await this.rateLimiter.admitWithApiKey(this.prihlaskyLimit, this.apiKeyPrihlaskyLimit, {
+      ipAddress: apiKey.clientIp,
+      target: this.unitOfWork.organisationId,
+      apiKeyId: apiKey.id,
+    });
+
+    return this.loadSubmittedPrihlasky(slug, idempotencyKey, true);
+  }
+
+  /**
+   * Load submitted Přihlášky download links for a Registration submitted within the last 24h.
+   * @param slug the Camp's slug or a former one
+   * @param idempotencyKey the submission's idempotency key
+   * @param absoluteApiUrls whether to return absolute URLs on `api.<PLATFORM_DOMAIN>/downloads/{token}`
+   * @throws {NotFoundException} when no matching Registration was submitted in the last day
+   */
+  private async loadSubmittedPrihlasky(
+    slug: string,
+    idempotencyKey: string,
+    absoluteApiUrls: boolean,
+  ): Promise<SubmittedPrihlasky> {
     const registration = await this.registrations.getByIdempotencyKey(idempotencyKey);
     const camp = await this.camps.getBySlug(slug.toLowerCase());
 
@@ -267,12 +356,20 @@ export class RegistrationService {
 
     const participants = await this.registrations.listParticipants(registration.id);
     const links = await this.files.links(participants.flatMap(({ prihlaskaFileId: id }) => (id === null ? [] : [id])));
+    const apiOrigin = `${this.scheme}://api.${this.domain}`;
 
     return {
-      participants: participants.map(({ position, prihlaskaFileId }) => ({
-        position,
-        prihlaska: prihlaskaFileId === null ? null : (links.get(prihlaskaFileId) ?? null),
-      })),
+      participants: participants.map(({ position, prihlaskaFileId }) => {
+        const link = prihlaskaFileId === null ? null : (links.get(prihlaskaFileId) ?? null);
+
+        if (link === null || !absoluteApiUrls) {
+          return { position, prihlaska: link };
+        }
+
+        const path = link.url.startsWith('/api/') ? link.url.slice('/api'.length) : link.url;
+
+        return { position, prihlaska: { url: `${apiOrigin}${path}`, expiresAt: link.expiresAt } };
+      }),
     };
   }
 
@@ -654,11 +751,13 @@ export class RegistrationService {
       ipAddress: string;
       actor: Actor;
       source: RegistrationSource;
+      apiKey?: { readonly id: string; readonly name: string };
       sendConfirmation: boolean;
       invoiceRequest: InvoiceRequestBody | null;
     },
   ): Promise<SubmittedRegistration> {
-    const { submission, price, code, now, ipAddress, actor, source, sendConfirmation, invoiceRequest } = checked;
+    const { submission, price, code, now, ipAddress, actor, source, apiKey, sendConfirmation, invoiceRequest } =
+      checked;
     // The rodné číslo and health data are sealed here and never reach the audit entry but by name.
     const sensitive = sensitiveKeys([form.definition], REGISTRATION_FIELD_CATALOGUE);
     const cipher = await this.encryption.cipher();
@@ -726,6 +825,7 @@ export class RegistrationService {
             accepted: ticked,
           })),
           ...(invoiced === null ? {} : { invoiceRequest: invoiced }),
+          ...(source === 'api' ? { source, ...(apiKey === undefined ? {} : { apiKey }) } : {}),
           // Only an admin chooses; a guardian's submission is always confirmed.
           ...(source === 'admin' ? { sendConfirmation } : {}),
         },

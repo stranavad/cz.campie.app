@@ -26,6 +26,10 @@ _Avoid_: Admin (an admin is any member), statutár, superuser
 The person running the platform, who approves and suspends Organisations and reaches their data only through a support grant.
 _Avoid_: Superadmin, root, platform admin
 
+**API key**:
+An Organisation-scoped, Owner-managed secret credential used server-to-server by an external website to run the versioned public registration API for that Organisation's Camps.
+_Avoid_: M2M token, M2M key, integration secret, bearer token
+
 ### Registration
 
 **Registration**:

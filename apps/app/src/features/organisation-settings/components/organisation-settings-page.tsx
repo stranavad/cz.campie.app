@@ -9,6 +9,7 @@ import { Alert } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LoginRedirect } from '@/core/account';
 import { LogoField } from '@/core/branding';
+import { ApiKeysSection } from '@/features/organisation-settings/components/api-keys-section/api-keys-section';
 import { BrandingForm } from '@/features/organisation-settings/components/branding-form/branding-form';
 import { FullExportSection } from '@/features/organisation-settings/components/full-export-section/full-export-section';
 import { IdentityForm } from '@/features/organisation-settings/components/identity-form/identity-form';
@@ -64,6 +65,7 @@ export function OrganisationSettingsPage() {
         <hr className="border-border-subtle" />
         <SupportAccessSection organisationId={page.organisationId} />
       </SettingsSection>
+      <ApiKeysSection organisationId={page.organisationId} />
       <FullExportSection organisationId={page.organisationId} />
     </>
   );

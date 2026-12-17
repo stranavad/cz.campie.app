@@ -88,6 +88,10 @@
     "./camp-letters": {
       "types": "./dist/camp-letters/index.d.ts",
       "default": "./dist/camp-letters/index.js"
+    },
+    "./external-v1": {
+      "types": "./dist/external-v1/index.d.ts",
+      "default": "./dist/external-v1/index.js"
     }
   },
   "scripts": {

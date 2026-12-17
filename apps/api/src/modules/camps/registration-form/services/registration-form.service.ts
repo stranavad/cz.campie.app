@@ -17,10 +17,13 @@ import { diffVersions, formDefinitionSchema, type FormDefinition } from '@repo/s
 import type { Actor } from '../../../../core/audit/actor.ts';
 import { AuditService } from '../../../../core/audit/audit.service.ts';
 import type { FileUpload } from '../../../../core/files/file-upload.ts';
-import { FileService } from '../../../../core/files/file.service.ts';
+import { FileService, type FileDownload } from '../../../../core/files/file.service.ts';
 import { Clock } from '../../../../core/ports/clock/clock.port.ts';
 import { CampRepository } from '../../../../repositories/camps/camp/camp.repository.ts';
-import { RegistrationFormDraftEntity } from '../../../../repositories/camps/registration-form/registration-form.entity.ts';
+import {
+  RegistrationFormDraftEntity,
+  type RegistrationFormVersionEntity,
+} from '../../../../repositories/camps/registration-form/registration-form.entity.ts';
 import { RegistrationFormRepository } from '../../../../repositories/camps/registration-form/registration-form.repository.ts';
 
 // The form a new Camp starts with, ready to publish as it is: the locked core and the standard fields most
@@ -277,6 +280,46 @@ export class RegistrationFormService {
     }
 
     return latest.toDto(await this.show(latest.declarations));
+  }
+
+  /**
+   * Tell which Camp ids in the current Organisation have at least one published registration form version.
+   */
+  public listCampIdsWithPublishedForm(): Promise<Set<string>> {
+    return this.forms.listCampIdsWithPublishedForm();
+  }
+
+  /**
+   * Get the latest published form version entity of a Camp by its slug or a former one.
+   * @param slug the Camp's slug or a former one
+   * @throws {NotFoundException} when the Camp is unknown or has published no form version yet
+   */
+  public async getLatestPublishedBySlug(slug: string): Promise<RegistrationFormVersionEntity> {
+    const camp = await this.camps.getBySlug(slug.toLowerCase());
+    const latest = camp === null ? null : await this.forms.getLatestVersion(camp.id);
+
+    if (latest === null) {
+      throw new NotFoundException();
+    }
+
+    return latest;
+  }
+
+  /**
+   * Open the decrypted PDF stream of a declaration belonging to the Camp's latest published form.
+   * @param slug the Camp's slug or a former one
+   * @param declarationId declaration id
+   * @throws {NotFoundException} when the Camp, published form, declaration or attached PDF is missing
+   */
+  public async openDeclarationFile(slug: string, declarationId: string): Promise<FileDownload> {
+    const latest = await this.getLatestPublishedBySlug(slug);
+    const declaration = latest.declarations.find(({ id }) => id === declarationId);
+
+    if (declaration === undefined || declaration.fileId === null) {
+      throw new NotFoundException();
+    }
+
+    return this.files.openById(declaration.fileId);
   }
 
   /**

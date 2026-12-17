@@ -22,6 +22,45 @@
 		-Server
 	}
 
+	# Versioned server-to-server external registration API host: exposes only /v1/* and /downloads/*
+	# to the API, never the SPA or internal /api/* admin and guardian routes.
+	@apiHost host api.{$PLATFORM_DOMAIN:localhost}
+	handle @apiHost {
+		@apiNotFromEdge not header X-Edge-Secret {$EDGE_SECRET}
+		respond @apiNotFromEdge 403
+
+		handle /v1/* {
+			uri prepend /api
+			encode {
+				zstd
+				gzip
+				match {
+					header Content-Type application/json*
+					header Content-Type text/html*
+					header Content-Type text/css*
+					header Content-Type application/javascript*
+					header Content-Type text/javascript*
+				}
+			}
+			reverse_proxy {$API_UPSTREAM} {
+				header_up X-Proxy-Secret {env.PROXY_SECRET}
+				header_up -X-Edge-Secret
+			}
+		}
+
+		handle /downloads/* {
+			uri prepend /api
+			reverse_proxy {$API_UPSTREAM} {
+				header_up X-Proxy-Secret {env.PROXY_SECRET}
+				header_up -X-Edge-Secret
+			}
+		}
+
+		handle {
+			respond 404
+		}
+	}
+
 	handle /api/* {
 		# Traefik sets the edge secret on every request it routes here, replacing whatever the client sent. A
 		# request without it bypassed Traefik, from another container on the shared network, with an

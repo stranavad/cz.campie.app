@@ -244,6 +244,16 @@ A free starter kit for camp organisers on the marketing website (`apps/web`): gu
 | --- | -------------------------------------------------------------------------------- | -------- | --------------- | ------------------------------------ |
 | 123 | Update DPA, privacy notices and data page for Health, Vedoucí and Táborová pošta | E9 Trust | ready-for-human | 47, 99, 103, 111, 113, 117, 119, 120 |
 
+## External registration API (stage 1b)
+
+Dedicated, versioned, server-to-server `/v1` registration API on `api.<PLATFORM_DOMAIN>` authenticated by Owner-managed **API keys** so external camp websites (starting with Tábor Domino) can build dynamic forms and complete registrations and card payments on their own domain (ADR-0006).
+
+| #   | Issue                                                                                              | Episode          | Status | Blocked by                  |
+| --- | -------------------------------------------------------------------------------------------------- | ---------------- | ------ | --------------------------- |
+| 124 | API keys: data model, Bearer auth, proxy routing and Owner UI                                      | E19 External API | done   | 10, 14, 19, 22, 23          |
+| 125 | External registration API v1: resolved form schema, Turnusy, pricing, submission and card payments | E19 External API | done   | 27, 30, 35, 36, 49, 81, 124 |
+| 126 | External API v1: OpenAPI 3.1 generator, Swagger UI and CI compatibility guard                      | E19 External API | done   | 125                         |
+
 ## Non-code dependencies (start now)
 
 - Pilot camps paper exercise - blocks freezing 26; the field catalogue (29) shipped as a draft on 2026-11-08 that the pilot camp (Šťastné a veselé tábory) adjusts before it is frozen.

@@ -139,6 +139,7 @@
     "detail": "{{camp}} · {{turnus}} · {{date}}",
     "source": {
       "public": "Online",
+      "api": "Externí API",
       "admin": "Zadal správce"
     }
   },

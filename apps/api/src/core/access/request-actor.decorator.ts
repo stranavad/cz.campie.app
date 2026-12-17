@@ -3,7 +3,7 @@ import type { Request } from 'express';
 
 import type { Actor } from '../audit/actor.ts';
 import type { MemberAccess } from './permission.ts';
-import { requestScope } from './request-scope.ts';
+import { requestScope, type ApiKeyScope } from './request-scope.ts';
 
 /**
  * Build the actor of a request from its resolved session, for permission checks and audit entries.
@@ -37,6 +37,7 @@ function actorOf(request: Request): Actor {
     case 'gateway':
     case 'platform':
     case 'webhook':
+    case 'api-key':
     case 'unscoped':
       throw new Error(`A ${scope.access} request has no actor`);
   }
@@ -94,3 +95,14 @@ export const RequestAdminSession = createParamDecorator(
     return scope.session;
   },
 );
+
+// The authenticated API key context on a server-to-server @Access('api-key') request.
+export const RequestApiKey = createParamDecorator((_: unknown, context: ExecutionContext): ApiKeyScope => {
+  const scope = requestScope(context.switchToHttp().getRequest<Request>());
+
+  if (scope.access !== 'api-key') {
+    throw new Error(`A ${scope.access} request has no API key`);
+  }
+
+  return scope.apiKey;
+});

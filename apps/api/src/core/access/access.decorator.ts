@@ -19,6 +19,9 @@ import { Reflector } from '@nestjs/core';
 // - webhook: an outside service's notification without an Organisation in the path (the mail provider's);
 //   no CSRF header, since it calls server to server; the route checks the service's signature, the
 //   permission, and opens its own unit of work.
+// - api-key: a server-to-server request authenticated by an Organisation-scoped Bearer API key; no cookies
+//   or CSRF header, no browser CORS; opens the key's Organisation unit of work when the Organisation is
+//   approved.
 // - unscoped: anyone anywhere; the route opens its own unit of work if it needs one (health, download
 //   links whose signed token is the permission).
 export const ACCESS_KINDS = [
@@ -31,6 +34,7 @@ export const ACCESS_KINDS = [
   'platform',
   'gateway',
   'webhook',
+  'api-key',
   'unscoped',
 ] as const;
 

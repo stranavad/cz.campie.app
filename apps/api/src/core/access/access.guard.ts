@@ -32,10 +32,11 @@ export class AccessGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<Request>();
 
-    // A gateway or a webhook calls server to server, without cookies, so there is nothing to forge.
+    // Gateways, webhooks and API keys call server to server without cookies, so there is nothing to forge.
     if (
       kind !== 'gateway' &&
       kind !== 'webhook' &&
+      kind !== 'api-key' &&
       !SAFE_METHODS.has(request.method) &&
       request.get(ACCESS_HEADERS.csrf) === undefined
     ) {
@@ -133,6 +134,12 @@ export class AccessGuard implements CanActivate {
         return this.access.resolveGateway(organisationId);
       case 'webhook':
         return { access: 'webhook' };
+      case 'api-key':
+        return this.access.resolveApiKey(
+          request.get('authorization'),
+          request.get(ACCESS_HEADERS.clientIp),
+          request.ip,
+        );
       case 'unscoped':
         return { access: 'unscoped' };
     }

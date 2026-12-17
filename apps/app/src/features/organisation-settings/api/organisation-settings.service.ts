@@ -1,22 +1,28 @@
 import { listMembersEndpoint } from '@repo/schema/admins';
 import {
+  createApiKeyEndpoint,
   getOrganisationFullExportEndpoint,
   getPaymentGatewaySettingsEndpoint,
   grantSupportAccessEndpoint,
+  listApiKeysEndpoint,
   listAuditLogEndpoint,
   listOrganisationFullExportsEndpoint,
   listSupportGrantsEndpoint,
   removeOrganisationLogoEndpoint,
   removePaymentGatewayKeysEndpoint,
   requireTotpEndpoint,
+  revokeApiKeyEndpoint,
   revokeSupportAccessEndpoint,
   setOrganisationLogoEndpoint,
   setPaymentGatewayKeysEndpoint,
   startOrganisationFullExportEndpoint,
+  updateApiKeyEndpoint,
   type AuditLogQuery,
+  type CreateApiKeyBody,
   type GrantSupportAccessBody,
   type SetPaymentGatewayKeysBody,
   type StartOrganisationFullExportBody,
+  type UpdateApiKeyBody,
 } from '@repo/schema/organisations';
 
 import { apiClient } from '@/lib/api';
@@ -49,4 +55,12 @@ export const organisationSettingsService = {
     apiClient.request(startOrganisationFullExportEndpoint, { organisationId, body }),
   getFullExport: (organisationId: string, exportId: string, signal?: AbortSignal) =>
     apiClient.request(getOrganisationFullExportEndpoint, { organisationId, params: { exportId }, signal }),
+  listApiKeys: (organisationId: string, signal?: AbortSignal) =>
+    apiClient.request(listApiKeysEndpoint, { organisationId, signal }),
+  createApiKey: (organisationId: string, body: CreateApiKeyBody) =>
+    apiClient.request(createApiKeyEndpoint, { organisationId, body }),
+  updateApiKey: (organisationId: string, apiKeyId: string, body: UpdateApiKeyBody) =>
+    apiClient.request(updateApiKeyEndpoint, { organisationId, params: { apiKeyId }, body }),
+  revokeApiKey: (organisationId: string, apiKeyId: string) =>
+    apiClient.request(revokeApiKeyEndpoint, { organisationId, params: { apiKeyId } }),
 };

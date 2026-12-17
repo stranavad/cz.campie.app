@@ -88,6 +88,17 @@ export class RegistrationFormRepository {
   }
 
   /**
+   * List Camp ids in the current Organisation that have at least one published registration form version.
+   */
+  public async listCampIdsWithPublishedForm(): Promise<Set<string>> {
+    const rows = await this.unitOfWork.db
+      .selectDistinct({ campId: registrationFormVersions.campId })
+      .from(registrationFormVersions);
+
+    return new Set(rows.map(({ campId }) => campId));
+  }
+
+  /**
    * List the definitions and declarations of every published version of a Camp's form, oldest first.
    * @param campId Camp id
    */
