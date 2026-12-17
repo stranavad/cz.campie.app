@@ -272,6 +272,7 @@ export const home = {
       'Vidí je jen váš tým. Každému nastavíte, kam smí. Zdravotní údaje jen tomu, kdo je potřebuje.',
       'Zdravotní listy, deník, rodná čísla, táborová pošta i všechny nahrané dokumenty jsou šifrované. Ani my se k datům vašich dětí bez vašeho svolení nepodíváme.',
       'Zdrojový kód je veřejný. Kdokoli si může ověřit, jak s daty zacházíme.',
+      `Na datech nevyděláváme. Živí nás poplatek ${formatCzk(pricingConfig.pricePerParticipant)} za přihlášku od táborů nad ${pricingConfig.freeParticipants} dětí, ne reklama ani prodej údajů. Smlouva o zpracování nám jejich prodej i jiné použití výslovně zakazuje.`,
     ],
   },
 

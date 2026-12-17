@@ -1,4 +1,5 @@
 import { formatCzk, pricing } from './pricing.ts';
+import { site } from './site.ts';
 import type { FaqItem } from './types.ts';
 
 // "Časté otázky" on the home page, also published as the FAQPage in its JSON-LD.
@@ -6,6 +7,15 @@ export const faq = [
   {
     question: 'Kolik to stojí?',
     answer: `Vyzkoušení a tábory do ${pricing.freeParticipants} dětí za sezónu jsou zdarma. Od ${pricing.freeParticipants} dětí stojí Campie ${formatCzk(pricing.pricePerParticipant)} za každou další přihlášku. Platí tábor, ne rodiče, a fakturaci domluvíme individuálně. [Ceník](/#cenik)`,
+  },
+  {
+    question: 'Proč je Campie pro malé tábory zdarma? Neprodáváte data?',
+    answer: `Neprodáváme a nesmíme. Za data dětí odpovídáte vy jako správce, Campie je jen zpracovatel podle čl. 28 GDPR a smí s nimi dělat jen to, co je ve smlouvě o zpracování. Vyděláváme na táborech nad ${pricing.freeParticipants} dětí, které platí ${formatCzk(pricing.pricePerParticipant)} za přihlášku. Malé tábory jsou zdarma, protože nás skoro nic nestojí a přinášejí doporučení. Celý zdrojový kód je [veřejný](${site.repoUrl}), takže si to může kdokoli ověřit.`,
+  },
+  {
+    question: 'Co když Campie skončí?',
+    answer:
+      'Dáme vám vědět nejméně 3 měsíce předem a nikdy ne uprostřed vašeho turnusu. Všechna data si kdykoli stáhnete v ZIP archivu s tabulkami v Excelu i dokumenty. A protože je kód open source, může Campie provozovat i kdokoli jiný.',
   },
   {
     question: 'Musíme mít platební bránu?',

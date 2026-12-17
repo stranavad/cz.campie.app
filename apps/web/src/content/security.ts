@@ -1,3 +1,4 @@
+import { formatCzk, pricing } from './pricing.ts';
 import { site } from './site.ts';
 import type { Cta, Feature, PageHero } from './types.ts';
 
@@ -21,6 +22,10 @@ export const security = {
     {
       title: 'My jako provozovatel',
       text: 'K datům účastníků se běžně nedostaneme. Přístup pro podporu nám musí povolit vlastník tábora jen na omezenou dobu a jen pro vybrané oblasti (zdravotní údaje jsou ve výchozím stavu vypnuté), a každý krok je vidět v historii tábora. Říkáme to na rovinu: je to pravidlo aplikace, ne kryptografická záruka.',
+    },
+    {
+      title: 'Na čem vyděláváme',
+      text: `Platí nám tábory nad ${pricing.freeParticipants} dětí, ${formatCzk(pricing.pricePerParticipant)} za přihlášku. Údaje dětí ani rodičů neprodáváme, nepoužíváme k reklamě ani je nikomu nepředáváme. Jsme jen zpracovatel a smlouva o zpracování nám nic z toho nedovoluje. Seznam firem, které nám pomáhají s provozem, je na stránce [Zpracování dat](app:/zpracovani-dat).`,
     },
     {
       title: 'Historie změn',
