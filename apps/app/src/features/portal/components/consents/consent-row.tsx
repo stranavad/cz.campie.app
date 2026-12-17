@@ -5,16 +5,22 @@ import type { GuardianConsents } from '@repo/schema/consents';
 import { czechDateTime } from '@repo/schema/shared';
 
 import { IconTile } from '@/components/icon-tile';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ConsentSignForm } from '@/features/portal/components/consents/consent-sign-form';
+import { cn } from '@/lib/utils';
+
+type PortalConsent = GuardianConsents['participants'][number]['consents'][number];
 
 interface ConsentRowProps {
+  consent: PortalConsent;
+  isSelected: boolean;
+  onOpen: () => void;
+}
+
+interface ConsentDetailCardProps {
   registrationId: string;
   participantId: string;
-  consent: GuardianConsents['participants'][number]['consents'][number];
-  isOpen: boolean;
-  onOpen: () => void;
+  consent: PortalConsent;
 }
 
 const TILES = {
@@ -23,23 +29,18 @@ const TILES = {
   withdrawn: { tone: 'neutral', Icon: UndoIcon },
 } as const;
 
-// One Consent of a child: open, to read and sign; otherwise a row with its state and the signed copy, opened
-// by its title.
-export function ConsentRow({ registrationId, participantId, consent, isOpen, onOpen }: ConsentRowProps) {
+// A selectable Consent item in the list/rail: icon tile, title, state/date and signed PDF link.
+export function ConsentRow({ consent, isSelected, onOpen }: ConsentRowProps) {
   const { t } = useTranslation('portal');
   const { tone, Icon } = TILES[consent.state];
 
-  if (isOpen) {
-    return (
-      <Card className="gap-3.5 px-4.5 py-5">
-        <h2 className="text-heading break-words">{consent.title}</h2>
-        <ConsentSignForm params={{ registrationId, participantId, consentId: consent.consentId }} />
-      </Card>
-    );
-  }
-
   return (
-    <Card className="relative gap-3 px-4.5 py-4">
+    <Card
+      className={cn(
+        'relative gap-3 px-4 py-3.5 transition-colors hover:bg-muted',
+        isSelected && 'border-brand bg-brand-soft/45 ring-1 ring-brand/40',
+      )}
+    >
       <div className="flex items-center gap-3">
         <IconTile tone={tone} className="size-10 rounded-full [&>svg]:size-5">
           <Icon />
@@ -49,7 +50,7 @@ export function ConsentRow({ registrationId, participantId, consent, isOpen, onO
             {/* Its area covers the whole row, so the row opens on a tap anywhere outside its links. */}
             <button
               type="button"
-              aria-expanded={false}
+              aria-pressed={isSelected}
               onClick={onOpen}
               className="cursor-pointer text-left outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
             >
@@ -76,11 +77,19 @@ export function ConsentRow({ registrationId, participantId, consent, isOpen, onO
           </a>
         )}
       </div>
-      {consent.state === 'unsigned' ? (
-        <Button type="button" variant="brand" size="lg" className="relative w-full" onClick={onOpen}>
-          {t('consents.readAndSign')}
-        </Button>
-      ) : null}
+    </Card>
+  );
+}
+
+// One Consent opened in full: title and signing form.
+export function ConsentDetailCard({ registrationId, participantId, consent }: ConsentDetailCardProps) {
+  return (
+    <Card className="gap-4 px-4.5 py-5 sm:px-6 sm:py-6">
+      <h2 className="text-heading break-words">{consent.title}</h2>
+      <ConsentSignForm
+        key={`${participantId}-${consent.consentId}`}
+        params={{ registrationId, participantId, consentId: consent.consentId }}
+      />
     </Card>
   );
 }

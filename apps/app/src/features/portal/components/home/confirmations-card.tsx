@@ -70,7 +70,7 @@ export function ConfirmationsCard({ registration }: ConfirmationsCardProps) {
           <CardDescription>{t('confirmations.description')}</CardDescription>
         </div>
       </CardHeader>
-      <div className="flex flex-col gap-3">
+      <div className={entries.length > 1 ? 'grid grid-cols-1 gap-3 md:grid-cols-2' : 'flex flex-col gap-3'}>
         {entries.map(({ participant, share, registrationState, attendance }) => (
           <div
             key={participant.id}

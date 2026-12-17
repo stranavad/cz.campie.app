@@ -25,6 +25,13 @@ export function useOrganisationShell() {
   // Pages of a Camp name its own contact; those without one name the Organisation's in the footer.
   const showsContact = routeId === '/organisation/' || routeId === '/organisation/portal/prihlaseni';
 
+  // Portal workspace screens and Camp letters share links widen on tablet/desktop to support multi-column
+  // layouts; public landing, registration checkout and login stay a focused single reading column.
+  const wide =
+    routeId === '/organisation/portal/' ||
+    routeId?.startsWith('/organisation/portal/$registrationId') === true ||
+    routeId === '/organisation/posta/$token';
+
   return {
     organisation: organisation.data,
     footerContact: showsContact ? organisation.data : undefined,
@@ -32,5 +39,6 @@ export function useOrganisationShell() {
     isSuspended: code === 'organisation_suspended',
     isUnknown: code === 'organisation_unknown',
     header,
+    wide,
   };
 }

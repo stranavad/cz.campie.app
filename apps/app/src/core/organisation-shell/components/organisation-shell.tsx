@@ -8,6 +8,7 @@ import { OrganisationFooter } from '@/core/organisation-shell/components/organis
 import { OrganisationHeader } from '@/core/organisation-shell/components/organisation-header';
 import { ShellNotice } from '@/core/organisation-shell/components/shell-notice';
 import { useOrganisationShell } from '@/core/organisation-shell/hooks/use-organisation-shell.hook';
+import { cn } from '@/lib/utils';
 
 interface OrganisationShellProps {
   // Signing out of the guardian portal, shown in the header on the portal's home.
@@ -32,9 +33,15 @@ export function OrganisationShell({ portalAction }: OrganisationShellProps) {
           organisation={shell.organisation}
           kind={shell.header === 'none' ? 'plain' : shell.header}
           portalAction={portalAction}
+          wide={shell.wide}
         />
       )}
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4">
+      <main
+        className={cn(
+          'mx-auto flex w-full flex-1 flex-col px-4 sm:px-6 lg:px-8',
+          shell.wide ? 'max-w-6xl' : 'max-w-3xl',
+        )}
+      >
         {/* Nothing below mounts before the Organisation is known, so a suspended one's pages never start. */}
         {shell.isPending ? null : shell.isSuspended ? (
           <ShellNotice kind="suspended" />
@@ -44,7 +51,7 @@ export function OrganisationShell({ portalAction }: OrganisationShellProps) {
           <Outlet />
         )}
       </main>
-      <OrganisationFooter name={shell.organisation?.displayName} contact={shell.footerContact} />
+      <OrganisationFooter name={shell.organisation?.displayName} contact={shell.footerContact} wide={shell.wide} />
     </div>
   );
 }

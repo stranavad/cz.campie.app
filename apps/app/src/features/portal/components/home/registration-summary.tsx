@@ -17,7 +17,7 @@ export function RegistrationSummary({ registration }: RegistrationSummaryProps) 
 
   return (
     <header className="flex flex-col gap-1 px-1">
-      <h2 className="font-display text-2xl leading-tight font-extrabold tracking-[-0.02em] break-words">
+      <h2 className="font-display text-2xl leading-tight font-extrabold tracking-[-0.02em] break-words sm:text-[28px]">
         {summary.title}
       </h2>
       <p className="text-[15px] text-muted-foreground">{summary.where}</p>

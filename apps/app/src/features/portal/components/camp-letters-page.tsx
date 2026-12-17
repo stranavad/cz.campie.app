@@ -74,13 +74,13 @@ export function CampLettersPage({ registrationId, participantId }: CampLettersPa
       {data !== undefined && data.camp.campLettersEnabled ? (
         <>
           {page.switchParticipants.length >= 2 ? (
-            <SegmentedControl aria-label={t('participantSwitch')} className="w-full">
+            <SegmentedControl aria-label={t('participantSwitch')} className="w-full sm:w-fit sm:max-w-full">
               {page.switchParticipants.map((participant) => (
                 <SegmentedControlItem
                   key={participant.id}
                   selected={participant.id === selected?.id}
                   onClick={() => page.selectParticipant(participant.id)}
-                  className="min-w-0 flex-1 justify-center px-3 text-[15px] sm:h-11"
+                  className="min-w-0 flex-1 justify-center px-3 text-[15px] sm:h-11 sm:flex-none sm:px-5"
                 >
                   <span className="truncate">{participant.firstName}</span>
                 </SegmentedControlItem>
@@ -122,28 +122,39 @@ export function CampLettersPage({ registrationId, participantId }: CampLettersPa
             />
           ) : null}
 
-          {selected === undefined ? null : (
+          {selected === undefined ? null : data.isLegalGuardian &&
+            (data.camp.shareLinksEnabled ||
+              selected.shareLinks.length > 0 ||
+              selected.shareLinkPendingLetters.length > 0) ? (
+            <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,25rem)] lg:gap-6">
+              <CampLetterList
+                letters={selected.ownLetters}
+                canModify={canWrite}
+                privacyNote={t('campLetters.list.privacyNote')}
+                onEdit={page.setEditingLetter}
+                onDelete={page.removeLetter}
+              />
+              <CampLetterShareLinksCard
+                key={selected.id}
+                registrationId={registrationId}
+                participantId={selected.id}
+                participantFirstName={selected.firstName}
+                shareLinksEnabled={data.camp.shareLinksEnabled}
+                canCreate={selected.status === 'registered' && data.windowState !== 'closed'}
+                shareLinks={selected.shareLinks}
+                pendingLetters={selected.shareLinkPendingLetters}
+              />
+            </div>
+          ) : (
             <CampLetterList
               letters={selected.ownLetters}
               canModify={canWrite}
               privacyNote={t('campLetters.list.privacyNote')}
+              columns={2}
               onEdit={page.setEditingLetter}
               onDelete={page.removeLetter}
             />
           )}
-
-          {data.isLegalGuardian && selected !== undefined ? (
-            <CampLetterShareLinksCard
-              key={selected.id}
-              registrationId={registrationId}
-              participantId={selected.id}
-              participantFirstName={selected.firstName}
-              shareLinksEnabled={data.camp.shareLinksEnabled}
-              canCreate={selected.status === 'registered' && data.windowState !== 'closed'}
-              shareLinks={selected.shareLinks}
-              pendingLetters={selected.shareLinkPendingLetters}
-            />
-          ) : null}
         </>
       ) : null}
     </PortalColumn>

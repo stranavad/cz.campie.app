@@ -18,6 +18,7 @@ interface CampLetterListProps {
   letters: readonly WriterCampLetter[];
   canModify: boolean;
   privacyNote: string;
+  columns?: 1 | 2;
   onEdit: (letter: WriterCampLetter) => void;
   onDelete: (letterId: string) => Promise<void>;
 }
@@ -28,7 +29,14 @@ const STATUS_VARIANTS: Record<CampLetterStatus, 'brand' | 'success' | 'neutral'>
   declined: 'neutral',
 };
 
-export function CampLetterList({ letters, canModify, privacyNote, onEdit, onDelete }: CampLetterListProps) {
+export function CampLetterList({
+  letters,
+  canModify,
+  privacyNote,
+  columns = 1,
+  onEdit,
+  onDelete,
+}: CampLetterListProps) {
   const { t } = useTranslation('portal');
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -72,7 +80,7 @@ export function CampLetterList({ letters, canModify, privacyNote, onEdit, onDele
       {letters.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('campLetters.list.empty')}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className={columns === 2 ? 'grid grid-cols-1 gap-3 md:grid-cols-2' : 'flex flex-col gap-3'}>
           {letters.map((letter) => {
             const editable = canModify && letter.status === 'pending';
 

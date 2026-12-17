@@ -28,18 +28,20 @@ export function EditPage({ registrationId }: EditPageProps) {
 
   if (edit.isPending) {
     return (
-      <PortalColumn className="gap-3">
+      <PortalColumn className="gap-4">
         <PortalBackHeader title={t('edit.title')} />
-        <PageSkeleton className="gap-3">
-          <Skeleton className="h-48 rounded-3xl" />
-          <Skeleton className="h-48 rounded-3xl" />
+        <PageSkeleton className="gap-4">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <Skeleton className="h-56 rounded-3xl" />
+            <Skeleton className="h-56 rounded-3xl" />
+          </div>
         </PageSkeleton>
       </PortalColumn>
     );
   }
 
   return (
-    <PortalColumn className="gap-3">
+    <PortalColumn className="gap-4">
       <PortalBackHeader title={t('edit.title')} />
       {edit.data === undefined ? (
         <Alert variant="danger" role="alert">

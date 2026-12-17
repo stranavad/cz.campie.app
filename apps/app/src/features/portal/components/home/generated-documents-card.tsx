@@ -31,7 +31,7 @@ export function GeneratedDocumentsCard({ registration }: GeneratedDocumentsCardP
           <CardDescription>{t('generatedDocuments.description')}</CardDescription>
         </div>
       </CardHeader>
-      <div className="flex flex-col gap-3">
+      <div className={registered.length > 1 ? 'grid grid-cols-1 gap-3 md:grid-cols-2' : 'flex flex-col gap-3'}>
         {registered.map((participant) => (
           <div
             key={participant.id}

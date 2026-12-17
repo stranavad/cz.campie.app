@@ -43,11 +43,17 @@ export function ArchivedRegistrations({ registrations }: ArchivedRegistrationsPr
           {registrations.map((registration) => (
             <article key={registration.id} className="flex flex-col gap-4">
               <RegistrationSummary registration={registration} />
-              <PaymentCard registration={registration} />
-              {registration.invoiceRequest !== null || registration.invoiceFiles.length > 0 ? (
-                <InvoiceRequestCard registration={registration} />
-              ) : null}
-              <RegistrationLinks registration={registration} />
+              <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] lg:gap-6">
+                <div className="flex min-w-0 flex-col gap-4">
+                  <PaymentCard registration={registration} />
+                  {registration.invoiceRequest !== null || registration.invoiceFiles.length > 0 ? (
+                    <InvoiceRequestCard registration={registration} />
+                  ) : null}
+                </div>
+                <div className="flex min-w-0 flex-col gap-4">
+                  <RegistrationLinks registration={registration} />
+                </div>
+              </div>
             </article>
           ))}
         </div>

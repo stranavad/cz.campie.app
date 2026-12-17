@@ -23,18 +23,26 @@ export function PortalPage() {
 
   if (portal.isPending) {
     return (
-      <PortalColumn className="gap-4">
-        <PageSkeleton className="gap-4">
+      <PortalColumn className="gap-5">
+        <PageSkeleton className="gap-5">
           <Skeleton className="mt-3 h-10 w-52" />
-          <Skeleton className="h-44 rounded-3xl" />
-          <Skeleton className="h-36 rounded-3xl" />
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] lg:gap-6">
+            <div className="flex flex-col gap-4">
+              <Skeleton className="h-44 rounded-3xl" />
+              <Skeleton className="h-36 rounded-3xl" />
+            </div>
+            <div className="flex flex-col gap-4">
+              <Skeleton className="h-52 rounded-3xl" />
+              <Skeleton className="h-40 rounded-3xl" />
+            </div>
+          </div>
         </PageSkeleton>
       </PortalColumn>
     );
   }
 
   return (
-    <PortalColumn className="gap-8">
+    <PortalColumn className="gap-8 lg:gap-10">
       <h1 className="text-title -mb-3 px-1 pt-3">
         {greetingName === null ? t('title') : t('greeting', { name: greetingName })}
       </h1>

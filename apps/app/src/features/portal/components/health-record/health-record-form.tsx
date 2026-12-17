@@ -53,6 +53,9 @@ export function HealthRecordForm({ registrationId, record, copyableSiblings, onR
     },
   ].filter((section) => section.fields.length > 0);
 
+  const hasSideRail =
+    record.definition.medications !== 'off' || record.definition.attachments !== 'off' || record.attachments.length > 0;
+
   return (
     <div className="flex flex-col gap-4">
       {form.restoredFromStorage ? (
@@ -96,38 +99,60 @@ export function HealthRecordForm({ registrationId, record, copyableSiblings, onR
         </div>
       )}
 
-      {sections.map((section) => (
-        <Card key={section.key} className="flex flex-col gap-4 p-4.5">
-          <h2 className="text-heading">{section.title}</h2>
-          {section.fields.map((field) => (
-            <RegistrationField
-              key={field.key}
-              field={field}
-              value={form.answers[field.key]}
-              message={form.errorOf(`answers.${field.key}`)}
-              onChange={(value) => form.setAnswer(field.key, value)}
-            />
+      <div
+        className={
+          hasSideRail
+            ? 'grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] lg:gap-6'
+            : 'flex max-w-3xl flex-col gap-4'
+        }
+      >
+        <div className="flex min-w-0 flex-col gap-4">
+          {sections.map((section) => (
+            <Card key={section.key} className="flex flex-col gap-4 p-4.5 sm:p-5">
+              <h2 className="text-heading">{section.title}</h2>
+              <div
+                className={
+                  section.key === 'insurerAndGp' && section.fields.length > 1
+                    ? 'grid grid-cols-1 items-start gap-4 md:grid-cols-2'
+                    : 'flex flex-col gap-4'
+                }
+              >
+                {section.fields.map((field) => (
+                  <RegistrationField
+                    key={field.key}
+                    field={field}
+                    value={form.answers[field.key]}
+                    message={form.errorOf(`answers.${field.key}`)}
+                    onChange={(value) => form.setAnswer(field.key, value)}
+                  />
+                ))}
+              </div>
+            </Card>
           ))}
-        </Card>
-      ))}
+        </div>
 
-      <HealthRecordMedications
-        state={record.definition.medications}
-        medications={form.medications}
-        sectionError={form.errorOf('medications')}
-        errorOf={form.errorOf}
-        onAdd={form.addMedication}
-        onUpdate={form.updateMedication}
-        onRemove={form.removeMedication}
-      />
+        {hasSideRail ? (
+          <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6">
+            <HealthRecordMedications
+              state={record.definition.medications}
+              medications={form.medications}
+              sectionError={form.errorOf('medications')}
+              errorOf={form.errorOf}
+              onAdd={form.addMedication}
+              onUpdate={form.updateMedication}
+              onRemove={form.removeMedication}
+            />
 
-      <HealthRecordAttachments
-        registrationId={registrationId}
-        participantId={record.participantId}
-        state={record.definition.attachments}
-        attachments={record.attachments}
-        readOnly={false}
-      />
+            <HealthRecordAttachments
+              registrationId={registrationId}
+              participantId={record.participantId}
+              state={record.definition.attachments}
+              attachments={record.attachments}
+              readOnly={false}
+            />
+          </aside>
+        ) : null}
+      </div>
 
       {form.statusMessage === null ? null : (
         <StatusMessage tone={form.statusMessage.tone}>{form.statusMessage.text}</StatusMessage>

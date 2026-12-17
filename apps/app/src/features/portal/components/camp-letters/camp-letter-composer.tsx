@@ -100,24 +100,39 @@ export function CampLetterComposer({
       )}
 
       <form
-        className="flex flex-col gap-5"
+        className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(21rem,26rem)] lg:gap-6"
         onSubmit={(event) => {
           event.preventDefault();
           void composer.submit();
         }}
       >
-        <div className="flex flex-col gap-4">
-          <Field>
-            <FieldLabel htmlFor={`${idPrefix}-date`}>{t('campLetters.composer.targetDate')}</FieldLabel>
-            <Select
-              id={`${idPrefix}-date`}
-              value={composer.targetDeliveryDate === '' ? null : composer.targetDeliveryDate}
-              onValueChange={composer.setTargetDeliveryDate}
-              options={composer.dateOptions}
-              placeholder={t('campLetters.composer.targetDatePlaceholder')}
-              disabled={composer.noAvailableDates || composer.isSubmitting}
-            />
-          </Field>
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field>
+              <FieldLabel htmlFor={`${idPrefix}-date`}>{t('campLetters.composer.targetDate')}</FieldLabel>
+              <Select
+                id={`${idPrefix}-date`}
+                value={composer.targetDeliveryDate === '' ? null : composer.targetDeliveryDate}
+                onValueChange={composer.setTargetDeliveryDate}
+                options={composer.dateOptions}
+                placeholder={t('campLetters.composer.targetDatePlaceholder')}
+                disabled={composer.noAvailableDates || composer.isSubmitting}
+              />
+            </Field>
+
+            <Field>
+              <FieldLabel htmlFor={`${idPrefix}-recipient`}>{t('campLetters.composer.recipientTitle')}</FieldLabel>
+              <Input
+                id={`${idPrefix}-recipient`}
+                value={composer.recipientTitle}
+                maxLength={CAMP_LETTER_RECIPIENT_TITLE_MAX}
+                placeholder={t('campLetters.composer.recipientTitlePlaceholder')}
+                disabled={composer.noAvailableDates || composer.isSubmitting}
+                onChange={(event) => composer.setRecipientTitle(event.target.value)}
+                required
+              />
+            </Field>
+          </div>
 
           {composer.showSameDayHint ? (
             <Alert variant="warning">
@@ -125,19 +140,6 @@ export function CampLetterComposer({
               <AlertContent>{t('campLetters.composer.sameDayCutoffHint')}</AlertContent>
             </Alert>
           ) : null}
-
-          <Field>
-            <FieldLabel htmlFor={`${idPrefix}-recipient`}>{t('campLetters.composer.recipientTitle')}</FieldLabel>
-            <Input
-              id={`${idPrefix}-recipient`}
-              value={composer.recipientTitle}
-              maxLength={CAMP_LETTER_RECIPIENT_TITLE_MAX}
-              placeholder={t('campLetters.composer.recipientTitlePlaceholder')}
-              disabled={composer.noAvailableDates || composer.isSubmitting}
-              onChange={(event) => composer.setRecipientTitle(event.target.value)}
-              required
-            />
-          </Field>
 
           <Field>
             <FieldLabel htmlFor={`${idPrefix}-body`}>{t('campLetters.composer.body')}</FieldLabel>
@@ -153,46 +155,48 @@ export function CampLetterComposer({
             />
           </Field>
 
-          <Field>
-            <FieldLabel htmlFor={`${idPrefix}-sender`}>
-              {requireRelativeIdentity
-                ? t('campLetters.composer.senderName')
-                : t('campLetters.composer.senderNameOptional')}
-            </FieldLabel>
-            <Input
-              id={`${idPrefix}-sender`}
-              value={composer.senderName}
-              maxLength={CAMP_LETTER_SENDER_NAME_MAX}
-              placeholder={t('campLetters.composer.senderNamePlaceholder')}
-              disabled={composer.noAvailableDates || composer.isSubmitting}
-              onChange={(event) => composer.setSenderName(event.target.value)}
-              required={requireRelativeIdentity}
-            />
-          </Field>
-
-          {requireRelativeIdentity ? (
+          <div className={requireRelativeIdentity ? 'grid grid-cols-1 gap-4 sm:grid-cols-2' : 'flex flex-col gap-4'}>
             <Field>
-              <FieldLabel htmlFor={`${idPrefix}-email`}>
-                {composer.writerEmailRequired
-                  ? t('campLetters.composer.writerEmail')
-                  : t('campLetters.composer.writerEmailOptional')}
+              <FieldLabel htmlFor={`${idPrefix}-sender`}>
+                {requireRelativeIdentity
+                  ? t('campLetters.composer.senderName')
+                  : t('campLetters.composer.senderNameOptional')}
               </FieldLabel>
               <Input
-                id={`${idPrefix}-email`}
-                type="email"
-                value={composer.writerEmail}
-                placeholder={t('campLetters.composer.writerEmailPlaceholder')}
+                id={`${idPrefix}-sender`}
+                value={composer.senderName}
+                maxLength={CAMP_LETTER_SENDER_NAME_MAX}
+                placeholder={t('campLetters.composer.senderNamePlaceholder')}
                 disabled={composer.noAvailableDates || composer.isSubmitting}
-                onChange={(event) => composer.setWriterEmail(event.target.value)}
-                required={composer.writerEmailRequired}
+                onChange={(event) => composer.setSenderName(event.target.value)}
+                required={requireRelativeIdentity}
               />
-              <FieldDescription>
-                {composer.writerEmailRequired
-                  ? t('campLetters.composer.writerEmailHint')
-                  : t('campLetters.composer.writerEmailEditHint')}
-              </FieldDescription>
             </Field>
-          ) : null}
+
+            {requireRelativeIdentity ? (
+              <Field>
+                <FieldLabel htmlFor={`${idPrefix}-email`}>
+                  {composer.writerEmailRequired
+                    ? t('campLetters.composer.writerEmail')
+                    : t('campLetters.composer.writerEmailOptional')}
+                </FieldLabel>
+                <Input
+                  id={`${idPrefix}-email`}
+                  type="email"
+                  value={composer.writerEmail}
+                  placeholder={t('campLetters.composer.writerEmailPlaceholder')}
+                  disabled={composer.noAvailableDates || composer.isSubmitting}
+                  onChange={(event) => composer.setWriterEmail(event.target.value)}
+                  required={composer.writerEmailRequired}
+                />
+                <FieldDescription>
+                  {composer.writerEmailRequired
+                    ? t('campLetters.composer.writerEmailHint')
+                    : t('campLetters.composer.writerEmailEditHint')}
+                </FieldDescription>
+              </Field>
+            ) : null}
+          </div>
 
           <Field>
             <FieldLabel>{t('campLetters.composer.photoLabel')}</FieldLabel>
@@ -225,31 +229,35 @@ export function CampLetterComposer({
             </div>
             <FieldDescription>{t('campLetters.composer.photoHint')}</FieldDescription>
           </Field>
+
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <Button
+              type="submit"
+              variant="brand"
+              size="lg"
+              className="w-full sm:w-auto"
+              disabled={composer.noAvailableDates || composer.isSubmitting || composer.isCompressingPhoto}
+            >
+              <SendIcon aria-hidden="true" />
+              {composer.isSubmitting
+                ? t('campLetters.composer.submitting')
+                : editingLetter === null
+                  ? t('campLetters.composer.submitNew')
+                  : t('campLetters.composer.submitEdit')}
+            </Button>
+          </div>
         </div>
 
-        <CampLetterPreview
-          campName={campName}
-          participantFirstName={participantFirstName}
-          targetDeliveryDate={composer.targetDeliveryDate}
-          recipientTitle={composer.recipientTitle}
-          body={composer.body}
-          senderName={composer.senderName}
-          photoPreviewUrl={composer.photoPreviewUrl}
-        />
-
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <Button
-            type="submit"
-            variant="brand"
-            disabled={composer.noAvailableDates || composer.isSubmitting || composer.isCompressingPhoto}
-          >
-            <SendIcon aria-hidden="true" />
-            {composer.isSubmitting
-              ? t('campLetters.composer.submitting')
-              : editingLetter === null
-                ? t('campLetters.composer.submitNew')
-                : t('campLetters.composer.submitEdit')}
-          </Button>
+        <div className="min-w-0 lg:sticky lg:top-6">
+          <CampLetterPreview
+            campName={campName}
+            participantFirstName={participantFirstName}
+            targetDeliveryDate={composer.targetDeliveryDate}
+            recipientTitle={composer.recipientTitle}
+            body={composer.body}
+            senderName={composer.senderName}
+            photoPreviewUrl={composer.photoPreviewUrl}
+          />
         </div>
       </form>
     </Card>

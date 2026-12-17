@@ -37,8 +37,10 @@ export function HealthRecordPage({ registrationId, participantId }: HealthRecord
       <PortalColumn className="gap-4">
         <PortalBackHeader title={t('healthRecord.title')} />
         <PageSkeleton className="gap-4">
-          <Skeleton className="h-56 rounded-3xl" />
-          <Skeleton className="h-44 rounded-3xl" />
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] lg:gap-6">
+            <Skeleton className="h-72 rounded-3xl" />
+            <Skeleton className="h-52 rounded-3xl" />
+          </div>
         </PageSkeleton>
       </PortalColumn>
     );
@@ -86,20 +88,22 @@ export function HealthRecordPage({ registrationId, participantId }: HealthRecord
         title={t('healthRecord.title')}
         subtitle={t('participant', { first: selected.firstName, last: selected.lastName })}
       />
-      <ParticipantSwitch
-        participants={page.switchParticipants}
-        selectedId={selected.participantId}
-        onSelect={page.select}
-      />
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-        <Badge variant={badgeVariant}>{t(`healthRecord.statuses.${statusKey}`)}</Badge>
-        <span className="text-sm text-muted-foreground">
-          {selected.completedAt !== null
-            ? t('healthRecord.completedAt', { date: czechDateTime(selected.completedAt) })
-            : data.completeByDate !== null
-              ? t('healthRecord.completeBy', { date: czechDate(data.completeByDate) })
-              : t('healthRecord.editableUntil', { date: czechDate(data.turnusStartDate) })}
-        </span>
+      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
+        <ParticipantSwitch
+          participants={page.switchParticipants}
+          selectedId={selected.participantId}
+          onSelect={page.select}
+        />
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1 md:justify-end md:gap-3">
+          <Badge variant={badgeVariant}>{t(`healthRecord.statuses.${statusKey}`)}</Badge>
+          <span className="text-sm text-muted-foreground">
+            {selected.completedAt !== null
+              ? t('healthRecord.completedAt', { date: czechDateTime(selected.completedAt) })
+              : data.completeByDate !== null
+                ? t('healthRecord.completeBy', { date: czechDate(data.completeByDate) })
+                : t('healthRecord.editableUntil', { date: czechDate(data.turnusStartDate) })}
+          </span>
+        </div>
       </div>
       {selected.locked ? (
         <HealthRecordReadonly registrationId={registrationId} contactPhone={data.contactPhone} record={selected} />

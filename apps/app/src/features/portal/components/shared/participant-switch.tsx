@@ -19,13 +19,13 @@ export function ParticipantSwitch({ participants, selectedId, onSelect }: Partic
   }
 
   return (
-    <SegmentedControl aria-label={t('participantSwitch')} className="w-full">
+    <SegmentedControl aria-label={t('participantSwitch')} className="w-full sm:w-fit sm:max-w-full">
       {participants.map((participant) => (
         <SegmentedControlItem
           key={participant.id}
           selected={participant.id === selectedId}
           onClick={() => onSelect(participant.id)}
-          className="min-w-0 flex-1 justify-center px-3 text-[15px] sm:h-11"
+          className="min-w-0 flex-1 justify-center px-3 text-[15px] sm:h-11 sm:flex-none sm:px-5"
         >
           <span className="truncate">
             {t('participantLeft', {

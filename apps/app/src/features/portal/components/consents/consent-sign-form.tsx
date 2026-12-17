@@ -71,23 +71,29 @@ export function ConsentSignForm({ params }: ConsentSignFormProps) {
         <StatusMessage tone="danger">{t(`consents.${form.signFailure}`)}</StatusMessage>
       )}
       {signature === null ? null : <ConsentSignature signature={signature} />}
-      {withdrawable ? (
-        <div className="flex flex-col gap-2">
+      {form.withdrawFailed ? <StatusMessage tone="danger">{t('consents.withdrawFailed')}</StatusMessage> : null}
+      <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center sm:justify-between">
+        {withdrawable ? (
           <Button
             type="button"
             variant={form.confirmWithdraw ? 'destructive' : 'outline'}
-            className="self-start"
+            className="w-full sm:w-auto"
             disabled={form.isWithdrawing}
             onClick={form.withdraw}
           >
             {form.confirmWithdraw ? t('consents.withdrawConfirm') : t('consents.withdraw')}
           </Button>
-          {form.withdrawFailed ? <StatusMessage tone="danger">{t('consents.withdrawFailed')}</StatusMessage> : null}
-        </div>
-      ) : null}
-      <Button type="submit" variant="brand" size="lg" className="w-full" disabled={!form.canSubmit}>
-        {signature === null ? t('consents.sign') : t('consents.signAgain')}
-      </Button>
+        ) : null}
+        <Button
+          type="submit"
+          variant="brand"
+          size="lg"
+          className="w-full sm:ml-auto sm:w-auto"
+          disabled={!form.canSubmit}
+        >
+          {signature === null ? t('consents.sign') : t('consents.signAgain')}
+        </Button>
+      </div>
     </form>
   );
 }

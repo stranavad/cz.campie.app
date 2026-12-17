@@ -26,7 +26,13 @@ export function AddGuardianCard({ registrationId }: AddGuardianCardProps) {
 
   if (!isOpen) {
     return (
-      <Button type="button" variant="dashed" size="lg" className="w-full" onClick={() => setIsOpen(true)}>
+      <Button
+        type="button"
+        variant="dashed"
+        size="lg"
+        className="w-full lg:min-h-40 lg:rounded-3xl"
+        onClick={() => setIsOpen(true)}
+      >
         <PlusIcon aria-hidden="true" />
         {t('edit.addGuardian')}
       </Button>

@@ -33,11 +33,13 @@ export function DocumentsPage({ registrationId, participantId }: DocumentsPagePr
 
   if (documents.isPending) {
     return (
-      <PortalColumn className="gap-3">
+      <PortalColumn className="gap-4">
         <PortalBackHeader title={t('documents.title')} />
-        <PageSkeleton className="gap-3">
-          <Skeleton className="h-44 rounded-3xl" />
-          <Skeleton className="h-32 rounded-3xl" />
+        <PageSkeleton className="gap-4">
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)] lg:gap-6">
+            <Skeleton className="h-52 rounded-3xl" />
+            <Skeleton className="h-36 rounded-3xl" />
+          </div>
         </PageSkeleton>
       </PortalColumn>
     );
@@ -55,36 +57,41 @@ export function DocumentsPage({ registrationId, participantId }: DocumentsPagePr
   }
 
   const { downloads, requirements, generatedDocumentsEnabled } = documents.data;
+  const hasRequirements = requirements.length > 0;
+  const hasDownloads = downloads.length > 0;
+  const splitLayout = hasRequirements && hasDownloads;
 
-  return (
-    <PortalColumn className="gap-3">
-      <PortalBackHeader
-        title={t('documents.title')}
-        subtitle={
-          selected === undefined || requirements.length === 0
-            ? undefined
-            : t('participant', { first: selected.firstName, last: selected.lastName })
-        }
-      />
-      {downloads.length === 0 && requirements.length === 0 ? (
-        <EmptyState icon={<FileTextIcon />} title={t('documents.none')} />
-      ) : null}
-      {requirements.length === 0 ? null : (
-        <ParticipantSwitch participants={page.switchParticipants} selectedId={selected?.id} onSelect={page.select} />
+  const requirementsPane = (
+    <div className="flex min-w-0 flex-col gap-4">
+      {page.toHandIn.length === 0 ? null : (
+        <div
+          className={
+            !splitLayout && page.toHandIn.length >= 2
+              ? 'grid grid-cols-1 items-start gap-4 lg:grid-cols-2'
+              : 'flex flex-col gap-4'
+          }
+        >
+          {page.toHandIn.map((requirement) => (
+            <RequirementCard
+              key={`${selected?.id ?? ''}-${requirement.id}`}
+              registrationId={registrationId}
+              requirement={requirement}
+              participant={selected}
+              generatedDocumentsEnabled={generatedDocumentsEnabled}
+            />
+          ))}
+        </div>
       )}
-      {page.toHandIn.map((requirement) => (
-        <RequirementCard
-          key={`${selected?.id ?? ''}-${requirement.id}`}
-          registrationId={registrationId}
-          requirement={requirement}
-          participant={selected}
-          generatedDocumentsEnabled={generatedDocumentsEnabled}
-        />
-      ))}
       {selected === undefined || page.handedIn.length === 0 ? null : (
-        <section className="flex flex-col gap-2.5 pt-3">
+        <section className="flex flex-col gap-2.5 pt-1">
           <h2 className="px-1 text-[13px] font-bold text-muted-foreground">{t('documents.others')}</h2>
-          <ul className="flex flex-col gap-2.5">
+          <ul
+            className={
+              !splitLayout && page.handedIn.length >= 2
+                ? 'grid grid-cols-1 gap-2.5 lg:grid-cols-2'
+                : 'flex flex-col gap-2.5'
+            }
+          >
             {page.handedIn.map((requirement) => (
               <RequirementRow
                 key={`${selected.id}-${requirement.id}`}
@@ -96,7 +103,37 @@ export function DocumentsPage({ registrationId, participantId }: DocumentsPagePr
           </ul>
         </section>
       )}
-      <DownloadList downloads={downloads} />
+    </div>
+  );
+
+  return (
+    <PortalColumn className="gap-4">
+      <PortalBackHeader
+        title={t('documents.title')}
+        subtitle={
+          selected === undefined || !hasRequirements
+            ? undefined
+            : t('participant', { first: selected.firstName, last: selected.lastName })
+        }
+      />
+      {!hasDownloads && !hasRequirements ? <EmptyState icon={<FileTextIcon />} title={t('documents.none')} /> : null}
+      {!hasRequirements ? null : (
+        <ParticipantSwitch participants={page.switchParticipants} selectedId={selected?.id} onSelect={page.select} />
+      )}
+      {splitLayout ? (
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)] lg:gap-6">
+          {requirementsPane}
+          <aside className="min-w-0 lg:sticky lg:top-6">
+            <DownloadList downloads={downloads} className="lg:pt-0" />
+          </aside>
+        </div>
+      ) : hasRequirements ? (
+        <div className={page.toHandIn.length < 2 && page.handedIn.length < 2 ? 'max-w-3xl' : undefined}>
+          {requirementsPane}
+        </div>
+      ) : (
+        <DownloadList downloads={downloads} columns={2} className="pt-0" />
+      )}
     </PortalColumn>
   );
 }

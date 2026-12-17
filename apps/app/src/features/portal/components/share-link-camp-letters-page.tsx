@@ -111,6 +111,7 @@ export function ShareLinkCampLettersPage({ token }: ShareLinkCampLettersPageProp
         letters={data.ownLetters}
         canModify={true}
         privacyNote={t('campLetters.publicPage.cookieNote')}
+        columns={2}
         onEdit={page.setEditingLetter}
         onDelete={page.removeLetter}
       />

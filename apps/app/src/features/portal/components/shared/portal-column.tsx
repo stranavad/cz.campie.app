@@ -1,15 +1,15 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps } from 'react';
 
 import { cn } from '@/lib/utils';
 
-interface PortalColumnProps {
-  children: ReactNode;
-  className?: string;
-}
+type PortalColumnProps = ComponentProps<'section'>;
 
-// The portal's single centred column: full width on phones, breathing cleanly up to max-w-3xl on desktop.
-export function PortalColumn({ children, className }: PortalColumnProps) {
+// The portal's responsive container: full width on phones, expanding up to max-w-6xl on desktop so screens
+// can arrange master-detail and two-column workspaces; narrow flows (login, confirm email) override with max-w-md.
+export function PortalColumn({ children, className, ...props }: PortalColumnProps) {
   return (
-    <section className={cn('mx-auto flex w-full max-w-3xl flex-col gap-4 pt-2 pb-12', className)}>{children}</section>
+    <section className={cn('mx-auto flex w-full max-w-6xl flex-col gap-4 pt-2 pb-12', className)} {...props}>
+      {children}
+    </section>
   );
 }

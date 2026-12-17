@@ -26,45 +26,80 @@ export function NewFieldsCard({ edit, fields, failure }: NewFieldsCardProps) {
   }
 
   return (
-    <Card className="p-4.5">
+    <Card className="p-4.5 sm:p-5">
       <fieldset className="flex min-w-0 flex-col gap-5" disabled={!edit.editable}>
         <legend className="mb-4">
           <Badge variant="brand">{t('edit.newFields')}</Badge>
         </legend>
-        {fields.registrationFields.map((field) =>
-          fields.isLocked(null, field.key) ? (
-            <LockedAnswer key={field.key} answer={fields.show(field, fields.registration[field.key])} />
-          ) : (
-            <RegistrationField
-              key={field.key}
-              field={field}
-              value={fields.registration[field.key]}
-              onChange={(value) => fields.answerRegistration(field.key, value)}
-            />
-          ),
-        )}
-        {fields.participants.map((participant, index) => (
-          <div key={participant.participantId} className="flex flex-col gap-4 border-t border-border-subtle pt-4">
-            <p className="font-display text-lg font-bold">
-              {t('participant', {
-                first: edit.participants[index]?.firstName,
-                last: edit.participants[index]?.lastName,
-              })}
-            </p>
-            {fields.participantFields.map((field) =>
-              fields.isLocked(participant.participantId, field.key) ? (
-                <LockedAnswer key={field.key} answer={fields.show(field, participant.answers[field.key])} />
+        {fields.registrationFields.length === 0 ? null : (
+          <div
+            className={
+              fields.registrationFields.length > 1
+                ? 'grid grid-cols-1 items-start gap-4 md:grid-cols-2'
+                : 'flex flex-col gap-4'
+            }
+          >
+            {fields.registrationFields.map((field) =>
+              fields.isLocked(null, field.key) ? (
+                <LockedAnswer key={field.key} answer={fields.show(field, fields.registration[field.key])} />
               ) : (
                 <RegistrationField
                   key={field.key}
                   field={field}
-                  value={participant.answers[field.key]}
-                  onChange={(value) => fields.answerParticipant(index, field.key, value)}
+                  value={fields.registration[field.key]}
+                  onChange={(value) => fields.answerRegistration(field.key, value)}
                 />
               ),
             )}
           </div>
-        ))}
+        )}
+        {fields.participants.length === 0 ? null : (
+          <div
+            className={
+              fields.participants.length > 1
+                ? 'grid grid-cols-1 items-start gap-5 border-t border-border-subtle pt-4 lg:grid-cols-2 lg:gap-6'
+                : 'flex flex-col gap-4 border-t border-border-subtle pt-4'
+            }
+          >
+            {fields.participants.map((participant, index) => (
+              <div
+                key={participant.participantId}
+                className={
+                  fields.participants.length > 1
+                    ? 'flex flex-col gap-4 rounded-2xl border border-border-subtle bg-muted/30 p-4'
+                    : 'flex flex-col gap-4'
+                }
+              >
+                <p className="font-display text-lg font-bold">
+                  {t('participant', {
+                    first: edit.participants[index]?.firstName,
+                    last: edit.participants[index]?.lastName,
+                  })}
+                </p>
+                <div
+                  className={
+                    fields.participants.length === 1 && fields.participantFields.length > 1
+                      ? 'grid grid-cols-1 items-start gap-4 md:grid-cols-2'
+                      : 'flex flex-col gap-4'
+                  }
+                >
+                  {fields.participantFields.map((field) =>
+                    fields.isLocked(participant.participantId, field.key) ? (
+                      <LockedAnswer key={field.key} answer={fields.show(field, participant.answers[field.key])} />
+                    ) : (
+                      <RegistrationField
+                        key={field.key}
+                        field={field}
+                        value={participant.answers[field.key]}
+                        onChange={(value) => fields.answerParticipant(index, field.key, value)}
+                      />
+                    ),
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
         {failure === null ? null : <StatusMessage tone="danger">{t(`edit.failure.${failure}`)}</StatusMessage>}
       </fieldset>
     </Card>

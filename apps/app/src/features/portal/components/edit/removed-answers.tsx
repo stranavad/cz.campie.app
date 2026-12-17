@@ -20,7 +20,7 @@ export function RemovedAnswers({ removed }: RemovedAnswersProps) {
   return (
     <Card>
       <CardTitle>{t('edit.removed')}</CardTitle>
-      <DescriptionList>
+      <DescriptionList className="lg:grid-cols-3">
         {removed.map((answer, index) => (
           <DescriptionItem key={index} label={answer.label}>
             {typeof answer.value === 'boolean'
