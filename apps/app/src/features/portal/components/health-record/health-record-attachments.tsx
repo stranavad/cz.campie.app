@@ -34,8 +34,6 @@ interface HealthRecordAttachmentsProps {
   readOnly: boolean;
 }
 
-const TILE = 'h-22 w-full flex-col gap-1.5 rounded-2xl px-2 text-center whitespace-normal [&_svg]:size-6';
-
 // Medical attachments for one Participant: encrypted uploads with optional description, download and delete.
 export function HealthRecordAttachments({
   registrationId,
@@ -172,7 +170,7 @@ export function HealthRecordAttachments({
             />
           </Field>
           <div className="flex flex-col gap-1.5">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="flex flex-wrap gap-2">
               <FileButton
                 label={uploading ? t('healthRecord.attachments.uploading') : t('healthRecord.attachments.takePhoto')}
                 icon={<CameraIcon aria-hidden="true" />}
@@ -182,7 +180,7 @@ export function HealthRecordAttachments({
                 disabled={uploading}
                 describedBy={hintId}
                 onFile={(file) => void onChooseFile(file)}
-                className={TILE}
+                className="flex-1 sm:flex-none"
               />
               <FileButton
                 label={uploading ? t('healthRecord.attachments.uploading') : t('healthRecord.attachments.chooseFile')}
@@ -192,10 +190,10 @@ export function HealthRecordAttachments({
                 disabled={uploading}
                 describedBy={hintId}
                 onFile={(file) => void onChooseFile(file)}
-                className={TILE}
+                className="flex-1 sm:flex-none"
               />
             </div>
-            <p id={hintId} className="text-center text-[13px] text-muted-foreground">
+            <p id={hintId} className="text-[13px] text-muted-foreground">
               {t('healthRecord.attachments.uploadHint')}
             </p>
           </div>

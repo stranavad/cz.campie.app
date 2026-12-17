@@ -10,8 +10,6 @@ interface UploadTilesProps {
   onChoose: (file: File) => void;
 }
 
-const TILE = 'h-22 w-full flex-col gap-1.5 rounded-2xl px-2 text-center whitespace-normal [&_svg]:size-6';
-
 // Handing a document in from a phone: a photo taken straight away, or a file already on it; the allowed
 // types and size under them.
 export function UploadTiles({ disabled, onChoose }: UploadTilesProps) {
@@ -20,7 +18,7 @@ export function UploadTiles({ disabled, onChoose }: UploadTilesProps) {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="grid grid-cols-2 gap-2">
+      <div className="flex flex-wrap gap-2">
         <FileButton
           label={t('documents.takePhoto')}
           icon={<CameraIcon aria-hidden="true" />}
@@ -30,7 +28,7 @@ export function UploadTiles({ disabled, onChoose }: UploadTilesProps) {
           disabled={disabled}
           describedBy={hintId}
           onFile={onChoose}
-          className={TILE}
+          className="flex-1 sm:flex-none"
         />
         <FileButton
           label={t('documents.chooseFile')}
@@ -40,10 +38,10 @@ export function UploadTiles({ disabled, onChoose }: UploadTilesProps) {
           disabled={disabled}
           describedBy={hintId}
           onFile={onChoose}
-          className={TILE}
+          className="flex-1 sm:flex-none"
         />
       </div>
-      <p id={hintId} className="text-center text-[13px] text-muted-foreground">
+      <p id={hintId} className="text-[13px] text-muted-foreground">
         {t('documents.uploadHint')}
       </p>
     </div>
