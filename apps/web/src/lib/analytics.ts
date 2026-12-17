@@ -8,7 +8,7 @@ const LINK_EVENTS: Partial<Record<Href, string>> = {
   'app:/prihlaseni': 'login',
 };
 
-export type LinkPlace = 'header' | 'menu' | 'hero' | 'cta-band' | 'kit-about';
+export type LinkPlace = 'header' | 'menu' | 'hero' | 'pricing' | 'cta-band' | 'kit-about';
 
 export function linkEvent(target: Href, place: LinkPlace): Record<string, string> {
   const event = LINK_EVENTS[target];

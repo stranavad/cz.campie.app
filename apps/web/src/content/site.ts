@@ -46,6 +46,7 @@ const signup: Cta = { label: 'Vyzkoušet zdarma', href: 'app:/registrace-organiz
 const login: Cta = { label: 'Přihlásit se', href: 'app:/prihlaseni' };
 const contact: Cta = { label: 'Kontakt', href: '/kontakt' };
 const features: Cta = { label: 'Co umí', href: '/co-umi' };
+const pricing: Cta = { label: 'Ceník', href: '/#cenik' };
 const security: Cta = { label: 'Bezpečnost a data', href: '/bezpecnost' };
 const guides: Cta = { label: 'Průvodce', href: '/pruvodce' };
 const documents: Cta = { label: 'Vzory', href: '/vzory' };
@@ -63,7 +64,7 @@ export const header = {
   homeLabel: 'Campie, úvodní stránka',
   navLabel: 'Hlavní',
   menuLabel: 'Menu',
-  items: { features, guides, documents, weby },
+  items: { features, pricing, guides, documents, weby },
   login,
   action: {
     product: signup,
@@ -118,7 +119,7 @@ export const footer = {
     'Systém pro dětské tábory - přihlášky, platby, zdraví, oddíly i táborová pošta. Průvodce a vzory zdarma pro všechny pořadatele.',
   contactLine: `${site.email} · ${site.operator.name}, IČO: ${site.operator.ico}`,
   columns: {
-    product: { title: site.name, links: [features, security, login, signup] },
+    product: { title: site.name, links: [features, pricing, security, login, signup] },
     camps: { title: 'Pro tábory', links: [weby, contact] },
   },
   // Every guide (under its `menu` name) and every template, so each page links them all.

@@ -106,9 +106,12 @@ describe('the built site', () => {
     expect(locs(read('sitemap-vzory-0.xml'))).toEqual(expect.arrayContaining(pdfs.map(([, canonical]) => canonical)));
   });
 
-  it('puts the four header links and every guide and template in the footer on every page, and breadcrumbs from Campie, matching their data, on all but the home page', () => {
-    const headerLinks = ['/co-umi', '/pruvodce', '/vzory', '/weby-pro-tabory'].map((path) => `href="${path}"`);
+  it('puts the header links and every guide and template in the footer on every page, and breadcrumbs from Campie, matching their data, on all but the home page', () => {
+    const headerLinks = ['/co-umi', '/#cenik', '/pruvodce', '/vzory', '/weby-pro-tabory'].map(
+      (path) => `href="${path}"`,
+    );
     const footerLinks = [
+      'href="/#cenik"',
       ...guides.map((guide) => `href="/pruvodce/${guide.slug}"`),
       ...documents.map((item) => `href="/vzory/${item.slug}"`),
       'href="/pruvodce"',
@@ -188,6 +191,13 @@ describe('the built site', () => {
     expect(loaded.filter((code) => code.includes('pdfmake'))).toEqual([]);
     const chunks = readdirSync(join(dist, '_astro')).filter((file) => file.endsWith('.js'));
     expect(chunks.filter((file) => read(`_astro/${file}`).includes('pdfmake'))).toHaveLength(1);
+  });
+
+  it('publishes the pricing section on the home page and in its Markdown twin', () => {
+    const html = read('index.html');
+    expect(html).toContain('id="cenik"');
+    expect(html).toContain('29 Kč');
+    expect(read('index.md')).toContain('29 Kč');
   });
 
   it('contains no em-dash and no placeholder left from the design', () => {

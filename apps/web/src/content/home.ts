@@ -1,4 +1,5 @@
 import { faq } from './faq.ts';
+import { formatCzk, pricing as pricingConfig, seasonPrice } from './pricing.ts';
 import { site } from './site.ts';
 import type { Cta } from './types.ts';
 
@@ -206,9 +207,52 @@ export const home = {
     },
   },
 
+  pricing: {
+    id: 'cenik',
+    eyebrow: '07 / Ceník',
+    title: 'Jednoduchá cena, žádná malá písmenka',
+    lead: 'Platíte jen za děti, které se opravdu přihlásí. Malé tábory neplatí nic.',
+    tiers: [
+      {
+        name: 'Vyzkoušení',
+        badge: null,
+        price: formatCzk(0),
+        unit: null,
+        text: 'Založte si tábor, nastavte přihlášku a vyzkoušejte ji. Když chcete, nastavím ji s vámi.',
+        featured: false,
+      },
+      {
+        name: `Do ${pricingConfig.freeParticipants} dětí`,
+        badge: 'Zdarma',
+        price: formatCzk(0),
+        unit: 'za sezónu',
+        text: `Malý oddíl nebo první sezóna? Do ${pricingConfig.freeParticipants} přihlášených dětí za sezónu je Campie zdarma.`,
+        featured: false,
+      },
+      {
+        name: `Od ${pricingConfig.freeParticipants} dětí`,
+        badge: 'Bez provizí',
+        price: formatCzk(pricingConfig.pricePerParticipant),
+        unit: 'za přihlášku',
+        text: `Za každé přihlášené dítě nad ${pricingConfig.freeParticipants}. Tábor se 100 dětmi zaplatí ${formatCzk(seasonPrice(100))} za celou sezónu.`,
+        featured: true,
+      },
+    ],
+    examples: {
+      label: 'Kolik zaplatí tábor za celou sezónu',
+      items: [25, 60, 100, 150].map((children) => ({
+        children: `${children} dětí`,
+        price: formatCzk(seasonPrice(children)),
+      })),
+    },
+    note: 'Platí tábor, nikdy rodiče. Z plateb rodičů si nebereme žádné procento, peníze jdou rovnou na váš účet. Fakturaci domluvíme s každým táborem individuálně. Nejsme plátci DPH, ceny jsou konečné.',
+    primary: { label: 'Založit tábor zdarma', href: 'app:/registrace-organizace' } satisfies Cta,
+    secondary: { label: 'Nastavit to se mnou', href: '/kontakt' } satisfies Cta,
+  },
+
   testimonials: {
     id: 'tabory',
-    eyebrow: '07 / Tábory s Campie',
+    eyebrow: '08 / Tábory s Campie',
     title: 'Tábory, které už papírování neřeší',
     lead: `Campie vzniklo na táboře, ne v kanceláři: vyrostlo z přihláškového systému, který si napsal [letní dětský tábor Domino u Plzně](${site.origin.url}).`,
     items: [
@@ -233,7 +277,7 @@ export const home = {
 
   faq: {
     id: 'otazky',
-    eyebrow: '08 / Časté otázky',
+    eyebrow: '09 / Časté otázky',
     title: 'Na co se vedoucí ptají',
     items: faq,
   },

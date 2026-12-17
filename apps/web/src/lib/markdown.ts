@@ -35,7 +35,7 @@ const doc = (blocks: readonly string[]) => `${blocks.join('\n\n')}\n`;
 const closing = [`## ${ctaBand.title}`, ctaBand.text, `${link(ctaBand.primary)} · ${link(ctaBand.secondary)}`];
 
 function homeMarkdown(): string {
-  const { hero, pains, year, parents, money, consents, brand, team, roadmap, testimonials, dataSafety } = home;
+  const { hero, pains, year, parents, money, consents, brand, team, roadmap, pricing, testimonials, dataSafety } = home;
   return doc([
     `# ${hero.titleLines.join(' ')}`,
     hero.lead,
@@ -64,6 +64,15 @@ function homeMarkdown(): string {
     link(roadmap.allLink),
     `### ${roadmap.missing.title}`,
     `${roadmap.missing.text} ${link(roadmap.missing.cta)}`,
+    `## ${pricing.title}`,
+    pricing.lead,
+    ...pricing.tiers.flatMap((tier) => [
+      `### ${tier.name} - ${tier.unit === null ? tier.price : `${tier.price} ${tier.unit}`}`,
+      tier.text,
+    ]),
+    `**${pricing.examples.label}:** ${pricing.examples.items.map((item) => `${item.children} = ${item.price}`).join(' · ')}`,
+    pricing.note,
+    `${link(pricing.primary)} · ${link(pricing.secondary)}`,
     `## ${testimonials.title}`,
     toMarkdown(testimonials.lead),
     ...testimonials.items.map((item) => `> „${item.quote}“\n>\n> ${item.name}, ${toMarkdown(item.role)}`),
