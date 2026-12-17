@@ -1,4 +1,5 @@
 import { ExternalLinkIcon, FileDownIcon, LoaderCircleIcon, RotateCwIcon } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { GeneratedPdfJob } from '@repo/schema/documents';
@@ -6,6 +7,18 @@ import type { GeneratedPdfJob } from '@repo/schema/documents';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { usePdfJob } from '@/core/pdf-jobs/use-pdf-job.hook';
 import { cn } from '@/lib/utils';
+
+// Triggers a direct same-origin download via an anchor with `download`, avoiding async window.open() popup blockers.
+function triggerFileDownload(url: string): void {
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = '';
+  link.rel = 'noreferrer';
+  link.style.display = 'none';
+  document.body.append(link);
+  link.click();
+  link.remove();
+}
 
 export interface PdfJobButtonProps {
   label: string;
@@ -18,9 +31,9 @@ export interface PdfJobButtonProps {
   className?: string;
 }
 
-// Mobile-safe async PDF generator: triggers a background job, polls until ready, and shows a direct clickable
-// "Otevřít PDF" link button so mobile browsers never popup-block the download. Keying by scopeKey ensures
-// switching Participants or templates never displays a previously generated link for another record.
+// Async PDF generator: triggers a background job, polls until ready, starts the download automatically once
+// per generated job, and keeps a clickable "Otevřít PDF" link as fallback or for reopening. Keying by
+// scopeKey ensures switching Participants or templates never displays a link for another record.
 export function PdfJobButton(props: PdfJobButtonProps) {
   return <PdfJobButtonInner key={JSON.stringify(props.scopeKey)} {...props} />;
 }
@@ -36,7 +49,17 @@ function PdfJobButtonInner({
   className,
 }: PdfJobButtonProps) {
   const { t } = useTranslation('common');
-  const { request, file, isWorking, isFailed, isExpired, gaveUp } = usePdfJob({ scopeKey, start, poll });
+  const { request, jobId, file, isWorking, isFailed, isExpired, gaveUp } = usePdfJob({ scopeKey, start, poll });
+  const downloadedJobId = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (jobId === null || file === null || downloadedJobId.current === jobId) {
+      return;
+    }
+
+    downloadedJobId.current = jobId;
+    triggerFileDownload(file.url);
+  }, [jobId, file]);
 
   return (
     <div className={cn('flex flex-wrap items-center gap-2', className)}>

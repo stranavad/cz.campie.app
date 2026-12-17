@@ -54,6 +54,7 @@ export function usePdfJob({ scopeKey, start, poll }: UsePdfJobOptions) {
       setJobId(null);
       trigger.mutate();
     },
+    jobId,
     file,
     isWorking,
     isFailed,
