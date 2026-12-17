@@ -108,7 +108,7 @@
 :root,
 [data-brand] {
   --brand: var(--brand-light, #2b8a4e);
-  --brand-foreground: var(--brand-light-foreground, #000000);
+  --brand-foreground: var(--brand-light-foreground, #ffffff);
   /* The accent as text or an icon on cards. */
   --brand-text: var(--brand-light-text, #29834a);
   /* A tint for selected navigation and chips; text on it is --foreground. */
@@ -120,7 +120,7 @@
 .dark,
 .dark [data-brand] {
   --brand: var(--brand-dark, #409660);
-  --brand-foreground: var(--brand-dark-foreground, #000000);
+  --brand-foreground: var(--brand-dark-foreground, #ffffff);
   --brand-text: var(--brand-dark, #409660);
   --brand-soft: color-mix(in srgb, var(--brand) 20%, var(--card));
   --brand-soft-foreground: var(--brand);
@@ -131,7 +131,7 @@
 .light[data-brand],
 .light [data-brand] {
   --brand: var(--brand-light, #2b8a4e);
-  --brand-foreground: var(--brand-light-foreground, #000000);
+  --brand-foreground: var(--brand-light-foreground, #ffffff);
   --brand-text: var(--brand-light-text, #29834a);
   --brand-soft: color-mix(in srgb, var(--brand) 16%, var(--card));
   --brand-soft-foreground: var(--brand-text);
