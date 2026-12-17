@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { CampsModule } from '../camps/camps.module.ts';
+import { OrganisationsModule } from '../organisations/organisations.module.ts';
 import { HealthFormController } from './health-form/health-form.controller.ts';
 import { HealthFormService } from './health-form/services/health-form.service.ts';
 import { AdminHealthRecordController } from './health-record/admin-health-record.controller.ts';
@@ -15,7 +16,7 @@ import { AdminHealthLogService } from './log/services/admin-health-log.service.t
 import { GuardianHealthLogService } from './log/services/guardian-health-log.service.ts';
 
 @Module({
-  imports: [CampsModule],
+  imports: [CampsModule, OrganisationsModule],
   controllers: [
     HealthFormController,
     GuardianHealthRecordController,

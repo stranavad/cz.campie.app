@@ -10,6 +10,7 @@ import type { InvoiceRequestEntity } from '../../../../repositories/registration
 import { InvoiceRequestRepository } from '../../../../repositories/registrations/invoice-request/invoice-request.repository.ts';
 import type { RegistrationEntity } from '../../../../repositories/registrations/registration/registration.entity.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
+import { WebhookDispatchService } from '../../../organisations/webhooks/services/webhook-dispatch.service.ts';
 import { LedgerService } from '../../../registrations/ledger/services/ledger.service.ts';
 
 // A guardian's Invoice request in the portal: theirs to add, change or remove until the camp invoices it.
@@ -21,6 +22,7 @@ export class GuardianInvoiceRequestService {
     private readonly camps: CampRepository,
     private readonly invoiceRequests: InvoiceRequestRepository,
     private readonly ledgers: LedgerService,
+    private readonly webhooks: WebhookDispatchService,
     private readonly audit: AuditService,
   ) {}
 
@@ -69,6 +71,15 @@ export class GuardianInvoiceRequestService {
       action: before === null ? 'invoice_request.create' : 'invoice_request.update',
       target: { type: 'registration', id: registrationId },
       change: { before: before?.toDto() ?? null, after: after.toDto() },
+    });
+
+    await this.webhooks.dispatch({
+      eventType: before === null ? 'invoice_request.created' : 'invoice_request.updated',
+      campId: turnus.campId,
+      registrationId,
+      targetType: 'invoice_request',
+      targetId: after.id,
+      actor: { kind: 'guardian' },
     });
 
     return after.toDto();

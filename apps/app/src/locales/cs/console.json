@@ -106,6 +106,7 @@
     "readOnly": "jen čtení, do {{until}}",
     "writes": "změny povoleny, do {{until}}",
     "areasLine": "Oblasti: {{areas}}",
+    "webhooksLabel": "Webhooky",
     "areas": {
       "registrations": "Přihlášky",
       "campSettings": "Nastavení táborů",

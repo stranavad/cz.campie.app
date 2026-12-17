@@ -13,4 +13,9 @@ export const organisationSettingsKeys = {
   fullExport: (organisationId: string, exportId: string) =>
     [...organisationSettingsKeys.detail(organisationId), 'full-export', exportId] as const,
   apiKeys: (organisationId: string) => [...organisationSettingsKeys.detail(organisationId), 'api-keys'] as const,
+  webhooks: (organisationId: string) => [...organisationSettingsKeys.detail(organisationId), 'webhooks'] as const,
+  webhookDeliveriesBase: (organisationId: string, webhookId: string) =>
+    [...organisationSettingsKeys.detail(organisationId), 'webhooks', webhookId, 'deliveries'] as const,
+  webhookDeliveries: (organisationId: string, webhookId: string, filters: Record<string, string | undefined>) =>
+    [...organisationSettingsKeys.webhookDeliveriesBase(organisationId, webhookId), filters] as const,
 };

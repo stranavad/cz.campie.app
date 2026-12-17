@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { CampsModule } from '../camps/camps.module.ts';
+import { OrganisationsModule } from '../organisations/organisations.module.ts';
 import { RegistrationsModule } from '../registrations/registrations.module.ts';
 import { AdminConfirmationsController } from './confirmations/admin-confirmations.controller.ts';
 import { GuardianConfirmationsController } from './confirmations/guardian-confirmations.controller.ts';
@@ -22,7 +23,7 @@ import { GuardianDocumentsController } from './upload/guardian-documents.control
 import { GuardianDocumentService } from './upload/services/guardian-document.service.ts';
 
 @Module({
-  imports: [CampsModule, RegistrationsModule],
+  imports: [CampsModule, OrganisationsModule, RegistrationsModule],
   controllers: [
     DocumentTypeController,
     GuardianDocumentsController,

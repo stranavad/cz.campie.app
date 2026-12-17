@@ -1,11 +1,14 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { WEBHOOK_DELIVERY_RETENTION_DAYS } from '@repo/schema/webhooks';
+
 import { JobQueue } from '../../../core/jobs/job-queue.ts';
 import { Clock } from '../../../core/ports/clock/clock.port.ts';
 import { EmailChangeRepository } from '../../../repositories/admins/email-change/email-change.repository.ts';
 import { InvitationRepository } from '../../../repositories/admins/invitation/invitation.repository.ts';
 import { PasswordResetRepository } from '../../../repositories/admins/password-reset/password-reset.repository.ts';
 import { OrganisationRepository } from '../../../repositories/organisations/organisation/organisation.repository.ts';
+import { WebhookDeliveryRepository } from '../../../repositories/organisations/webhook-delivery/webhook-delivery.repository.ts';
 import { OrganisationUsageRepository } from '../../../repositories/platform/organisation-usage/organisation-usage.repository.ts';
 import { GuardianEmailChangeRepository } from '../../../repositories/registrations/guardian-email-change/guardian-email-change.repository.ts';
 import { AdminSessionRepository } from '../../../repositories/sessions/admin-session/admin-session.repository.ts';
@@ -47,6 +50,7 @@ export class HousekeepingService {
     private readonly pdfJobs: GeneratedPdfJobService,
     private readonly turnusCleanup: TurnusCleanupService,
     private readonly organisationUsage: OrganisationUsageRepository,
+    private readonly webhookDeliveries: WebhookDeliveryRepository,
     private readonly jobs: JobQueue,
     private readonly clock: Clock,
   ) {}
@@ -97,6 +101,7 @@ export class HousekeepingService {
     await this.vedouciExports.expireOld();
     await this.fullExports.expireOld();
     await this.pdfJobs.expireOld();
+    await this.webhookDeliveries.removeOlderThan(new Date(now.getTime() - WEBHOOK_DELIVERY_RETENTION_DAYS * DAY_MS));
     await this.turnusCleanup.sendDueCleanupReminders();
     await this.organisationUsage.refreshCurrentOrganisation(now);
   }

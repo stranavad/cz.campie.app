@@ -36,29 +36,34 @@ Stage 2, Stage 3 and After-the-season features (`#99`–`#122`) are now implemen
 - [ ] **Third-party share-link writers (`#117`–`#118`)**: Document revocable, child-scoped relative/grandparent share links (`/posta/$token`, auto-expiring after `Turnus.endDate`, zero access to finances, Consents or health data), encrypted letter payloads and EXIF-stripped back-side photos, admin-only writer email visibility (never printed on 2-up A5 stationery), and immediate post-Turnus `camp_letters` cleanup (`#119`).
 - [ ] **`__Host-camp_letter_writer` cookie notice**: Update cookie disclosures on `/zpracovani-dat` and `/ochrana-udaju` to document the strictly necessary `__Host-camp_letter_writer` cookie (`HttpOnly`, `Secure`, `SameSite=Lax`, defined in `apps/api/src/modules/camp-letters/camp-letter-crypto.ts`), used on `/posta/$token` solely to scope a share-link writer's view/edit rights to their own letters without requiring a consent banner.
 
+### 3b. Outbound Webhooks (Owner-configured third-party recipients, `#127`-`#131`)
+
+- [ ] **Controller-directed external transfer**: Document in the DPA, Terms of Service and `/zpracovani-dat` that Owners may configure outbound **Webhooks** (including opt-in `full` payloads with `rodné číslo`/health data and optional 15-minute signed download URLs), that Campie sends those payloads strictly on the Organisation's instruction, and that **once a Webhook is sent, the transmitted data leaves Campie's infrastructure and is no longer under Campie's protection** (the Organisation is solely responsible for the recipient endpoint's security and GDPR compliance).
+- [ ] **Scoped Support access for Webhooks**: Reflect the unchecked-by-default `support_grants.allow_webhooks` option (and that enabling `full` payloads under a support grant additionally requires `Health` access) in the DPA, Terms and Data page.
+
 ### 4. Exact documents and files to update
 
 - [ ] **DPA (`/zpracovatelska-smlouva`)** — `apps/app/src/locales/cs/legal.json` (`dataProcessingAgreement`):
   - Update _Předmět, povaha a účel zpracování_ to include Health record, Camp health log, Oddíly, Vedoucí, generated documents/Printouts, Táborová pošta, Post-Turnus cleanup, and Owner's full Organisation export (step-up auth, streamed encrypted ZIP, 1-hour TTL).
   - Update _Kategorie subjektů údajů a osobních údajů_ to include Vedoucí, Táborová pošta share-link writers, GDPR Art. 9 health data, and GDPR Art. 10 _výpis_ verification metadata/scans.
-  - Update _Zabezpečení_ and _Přístup zpracovatele k datům_: remove future-tense phrasing for `rodné číslo` and health data; list all encrypted data (Health records, Camp health log, Vedoucí `rodné číslo`/`výpis` scans/Leader documents, Camp letters + photos, full-export ZIPs); update support access wording to reflect scoped `support_grants.areas` (`#99`, `health` excluded by default unless explicitly granted by an Owner).
-  - Update _Doba zpracování_ and _Ukončení a výmaz_ to cover Post-Turnus cleanup (immediate vs 6-month statutory) and 1-hour expiry of full Organisation export archives.
+  - Update _Zabezpečení_ and _Přístup zpracovatele k datům_: remove future-tense phrasing for `rodné číslo` and health data; list all encrypted data (Health records, Camp health log, Vedoucí `rodné číslo`/`výpis` scans/Leader documents, Camp letters + photos, full-export ZIPs, outbound Webhook signing secrets and write-only custom headers); update support access wording to reflect scoped `support_grants.areas` (`#99`, `health` excluded by default unless explicitly granted by an Owner) and `support_grants.allow_webhooks` (`#127`).
+  - Update _Doba zpracování_ and _Ukončení a výmaz_ to cover Post-Turnus cleanup (immediate vs 6-month statutory), 1-hour expiry of full Organisation export archives, and 14-day retention of metadata-only Webhook delivery logs (vs permanent `webhook.*` Audit entries).
 - [ ] **Data and processors page (`/zpracovani-dat`)** — `apps/app/src/locales/cs/legal.json` (`dataPage`, `processors`):
   - Replace the outdated sentence stating Campie does not yet collect `rodné číslo` or health data (`dataPage.sections[0]`).
-  - Update _Kdo k datům má přístup_ to reflect scoped support access (`support_grants.areas`, `health` unchecked by default) and `health`-flagged Document types.
+  - Update _Kdo k datům má přístup_ to reflect scoped support access (`support_grants.areas` and `support_grants.allow_webhooks`, `health` and `allowWebhooks` unchecked by default), `health`-flagged Document types, and controller-directed outbound Webhooks (clarifying data leaves Campie's protection once delivered to the Organisation's endpoint).
   - Add `__Host-camp_letter_writer` to _Cookies a měření_.
   - Verify `processors.rows` (Hetzner Online + Dokploy/Gotenberg, Neon, Tigris, Resend, Sentry, Comgate): confirm no new sub-processors were added, update Neon and Tigris `data` descriptions to cover Health records, Camp health log, Vedoucí, Camp letters and encrypted full-export ZIPs, and verify Sentry EU configuration and PII scrubbing status (carried over from `#47`).
 - [ ] **Terms of Service (`Obchodní podmínky`, `/podminky`)** — `apps/app/src/locales/cs/legal.json` (`terms`):
   - Update _Popis služby_ for Stage 2/3 and Post-season capabilities.
-  - Update _Povinnosti organizace_ to clarify controller responsibilities for Art. 9/10 legal bases, Vedoucí _výpis_ retention, and GDPR Art. 13/14 information notices to Guardians, Vedoucí and Táborová pošta writers.
-  - Update _Přístup provozovatele k datům organizace_ to reflect scoped support access (`support_grants.areas`).
+  - Update _Povinnosti organizace_ to clarify controller responsibilities for Art. 9/10 legal bases, Vedoucí _výpis_ retention, GDPR Art. 13/14 information notices to Guardians, Vedoucí and Táborová pošta writers, and security/GDPR compliance of any external endpoint configured for outbound Webhooks.
+  - Update _Přístup provozovatele k datům organizace_ to reflect scoped support access (`support_grants.areas` and `support_grants.allow_webhooks`).
   - Complete lawyer review of the liability cap and termination clauses noted in `#47`.
 - [ ] **Privacy Policy (`Zásady ochrany osobních údajů`, `/ochrana-udaju`)** — `apps/app/src/locales/cs/legal.json` (`privacy`):
   - Update _Cookies_ to include `__Host-camp_letter_writer` alongside admin/Guardian login cookies.
   - Clarify in _Na co se tyto zásady nevztahují_ that Organisations are controllers not only for Registrations, but also for Health records, Camp health logs, Vedoucí records and Táborová pošta letters.
   - Confirm sub-processor references and DPO statement match `/zpracovani-dat` and the DPA.
 - [ ] **Marketing website (`apps/web`)**:
-  - Update `apps/web/src/content/security.ts` (replace future-tense statements for health questionnaire encryption and autumn 2027 Post-Turnus cleanup, and align support-access wording with scoped grants).
+  - Update `apps/web/src/content/security.ts` (replace future-tense statements for health questionnaire encryption and autumn 2027 Post-Turnus cleanup, align support-access wording with scoped grants including `allowWebhooks`, and note controller-directed outbound Webhooks).
   - Review `apps/web/src/content/home.ts` and `apps/web/src/content/features.ts` so roadmap/security claims match published production capabilities.
 - [ ] **Version bump and Organisation notification**:
   - Bump `CURRENT_LEGAL_VERSIONS` in `packages/schema/src/organisations/legal-document/legal-document.resource.ts` (`terms` and `data_processing_agreement`, currently `'1.0'`) and update effective dates in `apps/app/src/locales/cs/legal.json`.
@@ -66,7 +71,7 @@ Stage 2, Stage 3 and After-the-season features (`#99`–`#122`) are now implemen
 
 ## Acceptance criteria
 
-- [ ] Legal counsel has reviewed the updated DPA, Terms of Service, Privacy Policy and Data & processors page for GDPR Art. 9 (Health record, Camp health log, health-flagged Documents, 6-month retention under § 11 zák. č. 258/2000 Sb.), GDPR Art. 10 (Vedoucí 2027 _výpis_ metadata and optional scans under § 10 odst. 4 zák. č. 258/2000 Sb.) and Táborová pošta (`__Host-camp_letter_writer` cookie and share-link writers).
+- [ ] Legal counsel has reviewed the updated DPA, Terms of Service, Privacy Policy and Data & processors page for GDPR Art. 9 (Health record, Camp health log, health-flagged Documents, 6-month retention under § 11 zák. č. 258/2000 Sb.), GDPR Art. 10 (Vedoucí 2027 _výpis_ metadata and optional scans under § 10 odst. 4 zák. č. 258/2000 Sb.), Táborová pošta (`__Host-camp_letter_writer` cookie and share-link writers), and controller-directed outbound Webhooks (including opt-in `full` payloads, 15-minute signed download URLs and `allow_webhooks` support access).
 - [ ] All outdated v1.0 statements in `apps/app/src/locales/cs/legal.json` and `apps/web/src/content/security.ts` (uncollected health/`rodné číslo` data, unconditional health support access, login-only cookies, future Post-Turnus cleanup) are updated and verified against the implemented codebase.
 - [ ] Sub-processor list in `processors.rows` matches production adapters and regions (including Sentry EU PII-scrubbing verification from `#47`).
 - [ ] `CURRENT_LEGAL_VERSIONS` in `packages/schema/src/organisations/legal-document/legal-document.resource.ts` is bumped with matching effective dates in `apps/app/src/locales/cs/legal.json`, and existing Organisation Owners have received the required 30-day advance notice email prior to production activation of Stage 2 and Stage 3.
@@ -74,7 +79,7 @@ Stage 2, Stage 3 and After-the-season features (`#99`–`#122`) are now implemen
 ## Notes
 
 - Spec reference: `docs/spec.md` § Dependencies that are not code (Legal texts), § Encryption, § Post-Turnus cleanup, § Vedoucí, § Táborová pošta.
-- Related issues: `#47` (v1.0 publication and open legal items), `#90` (Starter kit legal review, open questions #1 and #3), `#99` (scoped support access and health documents), `#103`–`#105` (Health record), `#111`–`#112` (Vedoucí and 2027 _výpis_), `#113`–`#114` (Camp health log), `#117`–`#118` (Táborová pošta), `#119` (Post-Turnus cleanup), `#120` (full Organisation export).
+- Related issues: `#47` (v1.0 publication and open legal items), `#90` (Starter kit legal review, open questions #1 and #3), `#99` (scoped support access and health documents), `#103`–`#105` (Health record), `#111`–`#112` (Vedoucí and 2027 _výpis_), `#113`–`#114` (Camp health log), `#117`–`#118` (Táborová pošta), `#119` (Post-Turnus cleanup), `#120` (full Organisation export), `#127`-`#131` (Outbound Webhooks).
 - **Pre-production operational reminder (`#120`)**: When deploying Stage 2/3 database migrations to production, note that `apps/api/drizzle/20261216162352_organisation-full-exports/migration.sql` runs `ALTER TABLE "files" ALTER COLUMN "size" SET DATA TYPE bigint USING "size"::bigint`, which acquires an `ACCESS EXCLUSIVE` lock while rewriting `files`. Schedule a brief maintenance window for the production migration deploy.
 
 ## Comments

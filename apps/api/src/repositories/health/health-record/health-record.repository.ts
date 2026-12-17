@@ -41,6 +41,16 @@ export class HealthRecordRepository {
   constructor(private readonly unitOfWork: UnitOfWork) {}
 
   /**
+   * Get a Health record of the current Organisation by id, or null when missing.
+   * @param id Health record id
+   */
+  public async getById(id: string): Promise<HealthRecordEntity | null> {
+    const [row] = await this.unitOfWork.db.select().from(healthRecords).where(eq(healthRecords.id, id));
+
+    return row === undefined ? null : new HealthRecordEntity(row);
+  }
+
+  /**
    * Get a Participant's Health record, or null when none has been created yet.
    * @param participantId Participant id
    */

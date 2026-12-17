@@ -24,12 +24,14 @@ export function SupportList() {
   const current = supported.find(({ support }) => support.entered)?.organisation.id;
   const isPending = enter.isPending || leave.isPending;
 
-  const enterAndOpen = (organisationId: string) =>
-    enter.mutate(organisationId, { onSuccess: () => void navigate({ to: '/platform' }) });
-  const switchTo = (organisationId: string) =>
+  const enterAndOpen = (organisationId: string, webhooksOnly: boolean) =>
+    enter.mutate(organisationId, {
+      onSuccess: () => void navigate({ to: webhooksOnly ? '/platform/webhooky' : '/platform' }),
+    });
+  const switchTo = (organisationId: string, webhooksOnly: boolean) =>
     current === undefined
-      ? enterAndOpen(organisationId)
-      : leave.mutate(current, { onSuccess: () => enterAndOpen(organisationId) });
+      ? enterAndOpen(organisationId, webhooksOnly)
+      : leave.mutate(current, { onSuccess: () => enterAndOpen(organisationId, webhooksOnly) });
 
   return (
     <Card className="gap-2">
@@ -53,7 +55,10 @@ export function SupportList() {
               </span>
               <span className="text-[13px] text-muted-foreground">
                 {t('support.areasLine', {
-                  areas: support.areas.map((area) => t(`support.areas.${area}`)).join(', '),
+                  areas: [
+                    ...support.areas.map((area) => t(`support.areas.${area}`)),
+                    ...(support.allowWebhooks ? [t('support.webhooksLabel')] : []),
+                  ].join(', '),
                 })}
               </span>
             </div>
@@ -67,7 +72,11 @@ export function SupportList() {
                 {t('support.leave')}
               </Button>
             ) : (
-              <Button type="button" disabled={isPending} onClick={() => switchTo(organisation.id)}>
+              <Button
+                type="button"
+                disabled={isPending}
+                onClick={() => switchTo(organisation.id, support.areas.length === 0 && support.allowWebhooks)}
+              >
                 {t('support.enter')}
               </Button>
             )}

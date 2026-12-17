@@ -100,6 +100,7 @@ describe('support access', () => {
         owner: false,
         support: {
           allowWrites: true,
+          allowWebhooks: false,
           areas: ['registrations', 'campSettings', 'oddily', 'vedouci'],
           expiresAt: '2027-04-10T12:00:00.000Z',
           entered: false,

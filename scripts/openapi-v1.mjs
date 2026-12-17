@@ -28,7 +28,7 @@ if (checkOnly) {
 
   if (existing !== formatted) {
     console.error(
-      'openapi/v1.json is out of date with packages/schema/src/external-v1/. Run `pnpm openapi:generate` and review the diff for backwards compatibility (v1 is additive-only).',
+      'openapi/v1.json is out of date with packages/schema/src/external-v1/ or packages/schema/src/webhooks/. Run `pnpm openapi:generate` and review the diff for backwards compatibility (v1 is additive-only).',
     );
     process.exit(1);
   }

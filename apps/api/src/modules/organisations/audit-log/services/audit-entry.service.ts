@@ -27,6 +27,7 @@ import {
   turnusy,
   undeliverableEmails,
   vedouci,
+  webhooks,
 } from '../../../../db/schema.ts';
 import { AdminRepository } from '../../../../repositories/admins/admin/admin.repository.ts';
 import type { AuditEntryRow } from '../../../../repositories/audit/audit-entry/audit-entry.repository.ts';
@@ -60,10 +61,27 @@ export class AuditEntryService {
    * @param healthRead whether the admin may read health data
    */
   public async present(rows: readonly AuditEntryRow[], healthRead: boolean): Promise<AuditEntry[]> {
-    // Who viewed or changed health data is itself health data, and so are the names of its fields.
-    const shown = rows.filter(
-      ({ action }) => healthRead || !action.startsWith('health') || HEALTH_CONFIG_ACTIONS.has(action),
-    );
+    // Who viewed or changed health data is itself health data, and so are the names of its fields
+    // (including Webhook deliveries of Health record events).
+    const shown = rows.filter(({ action, changes }) => {
+      if (healthRead) {
+        return true;
+      }
+
+      if (action.startsWith('health') && !HEALTH_CONFIG_ACTIONS.has(action)) {
+        return false;
+      }
+
+      if (action === 'webhook.deliver') {
+        const eventType = changes?.eventType?.new;
+
+        if (typeof eventType === 'string' && eventType.startsWith('health_record.')) {
+          return false;
+        }
+      }
+
+      return true;
+    });
     // Admins as they are named now: the log keeps their id only, so a rename shows on their past entries.
     const people = await this.admins.listPeopleByIds([
       ...new Set(
@@ -211,6 +229,8 @@ export class AuditEntryService {
           .where(and(inArray(organisations.id, ids), eq(organisations.id, organisationId))),
       api_key: (ids) =>
         db.select({ id: apiKeys.id, label: apiKeys.name }).from(apiKeys).where(inArray(apiKeys.id, ids)),
+      webhook: (ids) =>
+        db.select({ id: webhooks.id, label: webhooks.name }).from(webhooks).where(inArray(webhooks.id, ids)),
       document_type: (ids) =>
         db
           .select({ id: documentTypes.id, label: documentTypes.name })

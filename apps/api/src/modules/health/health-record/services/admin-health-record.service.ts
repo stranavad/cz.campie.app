@@ -89,6 +89,7 @@ import {
   type StoredAnswers,
 } from '../../../../repositories/registrations/registration/registration.repository.ts';
 import { CampEmailService } from '../../../camps/camp-email/services/camp-email.service.ts';
+import { WebhookDispatchService } from '../../../organisations/webhooks/services/webhook-dispatch.service.ts';
 import { ReopenNoteBlock } from '../health-record-reopened.email.tsx';
 import { sendHealthRecordReopenedJob } from '../health-record-reopened.job.ts';
 
@@ -200,6 +201,7 @@ export class AdminHealthRecordService {
     private readonly campEmails: CampEmailService,
     private readonly files: FileService,
     private readonly encryption: EncryptionService,
+    private readonly webhooks: WebhookDispatchService,
     private readonly audit: AuditService,
     private readonly jobs: JobQueue,
     private readonly clock: Clock,
@@ -441,6 +443,18 @@ export class AdminHealthRecordService {
       });
     }
 
+    if (targetStatus === 'filled' && existing?.status !== 'filled') {
+      await this.webhooks.dispatch({
+        eventType: 'health_record.completed',
+        campId: context.camp.id,
+        registrationId: context.registration.id,
+        targetType: 'health_record',
+        targetId: saved.id,
+        actor: { kind: 'admin' },
+        metadata: { participantId: context.participant.id, medicationCount: afterPayload.medications.length },
+      });
+    }
+
     return this.buildDetail(context);
   }
 
@@ -503,6 +517,20 @@ export class AdminHealthRecordService {
       target: { type: 'participant', id: context.participant.id },
       change: { before: existing === null ? null : auditHealthRowOf(existing), after: auditHealthRowOf(saved) },
     });
+
+    if (existing?.status !== 'filled' || existing.source !== 'paper') {
+      const existingPayload = existing === null ? EMPTY_HEALTH_PAYLOAD : openHealthPayload(cipher, existing);
+
+      await this.webhooks.dispatch({
+        eventType: 'health_record.completed',
+        campId: context.camp.id,
+        registrationId: context.registration.id,
+        targetType: 'health_record',
+        targetId: saved.id,
+        actor: { kind: 'admin' },
+        metadata: { participantId: context.participant.id, medicationCount: existingPayload.medications.length },
+      });
+    }
 
     return this.buildDetail(context);
   }
@@ -568,6 +596,16 @@ export class AdminHealthRecordService {
         participantId: context.participant.id,
         guardian: index + 1,
       });
+    });
+
+    await this.webhooks.dispatch({
+      eventType: 'health_record.reopened',
+      campId: context.camp.id,
+      registrationId: context.registration.id,
+      targetType: 'health_record',
+      targetId: updated.id,
+      actor: { kind: 'admin' },
+      metadata: { participantId: context.participant.id },
     });
 
     return this.buildDetail(context);

@@ -238,6 +238,16 @@
       "remove": "Smazání dokumentu vedoucího",
       "rename": "Přejmenování dokumentu vedoucího",
       "view": "Zobrazení dokumentu vedoucího"
+    },
+    "webhook": {
+      "auto_pause": "Automatické pozastavení webhooku",
+      "create": "Vytvoření webhooku",
+      "delete": "Smazání webhooku",
+      "deliver": "Doručení webhooku",
+      "previous_secret_revoke": "Zneplatnění předchozího klíče webhooku",
+      "secret_rotate": "Obnovení tajného klíče webhooku",
+      "test": "Otestování webhooku",
+      "update": "Úprava webhooku"
     }
   },
   "targets": {
@@ -265,7 +275,8 @@
     "registration_form_version": "Verze formuláře",
     "turnus": "Turnus",
     "undeliverable_email": "Nedoručitelný e-mail",
-    "vedouci": "Vedoucí"
+    "vedouci": "Vedoucí",
+    "webhook": "Webhook"
   },
   "areas": {
     "camps": "Tábory",
@@ -279,7 +290,8 @@
     "oddily": "Oddíly",
     "vedouci": "Vedoucí",
     "members": "Členové",
-    "organisation": "Nastavení organizace"
+    "organisation": "Nastavení organizace",
+    "webhooks": "Webhooky"
   },
   "fields": {
     "email": "E-mail",
@@ -418,6 +430,7 @@
     "guardianPosition": "Zákonný zástupce č.",
     "phone": "Telefon",
     "allowWrites": "Smí měnit údaje",
+    "allowWebhooks": "Přístup k webhookům",
     "areas": "Oblasti",
     "grantedAt": "Uděleno",
     "revokedAt": "Odebráno",
@@ -468,6 +481,24 @@
     "healthIncidentProcedure": "Provedený zákrok",
     "healthIncidentSignature": "Podpis zdravotníka",
     "healthIncidentGuardianDescription": "Znění pro rodiče",
+    "webhookUrl": "Cílová URL",
+    "webhookCampIds": "Filtrované tábory",
+    "webhookEvents": "Odebírané události",
+    "webhookPayloadLevel": "Rozsah dat",
+    "webhookIncludeDownloadUrls": "Odkazy ke stažení souborů",
+    "webhookCustomHeaderNames": "Vlastní hlavičky",
+    "webhookSecretPrefix": "Prefix tajného klíče",
+    "webhookSecret": "Tajný klíč",
+    "webhookPreviousSecret": "Předchozí tajný klíč",
+    "webhookCustomHeaders": "Hodnoty vlastních hlaviček",
+    "webhookPreviousSecretExpiresAt": "Platnost předchozího klíče do",
+    "webhookAutoPausedAt": "Automaticky pozastaveno",
+    "webhookName": "Webhook",
+    "webhookEventType": "Událost",
+    "webhookHttpStatus": "HTTP kód odpovědi",
+    "webhookErrorCode": "Kód chyby",
+    "webhookDeliveryStatus": "Stav doručení",
+    "webhookAttempt": "Pokus č.",
     "healthLogCancelReason": "Důvod stornování",
     "printoutKind": "Tisková sestava",
     "printoutGroupBy": "Řazení účastníků",
@@ -609,6 +640,45 @@
       "public": "Online formulář",
       "api": "Externí API",
       "admin": "Zadal správce"
+    },
+    "webhookPayloadLevel": {
+      "minimal": "Minimální",
+      "standard": "Standardní",
+      "full": "Plný (citlivé údaje)"
+    },
+    "webhookDeliveryStatus": {
+      "pending": "Čeká",
+      "retrying": "Opakuje se",
+      "delivered": "Doručeno",
+      "failed": "Selhalo",
+      "cancelled": "Zrušeno"
+    },
+    "webhookEventType": {
+      "registration.created": "Nová přihláška",
+      "registration.moved": "Přesun přihlášky na jiný turnus",
+      "participant.cancelled": "Zrušení účasti",
+      "registration.erased": "Vymazání přihlášky",
+      "payment.recorded": "Zapsání platby",
+      "invoice_request.created": "Nová žádost o fakturu",
+      "invoice_request.updated": "Úprava žádosti o fakturu",
+      "invoice_request.invoiced": "Vyfakturování žádosti",
+      "consent.signed": "Podpis souhlasu",
+      "consent.withdrawn": "Odvolání souhlasu",
+      "document.uploaded": "Nahrání dokumentu",
+      "document.reviewed": "Kontrola dokumentu",
+      "health_record.completed": "Vyplnění zdravotního listu",
+      "health_record.reopened": "Znovuotevření zdravotního listu",
+      "camp_letter.submitted": "Odeslání táborové pošty",
+      "webhook.test": "Testovací událost"
+    },
+    "webhookErrorCode": {
+      "http_error": "Chyba HTTP odpovědi",
+      "timeout": "Vypršel časový limit",
+      "dns_failed": "Chyba překladu DNS",
+      "tls_error": "Chyba TLS certifikátu",
+      "redirect_blocked": "Přesměrování zablokováno",
+      "ssrf_blocked": "Cílová adresa zablokována (SSRF)",
+      "network_error": "Chyba sítě"
     }
   }
 }

@@ -44,6 +44,7 @@ export const accountSchema = z.object({
       support: z
         .object({
           allowWrites: z.boolean(),
+          allowWebhooks: z.boolean(),
           areas: z.array(z.enum(PERMISSION_AREAS)),
           expiresAt: z.iso.datetime(),
           entered: z.boolean(),

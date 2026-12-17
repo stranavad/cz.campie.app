@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { CampsModule } from '../camps/camps.module.ts';
+import { OrganisationsModule } from '../organisations/organisations.module.ts';
 import { AdminConsentController } from './admin-status/admin-consent.controller.ts';
 import { AdminConsentService } from './admin-status/services/admin-consent.service.ts';
 import { ConsentController } from './consent/consent.controller.ts';
@@ -10,7 +11,7 @@ import { ConsentSignatureService } from './signature/services/consent-signature.
 import { GenerateSignedConsentHandler, SendConsentCopyHandler } from './signature/signature.handlers.ts';
 
 @Module({
-  imports: [CampsModule],
+  imports: [CampsModule, OrganisationsModule],
   controllers: [ConsentController, ConsentSignatureController, AdminConsentController],
   providers: [
     ConsentService,

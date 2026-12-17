@@ -12,6 +12,34 @@ export type JobQueueName = (typeof JOB_QUEUES)[number];
 // as notifying the Platform operator) runs in a platform unit of work, which sees no Organisation's rows.
 export type JobScope = 'organisation' | 'platform';
 
+// Webhook delivery retry backoff schedule (~24 hours across 8 attempts: 30s, 2m, 10m, 30m, 1h, 3h, 6h, 12h).
+export const WEBHOOK_RETRY_DELAYS_MS = [
+  30_000, 120_000, 600_000, 1_800_000, 3_600_000, 10_800_000, 21_600_000, 43_200_000,
+] as const;
+
+export const WEBHOOK_BACKOFF_TYPE = 'webhook' as const;
+
+/**
+ * Compute the BullMQ custom backoff delay for a Webhook delivery retry attempt.
+ * @param attemptsMade number of failed attempts so far (1-based)
+ */
+export function webhookBackoffDelay(attemptsMade: number): number {
+  return WEBHOOK_RETRY_DELAYS_MS[attemptsMade - 1] ?? WEBHOOK_RETRY_DELAYS_MS[WEBHOOK_RETRY_DELAYS_MS.length - 1];
+}
+
+/**
+ * BullMQ custom backoff strategy registered on the general worker.
+ * @param attemptsMade number of failed attempts so far
+ * @param type backoff strategy name from job options
+ */
+export function jobBackoffStrategy(attemptsMade: number, type?: string): number {
+  if (type === WEBHOOK_BACKOFF_TYPE) {
+    return webhookBackoffDelay(attemptsMade);
+  }
+
+  return 30_000 * 2 ** Math.max(0, attemptsMade - 1);
+}
+
 // The payload is stored as JSON in Redis, outside the database's encryption and erasure: ids only, never
 // personal data.
 export interface JobDefinition<Payload extends z.ZodType = z.ZodType> {
@@ -25,6 +53,8 @@ export interface JobDefinition<Payload extends z.ZodType = z.ZodType> {
   readonly alertWhenFailed?: boolean;
   // Override BullMQ's default retry attempts (e.g. 1 for a large non-retriable archive export).
   readonly attempts?: number;
+  // Optional named BullMQ backoff strategy (e.g. 'webhook' for ~24h schedule).
+  readonly backoffType?: typeof WEBHOOK_BACKOFF_TYPE;
   // When true, the runner invokes the handler without wrapping it in a single long-lived transaction;
   // the handler opens short batched units of work itself for its Organisation.
   readonly manualUnitOfWork?: boolean;

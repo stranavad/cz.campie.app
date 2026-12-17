@@ -12,6 +12,7 @@ import {
   TentIcon,
   UserCheckIcon,
   UsersIcon,
+  WebhookIcon,
 } from 'lucide-react';
 
 import { membershipAllows, useAccountQuery, useCurrentMembership } from '@/core/account';
@@ -36,6 +37,8 @@ export function useAdminNav() {
     adminAreaAccess(membership, { hasHealthFeatures, hasOddily, hasVedouci, hasCampLetters });
   const overview = useTurnusOverviewQuery(membership?.organisation.id, turnusId, canReadRegistrations);
   const isOwner = membership?.owner === true;
+  const canOpenSupportWebhooks =
+    !isOwner && membership?.support?.entered === true && membership.support.allowWebhooks === true;
 
   const definitions = [
     {
@@ -115,6 +118,13 @@ export function useAdminNav() {
       heading: 'organisation',
       items: [
         { to: '/platform/nastaveni', label: 'organisation', icon: Building2Icon, exact: false, shown: isOwner },
+        {
+          to: '/platform/webhooky',
+          label: 'webhooks',
+          icon: WebhookIcon,
+          exact: false,
+          shown: canOpenSupportWebhooks,
+        },
         { to: '/platform/historie', label: 'auditLog', icon: HistoryIcon, exact: false, shown: isOwner },
       ],
     },

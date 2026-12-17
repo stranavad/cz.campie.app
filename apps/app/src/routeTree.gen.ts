@@ -33,6 +33,7 @@ import { Route as PlatformTiskRouteImport } from './routes/platform/tisk'
 import { Route as PlatformUcetRouteImport } from './routes/platform/ucet'
 import { Route as PlatformUzivateleRouteImport } from './routes/platform/uzivatele'
 import { Route as PlatformVedouciRouteImport } from './routes/platform/vedouci'
+import { Route as PlatformWebhookyRouteImport } from './routes/platform/webhooky'
 import { Route as PlatformZapomenuteHesloRouteImport } from './routes/platform/zapomenute-heslo'
 import { Route as PlatformZdravotnikRouteImport } from './routes/platform/zdravotnik'
 import { Route as PlatformZmenaEmailuRouteImport } from './routes/platform/zmena-emailu'
@@ -176,6 +177,11 @@ const PlatformUzivateleRoute = PlatformUzivateleRouteImport.update({
 const PlatformVedouciRoute = PlatformVedouciRouteImport.update({
   id: '/vedouci',
   path: '/vedouci',
+  getParentRoute: () => PlatformRouteRoute,
+} as any)
+const PlatformWebhookyRoute = PlatformWebhookyRouteImport.update({
+  id: '/webhooky',
+  path: '/webhooky',
   getParentRoute: () => PlatformRouteRoute,
 } as any)
 const PlatformZapomenuteHesloRoute = PlatformZapomenuteHesloRouteImport.update({
@@ -329,6 +335,7 @@ export interface FileRoutesByFullPath {
   '/platform/ucet': typeof PlatformUcetRoute
   '/platform/uzivatele': typeof PlatformUzivateleRoute
   '/platform/vedouci': typeof PlatformVedouciRoute
+  '/platform/webhooky': typeof PlatformWebhookyRoute
   '/platform/zapomenute-heslo': typeof PlatformZapomenuteHesloRoute
   '/platform/zdravotnik': typeof PlatformZdravotnikRoute
   '/platform/zmena-emailu': typeof PlatformZmenaEmailuRoute
@@ -376,6 +383,7 @@ export interface FileRoutesByTo {
   '/platform/ucet': typeof PlatformUcetRoute
   '/platform/uzivatele': typeof PlatformUzivateleRoute
   '/platform/vedouci': typeof PlatformVedouciRoute
+  '/platform/webhooky': typeof PlatformWebhookyRoute
   '/platform/zapomenute-heslo': typeof PlatformZapomenuteHesloRoute
   '/platform/zdravotnik': typeof PlatformZdravotnikRoute
   '/platform/zmena-emailu': typeof PlatformZmenaEmailuRoute
@@ -426,6 +434,7 @@ export interface FileRoutesById {
   '/platform/ucet': typeof PlatformUcetRoute
   '/platform/uzivatele': typeof PlatformUzivateleRoute
   '/platform/vedouci': typeof PlatformVedouciRoute
+  '/platform/webhooky': typeof PlatformWebhookyRoute
   '/platform/zapomenute-heslo': typeof PlatformZapomenuteHesloRoute
   '/platform/zdravotnik': typeof PlatformZdravotnikRoute
   '/platform/zmena-emailu': typeof PlatformZmenaEmailuRoute
@@ -477,6 +486,7 @@ export interface FileRouteTypes {
     | '/platform/ucet'
     | '/platform/uzivatele'
     | '/platform/vedouci'
+    | '/platform/webhooky'
     | '/platform/zapomenute-heslo'
     | '/platform/zdravotnik'
     | '/platform/zmena-emailu'
@@ -524,6 +534,7 @@ export interface FileRouteTypes {
     | '/platform/ucet'
     | '/platform/uzivatele'
     | '/platform/vedouci'
+    | '/platform/webhooky'
     | '/platform/zapomenute-heslo'
     | '/platform/zdravotnik'
     | '/platform/zmena-emailu'
@@ -573,6 +584,7 @@ export interface FileRouteTypes {
     | '/platform/ucet'
     | '/platform/uzivatele'
     | '/platform/vedouci'
+    | '/platform/webhooky'
     | '/platform/zapomenute-heslo'
     | '/platform/zdravotnik'
     | '/platform/zmena-emailu'
@@ -774,6 +786,13 @@ declare module '@tanstack/react-router' {
       path: '/vedouci'
       fullPath: '/platform/vedouci'
       preLoaderRoute: typeof PlatformVedouciRouteImport
+      parentRoute: typeof PlatformRouteRoute
+    }
+    '/platform/webhooky': {
+      id: '/platform/webhooky'
+      path: '/webhooky'
+      fullPath: '/platform/webhooky'
+      preLoaderRoute: typeof PlatformWebhookyRouteImport
       parentRoute: typeof PlatformRouteRoute
     }
     '/platform/zapomenute-heslo': {
@@ -1000,6 +1019,7 @@ interface PlatformRouteRouteChildren {
   PlatformUcetRoute: typeof PlatformUcetRoute
   PlatformUzivateleRoute: typeof PlatformUzivateleRoute
   PlatformVedouciRoute: typeof PlatformVedouciRoute
+  PlatformWebhookyRoute: typeof PlatformWebhookyRoute
   PlatformZapomenuteHesloRoute: typeof PlatformZapomenuteHesloRoute
   PlatformZdravotnikRoute: typeof PlatformZdravotnikRoute
   PlatformZmenaEmailuRoute: typeof PlatformZmenaEmailuRoute
@@ -1034,6 +1054,7 @@ const PlatformRouteRouteChildren: PlatformRouteRouteChildren = {
   PlatformUcetRoute: PlatformUcetRoute,
   PlatformUzivateleRoute: PlatformUzivateleRoute,
   PlatformVedouciRoute: PlatformVedouciRoute,
+  PlatformWebhookyRoute: PlatformWebhookyRoute,
   PlatformZapomenuteHesloRoute: PlatformZapomenuteHesloRoute,
   PlatformZdravotnikRoute: PlatformZdravotnikRoute,
   PlatformZmenaEmailuRoute: PlatformZmenaEmailuRoute,

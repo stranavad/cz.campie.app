@@ -5,7 +5,7 @@ import { Worker } from 'bullmq';
 import type { Env } from '../config/env.schema.ts';
 import { JobQueue } from './job-queue.ts';
 import { JobRunner, type QueuedJob } from './job-runner.ts';
-import { BULK_MAIL_QUEUE, JOB_QUEUE } from './job.ts';
+import { BULK_MAIL_QUEUE, JOB_QUEUE, jobBackoffStrategy } from './job.ts';
 
 // Each running job holds a database connection for its unit of work.
 const CONCURRENCY = 4;
@@ -33,7 +33,11 @@ export class JobWorker implements OnApplicationBootstrap, OnModuleDestroy {
     const connection = { url: this.config.get('REDIS_URL', { infer: true }) };
     const { paceMs } = this.config.get('bulkMail', { infer: true });
 
-    const generalWorker = new Worker(JOB_QUEUE, (job) => this.run(job), { connection, concurrency: CONCURRENCY });
+    const generalWorker = new Worker(JOB_QUEUE, (job) => this.run(job), {
+      connection,
+      concurrency: CONCURRENCY,
+      settings: { backoffStrategy: jobBackoffStrategy },
+    });
     // Redis-backed global pacing across all API instances and Organisations: at most 1 bulk notification
     // email per `paceMs`, complementing the per-Organisation staggered delays in JobQueue.
     const bulkMailWorker = new Worker(BULK_MAIL_QUEUE, (job) => this.run(job), {

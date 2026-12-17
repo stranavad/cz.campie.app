@@ -36,6 +36,7 @@ import { PriceAdjustmentRepository } from '../../../../repositories/registration
 import type { RegistrationEntity } from '../../../../repositories/registrations/registration/registration.entity.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
 import { CampEmailService } from '../../../camps/camp-email/services/camp-email.service.ts';
+import { WebhookDispatchService } from '../../../organisations/webhooks/services/webhook-dispatch.service.ts';
 import { registrationPaymentOf } from '../../payment/payment-instructions.helper.ts';
 import { sendPaymentReceivedJob } from '../send-payment-received.job.ts';
 
@@ -63,6 +64,7 @@ export class LedgerService {
     private readonly organisations: OrganisationRepository,
     private readonly gatewayAccounts: PaymentGatewayAccountRepository,
     private readonly campEmails: CampEmailService,
+    private readonly webhooks: WebhookDispatchService,
     private readonly audit: AuditService,
     private readonly jobs: JobQueue,
     private readonly unitOfWork: UnitOfWork,
@@ -128,7 +130,7 @@ export class LedgerService {
   public async recordPayment(actor: Actor, registrationId: string, body: RecordPaymentBody): Promise<Ledger> {
     await this.registrations.lockByIdOrThrow(registrationId);
 
-    const { balance } = await this.booksOf(registrationId);
+    const { turnus, balance } = await this.booksOf(registrationId);
 
     if (body.payer === 'company' && balance.company === null) {
       const code: RecordPaymentErrorCode = 'company_payment_unavailable';
@@ -167,6 +169,15 @@ export class LedgerService {
       await this.announce(payment);
     }
 
+    await this.webhooks.dispatch({
+      eventType: 'payment.recorded',
+      campId: turnus.campId,
+      registrationId,
+      targetType: 'payment',
+      targetId: payment.id,
+      actor: { kind: 'admin' },
+    });
+
     return this.get(registrationId);
   }
 
@@ -182,7 +193,9 @@ export class LedgerService {
     transactionId: string;
     amount: number;
   }): Promise<PaymentEntity | null> {
-    if ((await this.registrations.lockById(input.registrationId)) === null) {
+    const registration = await this.registrations.lockById(input.registrationId);
+
+    if (registration === null) {
       return null;
     }
 
@@ -209,6 +222,17 @@ export class LedgerService {
       },
     );
     await this.announce(payment);
+
+    const turnus = await this.turnusy.getByIdOrThrow(registration.turnusId);
+
+    await this.webhooks.dispatch({
+      eventType: 'payment.recorded',
+      campId: turnus.campId,
+      registrationId: input.registrationId,
+      targetType: 'payment',
+      targetId: payment.id,
+      actor: { kind: 'gateway' },
+    });
 
     return payment;
   }

@@ -254,6 +254,18 @@ Dedicated, versioned, server-to-server `/v1` registration API on `api.<PLATFORM_
 | 125 | External registration API v1: resolved form schema, Turnusy, pricing, submission and card payments | E19 External API | done   | 27, 30, 35, 36, 49, 81, 124 |
 | 126 | External API v1: OpenAPI 3.1 generator, Swagger UI and CI compatibility guard                      | E19 External API | done   | 125                         |
 
+## Outbound webhooks (stage 1b)
+
+Organisation-scoped, Owner-managed **Webhooks** (with opt-in `allowWebhooks` Support access) pushing Standard Webhooks HMAC-signed operational events asynchronously to external HTTPS endpoints (such as n8n) with selectable payload levels (`minimal`, `standard`, opt-in `full`), optional short-lived download URLs, live JSON/TypeScript previews, interactive Test webhook, 14-day Delivery logs, permanent Audit entries, and OpenAPI 3.1 `webhooks` docs (ADR-0007).
+
+| #   | Issue                                                                             | Episode      | Status | Blocked by                                |
+| --- | --------------------------------------------------------------------------------- | ------------ | ------ | ----------------------------------------- |
+| 127 | Webhooks: versioned event schemas, data model, support access and management API  | E20 Webhooks | done   | 10, 14, 19, 23, 63, 99, 124               |
+| 128 | Webhooks: WebhookSender port, SSRF IP-pinning, signing and BullMQ delivery engine | E20 Webhooks | done   | 11, 12, 16, 22, 127                       |
+| 129 | Webhooks: 15 domain event emitters, payload assemblers and Erasure handling       | E20 Webhooks | done   | 38, 44, 45, 54, 58, 66, 82, 105, 117, 128 |
+| 130 | Webhooks: Owner & support UI, live JSON/TypeScript preview, Test and Delivery log | E20 Webhooks | done   | 128, 129                                  |
+| 131 | Webhooks: OpenAPI 3.1 webhooks spec, Swagger UI docs and CI compatibility guard   | E20 Webhooks | done   | 126, 129                                  |
+
 ## Non-code dependencies (start now)
 
 - Pilot camps paper exercise - blocks freezing 26; the field catalogue (29) shipped as a draft on 2026-11-08 that the pilot camp (Šťastné a veselé tábory) adjusts before it is frozen.

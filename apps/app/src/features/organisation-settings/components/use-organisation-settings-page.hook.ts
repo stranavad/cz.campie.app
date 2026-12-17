@@ -15,6 +15,7 @@ export function useOrganisationSettingsPage() {
 
   return {
     organisationId,
+    organisationStatus: membership?.organisation.status ?? 'pending',
     isSignedOut,
     isNotOwner: hasNoMembership || (membership !== undefined && !isOwner),
     isLoading: isLoading || (isOwner && settings.isPending),

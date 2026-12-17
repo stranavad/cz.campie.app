@@ -92,6 +92,10 @@
     "./external-v1": {
       "types": "./dist/external-v1/index.d.ts",
       "default": "./dist/external-v1/index.js"
+    },
+    "./webhooks": {
+      "types": "./dist/webhooks/index.d.ts",
+      "default": "./dist/webhooks/index.js"
     }
   },
   "scripts": {

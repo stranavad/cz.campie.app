@@ -66,6 +66,7 @@ import type { ParticipantEntity } from '../../../../repositories/registrations/p
 import type { RegistrationEntity } from '../../../../repositories/registrations/registration/registration.entity.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
 import { campContactOf } from '../../../camps/camp/camp-contact.ts';
+import { WebhookDispatchService } from '../../../organisations/webhooks/services/webhook-dispatch.service.ts';
 
 interface HealthRecordContext {
   readonly registration: RegistrationEntity;
@@ -136,6 +137,7 @@ export class GuardianHealthRecordService {
     private readonly healthRecords: HealthRecordRepository,
     private readonly files: FileService,
     private readonly encryption: EncryptionService,
+    private readonly webhooks: WebhookDispatchService,
     private readonly audit: AuditService,
     private readonly clock: Clock,
     private readonly rateLimiter: RateLimiter,
@@ -433,6 +435,18 @@ export class GuardianHealthRecordService {
       change: { before: existing === null ? null : auditHealthRowOf(existing), after: auditHealthRowOf(saved) },
       encryptedFields: changedHealthEncryptedFields(beforePayload, afterPayload),
     });
+
+    if (existing?.status !== 'filled') {
+      await this.webhooks.dispatch({
+        eventType: 'health_record.completed',
+        campId: context.camp.id,
+        registrationId: context.registration.id,
+        targetType: 'health_record',
+        targetId: saved.id,
+        actor: { kind: 'guardian' },
+        metadata: { participantId: participant.id, medicationCount: afterPayload.medications.length },
+      });
+    }
 
     const attachments = await this.healthRecords.listAttachments(saved.id);
     const fileInfo =

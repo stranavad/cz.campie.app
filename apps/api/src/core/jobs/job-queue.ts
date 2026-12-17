@@ -14,6 +14,7 @@ import {
   type JobEnvelope,
   type JobQueueName,
   type RecurringJobDefinition,
+  type WEBHOOK_BACKOFF_TYPE,
 } from './job.ts';
 
 const ATTEMPTS = 8;
@@ -30,6 +31,7 @@ interface GatheredJob {
   readonly data: JobEnvelope;
   readonly delayMs: number | undefined;
   readonly attempts: number | undefined;
+  readonly backoffType: typeof WEBHOOK_BACKOFF_TYPE | undefined;
 }
 
 @Injectable()
@@ -93,6 +95,7 @@ export class JobQueue implements OnModuleDestroy {
         data: envelope,
         delayMs: options.delayMs,
         attempts: job.attempts,
+        backoffType: job.backoffType,
       },
       (jobs) => this.send(jobs),
     );
@@ -125,7 +128,14 @@ export class JobQueue implements OnModuleDestroy {
 
       this.unitOfWork.gatherAfterCommit(
         this,
-        { queue, name: job.name, data: envelope, delayMs: undefined, attempts: job.attempts },
+        {
+          queue,
+          name: job.name,
+          data: envelope,
+          delayMs: undefined,
+          attempts: job.attempts,
+          backoffType: job.backoffType,
+        },
         (jobs) => this.send(jobs),
       );
     }
@@ -174,7 +184,7 @@ export class JobQueue implements OnModuleDestroy {
     const added = Promise.all(
       [...byQueue.entries()].map(([queueName, queued]) =>
         this.queues[queueName].addBulk(
-          queued.map(({ name, data, delayMs, attempts }, index) => {
+          queued.map(({ name, data, delayMs, attempts, backoffType }, index) => {
             // Stagger each Organisation's bulk mail batch so a large send from one Organisation interleaves
             // fairly with other Organisations' reminders instead of monopolising the paced queue.
             const effectiveDelay =
@@ -186,6 +196,7 @@ export class JobQueue implements OnModuleDestroy {
               opts: {
                 ...(effectiveDelay === undefined ? {} : { delay: effectiveDelay }),
                 ...(attempts === undefined ? {} : { attempts }),
+                ...(backoffType === undefined ? {} : { backoff: { type: backoffType } }),
               },
             };
           }),

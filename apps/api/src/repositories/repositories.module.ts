@@ -40,6 +40,8 @@ import { OrganisationKeyRepository } from './organisations/organisation-key/orga
 import { OrganisationRepository } from './organisations/organisation/organisation.repository.ts';
 import { PaymentGatewayAccountRepository } from './organisations/payment-gateway-account/payment-gateway-account.repository.ts';
 import { SupportGrantRepository } from './organisations/support-grant/support-grant.repository.ts';
+import { WebhookDeliveryRepository } from './organisations/webhook-delivery/webhook-delivery.repository.ts';
+import { WebhookRepository } from './organisations/webhook/webhook.repository.ts';
 import { OrganisationUsageRepository } from './platform/organisation-usage/organisation-usage.repository.ts';
 import { CardPaymentRepository } from './registrations/card-payment/card-payment.repository.ts';
 import { ClaimedDiscountVerificationRepository } from './registrations/claimed-discount-verification/claimed-discount-verification.repository.ts';
@@ -63,6 +65,8 @@ const REPOSITORIES = [
   OrganisationKeyRepository,
   PaymentGatewayAccountRepository,
   SupportGrantRepository,
+  WebhookRepository,
+  WebhookDeliveryRepository,
   ProblemReportRepository,
   CardPaymentRepository,
   ErasureRepository,

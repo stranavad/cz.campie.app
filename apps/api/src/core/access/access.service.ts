@@ -236,6 +236,7 @@ export class AccessService {
           ) as Permissions,
           support: {
             allowWrites: grant.allowWrites,
+            allowWebhooks: grant.allowWebhooks,
             areas: grant.areas,
             grantId: grant.id,
             sessionId: session.id,

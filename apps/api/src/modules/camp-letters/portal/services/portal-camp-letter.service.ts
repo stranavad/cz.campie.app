@@ -35,6 +35,7 @@ import { OrganisationRepository } from '../../../../repositories/organisations/o
 import type { ParticipantEntity } from '../../../../repositories/registrations/participant/participant.entity.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
 import { effectiveBranding } from '../../../camps/camp-branding/services/camp-branding.service.ts';
+import { WebhookDispatchService } from '../../../organisations/webhooks/services/webhook-dispatch.service.ts';
 import {
   CAMP_LETTER_PHOTO_LIMITS,
   campLettersBadRequest,
@@ -67,6 +68,7 @@ export class PortalCampLetterService {
     private readonly organisations: OrganisationRepository,
     private readonly encryption: EncryptionService,
     private readonly files: FileService,
+    private readonly webhooks: WebhookDispatchService,
     private readonly audit: AuditService,
     private readonly clock: Clock,
     private readonly unitOfWork: UnitOfWork,
@@ -231,6 +233,16 @@ export class PortalCampLetterService {
         after: { targetDeliveryDate: created.targetDeliveryDate, writerKind: created.writerKind },
       },
       encryptedFields: ['payload'],
+    });
+
+    await this.webhooks.dispatch({
+      eventType: 'camp_letter.submitted',
+      campId: context.camp.id,
+      registrationId: context.participant.registrationId,
+      targetType: 'camp_letter',
+      targetId: created.id,
+      actor: { kind: 'guardian' },
+      metadata: { participantId },
     });
 
     return toWriterCampLetterDto(created, cipher, new Map<string, FileLink>());

@@ -168,6 +168,21 @@ export class ConsentSignatureRepository {
   }
 
   /**
+   * Get the withdrawal row for one Consent signature, or null if not withdrawn.
+   * @param signatureId signature id
+   */
+  public async getWithdrawalBySignatureId(signatureId: string): Promise<ConsentWithdrawalRow | null> {
+    const [row] = await this.unitOfWork.db
+      .select()
+      .from(consentWithdrawals)
+      .where(eq(consentWithdrawals.signatureId, signatureId))
+      .orderBy(desc(consentWithdrawals.withdrawnAt), desc(consentWithdrawals.id))
+      .limit(1);
+
+    return row ?? null;
+  }
+
+  /**
    * Find when each of signatures was withdrawn.
    * @param signatureIds signature ids
    * @returns the withdrawal time by signature id; one not withdrawn is missing

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { AUDIT_ACTOR_KINDS, AUDIT_AREAS } from '@repo/schema/audit';
+import { AUDIT_ACTOR_KINDS, AUDIT_AREAS, type AuditArea } from '@repo/schema/audit';
 import type { AuditLogQuery } from '@repo/schema/organisations';
 import { addDays, czechDate, pragueDateOf } from '@repo/schema/shared';
 
@@ -12,18 +12,28 @@ import type { AuditLogPeriod } from '@/features/organisation-settings/components
 import { groupByDay } from '@/features/organisation-settings/components/audit-log/group-by-day.helper';
 import { useDebouncedValue } from '@/lib/hooks/use-debounced-value.hook';
 
-export function useAuditLogPage() {
+export function useAuditLogPage(controlledArea?: AuditArea, onAreaChange?: (area: AuditArea | undefined) => void) {
   const { t } = useTranslation('organisationSettings');
   const { membership, isLoading, isSignedOut } = useCurrentMembership();
   const [actorKind, setActorKind] = useState('');
   const [actor, setActor] = useState('');
-  const [area, setArea] = useState('');
+  const [localArea, setLocalArea] = useState('');
   const [period, setPeriod] = useState<AuditLogPeriod>('all');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [today] = useState(() => pragueDateOf(new Date()));
   const settledActor = useDebouncedValue(actor.trim(), 400);
   const isOwner = membership?.owner === true;
+  const area = onAreaChange === undefined ? localArea : (controlledArea ?? '');
+  const setArea = (next: string) => {
+    if (onAreaChange === undefined) {
+      setLocalArea(next);
+
+      return;
+    }
+
+    onAreaChange(AUDIT_AREAS.find((known) => known === next));
+  };
   const knownKind = AUDIT_ACTOR_KINDS.find((kind) => kind === actorKind);
   const knownArea = AUDIT_AREAS.find((known) => known === area);
   // The last days count today in; a custom range takes the pickers, a date typed wrong filters nothing.

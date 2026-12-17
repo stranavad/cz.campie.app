@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { CampsModule } from '../camps/camps.module.ts';
 import { MailNotificationsModule } from '../emails/emails.module.ts';
+import { OrganisationsModule } from '../organisations/organisations.module.ts';
 import { RegistrationsModule } from '../registrations/registrations.module.ts';
 import { PortalCardPaymentController } from './card-payment/portal-card-payment.controller.ts';
 import { GuardianEditController } from './guardian-edit/guardian-edit.controller.ts';
@@ -18,7 +19,7 @@ import { GuardianInvoiceRequestController } from './invoice-request/guardian-inv
 import { GuardianInvoiceRequestService } from './invoice-request/services/guardian-invoice-request.service.ts';
 
 @Module({
-  imports: [CampsModule, RegistrationsModule, MailNotificationsModule],
+  imports: [CampsModule, OrganisationsModule, RegistrationsModule, MailNotificationsModule],
   controllers: [
     GuardianSessionController,
     GuardianRegistrationController,

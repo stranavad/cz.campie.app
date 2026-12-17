@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { SupportGrant } from '@repo/schema/organisations';
 import { czechDateTime } from '@repo/schema/shared';
 
+import { Badge } from '@/components/ui/badge';
 import { personNameWithEmail } from '@/core/account';
 
 interface SupportGrantHistoryProps {
@@ -28,11 +29,16 @@ export function SupportGrantHistory({ grants }: SupportGrantHistoryProps) {
               until: czechDateTime(grant.revokedAt ?? grant.expiresAt),
               kind: t(grant.allowWrites ? 'supportAccess.kindWrites' : 'supportAccess.kindReadOnly'),
             })}
-            <span className="block text-[13px] break-words text-muted-foreground">
-              {t('supportAccess.activeAreas', {
-                areas: grant.areas.map((area) => t(`supportAccess.areas.${area}`)).join(', '),
-              })}
-            </span>
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              {grant.areas.length > 0 ? (
+                <span className="text-[13px] break-words text-muted-foreground">
+                  {t('supportAccess.activeAreas', {
+                    areas: grant.areas.map((area) => t(`supportAccess.areas.${area}`)).join(', '),
+                  })}
+                </span>
+              ) : null}
+              {grant.allowWebhooks ? <Badge variant="outline">{t('supportAccess.webhooksBadge')}</Badge> : null}
+            </div>
             {grant.grantedBy === null ? null : (
               <span className="block text-[13px] break-words text-muted-foreground">
                 {t('supportAccess.grantedBy', { name: personNameWithEmail(grant.grantedBy) })}

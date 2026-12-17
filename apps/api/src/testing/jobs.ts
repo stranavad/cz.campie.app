@@ -6,6 +6,7 @@ import {
   BULK_MAIL_QUEUE,
   JOB_QUEUE,
   JOB_QUEUES,
+  jobBackoffStrategy,
   type JobEnvelope,
   type JobQueueName,
   type RecurringJobDefinition,
@@ -34,7 +35,11 @@ async function withQueue<T>(
   const connection = { url: redisUrl };
   // A worker without a processor that never runs on its own: the drain fetches every job by hand.
   const queue = new Queue(queueName, { connection });
-  const worker = new Worker(queueName, null, { connection, autorun: false });
+  const worker = new Worker(queueName, null, {
+    connection,
+    autorun: false,
+    settings: { backoffStrategy: jobBackoffStrategy },
+  });
 
   try {
     return await work(queue, worker);
@@ -52,7 +57,11 @@ async function withQueues<T>(
   const handles = JOB_QUEUES.map((name) => ({
     name,
     queue: new Queue(name, { connection }),
-    worker: new Worker(name, null, { connection, autorun: false }),
+    worker: new Worker(name, null, {
+      connection,
+      autorun: false,
+      settings: { backoffStrategy: jobBackoffStrategy },
+    }),
   }));
 
   try {
@@ -147,6 +156,17 @@ export function testJobs(app: INestApplication, redisUrl: string) {
     add: (name: string, envelope: unknown, queueName: JobQueueName = JOB_QUEUE) =>
       withQueue(redisUrl, queueName, async (queue) => {
         await queue.add(name, envelope);
+      }),
+
+    /**
+     * Inspect currently waiting and delayed jobs in the general queue (for asserting Redis payloads).
+     */
+    queued: () =>
+      withQueue(redisUrl, JOB_QUEUE, async (queue) => {
+        const waiting = await queue.getWaiting();
+        const delayed = await queue.getDelayed();
+
+        return [...waiting, ...delayed].map((job) => ({ name: job.name, data: job.data as unknown }));
       }),
 
     /**

@@ -10,6 +10,7 @@ import { JobQueue } from '../../../../core/jobs/job-queue.ts';
 import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.repository.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
 import { CampEmailService } from '../../../camps/camp-email/services/camp-email.service.ts';
+import { WebhookDispatchService } from '../../../organisations/webhooks/services/webhook-dispatch.service.ts';
 import { LedgerService } from '../../ledger/services/ledger.service.ts';
 import { BalanceBlock } from '../../payment/balance-block.email.tsx';
 import { RegistrationDetailService } from '../../registration-detail/services/registration-detail.service.ts';
@@ -26,6 +27,7 @@ export class CancellationService {
     private readonly ledgers: LedgerService,
     private readonly campEmails: CampEmailService,
     private readonly details: RegistrationDetailService,
+    private readonly webhooks: WebhookDispatchService,
     private readonly audit: AuditService,
     private readonly jobs: JobQueue,
   ) {}
@@ -119,12 +121,23 @@ export class CancellationService {
     }
 
     await this.registrations.cancelParticipants(participantIds);
+    const registration = await this.registrations.getByIdOrThrow(registrationId);
+    const turnus = await this.turnusy.getByIdOrThrow(registration.turnusId);
 
     for (const participantId of participantIds) {
       await this.audit.record(actor, {
         action: 'participant.cancel',
         target: { type: 'participant', id: participantId },
         change: { before: { status: 'registered' }, after: { status: 'cancelled' } },
+      });
+      await this.webhooks.dispatch({
+        eventType: 'participant.cancelled',
+        campId: turnus.campId,
+        registrationId,
+        targetType: 'participant',
+        targetId: participantId,
+        actor: { kind: 'admin' },
+        metadata: { participantId },
       });
     }
 

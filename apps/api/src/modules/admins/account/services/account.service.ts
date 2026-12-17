@@ -198,6 +198,7 @@ export class AccountService {
               organisation,
               support: {
                 allowWrites: grant.allowWrites,
+                allowWebhooks: grant.allowWebhooks,
                 areas: grant.areas,
                 expiresAt: grant.expiresAt.toISOString(),
                 entered: grant.id === entered,

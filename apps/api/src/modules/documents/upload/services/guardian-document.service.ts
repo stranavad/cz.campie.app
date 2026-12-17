@@ -31,6 +31,7 @@ import {
 } from '../../../../repositories/documents/document-upload/document-upload.repository.ts';
 import type { ParticipantEntity } from '../../../../repositories/registrations/participant/participant.entity.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
+import { WebhookDispatchService } from '../../../organisations/webhooks/services/webhook-dispatch.service.ts';
 
 interface Family {
   readonly camp: CampEntity;
@@ -52,6 +53,7 @@ export class GuardianDocumentService {
     private readonly turnusy: TurnusRepository,
     private readonly camps: CampRepository,
     private readonly files: FileService,
+    private readonly webhooks: WebhookDispatchService,
     private readonly audit: AuditService,
     private readonly clock: Clock,
     private readonly rateLimiter: RateLimiter,
@@ -196,6 +198,15 @@ export class GuardianDocumentService {
       target: { type: 'participant', id: participant.id },
       change: { before: null, after: created },
     });
+    await this.webhooks.dispatch({
+      eventType: 'document.uploaded',
+      campId: camp.id,
+      registrationId: params.registrationId,
+      targetType: 'document_upload',
+      targetId: created.id,
+      actor: { kind: 'guardian' },
+      metadata: { participantId: participant.id },
+    });
 
     return this.list(actor.identity, params.registrationId);
   }
@@ -256,6 +267,15 @@ export class GuardianDocumentService {
       action: 'document_upload.replace',
       target: { type: 'participant', id: before.participantId },
       change: { before, after },
+    });
+    await this.webhooks.dispatch({
+      eventType: 'document.uploaded',
+      campId,
+      registrationId: params.registrationId,
+      targetType: 'document_upload',
+      targetId: after.id,
+      actor: { kind: 'guardian' },
+      metadata: { participantId: before.participantId },
     });
 
     return this.list(actor.identity, params.registrationId);

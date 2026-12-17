@@ -25,3 +25,5 @@ export * from './full-export/full-export-paths.ts';
 export * from './full-export/full-export.contracts.ts';
 export * from './full-export/full-export.resource.ts';
 export * from './setup-progress/get-setup-progress.contract.ts';
+export * from './webhooks/webhook.resource.ts';
+export * from './webhooks/webhooks.contracts.ts';

@@ -38,6 +38,7 @@ import type { ParticipantEntity } from '../../../../repositories/registrations/p
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
 import { effectiveBranding } from '../../../camps/camp-branding/services/camp-branding.service.ts';
 import { CampEmailService } from '../../../camps/camp-email/services/camp-email.service.ts';
+import { WebhookDispatchService } from '../../../organisations/webhooks/services/webhook-dispatch.service.ts';
 import { generateSignedConsentJob, sendConsentCopyJob } from '../signature.jobs.ts';
 import { SignedConsentDocument } from '../signed-consent.document.tsx';
 
@@ -94,6 +95,7 @@ export class ConsentSignatureService {
     private readonly documents: DocumentService,
     private readonly files: FileService,
     private readonly campEmails: CampEmailService,
+    private readonly webhooks: WebhookDispatchService,
     private readonly audit: AuditService,
     private readonly jobs: JobQueue,
     private readonly clock: Clock,
@@ -194,7 +196,7 @@ export class ConsentSignatureService {
     await this.rateLimiter.admit(this.limit, { ipAddress: actor.ipAddress, target: actor.identity });
     // The Registration's lock keeps an erasure out until the signature commits; after one, the family is gone.
     await this.registrations.lockById(params.registrationId);
-    const { participant, version } = await this.signable(actor.identity, params, true);
+    const { camp, participant, version } = await this.signable(actor.identity, params, true);
 
     if (version.id !== body.consentVersionId) {
       const code: SignConsentErrorCode = 'consent_version_outdated';
@@ -245,6 +247,15 @@ export class ConsentSignatureService {
       change: { before: null, after: signature },
     });
     this.jobs.enqueue(generateSignedConsentJob, { signatureId: signature.id });
+    await this.webhooks.dispatch({
+      eventType: 'consent.signed',
+      campId: camp.id,
+      registrationId: params.registrationId,
+      targetType: 'consent_signature',
+      targetId: signature.id,
+      actor: { kind: 'guardian' },
+      metadata: { participantId: participant.id },
+    });
 
     return this.show(participant, version, signature);
   }
@@ -261,7 +272,7 @@ export class ConsentSignatureService {
       throw new Error('Only a guardian withdraws a Consent');
     }
 
-    const { participant, version } = await this.signable(actor.identity, params, true);
+    const { camp, participant, version } = await this.signable(actor.identity, params, true);
     const signature = await this.signatures.getNewest(participant.id, params.consentId);
     const refuse = (code: WithdrawConsentErrorCode) =>
       new ConflictException({ code, message: 'The signature cannot be withdrawn' });
@@ -285,6 +296,15 @@ export class ConsentSignatureService {
       action: 'consent.withdraw',
       target: { type: 'participant', id: participant.id },
       change: { before: null, after: withdrawal },
+    });
+    await this.webhooks.dispatch({
+      eventType: 'consent.withdrawn',
+      campId: camp.id,
+      registrationId: params.registrationId,
+      targetType: 'consent_signature',
+      targetId: signature.id,
+      actor: { kind: 'guardian' },
+      metadata: { participantId: participant.id },
     });
 
     return this.show(participant, version, signature);
@@ -526,7 +546,7 @@ export class ConsentSignatureService {
     email: string,
     params: GuardianConsentParams,
     lock = false,
-  ): Promise<{ participant: ParticipantEntity; version: ConsentVersionRow }> {
+  ): Promise<{ camp: CampEntity; participant: ParticipantEntity; version: ConsentVersionRow }> {
     const { camp, participants } = await this.familyOf(email, params.registrationId);
     const participant = participants.find(({ id }) => id === params.participantId);
     const consent = lock
@@ -538,7 +558,7 @@ export class ConsentSignatureService {
       throw new NotFoundException();
     }
 
-    return { participant, version };
+    return { camp, participant, version };
   }
 
   /**

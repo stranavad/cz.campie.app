@@ -327,10 +327,11 @@ export class FileService {
    * after checking the caller may see the file.
    * @param fileId the file's id
    * @param notAfter optional hard upper bound on the link's expiry (e.g. a short-lived PDF job's expiresAt)
+   * @param lifetimeMs optional lifetime in milliseconds (defaults to 5 minutes)
    */
-  public async link(fileId: string, notAfter?: Date): Promise<FileLink> {
+  public async link(fileId: string, notAfter?: Date, lifetimeMs = LINK_LIFETIME_MS): Promise<FileLink> {
     const file = await this.files.getByIdOrThrow(fileId);
-    const defaultExpiresAt = new Date(this.clock.now().getTime() + LINK_LIFETIME_MS);
+    const defaultExpiresAt = new Date(this.clock.now().getTime() + lifetimeMs);
     const expiresAt =
       notAfter !== undefined && notAfter.getTime() < defaultExpiresAt.getTime() ? notAfter : defaultExpiresAt;
 
@@ -347,11 +348,12 @@ export class FileService {
    * Create short-lived links to several files of the current Organisation at once, in one query. Call it
    * only after checking the caller may see the files.
    * @param fileIds the files' ids
+   * @param lifetimeMs optional lifetime in milliseconds (defaults to 5 minutes)
    * @returns a link by file id; a file that does not exist has none
    */
-  public async links(fileIds: readonly string[]): Promise<Map<string, FileLink>> {
+  public async links(fileIds: readonly string[], lifetimeMs = LINK_LIFETIME_MS): Promise<Map<string, FileLink>> {
     const existing = await this.files.listByIds(fileIds);
-    const expiresAt = new Date(this.clock.now().getTime() + LINK_LIFETIME_MS);
+    const expiresAt = new Date(this.clock.now().getTime() + lifetimeMs);
 
     return new Map(
       existing.map(({ id: fileId }) => {

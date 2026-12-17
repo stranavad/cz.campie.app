@@ -12,6 +12,7 @@ export const AUDIT_AREAS = [
   'vedouci',
   'members',
   'organisation',
+  'webhooks',
 ] as const;
 
 export type AuditArea = (typeof AUDIT_AREAS)[number];
@@ -182,6 +183,14 @@ export const AUDIT_ACTIONS = {
   'vedouci_document.remove': { area: 'vedouci', targets: ['vedouci'] },
   'vedouci_document.rename': { area: 'vedouci', targets: ['vedouci'] },
   'vedouci_document.view': { area: 'vedouci', targets: ['vedouci'] },
+  'webhook.auto_pause': { area: 'webhooks', targets: ['webhook'] },
+  'webhook.create': { area: 'webhooks', targets: ['webhook'] },
+  'webhook.delete': { area: 'webhooks', targets: ['webhook'] },
+  'webhook.deliver': { area: 'webhooks', targets: ['webhook', 'registration', 'participant'] },
+  'webhook.previous_secret_revoke': { area: 'webhooks', targets: ['webhook'] },
+  'webhook.secret_rotate': { area: 'webhooks', targets: ['webhook'] },
+  'webhook.test': { area: 'webhooks', targets: ['webhook'] },
+  'webhook.update': { area: 'webhooks', targets: ['webhook'] },
 } as const satisfies Record<`${string}.${string}`, AuditActionEntry>;
 
 export type AuditAction = keyof typeof AUDIT_ACTIONS;

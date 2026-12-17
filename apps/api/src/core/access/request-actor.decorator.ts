@@ -106,3 +106,14 @@ export const RequestApiKey = createParamDecorator((_: unknown, context: Executio
 
   return scope.apiKey;
 });
+
+// The resolved Organisation id for routes managing their own short units of work (@ManualUnitOfWork).
+export const RequestOrganisationId = createParamDecorator((_: unknown, context: ExecutionContext): string => {
+  const scope = requestScope(context.switchToHttp().getRequest<Request>());
+
+  if (!('organisationId' in scope)) {
+    throw new Error(`A ${scope.access} request has no resolved Organisation`);
+  }
+
+  return scope.organisationId;
+});

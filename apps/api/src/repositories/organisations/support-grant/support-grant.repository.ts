@@ -28,7 +28,10 @@ export class SupportGrantRepository {
    * @throws {Error} when the database returns no row
    */
   public async create(
-    input: Pick<SupportGrantRow, 'grantedByAdminId' | 'allowWrites' | 'areas' | 'grantedAt' | 'expiresAt'>,
+    input: Pick<
+      SupportGrantRow,
+      'grantedByAdminId' | 'allowWrites' | 'allowWebhooks' | 'areas' | 'grantedAt' | 'expiresAt'
+    >,
   ): Promise<SupportGrantRow> {
     const [row] = await this.unitOfWork.db
       .insert(supportGrants)

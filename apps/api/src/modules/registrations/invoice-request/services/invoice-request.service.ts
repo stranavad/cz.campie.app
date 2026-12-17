@@ -13,9 +13,11 @@ import { AuditService } from '../../../../core/audit/audit.service.ts';
 import type { FileUpload } from '../../../../core/files/file-upload.ts';
 import { FileService } from '../../../../core/files/file.service.ts';
 import { Clock } from '../../../../core/ports/clock/clock.port.ts';
+import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.repository.ts';
 import type { InvoiceRequestEntity } from '../../../../repositories/registrations/invoice-request/invoice-request.entity.ts';
 import { InvoiceRequestRepository } from '../../../../repositories/registrations/invoice-request/invoice-request.repository.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
+import { WebhookDispatchService } from '../../../organisations/webhooks/services/webhook-dispatch.service.ts';
 
 // Invoice files are PDFs only: what the camp's accounting program issues.
 const INVOICE_FILE_LIMITS = { allow: ['application/pdf'] } as const;
@@ -26,7 +28,9 @@ const INVOICE_FILE_LIMITS = { allow: ['application/pdf'] } as const;
 export class InvoiceRequestService {
   constructor(
     private readonly registrations: RegistrationRepository,
+    private readonly turnusy: TurnusRepository,
     private readonly invoiceRequests: InvoiceRequestRepository,
+    private readonly webhooks: WebhookDispatchService,
     private readonly files: FileService,
     private readonly audit: AuditService,
     private readonly clock: Clock,
@@ -40,7 +44,8 @@ export class InvoiceRequestService {
    * @param body the billing details, amount and state
    */
   public async save(actor: Actor, registrationId: string, body: AdminInvoiceRequestBody): Promise<InvoiceRequest> {
-    await this.registrations.lockByIdOrThrow(registrationId);
+    const registration = await this.registrations.lockByIdOrThrow(registrationId);
+    const turnus = await this.turnusy.getByIdOrThrow(registration.turnusId);
     const before = await this.invoiceRequests.getByRegistration(registrationId);
 
     const after = await this.invoiceRequests.save(registrationId, body);
@@ -50,6 +55,26 @@ export class InvoiceRequestService {
       target: { type: 'registration', id: registrationId },
       change: { before: before?.toDto() ?? null, after: after.toDto() },
     });
+
+    await this.webhooks.dispatch({
+      eventType: before === null ? 'invoice_request.created' : 'invoice_request.updated',
+      campId: turnus.campId,
+      registrationId,
+      targetType: 'invoice_request',
+      targetId: after.id,
+      actor: { kind: 'admin' },
+    });
+
+    if ((before === null || before.invoicedOn === null) && after.invoicedOn !== null) {
+      await this.webhooks.dispatch({
+        eventType: 'invoice_request.invoiced',
+        campId: turnus.campId,
+        registrationId,
+        targetType: 'invoice_request',
+        targetId: after.id,
+        actor: { kind: 'admin' },
+      });
+    }
 
     return after.toDto();
   }
@@ -98,7 +123,8 @@ export class InvoiceRequestService {
       throw new Error('Only an admin uploads an invoice');
     }
 
-    await this.registrations.lockByIdOrThrow(registrationId);
+    const registration = await this.registrations.lockByIdOrThrow(registrationId);
+    const turnus = await this.turnusy.getByIdOrThrow(registration.turnusId);
     const invoiceRequest = await this.invoiceRequests.getByRegistration(registrationId);
 
     if (invoiceRequest === null) {
@@ -129,6 +155,14 @@ export class InvoiceRequestService {
         action: 'invoice_request.update',
         target: { type: 'registration', id: registrationId },
         change: { before: invoiceRequest.toDto(), after: invoiced.toDto() },
+      });
+      await this.webhooks.dispatch({
+        eventType: 'invoice_request.invoiced',
+        campId: turnus.campId,
+        registrationId,
+        targetType: 'invoice_request',
+        targetId: invoiced.id,
+        actor: { kind: 'admin' },
       });
     }
 

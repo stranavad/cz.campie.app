@@ -17,6 +17,7 @@ import { PaymentsSection } from '@/features/organisation-settings/components/pay
 import { SupportAccessSection } from '@/features/organisation-settings/components/support-access-section/support-access-section';
 import { TwoStepSection } from '@/features/organisation-settings/components/two-step-section/two-step-section';
 import { useOrganisationSettingsPage } from '@/features/organisation-settings/components/use-organisation-settings-page.hook';
+import { WebhooksSection } from '@/features/organisation-settings/components/webhooks-section/webhooks-section';
 
 // The Owner's settings of the Organisation: legal identity, branding, payments and security, each section
 // saved on its own.
@@ -66,6 +67,15 @@ export function OrganisationSettingsPage() {
         <SupportAccessSection organisationId={page.organisationId} />
       </SettingsSection>
       <ApiKeysSection organisationId={page.organisationId} />
+      <WebhooksSection
+        key={page.organisationId}
+        organisationId={page.organisationId}
+        organisationStatus={page.organisationStatus}
+        canWrite
+        canUseFull
+        canReadCamps
+        canOpenAuditLog
+      />
       <FullExportSection organisationId={page.organisationId} />
     </>
   );

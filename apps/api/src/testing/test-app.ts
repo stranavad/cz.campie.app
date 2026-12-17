@@ -13,6 +13,8 @@ import { FakePaymentGateway } from '../core/ports/payment-gateway/fake-payment-g
 import { PaymentGateway } from '../core/ports/payment-gateway/payment-gateway.port.ts';
 import { FakePdfRenderer } from '../core/ports/pdf-renderer/fake-pdf-renderer.adapter.ts';
 import { PdfRenderer } from '../core/ports/pdf-renderer/pdf-renderer.port.ts';
+import { FakeWebhookSender } from '../core/ports/webhook-sender/fake-webhook-sender.adapter.ts';
+import { WebhookSender } from '../core/ports/webhook-sender/webhook-sender.port.ts';
 import { bootApp, restoreEnv, type BootOptions } from './boot-app.ts';
 import { testJobs } from './jobs.ts';
 import { expectPermission, type PermissionAttempt, type Requirement } from './permissions.ts';
@@ -91,6 +93,7 @@ export function useTestApp({ env = {}, controllers, providers }: Omit<BootOption
     files: fake(FileStorage, MemoryFileStorage),
     payments: fake(PaymentGateway, FakePaymentGateway),
     pdfs: fake(PdfRenderer, FakePdfRenderer),
+    webhooks: fake(WebhookSender, FakeWebhookSender),
     // The test's database: as its owner, for arranging and inspecting data around what the app does,
     // and as the application role the app connects with.
     database,

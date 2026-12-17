@@ -124,6 +124,9 @@
     "hours_few": "{{count}} hodiny",
     "hours_other": "{{count}} hodin",
     "allowWrites": "Povolit i změny (jinak jen čtení)",
+    "allowWebhooks": "Webhooky",
+    "allowWebhooksHint": "V režimu jen pro čtení uvidí podpora nastavení webhooků a 14denní historii doručení. Se změnami je může upravovat a testovat (úroveň Plný s citlivými údaji ale vyžaduje i oprávnění Zdravotní údaje).",
+    "webhooksBadge": "Webhooky",
     "areasLabel": "Zpřístupněné oblasti",
     "areasHint": "Zdravotní údaje jsou ve výchozím stavu vypnuté - zapněte je jen tehdy, když je podpora skutečně potřebuje.",
     "areas": {

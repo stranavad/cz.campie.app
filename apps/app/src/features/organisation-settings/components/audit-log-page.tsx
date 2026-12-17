@@ -1,6 +1,8 @@
 import { HistoryIcon, LockIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import type { AuditArea } from '@repo/schema/audit';
+
 import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
 import { PageSkeleton } from '@/components/page-skeleton';
@@ -12,10 +14,15 @@ import { AuditLogEntryRow } from '@/features/organisation-settings/components/au
 import { AuditLogFilters } from '@/features/organisation-settings/components/audit-log/audit-log-filters';
 import { useAuditLogPage } from '@/features/organisation-settings/components/audit-log/use-audit-log-page.hook';
 
+interface AuditLogPageProps {
+  area?: AuditArea;
+  onAreaChange?: (area: AuditArea | undefined) => void;
+}
+
 // The Organisation's whole audit log for its Owners: who did what to which record, with old and new values.
-export function AuditLogPage() {
+export function AuditLogPage({ area, onAreaChange }: AuditLogPageProps) {
   const { t } = useTranslation('organisationSettings');
-  const page = useAuditLogPage();
+  const page = useAuditLogPage(area, onAreaChange);
 
   if (page.isSignedOut) {
     return <LoginRedirect />;

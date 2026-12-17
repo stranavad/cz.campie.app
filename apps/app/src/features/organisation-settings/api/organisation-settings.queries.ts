@@ -3,12 +3,16 @@ import { skipToken, useInfiniteQuery, useMutation, useQuery, useQueryClient } fr
 import type {
   AuditLogQuery,
   CreateApiKeyBody,
+  CreateWebhookBody,
   GrantSupportAccessBody,
+  ListWebhookDeliveriesQuery,
   OrganisationSettings,
   PaymentGatewaySettings,
   SetPaymentGatewayKeysBody,
   StartOrganisationFullExportBody,
+  TestWebhookBody,
   UpdateApiKeyBody,
+  UpdateWebhookBody,
 } from '@repo/schema/organisations';
 
 import { accountKeys } from '@/core/account';
@@ -208,6 +212,94 @@ export const useApiKeyMutations = (organisationId: string) => {
     revoke: useMutation({
       mutationFn: (apiKeyId: string) => organisationSettingsService.revokeApiKey(organisationId, apiKeyId),
       onSuccess: refresh,
+    }),
+  };
+};
+
+export const useWebhooksQuery = (organisationId: string, enabled = true) =>
+  useQuery({
+    queryKey: organisationSettingsKeys.webhooks(organisationId),
+    queryFn: ({ signal }) => organisationSettingsService.listWebhooks(organisationId, signal),
+    enabled: enabled && organisationId !== '',
+  });
+
+export const useWebhookDeliveriesQuery = (
+  organisationId: string,
+  webhookId: string | null,
+  filters: Pick<ListWebhookDeliveriesQuery, 'status' | 'eventType'>,
+  enabled: boolean,
+) =>
+  useInfiniteQuery({
+    queryKey: organisationSettingsKeys.webhookDeliveries(organisationId, webhookId ?? '', {
+      status: filters.status,
+      eventType: filters.eventType,
+    }),
+    queryFn: ({ signal, pageParam }) =>
+      organisationSettingsService.listWebhookDeliveries(
+        organisationId,
+        webhookId ?? '',
+        {
+          ...filters,
+          limit: 25,
+          ...(pageParam === null ? {} : { cursor: pageParam }),
+        },
+        signal,
+      ),
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => page.nextCursor,
+    enabled: enabled && organisationId !== '' && webhookId !== null,
+  });
+
+export const useWebhookMutations = (organisationId: string) => {
+  const queryClient = useQueryClient();
+  const refreshWebhooks = () =>
+    queryClient.invalidateQueries({ queryKey: organisationSettingsKeys.webhooks(organisationId) });
+  const refreshDeliveries = (webhookId: string) =>
+    queryClient.invalidateQueries({
+      queryKey: organisationSettingsKeys.webhookDeliveriesBase(organisationId, webhookId),
+    });
+
+  return {
+    create: useMutation({
+      mutationFn: (body: CreateWebhookBody) => organisationSettingsService.createWebhook(organisationId, body),
+      onSuccess: refreshWebhooks,
+    }),
+    update: useMutation({
+      mutationFn: ({ webhookId, body }: { webhookId: string; body: UpdateWebhookBody }) =>
+        organisationSettingsService.updateWebhook(organisationId, webhookId, body),
+      onSuccess: refreshWebhooks,
+    }),
+    toggle: useMutation({
+      mutationFn: ({ webhookId, enabled }: { webhookId: string; enabled: boolean }) =>
+        organisationSettingsService.updateWebhook(organisationId, webhookId, { enabled }),
+      onSuccess: refreshWebhooks,
+    }),
+    remove: useMutation({
+      mutationFn: (webhookId: string) => organisationSettingsService.deleteWebhook(organisationId, webhookId),
+      onSuccess: refreshWebhooks,
+    }),
+    rotateSecret: useMutation({
+      mutationFn: (webhookId: string) => organisationSettingsService.rotateWebhookSecret(organisationId, webhookId),
+      onSuccess: refreshWebhooks,
+    }),
+    revokePreviousSecret: useMutation({
+      mutationFn: (webhookId: string) =>
+        organisationSettingsService.revokeWebhookPreviousSecret(organisationId, webhookId),
+      onSuccess: refreshWebhooks,
+    }),
+    test: useMutation({
+      mutationFn: ({ webhookId, body }: { webhookId: string; body: TestWebhookBody }) =>
+        organisationSettingsService.testWebhook(organisationId, webhookId, body),
+      onSuccess: async (_result, { webhookId }) => {
+        await Promise.all([refreshWebhooks(), refreshDeliveries(webhookId)]);
+      },
+    }),
+    redeliver: useMutation({
+      mutationFn: ({ webhookId, deliveryId }: { webhookId: string; deliveryId: string }) =>
+        organisationSettingsService.redeliverWebhook(organisationId, webhookId, deliveryId),
+      onSuccess: async (_result, { webhookId }) => {
+        await Promise.all([refreshWebhooks(), refreshDeliveries(webhookId)]);
+      },
     }),
   };
 };

@@ -31,6 +31,7 @@ import {
 import type { ParticipantEntity } from '../../../../repositories/registrations/participant/participant.entity.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
 import { CampEmailService } from '../../../camps/camp-email/services/camp-email.service.ts';
+import { WebhookDispatchService } from '../../../organisations/webhooks/services/webhook-dispatch.service.ts';
 import { sendDocumentReturnedJob } from '../document-returned.job.ts';
 
 /**
@@ -72,6 +73,7 @@ export class DocumentReviewService {
     private readonly turnusy: TurnusRepository,
     private readonly files: FileService,
     private readonly campEmails: CampEmailService,
+    private readonly webhooks: WebhookDispatchService,
     private readonly audit: AuditService,
     private readonly jobs: JobQueue,
     private readonly clock: Clock,
@@ -413,6 +415,18 @@ export class DocumentReviewService {
       change: { before, after },
     });
 
+    const participant = await this.registrations.getParticipantOrThrow(before.participantId);
+
+    await this.webhooks.dispatch({
+      eventType: 'document.reviewed',
+      campId: documentType.campId,
+      registrationId: participant.registrationId,
+      targetType: 'document_upload',
+      targetId: after.id,
+      actor: { kind: 'admin' },
+      metadata: { participantId: before.participantId },
+    });
+
     const links =
       documentType.health || after.fileId === null
         ? new Map<string, FileLink>()
@@ -494,6 +508,18 @@ export class DocumentReviewService {
       target: { type: 'participant', id: participant.id },
       change: { before: null, after: created },
     });
+
+    if (fileId !== null) {
+      await this.webhooks.dispatch({
+        eventType: 'document.uploaded',
+        campId: requirement.campId,
+        registrationId: participant.registrationId,
+        targetType: 'document_upload',
+        targetId: created.id,
+        actor: { kind: 'admin' },
+        metadata: { participantId: participant.id },
+      });
+    }
 
     const links =
       requirement.health || fileId === null ? new Map<string, FileLink>() : await this.files.links([fileId]);

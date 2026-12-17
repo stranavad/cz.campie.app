@@ -11,10 +11,12 @@ export interface AreaRequirement {
 }
 
 // What an admin route requires of the membership the request acts through: a level in one area, any of
-// several area levels, being an Owner, or only being a member, for what every member may see.
+// several area levels, Webhooks access (Owners or a support grant with allowWebhooks), being an Owner, or
+// only being a member, for what every member may see.
 export type PermissionRequirement =
   | AreaRequirement
   | { readonly anyOf: readonly AreaRequirement[] }
+  | { readonly webhooks: RequiredLevel }
   | { readonly owner: true }
   | { readonly member: true };
 
@@ -24,11 +26,13 @@ export interface MemberAccess {
   readonly membershipId: string | null;
   readonly owner: boolean;
   readonly permissions: Permissions;
-  // Set when the Platform operator acts under a support grant: whether it allows changes, which permission
-  // areas it covers, the grant and the session, and whether the session is in the Organisation now: entered
-  // under the grant and not left since, each recorded in the Organisation's log.
+  // Set when the Platform operator acts under a support grant: whether it allows changes, whether it
+  // covers Webhooks, which permission areas it covers, the grant and the session, and whether the session
+  // is in the Organisation now: entered under the grant and not left since, each recorded in the
+  // Organisation's log.
   readonly support?: {
     readonly allowWrites: boolean;
+    readonly allowWebhooks: boolean;
     readonly areas: readonly PermissionArea[];
     readonly grantId: string;
     readonly sessionId: string;
@@ -42,17 +46,21 @@ export interface MemberAccess {
 export const RequirePermission = Reflector.createDecorator<PermissionRequirement>();
 
 /**
- * Require a level in an area (`'registrations', 'read'`), being an Owner (`'owner'`), or only being a
- * member (`'member'`).
+ * Require a level in an area (`'registrations', 'read'`), Webhooks access (`'webhooks', 'read' | 'write'`),
+ * being an Owner (`'owner'`), or only being a member (`'member'`).
  * @param requirement the area and its level, or the role
  */
 export function Requires(
-  ...requirement: [area: PermissionArea, level: RequiredLevel] | ['owner'] | ['member']
+  ...requirement: [area: PermissionArea, level: RequiredLevel] | ['webhooks', RequiredLevel] | ['owner'] | ['member']
 ): ClassDecorator & MethodDecorator {
   if (requirement.length === 2) {
-    const [area, level] = requirement;
+    const [target, level] = requirement;
 
-    return RequirePermission({ area, level });
+    if (target === 'webhooks') {
+      return RequirePermission({ webhooks: level });
+    }
+
+    return RequirePermission({ area: target, level });
   }
 
   return RequirePermission(requirement[0] === 'owner' ? { owner: true } : { member: true });
@@ -87,6 +95,14 @@ export function allows(member: MemberAccess, requirement: PermissionRequirement)
 
   if ('owner' in requirement) {
     return false;
+  }
+
+  if ('webhooks' in requirement) {
+    return (
+      member.support !== undefined &&
+      member.support.allowWebhooks &&
+      (requirement.webhooks === 'read' || member.support.allowWrites)
+    );
   }
 
   const meets = ({ area, level }: AreaRequirement) =>

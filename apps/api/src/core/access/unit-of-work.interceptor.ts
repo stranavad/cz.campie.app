@@ -1,8 +1,10 @@
 import { Injectable, type CallHandler, type ExecutionContext, type NestInterceptor } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import { from, lastValueFrom, type Observable } from 'rxjs';
 
 import { UnitOfWork } from '../database/unit-of-work.ts';
+import { ManualUnitOfWork } from './access.decorator.ts';
 import { requestScope } from './request-scope.ts';
 
 // Runs each route inside the unit of work of the Organisation its access resolved to, or a platform one,
@@ -12,9 +14,16 @@ import { requestScope } from './request-scope.ts';
 // the body arrives.
 @Injectable()
 export class UnitOfWorkInterceptor implements NestInterceptor {
-  constructor(private readonly unitOfWork: UnitOfWork) {}
+  constructor(
+    private readonly unitOfWork: UnitOfWork,
+    private readonly reflector: Reflector,
+  ) {}
 
   public intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
+    if (this.reflector.get(ManualUnitOfWork, context.getHandler()) === true) {
+      return next.handle();
+    }
+
     const scope = requestScope(context.switchToHttp().getRequest<Request>());
     const handle = () => lastValueFrom(next.handle(), { defaultValue: undefined });
 

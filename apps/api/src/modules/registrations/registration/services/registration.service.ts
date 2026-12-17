@@ -71,6 +71,7 @@ import {
 } from '../../../../repositories/registrations/registration/registration.repository.ts';
 import { CampEmailService } from '../../../camps/camp-email/services/camp-email.service.ts';
 import { DiscountCodeService } from '../../../camps/discount-code/services/discount-code.service.ts';
+import { WebhookDispatchService } from '../../../organisations/webhooks/services/webhook-dispatch.service.ts';
 import { changedSensitive, ensureHealthWritable, sealAnswers } from '../../answers/sealed-answers.helper.ts';
 import { InvoiceRequestNotice } from '../../invoice-request/invoice-request-notice.email.tsx';
 import { LedgerService } from '../../ledger/services/ledger.service.ts';
@@ -149,6 +150,7 @@ export class RegistrationService {
     private readonly audit: AuditService,
     private readonly encryption: EncryptionService,
     private readonly files: FileService,
+    private readonly webhooks: WebhookDispatchService,
     private readonly clock: Clock,
     config: ConfigService<Env, true>,
   ) {
@@ -801,8 +803,9 @@ export class RegistrationService {
       await this.discountCodes.recordUse(code.id, registration.id, now);
     }
 
-    const invoiced =
-      invoiceRequest === null ? null : (await this.invoiceRequests.save(registration.id, invoiceRequest)).toDto();
+    const savedInvoiceRequest =
+      invoiceRequest === null ? null : await this.invoiceRequests.save(registration.id, invoiceRequest);
+    const invoiced = savedInvoiceRequest === null ? null : savedInvoiceRequest.toDto();
 
     // What was submitted, as the history shows it; the address is the entry's own, not repeated inside.
     await this.audit.record(actor, {
@@ -834,6 +837,33 @@ export class RegistrationService {
     });
     this.jobs.enqueue(generatePrihlaskyJob, { registrationId: registration.id, sendConfirmation });
     this.jobs.enqueue(notifyTeamJob, { registrationId: registration.id });
+
+    const webhookActor =
+      source === 'api'
+        ? ({ kind: 'api', source: 'api' } as const)
+        : source === 'admin'
+          ? ({ kind: 'admin', source: 'admin' } as const)
+          : ({ kind: 'guardian', source: 'public' } as const);
+
+    await this.webhooks.dispatch({
+      eventType: 'registration.created',
+      campId: turnus.campId,
+      registrationId: registration.id,
+      targetType: 'registration',
+      targetId: registration.id,
+      actor: webhookActor,
+    });
+
+    if (savedInvoiceRequest !== null) {
+      await this.webhooks.dispatch({
+        eventType: 'invoice_request.created',
+        campId: turnus.campId,
+        registrationId: registration.id,
+        targetType: 'invoice_request',
+        targetId: savedInvoiceRequest.id,
+        actor: webhookActor,
+      });
+    }
 
     return {
       id: registration.id,

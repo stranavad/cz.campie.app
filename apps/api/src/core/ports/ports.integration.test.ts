@@ -20,6 +20,9 @@ import { PaymentGateway } from './payment-gateway/payment-gateway.port.ts';
 import { FakePdfRenderer } from './pdf-renderer/fake-pdf-renderer.adapter.ts';
 import { GotenbergPdfRenderer } from './pdf-renderer/gotenberg-pdf-renderer.adapter.ts';
 import { PdfRenderer } from './pdf-renderer/pdf-renderer.port.ts';
+import { FakeWebhookSender } from './webhook-sender/fake-webhook-sender.adapter.ts';
+import { HttpWebhookSender } from './webhook-sender/http-webhook-sender.adapter.ts';
+import { WebhookSender } from './webhook-sender/webhook-sender.port.ts';
 
 describe('ports', () => {
   let app: INestApplication | undefined;
@@ -40,6 +43,7 @@ describe('ports', () => {
     expect(app.get(PdfRenderer)).toBeInstanceOf(GotenbergPdfRenderer);
     expect(app.get(PaymentGateway)).toBeInstanceOf(ComgatePaymentGateway);
     expect(app.get(KeyProvider)).toBeInstanceOf(SecretKeyProvider);
+    expect(app.get(WebhookSender)).toBeInstanceOf(HttpWebhookSender);
   });
 
   it('wires every port to its fake in the test configuration', async () => {
@@ -51,6 +55,7 @@ describe('ports', () => {
     expect(app.get(PdfRenderer)).toBeInstanceOf(FakePdfRenderer);
     expect(app.get(PaymentGateway)).toBeInstanceOf(FakePaymentGateway);
     expect(app.get(KeyProvider)).toBeInstanceOf(FixedKeyProvider);
+    expect(app.get(WebhookSender)).toBeInstanceOf(FakeWebhookSender);
   });
 
   it('writes local mail to the log in full and sends it nowhere', async () => {

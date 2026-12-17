@@ -60,6 +60,7 @@ import {
   type PriceLineFields,
 } from '../../../../repositories/registrations/registration/registration.repository.ts';
 import { UndeliverableEmailService } from '../../../emails/undeliverable-email/services/undeliverable-email.service.ts';
+import { WebhookDispatchService } from '../../../organisations/webhooks/services/webhook-dispatch.service.ts';
 import {
   changedSensitive,
   ensureHealthWritable,
@@ -233,6 +234,7 @@ export class AdminRegistrationService {
     private readonly audit: AuditService,
     private readonly encryption: EncryptionService,
     private readonly files: FileService,
+    private readonly webhooks: WebhookDispatchService,
     private readonly jobs: JobQueue,
     private readonly clock: Clock,
   ) {}
@@ -572,6 +574,15 @@ export class AdminRegistrationService {
           },
           after: { turnus: target.name, ...dueDates, oddilCleared },
         },
+      });
+      await this.webhooks.dispatch({
+        eventType: 'registration.moved',
+        campId: turnus.campId,
+        registrationId,
+        targetType: 'registration',
+        targetId: registrationId,
+        actor: { kind: 'admin' },
+        metadata: { fromTurnusId: turnus.id },
       });
     }
 

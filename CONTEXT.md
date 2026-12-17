@@ -30,6 +30,10 @@ _Avoid_: Superadmin, root, platform admin
 An Organisation-scoped, Owner-managed secret credential used server-to-server by an external website to run the versioned public registration API for that Organisation's Camps.
 _Avoid_: M2M token, M2M key, integration secret, bearer token
 
+**Webhook**:
+An Organisation-scoped, Owner-managed HTTPS endpoint that receives signed JSON notifications for selected operational events.
+_Avoid_: Callback, hook, integration
+
 ### Registration
 
 **Registration**:

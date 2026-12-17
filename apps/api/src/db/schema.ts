@@ -29,6 +29,8 @@ export { turnusy } from './camps/turnusy.ts';
 export { files } from './files/files.ts';
 export { appRole } from './helpers/organisation.ts';
 export { apiKeys } from './organisations/api-keys.ts';
+export { webhookDeliveries, webhookDeliveryStatus } from './organisations/webhook-deliveries.ts';
+export { webhookPayloadLevel, webhooks } from './organisations/webhooks.ts';
 export { legalAcceptances, legalDocument } from './organisations/legal-acceptances.ts';
 export { organisationFullExports, organisationFullExportStatus } from './organisations/organisation-full-exports.ts';
 export { organisationKeys } from './organisations/organisation-keys.ts';

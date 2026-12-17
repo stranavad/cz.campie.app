@@ -140,6 +140,13 @@ const keyProvider = z
         : { adapter: env.KEY_PROVIDER_ADAPTER },
   }));
 
+const webhookSender = z
+  .discriminatedUnion('WEBHOOK_SENDER_ADAPTER', [
+    z.object({ WEBHOOK_SENDER_ADAPTER: z.literal('http') }),
+    z.object({ WEBHOOK_SENDER_ADAPTER: z.literal('fake') }),
+  ])
+  .transform((env) => ({ webhookSender: { adapter: env.WEBHOOK_SENDER_ADAPTER } }));
+
 const positiveInteger = z.coerce.number().int().positive();
 
 // Failed admin logins: each email and each IP address may fail this often within the lockout period, and
@@ -197,6 +204,9 @@ const requestLimits = z
     API_KEY_PRICE_PREVIEW_LIMIT_PER_KEY: positiveInteger,
     API_KEY_SUBMISSION_LIMIT_PER_KEY: positiveInteger,
     API_KEY_CARD_PAYMENT_LIMIT_PER_KEY: positiveInteger,
+    WEBHOOK_TEST_LIMIT_PER_ORGANISATION: positiveInteger.default(10),
+    WEBHOOK_TEST_LIMIT_PER_WEBHOOK: positiveInteger.default(10),
+    WEBHOOK_REDELIVER_LIMIT_PER_ORGANISATION: positiveInteger.default(20),
   })
   .transform((env) => {
     const windowMs = env.REQUEST_LIMIT_WINDOW_MINUTES * 60 * 1000;
@@ -302,6 +312,16 @@ const requestLimits = z
           max: env.API_KEY_CARD_PAYMENT_LIMIT_PER_KEY,
           windowMs,
         },
+        // Interactive Test webhook and Manual retry ceilings (1-minute rolling window).
+        webhookTest: {
+          webhook: { name: 'webhook-test-hook', max: env.WEBHOOK_TEST_LIMIT_PER_WEBHOOK, windowMs: 60_000 },
+          organisation: { name: 'webhook-test-org', max: env.WEBHOOK_TEST_LIMIT_PER_ORGANISATION, windowMs: 60_000 },
+        },
+        webhookRedeliver: {
+          name: 'webhook-redeliver-org',
+          max: env.WEBHOOK_REDELIVER_LIMIT_PER_ORGANISATION,
+          windowMs: 60_000,
+        },
       },
       // Per-Organisation outbound bulk mail recipient caps and BullMQ worker pacing, shared across
       // payment reminders, open-items reminders and free-form Turnus messages.
@@ -362,6 +382,7 @@ export const envSchema = z
   .and(pdfRenderer)
   .and(paymentGateway)
   .and(keyProvider)
+  .and(webhookSender)
   .and(loginLimits)
   .and(requestLimits)
   .superRefine((env, context) => {
@@ -399,6 +420,7 @@ export const envSchema = z
       { variable: 'FILE_STORAGE_ADAPTER', chosen: env.fileStorage.adapter, required: 'tigris' },
       { variable: 'PDF_RENDERER_ADAPTER', chosen: env.pdfRenderer.adapter, required: 'gotenberg' },
       { variable: 'KEY_PROVIDER_ADAPTER', chosen: env.keyProvider.adapter, required: 'secret' },
+      { variable: 'WEBHOOK_SENDER_ADAPTER', chosen: env.webhookSender.adapter, required: 'http' },
       // Production takes only live card payments and dev never does: the dev deployment tests with the
       // fake gateway or Comgate's test payments, so nobody pays real money there.
       ...(deployment === 'production'

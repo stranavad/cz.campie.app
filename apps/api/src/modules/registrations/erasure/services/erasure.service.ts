@@ -6,9 +6,11 @@ import type { Actor } from '../../../../core/audit/actor.ts';
 import { AuditService } from '../../../../core/audit/audit.service.ts';
 import { FileService } from '../../../../core/files/file.service.ts';
 import { Clock } from '../../../../core/ports/clock/clock.port.ts';
+import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.repository.ts';
 import { ErasureRepository } from '../../../../repositories/registrations/erasure/erasure.repository.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
 import { OrganisationFullExportService } from '../../../organisations/full-export/services/organisation-full-export.service.ts';
+import { WebhookDispatchService } from '../../../organisations/webhooks/services/webhook-dispatch.service.ts';
 
 // Erasing a Registration to an anonymous accounting tombstone, at an Owner's request. Permission (Owners) is
 // the route's.
@@ -16,8 +18,10 @@ import { OrganisationFullExportService } from '../../../organisations/full-expor
 export class ErasureService {
   constructor(
     private readonly registrations: RegistrationRepository,
+    private readonly turnusy: TurnusRepository,
     private readonly erasure: ErasureRepository,
     private readonly fullExports: OrganisationFullExportService,
+    private readonly webhooks: WebhookDispatchService,
     private readonly files: FileService,
     private readonly audit: AuditService,
     private readonly clock: Clock,
@@ -41,7 +45,12 @@ export class ErasureService {
     }
 
     const participants = await this.registrations.listParticipants(registration.id);
+    const turnus = await this.turnusy.getByIdOrThrow(registration.turnusId);
     const ids = participants.map(({ id }) => id);
+
+    // Cancel any pending/retrying Webhook deliveries for this Registration and all its child entities FIRST
+    // so erased PII can never be assembled or dispatched after erasure commits.
+    await this.webhooks.cancelPendingForRegistration(registration.id);
 
     await this.registrations.cancelParticipants(
       participants.filter(({ status }) => status === 'registered').map(({ id }) => id),
@@ -64,6 +73,15 @@ export class ErasureService {
       action: 'registration.erase',
       target: { type: 'registration', id: registration.id },
       change: { before: null, after: { participants: participants.length, files: fileIds.length } },
+    });
+
+    await this.webhooks.dispatch({
+      eventType: 'registration.erased',
+      campId: turnus.campId,
+      registrationId: registration.id,
+      targetType: 'registration',
+      targetId: registration.id,
+      actor: { kind: 'admin' },
     });
   }
 }

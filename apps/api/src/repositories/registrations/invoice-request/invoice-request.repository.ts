@@ -16,6 +16,16 @@ export class InvoiceRequestRepository {
   constructor(private readonly unitOfWork: UnitOfWork) {}
 
   /**
+   * Get an Invoice request of the current Organisation by id, or null when missing.
+   * @param id Invoice request id
+   */
+  public async getById(id: string): Promise<InvoiceRequestEntity | null> {
+    const [row] = await this.unitOfWork.db.select().from(invoiceRequests).where(eq(invoiceRequests.id, id));
+
+    return row === undefined ? null : new InvoiceRequestEntity(row);
+  }
+
+  /**
    * Get a Registration's Invoice request, or null without one.
    * @param registrationId Registration id
    */

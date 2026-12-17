@@ -9,6 +9,16 @@ import type { Actor } from './actor.ts';
 import { changesBetween, type AuditedRow } from './changes.ts';
 import type { PlatformAuditAction } from './platform-actions.ts';
 
+// Background jobs triggered by a specific admin (e.g. manual webhook redelivery) may record the initiating
+// admin without storing any IP address in Redis.
+export type AuditActor =
+  | Actor
+  | {
+      readonly kind: 'admin' | 'operator';
+      readonly identity: string;
+      readonly ipAddress: null;
+    };
+
 interface EntryInput<Action extends string, TargetType extends string> {
   // What happened, as '<subject>.<verb>', such as 'registration.edit' or 'health_answers.view'.
   readonly action: Action;
@@ -41,7 +51,7 @@ export class AuditService {
    * @param actor who did it
    * @param entry what they did, to which record, and the change if any
    */
-  public async record<A extends AuditAction>(actor: Actor, entry: NewAuditEntry<A>): Promise<void> {
+  public async record<A extends AuditAction>(actor: AuditActor, entry: NewAuditEntry<A>): Promise<void> {
     const diff = entry.change === undefined ? null : changesBetween(entry.change.before, entry.change.after);
     const person = actor.kind === 'system' ? null : actor;
 

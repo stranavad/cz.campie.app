@@ -45,3 +45,7 @@ export const Access = Reflector.createDecorator<AccessKind>();
 
 // The path parameter a gateway or operator-preview route names its Organisation in.
 export const PATH_ORGANISATION_PARAM = 'organisationId';
+
+// Marks a route that manages its own short units of work instead of holding one transaction open across
+// slow external I/O (such as synchronous Test webhook delivery).
+export const ManualUnitOfWork = Reflector.createDecorator<true>();

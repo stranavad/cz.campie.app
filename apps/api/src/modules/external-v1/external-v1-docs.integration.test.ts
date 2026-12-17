@@ -6,6 +6,7 @@ import { DiscoveryService, MetadataScanner, Reflector } from '@nestjs/core';
 import { describe, expect, it } from 'vitest';
 
 import { buildExternalV1OpenApiDocument, expressPathToOpenApi } from '@repo/schema/external-v1';
+import { WEBHOOK_EVENT_TYPES } from '@repo/schema/webhooks';
 
 import { Access } from '../../core/access/access.decorator.ts';
 import { useTestApp } from '../../testing/test-app.ts';
@@ -19,6 +20,9 @@ describe('external API v1 OpenAPI, Swagger UI and route parity', () => {
     expect(response.headers['cache-control']).toContain('public');
     expect(response.body).toEqual(buildExternalV1OpenApiDocument());
     expect(response.body.openapi).toBe('3.1.0');
+    expect(Object.keys(response.body.webhooks as Record<string, unknown>).sort()).toEqual(
+      [...WEBHOOK_EVENT_TYPES].sort(),
+    );
   });
 
   it('serves Swagger UI and locally bundled assets publicly without any external CDN references', async () => {

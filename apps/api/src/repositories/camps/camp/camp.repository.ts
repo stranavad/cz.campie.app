@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 
 import { UnitOfWork } from '../../../core/database/unit-of-work.ts';
 import { camps, campSlugs } from '../../../db/schema.ts';
@@ -17,6 +17,23 @@ export class CampRepository {
    */
   public async list(): Promise<CampEntity[]> {
     const rows = await this.unitOfWork.db.select().from(camps).orderBy(asc(camps.name), asc(camps.id));
+
+    return rows.map((row) => new CampEntity(row));
+  }
+
+  /**
+   * List Camps of the current Organisation matching the given ids.
+   * @param ids Camp ids
+   */
+  public async listByIds(ids: readonly string[]): Promise<CampEntity[]> {
+    if (ids.length === 0) {
+      return [];
+    }
+
+    const rows = await this.unitOfWork.db
+      .select()
+      .from(camps)
+      .where(inArray(camps.id, [...ids]));
 
     return rows.map((row) => new CampEntity(row));
   }

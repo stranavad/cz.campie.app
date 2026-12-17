@@ -22,9 +22,11 @@ export function SupportGrantForm({ isGranting, onGrant }: SupportGrantFormProps)
   const { t } = useTranslation('organisationSettings');
   const [hours, setHours] = useState<number>(24);
   const [allowWrites, setAllowWrites] = useState(false);
+  const [allowWebhooks, setAllowWebhooks] = useState(false);
   const [areas, setAreas] = useState<PermissionArea[]>([...DEFAULT_SUPPORT_GRANT_AREAS]);
   const durationId = useId();
   const writesId = useId();
+  const webhooksId = useId();
   const areasId = useId();
 
   const toggleArea = (area: PermissionArea, checked: boolean) => {
@@ -71,6 +73,22 @@ export function SupportGrantForm({ isGranting, onGrant }: SupportGrantFormProps)
           })}
         </div>
       </fieldset>
+      <Field>
+        <div className="flex items-start gap-2.5">
+          <Checkbox
+            id={webhooksId}
+            className="mt-0.5"
+            checked={allowWebhooks}
+            onCheckedChange={(checked) => setAllowWebhooks(checked)}
+          />
+          <div className="flex flex-col gap-0.5">
+            <FieldLabel htmlFor={webhooksId} className="font-normal">
+              {t('supportAccess.allowWebhooks')}
+            </FieldLabel>
+            <FieldDescription>{t('supportAccess.allowWebhooksHint')}</FieldDescription>
+          </div>
+        </div>
+      </Field>
       <Field orientation="horizontal">
         <Checkbox id={writesId} checked={allowWrites} onCheckedChange={(checked) => setAllowWrites(checked)} />
         <FieldLabel htmlFor={writesId} className="font-normal">
@@ -81,8 +99,8 @@ export function SupportGrantForm({ isGranting, onGrant }: SupportGrantFormProps)
         type="button"
         size="sm"
         className="self-start"
-        disabled={isGranting || areas.length === 0}
-        onClick={() => onGrant({ hours, allowWrites, areas })}
+        disabled={isGranting || (areas.length === 0 && !allowWebhooks)}
+        onClick={() => onGrant({ hours, allowWrites, allowWebhooks, areas })}
       >
         {t('supportAccess.grant')}
       </Button>

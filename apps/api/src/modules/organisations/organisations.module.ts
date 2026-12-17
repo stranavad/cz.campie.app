@@ -25,6 +25,21 @@ import { SetupProgressService } from './setup-progress/services/setup-progress.s
 import { SetupProgressController } from './setup-progress/setup-progress.controller.ts';
 import { SupportAccessService } from './support-access/services/support-access.service.ts';
 import { SupportAccessController } from './support-access/support-access.controller.ts';
+import { ConsentDocumentWebhookAssemblers } from './webhooks/assemblers/consent-document-webhook.assemblers.ts';
+import { HealthLetterWebhookAssemblers } from './webhooks/assemblers/health-letter-webhook.assemblers.ts';
+import { PaymentWebhookAssemblers } from './webhooks/assemblers/payment-webhook.assemblers.ts';
+import { RegistrationWebhookAssemblers } from './webhooks/assemblers/registration-webhook.assemblers.ts';
+import { WebhookAssemblerContext } from './webhooks/assemblers/webhook-assembler.context.ts';
+import { WebhookDeliveryService } from './webhooks/services/webhook-delivery.service.ts';
+import { WebhookDispatchService } from './webhooks/services/webhook-dispatch.service.ts';
+import { WebhookPayloadAssemblerService } from './webhooks/services/webhook-payload-assembler.service.ts';
+import { WebhookService } from './webhooks/services/webhook.service.ts';
+import { WebhookController } from './webhooks/webhook.controller.ts';
+import {
+  DeliverWebhookHandler,
+  SendWebhookAutoPausedAlertHandler,
+  SendWebhookSensitiveEnabledAlertHandler,
+} from './webhooks/webhook.handlers.ts';
 
 @Module({
   imports: [AdminsModule, CampsModule],
@@ -39,6 +54,7 @@ import { SupportAccessController } from './support-access/support-access.control
     SupportAccessController,
     AuditLogController,
     OrganisationFullExportController,
+    WebhookController,
   ],
   providers: [
     OrganisationService,
@@ -55,6 +71,18 @@ import { SupportAccessController } from './support-access/support-access.control
     AuditEntryService,
     LogoService,
     OrganisationSignedUpHandler,
+    WebhookService,
+    WebhookDispatchService,
+    WebhookDeliveryService,
+    WebhookAssemblerContext,
+    RegistrationWebhookAssemblers,
+    PaymentWebhookAssemblers,
+    ConsentDocumentWebhookAssemblers,
+    HealthLetterWebhookAssemblers,
+    WebhookPayloadAssemblerService,
+    SendWebhookSensitiveEnabledAlertHandler,
+    SendWebhookAutoPausedAlertHandler,
+    DeliverWebhookHandler,
   ],
   exports: [
     OrganisationService,
@@ -62,6 +90,10 @@ import { SupportAccessController } from './support-access/support-access.control
     PaymentGatewayService,
     ApiKeyService,
     AuditEntryService,
+    WebhookService,
+    WebhookDispatchService,
+    WebhookDeliveryService,
+    WebhookPayloadAssemblerService,
   ],
 })
 export class OrganisationsModule {}

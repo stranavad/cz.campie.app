@@ -21,8 +21,14 @@ const money = <L extends string>(label: L) => ({ label, kind: 'money' }) as cons
 const date = <L extends string>(label: L) => ({ label, kind: 'date' }) as const;
 const datetime = <L extends string>(label: L) => ({ label, kind: 'datetime' }) as const;
 const oneOf = <L extends string, V extends string>(label: L, values: V) => ({ label, kind: 'enum', values }) as const;
-const list = <L extends string>(label: L, values?: string) =>
-  values === undefined ? ({ label, kind: 'list' } as const) : ({ label, kind: 'list', values } as const);
+function list<L extends string>(label: L): { readonly label: L; readonly kind: 'list' };
+function list<L extends string, V extends string>(
+  label: L,
+  values: V,
+): { readonly label: L; readonly kind: 'list'; readonly values: V };
+function list<L extends string, V extends string>(label: L, values?: V) {
+  return values === undefined ? ({ label, kind: 'list' } as const) : ({ label, kind: 'list', values } as const);
+}
 
 // The fields the audit log names, per subject, since a field such as `status` means different things on
 // different records. A recorded field missing here is shown only among an entry's details.
@@ -276,6 +282,7 @@ export const AUDIT_FIELDS = {
   },
   support_access: {
     allowWrites: yesNo('allowWrites'),
+    allowWebhooks: yesNo('allowWebhooks'),
     areas: list('areas', 'permissionArea'),
     grantedAt: datetime('grantedAt'),
     expiresAt: datetime('expiresAt'),
@@ -331,6 +338,29 @@ export const AUDIT_FIELDS = {
   },
   vedouci_document: {
     name: text('name'),
+  },
+  webhook: {
+    name: text('name'),
+    url: text('webhookUrl'),
+    enabled: yesNo('enabled'),
+    campIds: list('webhookCampIds'),
+    events: list('webhookEvents', 'webhookEventType'),
+    payloadLevel: oneOf('webhookPayloadLevel', 'webhookPayloadLevel'),
+    includeDownloadUrls: yesNo('webhookIncludeDownloadUrls'),
+    includedDownloadUrls: yesNo('webhookIncludeDownloadUrls'),
+    customHeaderNames: list('webhookCustomHeaderNames'),
+    secretPrefix: text('webhookSecretPrefix'),
+    secret: text('webhookSecret'),
+    previousSecret: text('webhookPreviousSecret'),
+    customHeaders: text('webhookCustomHeaders'),
+    previousSecretExpiresAt: datetime('webhookPreviousSecretExpiresAt'),
+    autoPausedAt: datetime('webhookAutoPausedAt'),
+    webhookName: text('webhookName'),
+    eventType: oneOf('webhookEventType', 'webhookEventType'),
+    httpStatus: text('webhookHttpStatus'),
+    errorCode: oneOf('webhookErrorCode', 'webhookErrorCode'),
+    status: oneOf('webhookDeliveryStatus', 'webhookDeliveryStatus'),
+    attempt: text('webhookAttempt'),
   },
 } as const satisfies Partial<Record<AuditSubject, Readonly<Record<string, FieldSpec>>>>;
 

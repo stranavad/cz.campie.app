@@ -11,6 +11,7 @@ import {
   externalV1GetCardPaymentResultEndpoint,
   externalV1StartCardPaymentEndpoint,
 } from './card-payments/card-payments.contracts.ts';
+import { buildOpenApiWebhooksBundle, WEBHOOK_HEADER_PARAMETERS, WEBHOOKS_GUIDE_MARKDOWN } from './openapi-webhooks.ts';
 import { externalV1PreviewPriceEndpoint } from './pricing/price-preview.contracts.ts';
 import {
   EXTERNAL_V1_DECLARATION_FILE_PATH,
@@ -225,6 +226,8 @@ const API_DESCRIPTION = [
   '',
   '### Versioning Policy',
   '- `/v1` is strictly **additive-only** (new endpoints, optional request fields with backwards-compatible defaults, additive response properties and new dynamic form fields). Any breaking change is released under `/v2`.',
+  '',
+  WEBHOOKS_GUIDE_MARKDOWN,
 ].join('\n');
 
 /**
@@ -295,6 +298,7 @@ export interface OpenApi31Document {
   readonly security: readonly { readonly bearerAuth: readonly string[] }[];
   readonly tags: readonly { readonly name: string; readonly description: string }[];
   readonly paths: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+  readonly webhooks: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
   readonly components: {
     readonly securitySchemes: Record<string, unknown>;
     readonly parameters: Record<string, unknown>;
@@ -370,10 +374,12 @@ export function buildExternalV1OpenApiDocument(): OpenApi31Document {
     paths[openApiPath][method] = operation;
   }
 
+  const webhooksBundle = buildOpenApiWebhooksBundle((schema) => toCleanJsonSchema(schema, 'output'));
+
   return {
     openapi: '3.1.0',
     info: {
-      title: 'Campie External Registration API',
+      title: 'Campie External Registration API & Outbound Webhooks',
       version: '1.0.0',
       description: API_DESCRIPTION,
     },
@@ -396,8 +402,14 @@ export function buildExternalV1OpenApiDocument(): OpenApi31Document {
         name: 'Card payments',
         description: 'Start Comgate card payments returning to allowlisted origins and inspect payment results.',
       },
+      {
+        name: 'Webhooks',
+        description:
+          'Outbound Standard Webhooks v1 event deliveries pushed asynchronously by Campie to Organisation-configured HTTPS endpoints.',
+      },
     ],
     paths,
+    webhooks: webhooksBundle.webhooks,
     components: {
       securitySchemes: {
         bearerAuth: {
@@ -416,9 +428,11 @@ export function buildExternalV1OpenApiDocument(): OpenApi31Document {
             'Optional single valid IPv4 or IPv6 address of the end-user Guardian forwarded by your server for declaration proof, Audit entries and per-guardian rate limits.',
           schema: { type: 'string' },
         },
+        ...WEBHOOK_HEADER_PARAMETERS,
       },
       schemas: {
         ErrorResponse: toCleanJsonSchema(errorResponseSchema, 'output'),
+        ...webhooksBundle.schemas,
       },
     },
   };

@@ -20,6 +20,7 @@ export const supportGrants = p.snakeCase.table(
       .references(() => organisations.id, { onDelete: 'cascade' }),
     grantedByAdminId: p.uuid().notNull(),
     allowWrites: p.boolean().notNull(),
+    allowWebhooks: p.boolean().notNull().default(false),
     areas: permissionArea()
       .array()
       .notNull()
@@ -30,6 +31,6 @@ export const supportGrants = p.snakeCase.table(
   },
   (table) => [
     p.index('support_grants_organisation_id_idx').on(table.organisationId, table.expiresAt),
-    p.check('support_grants_areas_non_empty', sql`cardinality(${table.areas}) > 0`),
+    p.check('support_grants_areas_non_empty', sql`cardinality(${table.areas}) > 0 OR ${table.allowWebhooks} = true`),
   ],
 );
