@@ -20,6 +20,17 @@ export function SidebarAccount() {
 
   const name = personName(account.data);
 
+  // Use mutateAsync rather than mutate(..., { onSuccess }): resetting the account query unmounts the admin
+  // layout (and this component) before the per-call onSuccess fires, which would skip the navigation.
+  const handleLogOut = async () => {
+    try {
+      await logOut.mutateAsync();
+      await navigate({ to: '/platform/prihlaseni', replace: true });
+    } catch {
+      // Keep the admin on the current page when the sign-out request fails.
+    }
+  };
+
   return (
     <div className="mt-auto flex items-center gap-1 border-t border-border-subtle pt-4">
       <Link
@@ -40,11 +51,7 @@ export function SidebarAccount() {
         aria-label={t('platformShell.logOut')}
         title={t('platformShell.logOut')}
         disabled={logOut.isPending}
-        onClick={() =>
-          logOut.mutate(undefined, {
-            onSuccess: () => void navigate({ to: '/platform/prihlaseni', replace: true }),
-          })
-        }
+        onClick={() => void handleLogOut()}
       >
         <LogOutIcon className="size-5" />
       </Button>

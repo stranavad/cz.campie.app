@@ -53,8 +53,9 @@ export async function transitionAccountSession(
   }
 }
 
-// Every cached answer goes, so nothing of the Organisation's data outlives the session in this tab; the caller
-// leaves for the login page, where the account is read again and answers 401.
+// Drops every other cached answer so no Organisation data outlives the session in this tab, and resets the
+// account query in place instead of removing it with clear(): removing an active query detaches mounted
+// observers (PlatformShell, AdminNav) from the cache so they keep the old session until a full reload.
 export const useLogOutMutation = () => {
   const queryClient = useQueryClient();
 
@@ -62,7 +63,8 @@ export const useLogOutMutation = () => {
     mutationFn: accountService.logOut,
     onSuccess: () => {
       clearAllHealthIncidentDrafts();
-      queryClient.clear();
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== accountKeys.all[0] });
+      void queryClient.resetQueries({ queryKey: accountKeys.all });
     },
   });
 };
