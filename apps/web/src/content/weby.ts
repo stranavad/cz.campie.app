@@ -43,8 +43,8 @@ export const weby = {
       },
       {
         icon: 'sync',
-        title: '[Turnusy, ceny a volná místa přímo z Campie](/co-umi)',
-        text: 'Údaje se na web berou ze systému přihlášek. Nic nepřepisujete dvakrát.',
+        title: '[Turnusy, ceny, volná místa i přihláška přímo z Campie](/co-umi)',
+        text: 'Údaje i samotná přihláška se berou přes API přímo ze systému přihlášek. Nic nepřepisujete dvakrát.',
       },
       {
         icon: 'redirect',
@@ -99,7 +99,8 @@ export const weby = {
       },
       {
         question: 'Musím mít Campie?',
-        answer: 'Nemusíte. Když ale Campie používáte, turnusy, ceny a volná místa se na web berou samy.',
+        answer:
+          'Nemusíte. Když ale Campie používáte, turnusy, ceny, volná místa i přihláška běží přes API přímo na vašem webu.',
       },
       {
         question: 'Kdo bude web spravovat?',

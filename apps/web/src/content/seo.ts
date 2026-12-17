@@ -27,30 +27,30 @@ const sitePages = {
     slug: 'index',
     title: 'Campie - online přihlášky na dětský tábor',
     description:
-      'Přihláškový systém pro letní tábory. Online přihláška na tábor, platby QR kódem i kartou, souhlasy s podpisem a dokumenty na jednom místě. V pilotní sezóně 2027 zdarma.',
+      'Systém pro dětské tábory. Online přihlášky, platby QR kódem i kartou, souhlasy, zdravotní list, oddíly, vedoucí, táborová pošta a tiskové sestavy. V sezóně 2027 zdarma.',
     og: { eyebrow: 'Přihlášky na tábor', title: home.hero.titleLines.join(' ') },
     breadcrumb: null,
-    lastModified: '2026-11-10',
+    lastModified: '2026-12-17',
   },
   features: {
     path: '/co-umi',
     slug: 'co-umi',
-    title: 'Co umí Campie - přihlášky, platby, souhlasy',
+    title: 'Co umí Campie - přihlášky, platby, zdraví, oddíly i pošta',
     description:
-      'Vlastní přihláška na letní tábor, turnusy a ceník, slevy, platby za tábor QR kódem, evidence účastníků, souhlasy online, dokumenty a exporty do Excelu.',
+      'Vlastní přihláška na tábor, platby, faktury, souhlasy, zdravotní list a deník s mapou klíšťat, oddíly, vedoucí s výpisem 2027, táborová pošta, tisky, úklid dat i REST API.',
     og: { eyebrow: features.hero.eyebrow, title: features.hero.title },
     breadcrumb: features.hero.eyebrow,
-    lastModified: '2026-11-10',
+    lastModified: '2026-12-17',
   },
   security: {
     path: '/bezpecnost',
     slug: 'bezpecnost',
     title: 'Bezpečnost a GDPR na táboře - data dětí v Campie',
     description:
-      'Kde jsou data dětí, kdo je vidí a jak je chráníme. Oddělené tábory, šifrovaná rodná čísla a dokumenty, zdravotní údaje jen pro zdravotníka, otevřený zdrojový kód.',
+      'Kde jsou data dětí, kdo je vidí a jak je chráníme. Oddělené tábory, šifrované zdravotní listy, deník, pošta i dokumenty, úklid po turnusu, ZIP archiv a otevřený kód.',
     og: { eyebrow: security.hero.eyebrow, title: security.hero.title },
     breadcrumb: security.hero.eyebrow,
-    lastModified: '2026-11-10',
+    lastModified: '2026-12-17',
   },
   contact: {
     path: '/kontakt',
@@ -70,7 +70,7 @@ const sitePages = {
       'Nový web pro dětský tábor. Pošlete adresu současného webu a do 5 pracovních dnů dostanete tři návrhy zdarma. 4 700 Kč za vytvoření, 300 Kč měsíčně za provoz.',
     og: { eyebrow: weby.hero.eyebrow, title: weby.hero.title },
     breadcrumb: weby.hero.eyebrow,
-    lastModified: '2026-11-20',
+    lastModified: '2026-12-17',
   },
 } as const satisfies Record<string, IndexedPage>;
 

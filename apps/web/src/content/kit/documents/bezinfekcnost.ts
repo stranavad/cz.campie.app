@@ -114,7 +114,7 @@ export const bezinfekcnost = {
     ],
   },
   inCampie:
-    'V Campie má každé dítě seznam toho, co ještě chybí. Posudek rodiče nahrají předem, bezinfekčnost odevzdají při odjezdu a vy v seznamu vidíte, kdo ji už má.',
+    'V Campie si rodič v portálu stáhne předvyplněnou bezinfekčnost se všemi údaji dítěte - stačí vytisknout a v den odjezdu podepsat. Vy pak v seznamu i na nástupní listině vidíte, kdo ji už odevzdal.',
   related: {
     guides: ['podminky-ucasti-deti', 'zotavovaci-akce-nebo-jina-podobna-akce'],
     documents: ['posudek-o-zdravotni-zpusobilosti-ditete', 'souhlasy-rodicu-na-tabor'],

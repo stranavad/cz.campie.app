@@ -1,28 +1,33 @@
 import type { Feature, Inline, PageHero } from './types.ts';
 
-// "Co umí": what Campie does today, in three groups.
+export type FeatureGroupKind = 'setup' | 'parents' | 'season' | 'camp' | 'after';
+
+// "Co umí": everything Campie does today, in five groups following the camp year.
 export const features = {
   hero: {
     eyebrow: 'Co umí',
-    title: 'Od první přihlášky po poslední podepsaný souhlas',
-    lead: 'Všechno, co Campie umí dnes. První tábory otevírají přihlášky v únoru 2027.',
+    title: 'Od první přihlášky po čistý stůl po sezóně',
+    lead: 'Všechno, co Campie umí dnes - od nastavení tábora a plateb přes zdravotní list, oddíly a táborovou poštu až po úklid dat po turnusu.',
   } satisfies PageHero,
 
   groups: [
     {
       title: 'Než otevřete přihlášky',
-      lead: 'Nastavení tábora zvládnete za jedno odpoledne.',
+      lead: 'Průvodce vás provede krok za krokem. Moduly zapínáte podle toho, co váš tábor používá.',
       // The one sentence that leads from the product to Weby pro tábory.
-      bridge:
-        'Turnusy, ceny a volná místa se mohou ukazovat i na vašem webu. Starý web? [Weby pro tábory](/weby-pro-tabory)',
+      bridge: 'Chcete přihlášky přímo na vlastním webu? Campie má veřejné API i [Weby pro tábory](/weby-pro-tabory).',
       illustration: {
         kind: 'setup',
         label: 'Ilustrace: výběr barvy tábora a pole přihlášky, která jde zapnout a vypnout',
       },
       items: [
         {
-          title: 'Vlastní adresa a vzhled',
-          text: 'Přihlašování běží na `vastabor.campie.cz` s vaším logem, barvou, popisem a fotkou. Čitelné barvy textu se vyberou samy.',
+          title: 'Průvodce nastavením a moduly',
+          text: 'Průvodce vás provede od založení po zveřejnění. Souhlasy, dokumenty, zdravotní list, oddíly, vedoucí, fakturaci firmě i táborovou poštu zapínáte pro každý tábor zvlášť - vypnutý modul nic nesmaže.',
+        },
+        {
+          title: 'Vlastní adresa, vzhled i napojení na váš web',
+          text: 'Přihlašování běží na `vastabor.campie.cz` s vaším logem, barvou, popisem a fotkou. Čitelné barvy textu se vyberou samy. Máte vlastní web? Přes **API klíče a dokumentované REST API** na něj napojíte turnusy, přihlášku i platby kartou.',
         },
         {
           title: 'Tábory a turnusy',
@@ -33,106 +38,142 @@ export const features = {
           text: 'Začnete z hotové přihlášky. Rodné číslo, pojišťovnu, tričko, dopravu nebo kamaráda vypnete, necháte nepovinné, nebo povinné. **Přidáte vlastní otázky.** Změny během sezóny se nedotknou přihlášek, které už přišly.',
         },
         {
-          title: 'Ceny a slevy',
-          text: 'Základní cena, cena za včasnou přihlášku, záloha a doplatek, sleva na sourozence, slevové kódy, příplatky za autobus nebo tričko a slevy, které ověřujete sami, třeba pro věrné táborníky.',
+          title: 'Ceny, slevy a fakturace firmě',
+          text: 'Základní cena, cena za včasnou přihlášku, záloha a doplatek, sleva na sourozence, slevové kódy, příplatky za autobus nebo tričko, ověřované slevy i volitelná žádost o fakturu pro zaměstnavatele.',
         },
         {
-          title: 'Vlastní prohlášení',
-          text: 'Vaše podmínky, storno podmínky a informace o zpracování osobních údajů. Každé s odkazem nebo PDF, povinné nebo nepovinné.',
+          title: 'Vlastní prohlášení a texty e-mailů',
+          text: 'Vaše podmínky, storno podmínky a informace o zpracování osobních údajů s odkazem nebo PDF. U každého e-mailu upravíte předmět i text, můžete ho vypnout a nejdřív si ho poslat na zkoušku.',
         },
         {
-          title: 'Vlastní texty e-mailů',
-          text: 'U každého e-mailu upravíte předmět i text, můžete ho vypnout a nejdřív si ho poslat na zkoušku.',
-        },
-        {
-          title: 'Tým a oprávnění',
-          text: 'Kolegy pozvete e-mailem. Každému nastavíte pro každou oblast nic, čtení, nebo zápis. Hospodář vidí platby, zdravotní údaje jen zdravotník.',
+          title: 'Tým, role a oprávnění',
+          text: 'Kolegy pozvete e-mailem a vyberete hotovou roli, nebo každému nastavíte nic, čtení, nebo zápis pro přihlášky, nastavení tábora, zdraví, oddíly a vedoucí. Zdravotník, oddílový vedoucí i hospodář vidí jen to svoje.',
         },
       ],
     },
     {
       title: 'Pro rodiče',
-      lead: 'Všechno vyřídí z mobilu, bez hesla.',
+      lead: 'Všechno vyřídí z mobilu, bez hesla - před táborem i během něj.',
       illustration: { kind: 'parents', label: 'Ilustrace: záloha zaplacená QR kódem a podepsaný souhlas' },
       items: [
         {
-          title: 'Přihláška z mobilu',
-          text: 'Vyberou turnus, přidají sourozence do jedné přihlášky a cena se přepočítá s každou slevou a příplatkem.',
+          title: 'Přihláška z mobilu a jisté místo',
+          text: 'Vyberou turnus, přidají sourozence do jedné přihlášky a cena se přepočítá s každou slevou a příplatkem. Místo je obsazené ve chvíli odeslání - poslední místo nikdy nedostanou dvě rodiny.',
         },
         {
-          title: 'Místo, které je opravdu jejich',
-          text: 'Místo je obsazené ve chvíli, kdy přihlášku odešlou. Poslední místo nikdy nedostanou dvě rodiny.',
+          title: 'Kartou, QR kódem i přes zaměstnavatele',
+          text: 'Přihláška v PDF, pokyny k platbě a QR kód přijdou e-mailem hned. Převod funguje vždy, kartou přes vlastní bránu Comgate. Když část platí zaměstnavatel, rodič požádá o fakturu a QR kód počítá jen s jeho podílem.',
         },
         {
-          title: 'Potvrzení v e-mailu',
-          text: 'Přihláška v PDF, pokyny k platbě a QR kód do bankovní aplikace.',
-        },
-        {
-          title: 'Kartou nebo převodem',
-          text: 'Převod s QR kódem vždy. Kartou, pokud má tábor vlastní bránu Comgate. Teď záloha, zbytek později.',
-        },
-        {
-          title: 'Portál bez hesla',
-          text: 'Přihlášení odkazem z e-mailu. Oba rodiče mají stejná práva, tábor může přidat i e-mail babičky nebo dědy.',
-        },
-        {
-          title: 'Jeden seznam úkolů na dítě',
-          text: 'Platba, každý souhlas, každý požadovaný dokument. Rodič vidí přesně, co ještě zbývá.',
+          title: 'Portál bez hesla a seznam úkolů',
+          text: 'Přihlášení odkazem z e-mailu. Oba rodiče mají stejná práva, tábor může přidat i e-mail babičky nebo dědy. U každého dítěte vidí přesně, co zbývá: platba, souhlasy, zdravotní list i dokumenty.',
         },
         {
           title: 'Souhlasy online',
           text: 'Přečtou, na jednotlivé body (třeba focení) odpoví ano nebo ne, podepíšou jménem a místem a podepsané PDF dostanou e-mailem. Později můžou souhlas odvolat nebo podepsat znovu.',
         },
         {
-          title: 'Dokumenty',
-          text: 'Stáhnou si propozice nebo seznam věcí, nahrají fotku nebo sken toho, co tábor chce, a vidí, jestli byl dokument schválen, nebo vrácen.',
+          title: 'Zdravotní list online',
+          text: 'Vyplní alergie, diety, užívané léky s dávkováním, kontakt na lékaře a přiloží lékařské zprávy. Rozpracovaný list si uloží a upravovat ho můžou až do začátku turnusu.',
+        },
+        {
+          title: 'Dokumenty a předvyplněná PDF',
+          text: 'Stáhnou si propozice i předvyplněný **posudek od lékaře**, **bezinfekčnost**, **potvrzení o přihlášení** a po táboře **potvrzení o účasti** pro pojišťovnu či zaměstnavatele. Skeny nahrají z mobilu a vidí, jestli byly schváleny, nebo vráceny.',
+        },
+        {
+          title: 'Na táboře: táborová pošta a sdílené zprávy',
+          text: 'Během turnusu se portál přepne do táborového režimu. Rodiče i příbuzní přes sdílený odkaz můžou dítěti napsat dopis s fotkou a rodiče uvidí zprávy, které jim zdravotník sdílí.',
         },
       ],
     },
     {
       title: 'Během sezóny',
-      lead: 'Přehled o dětech, penězích a papírech.',
+      lead: 'Přehled o dětech, penězích, papírech a komunikaci s rodiči.',
       illustration: { kind: 'season', label: 'Ilustrace: přehled turnusu, obsazená místa, platby a souhlasy' },
       items: [
         {
-          title: 'Přehled turnusu',
-          text: 'Obsazená místa proti kapacitě. Kolik peněz čekáte, kolik přišlo a kolik chybí.',
+          title: 'Přehled turnusu a seznam dětí',
+          text: 'Obsazená místa proti kapacitě, kolik peněz čekáte, kolik přišlo a kolik chybí. Hledání podle dítěte, rodiče, e-mailu nebo variabilního symbolu a filtry na platby, souhlasy, dokumenty, faktury i zdravotní list.',
         },
         {
-          title: 'Jeden seznam dětí',
-          text: 'Hledání podle dítěte, rodiče, e-mailu nebo variabilního symbolu. Filtr na ty, kdo nezaplatili, nepodepsali nebo nenahráli.',
+          title: 'Detail přihlášky a ruční zápis',
+          text: 'Všechno o jedné rodině na jedné obrazovce: odpovědi, rozpis ceny, platby, faktura, souhlasy, dokumenty a historie změn. Telefonické a papírové přihlášky založíte ručně, rodinu přesunete na jiný turnus nebo dítě odhlásíte.',
         },
         {
-          title: 'Detail přihlášky',
-          text: 'Všechno o jedné rodině na jedné obrazovce: odpovědi, rozpis ceny, platby, souhlasy, dokumenty a historie změn.',
+          title: 'Platby a žádosti o fakturu',
+          text: 'Platby kartou se zapíšou samy, převody a firemní platby zapíšete ručně, vratky a slevy mají čistou historii. U žádostí o fakturu nahrajete PDF z vlastního účetnictví a rodič si ji stáhne v portálu.',
         },
         {
-          title: 'Přihlášky po telefonu a na papíře',
-          text: 'Přihlášku založíte ručně, rodinu přesunete na jiný turnus, dítě odhlásíte a místo se uvolní.',
+          title: 'Připomínky a hromadné zprávy turnusu',
+          text: 'Jedním kliknutím připomenete nezaplacené zálohy nebo chybějící papíry. Pošlete i vlastní hromadnou zprávu celému turnusu nebo vybrané skupině (třeba podle nástupního místa či oddílu) s hlídáním nedoručitelných adres.',
         },
         {
-          title: 'Platby',
-          text: 'Platby kartou se zapíšou samy. Převod zapíšete ručně s datem a poznámkou. Vratky a jednorázové slevy mají čistou historii.',
-        },
-        {
-          title: 'Připomínky jedním kliknutím',
-          text: 'Jedna akce napíše všem, kdo nezaplatili nebo jsou po splatnosti. Druhá všem, komu chybí souhlas nebo dokument.',
-        },
-        {
-          title: 'Přehled souhlasů',
-          text: 'Kdo podepsal, kdo ne a kdo s čím nesouhlasil. Každé podepsané PDF si stáhnete.',
-        },
-        {
-          title: 'Kontrola dokumentů',
-          text: 'Nahraný dokument schválíte, vrátíte s poznámkou, která přijde rodiči e-mailem, nebo odškrtnete „odevzdáno na papíře“. Interní dokumenty rodiče nevidí.',
+          title: 'Kontrola souhlasů a dokumentů',
+          text: 'Přehled, kdo podepsal, kdo souhlas odvolal a kdo co odmítl. Nahrané dokumenty schválíte, vrátíte s poznámkou e-mailem, nebo odškrtnete „odevzdáno na papíře“. Interní dokumenty rodiče nevidí.',
         },
         {
           title: 'Exporty do Excelu',
-          text: 'Vyberete sloupce z vlastní přihlášky a uložíte si sestavy (seznam na autobus, objednávka triček) i pro kolegy. Zvlášť export plateb pro účetní.',
+          text: 'Vyberete sloupce z vlastní přihlášky a uložíte sdílené sestavy (seznam na autobus, objednávka triček, fakturace). Zvlášť export plateb pro účetní a export vedoucích.',
+        },
+      ],
+    },
+    {
+      title: 'Na táboře',
+      lead: 'Všechno pro hlavní vedoucí, oddíláky i zdravotníka - v mobilu i na papíře.',
+      illustration: {
+        kind: 'camp',
+        label: 'Ilustrace: oddíl, zdravotnický deník s klíštětem a táborová pošta k tisku',
+      },
+      items: [
+        {
+          title: 'Zdravotník a zdravotní listy',
+          text: 'Samostatná sekce jen pro tým s oprávněním Zdraví. Přehled alergií, diet, léků a lékařských zpráv na jednom místě, možnost zapsat list z papíru nebo ho rodiči znovu otevřít k doplnění.',
         },
         {
-          title: 'Historie změn',
-          text: 'Kdo co změnil nebo si zobrazil. Čitelná pro vlastníka.',
+          title: 'Zdravotnický deník a mapa klíšťat',
+          text: 'Chronologický šifrovaný deník do mobilu: každý zásah má čas, popis, postup a podpis, úpravy ukládají historii revizí. Vybraný záznam můžete srozumitelně sdílet rodičům do portálu. Klíšťata značíte na přední a zadní mapě těla s číslováním na dítě.',
+        },
+        {
+          title: 'Oddíly a kamarádi',
+          text: 'Rozdělení dětí do oddílů přetažením na počítači i výběrem na mobilu. Vidíte věk v den nástupu, věkový rozptyl, poměr kluků a holek, vazby kamarádů i přiřazené vedoucí.',
+        },
+        {
+          title: 'Evidence vedoucích a výpis 2027',
+          text: 'Seznam vedoucích oddělený od přihlašovacích účtů, přiřazení na turnusy a oddíly, šifrované dokumenty a kontrola platnosti **výpisu z rejstříku trestů pro práci s dětmi (2027)** včetně přenosu mezi turnusy a exportu pro KHS.',
+        },
+        {
+          title: 'Táborová pošta',
+          text: 'Rodiče i prarodiče přes sdílený odkaz píšou dopisy na zvolený den turnusu s hlídáním denního limitu. V administraci vidíte, které děti ještě dopis nedostaly, dopisy projdete a vytisknete hromadně po dvou A5 na list A4 včetně fotek na zadní straně.',
+        },
+        {
+          title: 'Tiskové sestavy jedním kliknutím',
+          text: 'Nástupní listina podle nástupních míst, přehled nesouhlasů (kdo se nesmí fotit), přehled a karty oddílů, zdravotní přehled pro zdravotníka i šetrný výpis pro vedoucí, rozpis léků, zdravotnický deník, lístek o klíšťatech i bezinfekčnost vedoucích.',
+        },
+      ],
+    },
+    {
+      title: 'Po táboře a pod kontrolou',
+      lead: 'Čistý stůl po sezóně, vaše data v plném exportu a dohledatelná historie.',
+      illustration: {
+        kind: 'after',
+        label: 'Ilustrace: vystavená potvrzení o účasti, úklid dat po turnusu a stažení celého ZIP archivu',
+      },
+      items: [
+        {
+          title: 'Potvrzení o účasti hromadně',
+          text: 'Jedním krokem vystavíte potvrzení o účasti pro celý turnus nebo jednotlivé dítě (s možností upravit termín i částku) - rodiče si PDF rovnou stáhnou v portálu pro pojišťovnu nebo zaměstnavatele.',
+        },
+        {
+          title: 'Úklid dat po turnusu podle zákona',
+          text: 'Táborovou poštu a skeny výpisů vedoucích uklidíte hned po turnusu. U zdravotních údajů a dokumentů hlídá Campie 6měsíční zákonnou lhůtu a po jejím uplynutí vám pošle připomínku, abyste je smazali jedním krokem při zachování plateb a účetnictví.',
+        },
+        {
+          title: 'Úplný export celé organizace',
+          text: 'Vlastník si po dodatečném ověření kdykoli stáhne šifrovaný ZIP archiv se všemi tabulkami v Excelu a se všemi PDF i nahranými soubory. Nejste zamčení v jednom systému.',
+        },
+        {
+          title: 'Historie změn a dočasný přístup podpory',
+          text: 'Každá změna, zobrazení zdravotních údajů, tisk i citlivý export mají záznam v historii. Přístup pro podporu povoluje vlastník jen na omezenou dobu a jen pro vybrané oblasti.',
         },
       ],
     },
@@ -142,7 +183,7 @@ export const features = {
   groups: readonly {
     title: string;
     lead: string;
-    illustration: { kind: string; label: string };
+    illustration: { kind: FeatureGroupKind; label: string };
     bridge?: Inline;
     items: readonly Feature[];
   }[];

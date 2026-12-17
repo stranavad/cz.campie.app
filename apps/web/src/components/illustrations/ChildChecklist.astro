@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { label, class: className } = Astro.props;
-const done = ['Přihláška', 'Záloha', 'Souhlasy'];
+const done = ['Přihláška', 'Záloha', 'Souhlasy', 'Zdravotní list'];
 ---
 
 <div
@@ -29,7 +29,7 @@ const done = ['Přihláška', 'Záloha', 'Souhlasy'];
     </span>
   ))}
   <span class="flex items-center gap-2.5">
-    <span class="size-[22px] flex-none rounded-full border-2 border-strong"></span>Potvrzení od lékaře
+    <span class="size-[22px] flex-none rounded-full border-2 border-strong"></span>Posudek od lékaře
   </span>
   <span class="border-t border-dashed border-strong pt-2">Zbývá 1 věc</span>
 </div>

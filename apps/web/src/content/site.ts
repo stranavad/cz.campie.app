@@ -99,8 +99,8 @@ export const kitAbout = {
   label: 'Kdo za Průvodcem stojí',
   eyebrow: 'Od tvůrců Průvodce',
   campie: {
-    title: 'Přihlášky, platby a papíry na jednom místě',
-    text: 'Campie je přihláškový systém pro dětské tábory od lidí, kteří tábory sami vedou. V sezóně 2027 zdarma.',
+    title: 'Přihlášky, platby, zdraví i oddíly na jednom místě',
+    text: 'Campie je systém pro dětské tábory od lidí, kteří tábory sami vedou - od přihlášek přes zdravotní list a oddíly až po táborovou poštu. V sezóně 2027 zdarma.',
     primary: signup,
     secondary: whatIsCampie,
   },
@@ -114,7 +114,8 @@ export const kitAbout = {
 // One footer on every page: the brand line, three columns, then the licence and the legal links.
 export const footer = {
   navLabel: 'Patička',
-  brand: 'Přihláškový systém pro dětské tábory. Průvodce a vzory zdarma pro všechny pořadatele.',
+  brand:
+    'Systém pro dětské tábory - přihlášky, platby, zdraví, oddíly i táborová pošta. Průvodce a vzory zdarma pro všechny pořadatele.',
   contactLine: `${site.email} · ${site.operator.name}, IČO: ${site.operator.ico}`,
   columns: {
     product: { title: site.name, links: [features, security, login, signup] },

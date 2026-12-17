@@ -177,7 +177,7 @@ export const souhlasyPobyt = {
     ],
   },
   inCampie:
-    'V Campie si souhlasy poskládáte stejně, jen je rodič podepíše online. U každého dítěte pak jedním pohledem vidíte, co dovoleno má a co ne.',
+    'V Campie si souhlasy poskládáte stejně, jen je rodič podepíše online. U každého dítěte pak jedním pohledem vidíte, co dovoleno má a co ne, a před táborem jedním kliknutím vytisknete přehled nesouhlasů.',
   related: {
     guides: ['zdravotnik-a-lekarnicka', 'rezim-dne-a-koupani', 'ubytovani-a-hygiena'],
     documents: ['souhlas-se-zpracovanim-osobnich-udaju', 'prohlaseni-o-bezinfekcnosti'],

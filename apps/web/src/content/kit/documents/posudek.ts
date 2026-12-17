@@ -146,7 +146,7 @@ export const posudek = {
     ],
   },
   inCampie:
-    'V Campie rodič posudek vyfotí a nahraje k přihlášce. Vy vidíte, komu chybí a komu do tábora vyprší, a originál si dítě přiveze v den odjezdu.',
+    'V Campie si rodič stáhne předvyplněný posudek pro lékaře, hotový pak vyfotí a nahraje do portálu. Zdravotník ho zkontroluje a schválí předem, originál si dítě přiveze v den odjezdu.',
   related: {
     guides: ['podminky-ucasti-deti', 'zdravotnik-a-lekarnicka'],
     documents: ['prohlaseni-o-bezinfekcnosti', 'souhlasy-rodicu-na-tabor'],

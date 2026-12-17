@@ -9,22 +9,32 @@ export const faq = [
   },
   {
     question: 'Jak dlouho trvá nastavení?',
-    answer: 'Typický tábor to zvládne za odpoledne. Začnete z hotové přihlášky a jen upravíte, co potřebujete.',
+    answer:
+      'Typický tábor to zvládne za odpoledne. Průvodce vás provede krok za krokem, začnete z hotové přihlášky a zapnete jen moduly, které potřebujete.',
   },
   {
     question: 'Máme víc turnusů a dva různé tábory. Jde to?',
-    answer: 'Ano. Každý turnus má vlastní termín, kapacitu a ceník, každý tábor vlastní přihlášku.',
+    answer: 'Ano. Každý turnus má vlastní termín, kapacitu a ceník, každý tábor vlastní přihlášku i zapnuté moduly.',
   },
   {
     question: 'Co když rodič nemá e-mail nebo přinese papír?',
-    answer: 'Přihlášku založíte za něj a papírový dokument označíte jako odevzdaný.',
+    answer: 'Přihlášku založíte za něj a papírový dokument nebo zdravotní list označíte jako odevzdaný na papíře.',
+  },
+  {
+    question: 'Můžeme přihlášky napojit na vlastní web?',
+    answer:
+      'Ano. Přes vlastní API klíče a dokumentované REST API na svůj web napojíte turnusy, přihlášku i platby kartou, nebo si necháte připravit nový web v sekci [Weby pro tábory](/weby-pro-tabory).',
   },
   {
     question: 'Kde jsou data dětí a kdo je vidí?',
     answer:
       'Jen vy a lidé, které pozvete. Citlivé údaje jsou šifrované. Podrobnosti na stránce [Bezpečnost a data](/bezpecnost).',
   },
-  { question: 'Můžeme od Campie odejít?', answer: 'Kdykoli. Data si stáhnete v Excelu.' },
+  {
+    question: 'Můžeme od Campie odejít?',
+    answer:
+      'Kdykoli. Vlastník si stáhne úplný export celé organizace v ZIP archivu - všechny tabulky v Excelu i všechna PDF a nahrané dokumenty.',
+  },
   {
     question: 'Umíte náhradníky?',
     answer: 'Zatím ne. Plný turnus se zavře a další dítě můžete přidat ručně.',

@@ -32,11 +32,6 @@ const { year } = home;
                 ))}
               </span>
             )}
-            {'planned' in step && (
-              <span class="inline-flex h-[26px] items-center self-start rounded-full border border-dashed border-strong px-2.5 text-xs font-bold whitespace-nowrap text-ink">
-                {year.plannedLabel}
-              </span>
-            )}
           </div>
           {'illustration' in step && <YearStep kind={step.illustration.kind} label={step.illustration.label} />}
         </li>

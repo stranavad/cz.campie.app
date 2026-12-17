@@ -16,15 +16,15 @@ export const security = {
     },
     {
       title: 'Šifrování',
-      text: 'Každá organizace má vlastní klíč. Šifrujeme rodná čísla, klíče k platební bráně a každý nahraný nebo vytvořený soubor. Zdravotní dotazníky budou šifrované od chvíle, kdy přibudou.',
+      text: 'Každá organizace má vlastní klíč. Šifrujeme rodná čísla dětí i vedoucích, zdravotní listy, zdravotnický deník, táborovou poštu, klíče k platební bráně i každý nahraný nebo vytvořený soubor.',
     },
     {
       title: 'My jako provozovatel',
-      text: 'K datům účastníků se běžně nedostaneme. Přístup pro podporu nám musí povolit vlastník tábora, platí omezenou dobu a každý krok je vidět v historii tábora. Říkáme to na rovinu: je to pravidlo aplikace, ne kryptografická záruka.',
+      text: 'K datům účastníků se běžně nedostaneme. Přístup pro podporu nám musí povolit vlastník tábora jen na omezenou dobu a jen pro vybrané oblasti (zdravotní údaje jsou ve výchozím stavu vypnuté), a každý krok je vidět v historii tábora. Říkáme to na rovinu: je to pravidlo aplikace, ne kryptografická záruka.',
     },
     {
       title: 'Historie změn',
-      text: 'U každé změny je vidět, kdo ji udělal a kdy. Stejně tak u každého zobrazení zdravotních údajů a každého exportu s citlivými sloupci.',
+      text: 'U každé změny je vidět, kdo ji udělal a kdy. Stejně tak u každého zobrazení zdravotních údajů, zdravotních tisků, exportů s citlivými sloupci a přihlášek přes API.',
     },
     {
       title: 'Rodiče',
@@ -32,11 +32,11 @@ export const security = {
     },
     {
       title: 'Účty týmu',
-      text: 'Dvoufázové přihlášení kódem z aplikace je k dispozici a vlastník ho může nařídit všem.',
+      text: 'Dvoufázové přihlášení kódem z aplikace je k dispozici a vlastník ho může nařídit všem. K plnému exportu celé organizace je vždy vyžadováno dodatečné ověření.',
     },
     {
-      title: 'Mazání',
-      text: 'Na žádost rodiče vlastník trvale smaže přihlášku se všemi soubory. Vyčištění zdravotních údajů po turnusu přibude na podzim 2027.',
+      title: 'Mazání a úklid po turnusu',
+      text: 'Na žádost rodiče vlastník trvale smaže přihlášku se všemi soubory při zachování účetního záznamu plateb. Po skončení turnusu jedním krokem uklidíte táborovou poštu a skeny výpisů vedoucích a po uplynutí 6měsíční zákonné lhůty i zdravotní údaje a dokumenty - Campie vám ji připomene e-mailem.',
     },
     {
       title: 'Osobní údaje (GDPR)',

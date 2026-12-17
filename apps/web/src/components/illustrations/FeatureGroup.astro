@@ -1,10 +1,11 @@
 ---
-// The tilted cards beside the groups of Co umí: the setup, the parent's side, the season. Demo values.
+// The tilted cards beside the groups of Co umí: setup, parents, season, camp and after-season. Demo values.
+import type { FeatureGroupKind } from '../../content/features.ts';
 import { qrCodePath } from '../../content/icons.ts';
 import Icon from '../Icon.astro';
 
 interface Props {
-  kind: 'setup' | 'parents' | 'season';
+  kind: FeatureGroupKind;
   label: string;
 }
 
@@ -21,7 +22,13 @@ const bars = [
   { label: 'Platby', value: '186 400 Kč', width: 'w-[71%]' },
   { label: 'Souhlasy', value: '35 z 38', width: 'w-[92%]' },
 ];
-const tilt = { setup: '-rotate-2', parents: 'rotate-[1.5deg]', season: '-rotate-[1.5deg]' };
+const tilt: Record<FeatureGroupKind, string> = {
+  setup: '-rotate-2',
+  parents: 'rotate-[1.5deg]',
+  season: '-rotate-[1.5deg]',
+  camp: 'rotate-[1.5deg]',
+  after: '-rotate-[1.5deg]',
+};
 ---
 
 <div
@@ -96,6 +103,61 @@ const tilt = { setup: '-rotate-2', parents: 'rotate-[1.5deg]', season: '-rotate-
       ))}
       <span class="mt-1 flex h-10 items-center justify-center rounded-full bg-fire text-sm font-bold text-ink-fixed">
         Připomenout všem
+      </span>
+    </>
+  )}
+  {kind === 'camp' && (
+    <>
+      <span class={caption}>1. turnus · na táboře</span>
+      <span class="flex flex-col gap-2">
+        <span class="flex items-center justify-between gap-2 rounded-xl border border-line bg-paper px-3 py-2.5">
+          <span class="flex flex-col leading-tight">
+            <span class="font-bold">1. oddíl · Rysi</span>
+            <span class="text-xs text-muted">10 dětí · 9-11 let</span>
+          </span>
+          <span class="inline-flex h-6 items-center rounded-full bg-ok px-2 text-xs font-bold text-ok-fg">
+            Kamarádi
+          </span>
+        </span>
+        <span class="flex items-center justify-between gap-2 rounded-xl border border-line bg-paper px-3 py-2.5">
+          <span class="flex flex-col leading-tight">
+            <span class="font-bold">Zdravotní deník</span>
+            <span class="text-xs text-muted">Klíště #1 · odstraněno celé</span>
+          </span>
+          <span class="size-2.5 flex-none rounded-full bg-fire" />
+        </span>
+      </span>
+      <span class="flex items-center justify-between gap-2 border-t border-dashed border-strong pt-3">
+        <span class="flex flex-col leading-tight">
+          <span class={caption}>Táborová pošta</span>
+          <span class="font-bold">14 dopisů k tisku</span>
+        </span>
+        <span class="inline-flex h-7 items-center rounded-full bg-chip px-2.5 font-mono text-xs font-semibold">
+          2x A5
+        </span>
+      </span>
+    </>
+  )}
+  {kind === 'after' && (
+    <>
+      <span class={caption}>Po sezóně · čistý stůl</span>
+      <span class="flex flex-col gap-2">
+        <span class="flex items-center justify-between gap-2 rounded-xl border border-line bg-paper px-3 py-2.5">
+          <span class="font-semibold">Potvrzení o účasti</span>
+          <span class="inline-flex h-6 items-center gap-1 rounded-full bg-ok px-2 text-xs font-bold text-ok-fg">
+            <Icon name="check" size={11} stroke={3.5} />
+            38
+          </span>
+        </span>
+        <span class="flex items-center justify-between gap-2 rounded-xl border border-line bg-paper px-3 py-2.5">
+          <span class="flex flex-col leading-tight">
+            <span class="font-semibold">Úklid po turnusu</span>
+            <span class="text-xs text-muted">Zdravotní data · lhůta 6 měs.</span>
+          </span>
+        </span>
+      </span>
+      <span class="mt-1 flex h-10 items-center justify-center rounded-full bg-forest text-sm font-bold text-cream">
+        Stáhnout archiv (.zip)
       </span>
     </>
   )}

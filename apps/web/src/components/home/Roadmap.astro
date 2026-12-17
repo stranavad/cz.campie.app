@@ -1,6 +1,7 @@
 ---
 import { home } from '../../content/home.ts';
 import { href } from '../../lib/href.ts';
+import ArrowLink from '../ArrowLink.astro';
 
 const { roadmap } = home;
 ---
@@ -28,7 +29,7 @@ const { roadmap } = home;
         </li>
       ))}
     </ol>
-    <p class="m-0 text-sm text-muted">{roadmap.disclaimer}</p>
+    <ArrowLink cta={roadmap.allLink} class="self-start text-ink" />
     <div class="flex flex-wrap items-center gap-x-7 gap-y-4 rounded-2xl border border-line bg-paper px-6 py-5">
       <div class="flex min-w-0 flex-[1_1_320px] flex-col gap-1">
         <h3 class="h-card text-[21px] leading-[1.15] text-ink">{roadmap.missing.title}</h3>
