@@ -1,8 +1,12 @@
+import { formatCzk, pricing } from './pricing.ts';
 import type { FaqItem } from './types.ts';
 
 // "Časté otázky" on the home page, also published as the FAQPage in its JSON-LD.
 export const faq = [
-  { question: 'Kolik to stojí?', answer: 'V pilotní sezóně 2027 zdarma.' },
+  {
+    question: 'Kolik to stojí?',
+    answer: `Vyzkoušení a tábory do ${pricing.freeParticipants} dětí za sezónu jsou zdarma. Od ${pricing.freeParticipants} dětí stojí Campie ${formatCzk(pricing.pricePerParticipant)} za každou další přihlášku. Platí tábor, ne rodiče, a fakturaci domluvíme individuálně. [Ceník](/#cenik)`,
+  },
   {
     question: 'Musíme mít platební bránu?',
     answer: 'Ne. Převod s QR kódem funguje vždy. Platby kartou zapnete, pokud máte vlastní bránu Comgate.',

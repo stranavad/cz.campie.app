@@ -2,6 +2,7 @@ import { faq } from '../content/faq.ts';
 import { features } from '../content/features.ts';
 import { documentList } from '../content/kit/document-list.ts';
 import { guideBySlug } from '../content/kit/guides/index.ts';
+import { pricing } from '../content/pricing.ts';
 import { documentSlug, isDocumentKey, isGuideKey, pages, type IndexedPageKey } from '../content/seo.ts';
 import { site } from '../content/site.ts';
 import { ogImageUrl, pageUrl } from './href.ts';
@@ -55,7 +56,26 @@ function graph(key: IndexedPageKey) {
         operatingSystem: 'Web',
         inLanguage: site.language,
         license: site.licenseUrl,
-        offers: { '@type': 'Offer', price: 0, priceCurrency: 'CZK' },
+        offers: [
+          {
+            '@type': 'Offer',
+            name: `Do ${pricing.freeParticipants} dětí za sezónu`,
+            price: 0,
+            priceCurrency: pricing.currency,
+          },
+          {
+            '@type': 'Offer',
+            name: `Za přihlášku nad ${pricing.freeParticipants} dětí`,
+            price: pricing.pricePerParticipant,
+            priceCurrency: pricing.currency,
+            priceSpecification: {
+              '@type': 'UnitPriceSpecification',
+              price: pricing.pricePerParticipant,
+              priceCurrency: pricing.currency,
+              unitText: 'přihláška',
+            },
+          },
+        ],
         featureList: features.groups.flatMap((group) => group.items.map((item) => item.title)),
         publisher: { '@id': ORGANIZATION_ID },
       },

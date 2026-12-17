@@ -1,3 +1,4 @@
+import { pricing as pricingConfig } from './pricing.ts';
 import type { Cta, PageHero } from './types.ts';
 
 // The site's identity and the parts every page shares: header, footer, the closing call to action and
@@ -101,7 +102,7 @@ export const kitAbout = {
   eyebrow: 'Od tvůrců Průvodce',
   campie: {
     title: 'Přihlášky, platby, zdraví i oddíly na jednom místě',
-    text: 'Campie je systém pro dětské tábory od lidí, kteří tábory sami vedou - od přihlášek přes zdravotní list a oddíly až po táborovou poštu. V sezóně 2027 zdarma.',
+    text: `Campie je systém pro dětské tábory od lidí, kteří tábory sami vedou - od přihlášek přes zdravotní list a oddíly až po táborovou poštu. Do ${pricingConfig.freeParticipants} dětí zdarma.`,
     primary: signup,
     secondary: whatIsCampie,
   },

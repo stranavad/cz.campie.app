@@ -193,11 +193,28 @@ describe('the built site', () => {
     expect(chunks.filter((file) => read(`_astro/${file}`).includes('pdfmake'))).toHaveLength(1);
   });
 
-  it('publishes the pricing section on the home page and in its Markdown twin', () => {
+  it('publishes the pricing section on the home page, in its Markdown twin and in JSON-LD offers', () => {
     const html = read('index.html');
     expect(html).toContain('id="cenik"');
     expect(html).toContain('29 Kč');
     expect(read('index.md')).toContain('29 Kč');
+    const data = JSON.parse(head(html, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/) ?? '{}') as {
+      '@graph': { '@type': string; offers?: { price: number; priceCurrency: string }[] }[];
+    };
+    const app = data['@graph'].find((node) => node['@type'] === 'SoftwareApplication');
+    expect(app?.offers).toEqual([
+      expect.objectContaining({ price: 0, priceCurrency: 'CZK' }),
+      expect.objectContaining({
+        price: 29,
+        priceCurrency: 'CZK',
+        priceSpecification: expect.objectContaining({
+          '@type': 'UnitPriceSpecification',
+          price: 29,
+          priceCurrency: 'CZK',
+          unitText: 'přihláška',
+        }),
+      }),
+    ]);
   });
 
   it('contains no em-dash and no placeholder left from the design', () => {

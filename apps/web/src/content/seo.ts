@@ -5,6 +5,7 @@ import { documents, documentsIndex } from './kit/documents/index.ts';
 import { guides } from './kit/guides/index.ts';
 import { hub } from './kit/hub.ts';
 import type { DocumentSlug, GuideSlug, IsoDate } from './kit/types.ts';
+import { formatCzk, pricing } from './pricing.ts';
 import { security } from './security.ts';
 import { notFound } from './site.ts';
 import { weby, webyFailed, webySent } from './weby.ts';
@@ -26,8 +27,7 @@ const sitePages = {
     path: '/',
     slug: 'index',
     title: 'Campie - online přihlášky na dětský tábor',
-    description:
-      'Systém pro dětské tábory. Online přihlášky, platby QR kódem i kartou, souhlasy, zdravotní list, oddíly, vedoucí, táborová pošta a tiskové sestavy. V sezóně 2027 zdarma.',
+    description: `Systém pro dětské tábory: přihlášky, platby QR i kartou, souhlasy, zdravotní list, oddíly i táborová pošta. Zdarma do ${pricing.freeParticipants} dětí, pak ${formatCzk(pricing.pricePerParticipant)} za přihlášku.`,
     og: { eyebrow: 'Přihlášky na tábor', title: home.hero.titleLines.join(' ') },
     breadcrumb: null,
     lastModified: '2026-12-17',
