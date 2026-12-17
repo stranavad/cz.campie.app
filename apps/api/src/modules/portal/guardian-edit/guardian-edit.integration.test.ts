@@ -49,11 +49,11 @@ describe('guardian edits in the portal', () => {
 
   const query = <T>(sql: string, values: unknown[] = []) =>
     withClient(database().ownerUrl, async (client) => (await client.query(sql, values)).rows as T[]);
-  const publish = async (custom: object[]) => {
+  const publish = async (custom: object[], standard: object[] = []) => {
     await http()
       .put(`/api/camps/${campId}/registration-form/draft`)
       .set(owner)
-      .send({ definition: { standard: [], custom }, maxParticipants: 3, declarations: [] });
+      .send({ definition: { standard, custom }, maxParticipants: 3, declarations: [] });
     await http().post(`/api/camps/${campId}/registration-form/versions`).set(owner);
   };
   const edit = (headers = asJana) => http().get(`/api/portal/registrations/${registrationId}/edit`).set(headers);
@@ -195,14 +195,30 @@ describe('guardian edits in the portal', () => {
   });
 
   it('offers fields added later and shows removed ones read-only', async () => {
-    await publish([shirt]);
+    registrationId = (
+      await submitRegistration(app(), organisationId, campId, {
+        children: [{ firstName: 'Ema', lastName: 'Testovací', birthDate: '2016-05-01', insurer: '211' }],
+      })
+    ).id;
+    participantId =
+      (await query<{ id: string }>('SELECT id FROM participants WHERE registration_id = $1', [registrationId]))[0]
+        ?.id ?? '';
+
+    await publish([shirt], [{ key: 'insurer', state: 'optional' }]);
     await answer({ [SHIRT]: 'M' });
     await publish([bus]);
 
     const { body } = await edit();
 
     expect(body.newFieldIds).toEqual([BUS]);
-    expect(body.removed).toEqual([{ participantId, label: 'Tričko', value: 'M' }]);
+    expect(body.removed).toEqual([
+      {
+        participantId,
+        label: 'Zdravotní pojišťovna',
+        value: '211 - Zdravotní pojišťovna ministerstva vnitra České republiky',
+      },
+      { participantId, label: 'Tričko', value: 'M' },
+    ]);
   });
 
   it('prices the first answer to a new surcharge field once, frozen, and refuses changing it', async () => {

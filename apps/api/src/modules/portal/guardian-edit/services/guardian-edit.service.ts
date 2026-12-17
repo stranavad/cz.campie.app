@@ -46,6 +46,7 @@ import {
   sensitiveForChange,
   unchanged,
 } from '../../../registrations/answers/sealed-answers.helper.ts';
+import { standardAnswerText, standardLabel } from '../../../registrations/answers/standard-field-texts.ts';
 import { GuardianLoginService } from '../../guardian-session/services/guardian-login.service.ts';
 
 // A Registration as a guardian may edit it: the version it was submitted under, the latest form, and the
@@ -392,24 +393,35 @@ export class GuardianEditService {
         formFields(latest.definition, REGISTRATION_FIELD_CATALOGUE, scope).map(({ key }) => key),
       ),
     );
-    // A field the latest form no longer asks keeps the label of the newest version that asked it.
+    // A field the latest form no longer asks keeps the label and option text of the newest version that asked it.
     const published = (await this.forms.listPublished(editable.campId)).toReversed();
-    const fieldOf = (key: string) =>
-      published.flatMap(({ definition }) => definition.custom).find(({ id }) => id === key);
-    const removedOf = (answers: Answers, participantId: string | null) =>
-      Object.entries(answers).flatMap(([key, value]) => {
-        const field = fieldOf(key);
+    const fieldOf = (key: string, scope: FieldScope) =>
+      published
+        .flatMap(({ definition }) => formFields(definition, REGISTRATION_FIELD_CATALOGUE, scope))
+        .find((field) => field.key === key);
+    const removedOf = (answers: Answers, participantId: string | null) => {
+      const scope: FieldScope = participantId === null ? 'registration' : 'participant';
 
-        return asked.has(key) || !answered(value)
-          ? []
-          : [
-              {
-                participantId,
-                label: field?.label ?? key,
-                value: field === undefined ? value : withOptionLabels(field, value),
-              },
-            ];
+      return Object.entries(answers).flatMap(([key, value]) => {
+        if (asked.has(key) || !answered(value)) {
+          return [];
+        }
+
+        const field = fieldOf(key, scope);
+
+        if (field === undefined) {
+          return [{ participantId, label: standardLabel(key), value }];
+        }
+
+        return [
+          {
+            participantId,
+            label: field.tier === 'custom' ? field.field.label : standardLabel(field.key),
+            value: field.tier === 'custom' ? withOptionLabels(field.field, value) : standardAnswerText(field, value),
+          },
+        ];
       });
+    };
 
     return {
       editable: this.isEditable(lockDate),
