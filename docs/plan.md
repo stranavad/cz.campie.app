@@ -238,10 +238,16 @@ A free starter kit for camp organisers on the marketing website (`apps/web`): gu
 | 120 | Owner's full Organisation export (step-up auth, streamed encrypted ZIP, 1h TTL)  | E18 Post-season | done   | 12, 67, 105, 111, 113, 117 |
 | 121 | Platform usage counts in Operator console                                        | E18 Post-season | done   | 11, 21                     |
 
+## Pre-production legal and compliance (before Stage 2 & 3 launch)
+
+| #   | Issue                                                                            | Episode  | Status          | Blocked by                           |
+| --- | -------------------------------------------------------------------------------- | -------- | --------------- | ------------------------------------ |
+| 123 | Update DPA, privacy notices and data page for Health, Vedoucí and Táborová pošta | E9 Trust | ready-for-human | 47, 99, 103, 111, 113, 117, 119, 120 |
+
 ## Non-code dependencies (start now)
 
 - Pilot camps paper exercise - blocks freezing 26; the field catalogue (29) shipped as a draft on 2026-11-08 that the pilot camp (Šťastné a veselé tábory) adjusts before it is frozen.
-- Legal texts (terms, data processing agreement) - block approving the first Organisation (21).
+- Legal texts (terms, data processing agreement) - block approving the first Organisation (21); v1.0 shipped without a lawyer (47), and Stage 2 & 3 updates for GDPR Art. 9/10 and Táborová pošta are tracked in 123.
 - Starter Consent licence: confirmed 2026-11-08, recorded in issue 52.
 - Product name and domain: decided - Campie, `campie.cz`, repository `cz.campie.app`. Mail domain warm-up and DKIM before the first pilot approval.
 - Contribution policy.
