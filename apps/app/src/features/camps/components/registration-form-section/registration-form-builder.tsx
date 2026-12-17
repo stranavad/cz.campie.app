@@ -66,7 +66,7 @@ export function RegistrationFormBuilder({ organisationId, campId, form, canWrite
             linkOf={builder.linkOf}
           />
         </div>
-        <div className="min-w-0 lg:col-span-2">
+        <div className="min-w-0 lg:sticky lg:top-6 lg:col-span-2">
           {selected === null ? (
             <FormSettingsCard
               maxParticipants={builder.maxParticipants}

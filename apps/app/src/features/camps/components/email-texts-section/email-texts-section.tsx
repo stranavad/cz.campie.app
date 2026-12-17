@@ -23,7 +23,7 @@ export function EmailTextsSection({ organisationId, campId, canWrite }: EmailTex
       {emails.isPending ? <p className="text-muted-foreground">{t('loading')}</p> : null}
       {emails.isError ? <p className="text-destructive">{t('error')}</p> : null}
       {emails.data === undefined ? null : (
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-4">
             <EmailTextList emails={visibleEmails} opened={opened?.type ?? null} onOpen={open} />
             {camp === undefined ? null : (
@@ -31,7 +31,7 @@ export function EmailTextsSection({ organisationId, campId, canWrite }: EmailTex
             )}
           </div>
           {opened === undefined ? null : (
-            <Card ref={editorRef} className="scroll-mt-4">
+            <Card ref={editorRef} className="scroll-mt-4 lg:sticky lg:top-6">
               <EmailTextForm
                 key={opened.type}
                 organisationId={organisationId}

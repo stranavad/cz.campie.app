@@ -22,6 +22,7 @@ interface ConsentEditorProps {
   nextVersion: number;
   canWrite: boolean;
   onSaved: (consentId: string) => void;
+  onCancel?: () => void;
 }
 
 // The title, introduction, items and PDF of a Consent, with what guardians will see on demand.
@@ -33,14 +34,15 @@ export function ConsentEditor({
   nextVersion,
   canWrite,
   onSaved,
+  onCancel,
 }: ConsentEditorProps) {
   const { t } = useTranslation('camps');
   const editor = useConsentEditor(organisationId, campId, consentId, initial, onSaved);
   const [isPreviewShown, setPreviewShown] = useState(false);
-  const { draft, revealRef } = editor;
+  const { draft } = editor;
 
   return (
-    <Card ref={revealRef} className="scroll-mt-4">
+    <Card>
       <CardHeader className="items-center">
         <CardTitle className="break-words">{draft.title === '' ? t('consents.new') : draft.title}</CardTitle>
         {canWrite ? <Badge variant="warning">{t('consents.draftVersion', { version: nextVersion })}</Badge> : null}
@@ -58,6 +60,11 @@ export function ConsentEditor({
         </Alert>
       ) : null}
       <CardFooter className="justify-end">
+        {onCancel === undefined ? null : (
+          <Button type="button" variant="ghost" className="mr-auto" onClick={onCancel}>
+            {t('consents.cancel')}
+          </Button>
+        )}
         <Button
           type="button"
           variant="outline"

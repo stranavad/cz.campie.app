@@ -81,8 +81,8 @@ export function HealthWorkspacePage({
     (item) => matchesTriageFilter(item, filter) && matchesParticipantSearch(item, search),
   );
 
-  // Keep selected Participant valid for the current Turnus list (allowing deep-linked initialParticipantId only
-  // while the list for its Turnus is still loading).
+  // Keep explicitly picked Participant valid for the current Turnus list (allowing deep-linked initialParticipantId
+  // only while the list for its Turnus is still loading).
   const activeParticipantId =
     pickedParticipantId !== null &&
     (participants.some((item) => item.participantId === pickedParticipantId) ||
@@ -90,7 +90,12 @@ export function HealthWorkspacePage({
       ? pickedParticipantId
       : null;
 
-  const detailQuery = useAdminParticipantHealthRecordQuery(organisationId, activeParticipantId, canRead);
+  // On desktop the detail pane opens the first visible Participant automatically instead of showing an empty
+  // prompt; on mobile the list stays first until a Participant is tapped (unless there is only one).
+  const isSingleParticipant = participants.length === 1 && visibleParticipants.length === 1;
+  const detailParticipantId = activeParticipantId ?? visibleParticipants[0]?.participantId ?? null;
+
+  const detailQuery = useAdminParticipantHealthRecordQuery(organisationId, detailParticipantId, canRead);
 
   if (isSignedOut) {
     return <LoginRedirect />;
@@ -130,6 +135,44 @@ export function HealthWorkspacePage({
   const filterCounts = Object.fromEntries(
     TRIAGE_FILTERS.map((key) => [key, participants.filter((item) => matchesTriageFilter(item, key)).length]),
   ) as Record<TriageFilter, number>;
+
+  const detailContent = detailQuery.isPending ? (
+    <div className="flex flex-col gap-4">
+      <Skeleton className="h-48 w-full rounded-3xl" />
+      <Skeleton className="h-64 w-full rounded-3xl" />
+    </div>
+  ) : detailQuery.isError || detailQuery.data === undefined ? (
+    <Alert variant="danger" role="alert">
+      {t('error')}
+    </Alert>
+  ) : (
+    <>
+      <EmergencyHeaderCard detail={detailQuery.data} canReadRegistrations={canReadRegistrations} />
+      <HealthRecordSection
+        key={detailQuery.data.participant.id}
+        organisationId={organisationId}
+        detail={detailQuery.data}
+        canWrite={canWrite}
+      />
+      <HealthDocumentsSection
+        key={detailQuery.data.participant.id}
+        organisationId={organisationId}
+        turnusId={detailQuery.data.turnus.id}
+        registrationId={detailQuery.data.participant.registrationId}
+        participantId={detailQuery.data.participant.id}
+        documents={detailQuery.data.healthDocuments}
+        canWrite={canWrite}
+        canGenerateDocuments={detailQuery.data.participant.status === 'registered'}
+      />
+      {hasLogTab && detailQuery.data.participant.status === 'registered' ? (
+        <TickDepartureSlipCard
+          key={`tick-slip-${detailQuery.data.participant.id}`}
+          organisationId={organisationId}
+          participantId={detailQuery.data.participant.id}
+        />
+      ) : null}
+    </>
+  );
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
@@ -236,6 +279,8 @@ export function HealthWorkspacePage({
             </Alert>
           ) : participants.length === 0 ? (
             <EmptyState icon={<HeartPulseIcon />} title={t('empty')} />
+          ) : isSingleParticipant ? (
+            <div className="flex min-w-0 flex-col gap-5">{detailContent}</div>
           ) : (
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
               {/* On narrow screens, hide the list when a Participant is opened so the detail takes full width. */}
@@ -247,7 +292,7 @@ export function HealthWorkspacePage({
                 ) : (
                   <HealthTriageList
                     items={visibleParticipants}
-                    selectedId={activeParticipantId}
+                    selectedId={detailParticipantId}
                     onSelect={(id) => setPickedParticipantId(id)}
                   />
                 )}
@@ -256,8 +301,8 @@ export function HealthWorkspacePage({
               <div
                 className={cn('flex min-w-0 flex-col gap-5', activeParticipantId === null ? 'hidden lg:flex' : 'flex')}
               >
-                {activeParticipantId === null ? (
-                  <Card className="p-8 text-center text-sm text-muted-foreground">{t('selectPrompt')}</Card>
+                {detailParticipantId === null ? (
+                  <Card className="p-8 text-center text-sm text-muted-foreground">{t('noMatches')}</Card>
                 ) : (
                   <>
                     <div className="lg:hidden">
@@ -266,44 +311,7 @@ export function HealthWorkspacePage({
                         {t('backToList')}
                       </Button>
                     </div>
-
-                    {detailQuery.isPending ? (
-                      <div className="flex flex-col gap-4">
-                        <Skeleton className="h-48 w-full rounded-3xl" />
-                        <Skeleton className="h-64 w-full rounded-3xl" />
-                      </div>
-                    ) : detailQuery.isError || detailQuery.data === undefined ? (
-                      <Alert variant="danger" role="alert">
-                        {t('error')}
-                      </Alert>
-                    ) : (
-                      <>
-                        <EmergencyHeaderCard detail={detailQuery.data} canReadRegistrations={canReadRegistrations} />
-                        <HealthRecordSection
-                          key={detailQuery.data.participant.id}
-                          organisationId={organisationId}
-                          detail={detailQuery.data}
-                          canWrite={canWrite}
-                        />
-                        <HealthDocumentsSection
-                          key={detailQuery.data.participant.id}
-                          organisationId={organisationId}
-                          turnusId={detailQuery.data.turnus.id}
-                          registrationId={detailQuery.data.participant.registrationId}
-                          participantId={detailQuery.data.participant.id}
-                          documents={detailQuery.data.healthDocuments}
-                          canWrite={canWrite}
-                          canGenerateDocuments={detailQuery.data.participant.status === 'registered'}
-                        />
-                        {hasLogTab && detailQuery.data.participant.status === 'registered' ? (
-                          <TickDepartureSlipCard
-                            key={`tick-slip-${detailQuery.data.participant.id}`}
-                            organisationId={organisationId}
-                            participantId={detailQuery.data.participant.id}
-                          />
-                        ) : null}
-                      </>
-                    )}
+                    {detailContent}
                   </>
                 )}
               </div>

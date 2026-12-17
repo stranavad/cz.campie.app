@@ -6,14 +6,16 @@ import { useTurnusyOccupancy } from '@/features/admin-home/components/use-turnus
 
 interface TurnusyOccupancyProps {
   organisationId: string;
+  // When the hero card above already shows the only upcoming Turnus, skip repeating it.
+  heroTurnusId?: string;
 }
 
 // How full every coming Turnus is, one bar each.
-export function TurnusyOccupancy({ organisationId }: TurnusyOccupancyProps) {
+export function TurnusyOccupancy({ organisationId, heroTurnusId }: TurnusyOccupancyProps) {
   const { t } = useTranslation('adminHome');
   const rows = useTurnusyOccupancy(organisationId);
 
-  if (rows.length === 0) {
+  if (rows.length === 0 || (rows.length === 1 && rows[0]?.id === heroTurnusId)) {
     return null;
   }
 

@@ -66,7 +66,7 @@ export function HealthFormBuilder({ organisationId, campId, form, canWrite }: He
             onAdd={builder.addField}
           />
         </div>
-        <div className="min-w-0 lg:col-span-2">
+        <div className="min-w-0 lg:sticky lg:top-6 lg:col-span-2">
           {selected === null ? (
             <HealthFormSettingsCard
               completeByDaysInput={builder.completeByDaysInput}

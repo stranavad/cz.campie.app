@@ -110,7 +110,9 @@ export function AdminHomePage() {
       ) : page.canReadRegistrations ? (
         <RecentRegistrations organisationId={page.organisationId} />
       ) : null}
-      {page.canReadCamps ? <TurnusyOccupancy organisationId={page.organisationId} /> : null}
+      {page.canReadCamps ? (
+        <TurnusyOccupancy organisationId={page.organisationId} heroTurnusId={page.turnus?.id} />
+      ) : null}
       {!page.canReadRegistrations && page.specialistAreas.length > 0 ? (
         <SpecialistHomeCard
           areas={page.specialistAreas}

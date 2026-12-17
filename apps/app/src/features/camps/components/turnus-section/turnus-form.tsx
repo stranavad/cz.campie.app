@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import type { Turnus } from '@repo/schema/camps';
 
 import { SettingSwitch } from '@/components/setting-switch';
-import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
 import { FieldLegend, FieldSet } from '@/components/ui/field';
+import { SaveStatus } from '@/features/camps/components/save-status';
 import { TURNUS_FORM_GROUPS } from '@/features/camps/components/turnus-section/turnus-form.constant';
 import { TurnusRemoval, type TurnusRemovalProps } from '@/features/camps/components/turnus-section/turnus-removal';
 import { useTurnusForm } from '@/features/camps/components/turnus-section/use-turnus-form.hook';
@@ -21,15 +21,17 @@ interface TurnusFormProps {
   turnus: Turnus | null;
   // Removing the Turnus being edited; null for a new one.
   removal: TurnusRemovalProps | null;
-  onDone: () => void;
+  onSaved: (turnusId: string) => void;
+  // Present while creating a new Turnus so the admin can back out.
+  onCancel?: () => void;
 }
 
-export function TurnusForm({ organisationId, campId, turnusId, turnus, removal, onDone }: TurnusFormProps) {
+export function TurnusForm({ organisationId, campId, turnusId, turnus, removal, onSaved, onCancel }: TurnusFormProps) {
   const { t } = useTranslation('camps');
-  const { form, hasFailed, revealRef } = useTurnusForm(organisationId, campId, { turnusId, turnus }, onDone);
+  const { form, status } = useTurnusForm(organisationId, campId, { turnusId, turnus }, onSaved);
 
   return (
-    <Card ref={revealRef} aria-label={t('turnus.editor')} className="scroll-mt-4">
+    <Card aria-label={t('turnus.editor')}>
       <CardTitle>{turnus?.name ?? t('turnus.new')}</CardTitle>
       <form
         noValidate
@@ -42,9 +44,9 @@ export function TurnusForm({ organisationId, campId, turnusId, turnus, removal, 
         {TURNUS_FORM_GROUPS.map(({ legend, fields }) => (
           <FieldSet key={legend} className="min-w-0">
             <FieldLegend>{t(`turnus.groups.${legend}`)}</FieldLegend>
-            <div className="grid grid-cols-2 items-start gap-x-3 gap-y-4">
+            <div className="grid grid-cols-1 items-start gap-x-4 gap-y-4 sm:grid-cols-2">
               {fields.map(([name, type, wide]) => (
-                <div key={name} className={cn('min-w-0', wide && 'col-span-2')}>
+                <div key={name} className={cn('min-w-0', wide && 'sm:col-span-2')}>
                   <form.AppField name={name}>
                     {(field) => {
                       const label = t(`turnus.fields.${name}`);
@@ -77,7 +79,7 @@ export function TurnusForm({ organisationId, campId, turnusId, turnus, removal, 
                       label={t('turnus.fields.closedManually')}
                       checked={field.state.value}
                       onCheckedChange={field.handleChange}
-                      className="col-span-2"
+                      className="sm:col-span-2"
                     />
                   )}
                 </form.AppField>
@@ -89,17 +91,15 @@ export function TurnusForm({ organisationId, campId, turnusId, turnus, removal, 
           // Prices are stored on each Registration when it is submitted; a change here never reprices one.
           <p className="rounded-2xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">{t('turnus.priceNote')}</p>
         )}
-        {hasFailed ? (
-          <Alert variant="danger" role="alert">
-            {t('failure')}
-          </Alert>
-        ) : null}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
           {removal === null ? <span /> : <TurnusRemoval {...removal} />}
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="ghost" onClick={onDone}>
-              {t('turnus.cancel')}
-            </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <SaveStatus status={status} />
+            {onCancel === undefined ? null : (
+              <Button type="button" variant="ghost" onClick={onCancel}>
+                {t('turnus.cancel')}
+              </Button>
+            )}
             <form.AppForm>
               <form.SubmitButton>{t('save')}</form.SubmitButton>
             </form.AppForm>

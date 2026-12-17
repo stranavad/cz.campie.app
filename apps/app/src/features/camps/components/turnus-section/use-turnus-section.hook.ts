@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { REMOVE_TURNUS_ERROR_CODES, type RemoveTurnusErrorCode } from '@repo/schema/camps';
 
@@ -6,8 +6,8 @@ import { useTurnusyQuery } from '@/core/camp-list';
 import { useRemoveTurnusMutation } from '@/features/camps/api/camps.queries';
 import { HttpError } from '@/lib/api';
 
-// Which Turnus the form edits, a null id for a new one; null when the form is closed.
-type Editing = { readonly turnusId: string | null } | null;
+// undefined: default (first Turnus when any exists); null: adding a new Turnus; string: selected Turnus id.
+type Selection = string | null | undefined;
 
 function removeErrorCodeOf(error: unknown): RemoveTurnusErrorCode | null {
   if (!(error instanceof HttpError) || error.code === undefined) {
@@ -20,22 +20,35 @@ function removeErrorCodeOf(error: unknown): RemoveTurnusErrorCode | null {
 export function useTurnusSection(organisationId: string, campId: string) {
   const turnusy = useTurnusyQuery(organisationId, campId);
   const remove = useRemoveTurnusMutation(organisationId, campId);
-  const [editing, setEditing] = useState<Editing>(null);
+  const [selection, setSelection] = useState<Selection>(undefined);
   const [confirmingRemoval, setConfirmingRemoval] = useState<string | null>(null);
+  // The editor sits under the list on narrow screens, so switching or adding brings it into view.
+  const editorRef = useRef<HTMLDivElement>(null);
   const list = turnusy.data ?? [];
-  const open = (turnusId: string | null) => {
+  const isAdding = selection === null;
+  const activeTurnus = isAdding ? null : (list.find((turnus) => turnus.id === selection) ?? list[0] ?? null);
+  const activeTurnusId = isAdding ? null : (activeTurnus?.id ?? null);
+
+  const pick = (next: Selection, scroll: boolean) => {
     setConfirmingRemoval(null);
-    setEditing({ turnusId });
+    setSelection(next);
+
+    if (scroll) {
+      editorRef.current?.scrollIntoView({ block: 'nearest' });
+    }
   };
 
   return {
     turnusy,
     list,
-    editing,
-    edited: list.find((turnus) => turnus.id === editing?.turnusId) ?? null,
-    edit: (turnusId: string) => open(turnusId),
-    add: () => open(null),
-    close: () => setEditing(null),
+    editorRef,
+    isAdding,
+    activeTurnus,
+    activeTurnusId,
+    select: (turnusId: string) => pick(turnusId, true),
+    selectAfterSave: (turnusId: string) => pick(turnusId, false),
+    add: () => pick(null, true),
+    cancelNew: () => pick(undefined, false),
     // The removal of the Turnus being edited; a new one has none.
     removalOf: (turnusId: string | null) =>
       turnusId === null
@@ -49,7 +62,7 @@ export function useTurnusSection(organisationId: string, campId: string) {
               remove.mutate(turnusId, {
                 onSuccess: () => {
                   setConfirmingRemoval(null);
-                  setEditing(null);
+                  setSelection(undefined);
                 },
               }),
           },

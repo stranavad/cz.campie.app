@@ -9,7 +9,6 @@
   "noTurnusy": "Organizace zatím nemá žádný turnus.",
   "empty": "V tomto turnusu zatím není žádný přihlášený účastník.",
   "noMatches": "Žádný účastník neodpovídá zvolenému filtru.",
-  "selectPrompt": "Vyberte účastníka ze seznamu vlevo pro zobrazení zdravotního listu, dokumentů a nouzových kontaktů.",
   "backToList": "Zpět na seznam",
   "searchPlaceholder": "Hledat podle jména dítěte",
   "count_one": "{{count}} účastník",

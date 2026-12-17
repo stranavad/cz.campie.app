@@ -20,8 +20,8 @@ export const TURNUS_FORM_GROUPS = [
   {
     legend: 'window',
     fields: [
-      ['opensAt', 'datetime', true],
-      ['closesAt', 'datetime', true],
+      ['opensAt', 'datetime', false],
+      ['closesAt', 'datetime', false],
     ],
   },
   {

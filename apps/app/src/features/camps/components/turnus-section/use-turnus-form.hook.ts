@@ -10,40 +10,34 @@ import {
   turnusFormValues,
 } from '@/features/camps/components/turnus-section/turnus-form.schema';
 
-/**
- * Bring the editor into view when it opens: on a phone it sits under the list. Left alone when visible.
- * Defined once, so React calls it only when the editor mounts.
- * @param node the editor, or null when it unmounts
- */
-function revealOnMount(node: HTMLElement | null) {
-  node?.scrollIntoView({ block: 'nearest' });
-}
-
 // The id is what the admin opened, not the list's copy: a Turnus removed meanwhile then fails to save
 // rather than being created anew.
 export function useTurnusForm(
   organisationId: string,
   campId: string,
   { turnusId, turnus }: { turnusId: string | null; turnus: Turnus | null },
-  onDone: () => void,
+  onSaved: (turnusId: string) => void,
 ) {
   const save = useSaveTurnusMutation(organisationId, campId);
-  const [hasFailed, setFailed] = useState(false);
+  const [status, setStatus] = useState<'saved' | 'failed' | null>(null);
 
   const form = useAppForm({
     defaultValues: turnusFormValues(turnus),
     validators: { onChange: turnusFormSchema },
-    onSubmit: async ({ value }) => {
-      setFailed(false);
+    onSubmit: async ({ value, formApi }) => {
+      setStatus(null);
 
       try {
-        await save.mutateAsync({ turnusId, body: turnusBodyOf(value) });
-        onDone();
+        const saved = await save.mutateAsync({ turnusId, body: turnusBodyOf(value) });
+
+        formApi.reset(turnusFormValues(saved));
+        setStatus('saved');
+        onSaved(saved.id);
       } catch {
-        setFailed(true);
+        setStatus('failed');
       }
     },
   });
 
-  return { form, hasFailed, revealRef: revealOnMount };
+  return { form, status };
 }
