@@ -79,5 +79,7 @@ RUN pnpm --filter "app..." run build
 FROM caddy:2.11.9-alpine AS app
 
 COPY docker/caddy/Caddyfile /etc/caddy/Caddyfile
+RUN PLATFORM_DOMAIN=example.com EDGE_SECRET=example PROXY_SECRET=example API_UPSTREAM=api:3000 \
+    caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 COPY --from=app-build /repo/apps/app/dist /srv
 EXPOSE 80
