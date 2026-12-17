@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 
 import { czechDate, pragueDateOf } from '@repo/schema/shared';
 
+import { StickyActionBar } from '@/components/sticky-action-bar';
 import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { BuilderStatus } from '@/features/camps/components/registration-form-section/use-registration-form-builder.hook';
 import { cn } from '@/lib/utils';
@@ -12,6 +14,8 @@ import { cn } from '@/lib/utils';
 interface PublishBarProps {
   // The version guardians see; null before the first publish.
   latest: { version: number; publishedAt: string } | null;
+  // Local edits not yet saved to the server draft.
+  isEdited: boolean;
   // Whether anything differs from that version, saved or not.
   hasChanges: boolean;
   status: BuilderStatus;
@@ -24,13 +28,11 @@ interface PublishBarProps {
   onTogglePreview: () => void;
 }
 
-const DONE: readonly BuilderStatus[] = ['saved', 'published', 'discarded'];
-
-// Which version guardians see and, highlighted, that the draft differs from it; the actions over the whole
-// draft: preview, throw it away for the published version (asked once more), save, publish as the next.
-// Without changes there is nothing to throw away or publish.
+// Sticky bottom bar over the whole draft: shows published version, highlights unsaved local edits or a
+// pending draft, and keeps Preview, Discard, Save draft and Publish always visible while scrolling.
 export function PublishBar({
   latest,
+  isEdited,
   hasChanges,
   status,
   canWrite,
@@ -39,26 +41,42 @@ export function PublishBar({
   ...actions
 }: PublishBarProps) {
   const { t } = useTranslation('camps');
+  const { t: tCommon } = useTranslation();
   const [isConfirmingDiscard, setConfirmingDiscard] = useState(false);
-  const isDone = DONE.includes(status);
   const nextVersion = (latest?.version ?? 0) + 1;
 
   return (
-    <div className="flex flex-col gap-2">
-      <div
-        className={cn(
-          'flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-2xl px-4 py-3 text-sm',
-          hasChanges ? 'bg-warning text-warning-foreground' : 'bg-muted text-muted-foreground',
-        )}
-      >
-        <span className="flex-[1_1_18rem]">
-          {latest === null
-            ? t('registrationForm.unpublished')
-            : t(hasChanges ? 'registrationForm.latest' : 'registrationForm.upToDate', {
-                version: latest.version,
-                date: czechDate(pragueDateOf(new Date(latest.publishedAt))),
-              })}
-        </span>
+    <StickyActionBar
+      className={cn(
+        'flex-col items-stretch gap-2 shadow-float sm:bottom-3',
+        hasChanges ? 'border-warning-foreground/25' : undefined,
+      )}
+    >
+      {status === null ? null : (
+        <Alert variant="danger" role="alert">
+          {t(`registrationForm.status.${status}`)}
+        </Alert>
+      )}
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm">
+        <div className="flex min-w-0 flex-[1_1_18rem] items-center gap-2.5">
+          {hasChanges ? (
+            <span
+              aria-hidden="true"
+              className="flex size-5 shrink-0 items-center justify-center rounded-full bg-warning"
+            >
+              <span className="size-2 rounded-full bg-warning-foreground" />
+            </span>
+          ) : null}
+          <span className={cn('min-w-0', hasChanges ? 'font-medium text-foreground' : 'text-muted-foreground')}>
+            {latest === null
+              ? t('registrationForm.unpublished')
+              : t(hasChanges ? 'registrationForm.latest' : 'registrationForm.upToDate', {
+                  version: latest.version,
+                  date: czechDate(pragueDateOf(new Date(latest.publishedAt))),
+                })}
+          </span>
+          {isEdited ? <Badge variant="warning">{tCommon('unsaved.badge')}</Badge> : null}
+        </div>
         <Button type="button" variant="ghost" size="sm" onClick={actions.onTogglePreview}>
           {isPreviewing ? <EyeOffIcon aria-hidden="true" /> : <EyeIcon aria-hidden="true" />}
           {isPreviewing ? t('registrationForm.hidePreview') : t('registrationForm.showPreview')}
@@ -96,7 +114,7 @@ export function PublishBar({
         ) : null}
         {canWrite ? (
           <>
-            <Button type="button" variant="outline" size="sm" disabled={isSaving} onClick={actions.onSave}>
+            <Button type="button" variant="outline" size="sm" disabled={isSaving || !isEdited} onClick={actions.onSave}>
               {t('registrationForm.saveDraft')}
             </Button>
             <Button type="button" size="sm" disabled={isSaving || !hasChanges} onClick={actions.onPublish}>
@@ -105,11 +123,6 @@ export function PublishBar({
           </>
         ) : null}
       </div>
-      {status === null ? null : (
-        <Alert variant={isDone ? 'success' : 'danger'} role={isDone ? 'status' : 'alert'}>
-          {t(`registrationForm.status.${status}`)}
-        </Alert>
-      )}
-    </div>
+    </StickyActionBar>
   );
 }

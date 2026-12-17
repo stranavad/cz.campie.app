@@ -16,6 +16,7 @@ import { SupportBanner } from '@/core/platform-shell/components/support-banner';
 import { useDrawer } from '@/core/platform-shell/components/use-drawer.hook';
 import { TurnusSwitcher } from '@/core/selected-turnus';
 import { TwoStepGate } from '@/core/two-step';
+import { UnsavedDock } from '@/core/unsaved';
 
 // The admin interface: a fixed sidebar from a laptop's width up; on a phone a top bar whose menu opens the
 // same sidebar as a drawer. The drawer is a native modal <dialog>, so focus, Escape and the backdrop come
@@ -76,6 +77,7 @@ export function AdminLayout() {
           <TwoStepGate>
             <Outlet />
           </TwoStepGate>
+          <UnsavedDock />
         </main>
         <AdminFeedback />
         <LegalFooter />

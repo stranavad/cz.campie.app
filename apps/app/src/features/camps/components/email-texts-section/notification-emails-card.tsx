@@ -2,9 +2,9 @@ import { useTranslation } from 'react-i18next';
 
 import type { Camp } from '@repo/schema/camps';
 
+import { Alert } from '@/components/ui/alert';
 import { Card } from '@/components/ui/card';
 import { useNotificationEmailsForm } from '@/features/camps/components/email-texts-section/use-notification-emails-form.hook';
-import { SaveStatus } from '@/features/camps/components/save-status';
 
 interface NotificationEmailsCardProps {
   organisationId: string;
@@ -15,7 +15,7 @@ interface NotificationEmailsCardProps {
 // Who in the Camp's team hears of a new Registration, saved on its own.
 export function NotificationEmailsCard({ organisationId, camp, canWrite }: NotificationEmailsCardProps) {
   const { t } = useTranslation('camps');
-  const { form, status } = useNotificationEmailsForm(organisationId, camp);
+  const { form, failed } = useNotificationEmailsForm(organisationId, camp);
 
   return (
     <Card className="p-5 sm:p-5">
@@ -38,13 +38,15 @@ export function NotificationEmailsCard({ organisationId, camp, canWrite }: Notif
             )}
           </form.AppField>
         </fieldset>
+        {failed ? (
+          <Alert variant="danger" role="alert">
+            {t('failure')}
+          </Alert>
+        ) : null}
         {canWrite ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <form.AppForm>
-              <form.SubmitButton variant="outline">{t('save')}</form.SubmitButton>
-            </form.AppForm>
-            <SaveStatus status={status} />
-          </div>
+          <form.AppForm>
+            <form.UnsavedBar id={`notification-emails-${camp.id}`} label={t('emails.notificationEmails')} />
+          </form.AppForm>
         ) : null}
       </form>
     </Card>

@@ -3,9 +3,8 @@ import { useTranslation } from 'react-i18next';
 import type { GuardianEdit } from '@repo/schema/portal';
 import { czechDate } from '@repo/schema/shared';
 
-import { StickyActionBar } from '@/components/sticky-action-bar';
 import { Alert } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { useUnsavedEntry } from '@/core/unsaved';
 import { AddGuardianCard } from '@/features/portal/components/edit/add-guardian-card';
 import { GuardianCard } from '@/features/portal/components/edit/guardian-card';
 import { NewFieldsCard } from '@/features/portal/components/edit/new-fields-card';
@@ -19,13 +18,22 @@ interface EditFormProps {
   edit: GuardianEdit;
 }
 
-// The guardians' contacts and the new questions, saved together from the bar at the bottom; a second
+// The guardians' contacts and the new questions, saved together from the floating UnsavedDock; a second
 // guardian is added on their own.
 export function EditForm({ registrationId, edit }: EditFormProps) {
   const { t } = useTranslation('portal');
   const form = useEditForm(registrationId, edit);
   const canAddSecondGuardian = edit.editable && edit.guardians.length < 2;
   const hasTwoGuardianSlots = form.guardians.length > 1 || canAddSecondGuardian;
+
+  useUnsavedEntry({
+    id: `portal-edit-${registrationId}`,
+    saveLabel: t('edit.save'),
+    isDirty: edit.editable && form.hasChanges,
+    isSaving: form.isSaving,
+    onSave: form.save,
+    onDiscard: form.discard,
+  });
 
   return (
     <>
@@ -40,6 +48,7 @@ export function EditForm({ registrationId, edit }: EditFormProps) {
           <output>{t('edit.readOnly')}</output>
         </Alert>
       )}
+      {form.hasFailed ? <StatusMessage tone="danger">{t('edit.partlyFailed')}</StatusMessage> : null}
       <div
         className={cn(
           'grid grid-cols-1 items-start gap-4',
@@ -61,24 +70,6 @@ export function EditForm({ registrationId, edit }: EditFormProps) {
       </div>
       <NewFieldsCard edit={edit} fields={form.fields} failure={form.failureAt('fields')} />
       <RemovedAnswers removed={edit.removed} />
-      {edit.editable ? (
-        <StickyActionBar className="mt-3 flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-col gap-1">
-            {form.hasFailed ? <StatusMessage tone="danger">{t('edit.partlyFailed')}</StatusMessage> : null}
-            {form.isSaved ? <StatusMessage tone="success">{t('edit.saved')}</StatusMessage> : null}
-          </div>
-          <Button
-            type="button"
-            variant="brand"
-            size="lg"
-            className="w-full sm:ml-auto sm:w-auto"
-            disabled={!form.hasChanges || form.isSaving}
-            onClick={() => void form.save()}
-          >
-            {t('edit.save')}
-          </Button>
-        </StickyActionBar>
-      ) : null}
     </>
   );
 }

@@ -8,6 +8,7 @@ import { FileInput } from '@/components/file-input';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import type { useDocumentTypeMutations } from '@/features/camps/api/camps.queries';
+import { toast } from '@/lib/toast';
 
 interface DocumentTypeFileFieldProps {
   type: DocumentType;
@@ -31,7 +32,12 @@ export function DocumentTypeFileField({ type, kind, mutations }: DocumentTypeFil
             id={id}
             accept="application/pdf,image/jpeg,image/png"
             disabled={mutations.setFile.isPending}
-            onFile={(file) => mutations.setFile.mutate({ id: type.id, file })}
+            onFile={(file) =>
+              mutations.setFile.mutate(
+                { id: type.id, file },
+                { onSuccess: () => toast.success(t('saved'), { id: 'document-type-file' }) },
+              )
+            }
           />
         </Field>
       ) : (
@@ -45,7 +51,16 @@ export function DocumentTypeFileField({ type, kind, mutations }: DocumentTypeFil
           >
             {t('documentTypes.openFile')}
           </a>
-          <Button type="button" size="sm" variant="outline" onClick={() => mutations.removeFile.mutate(type.id)}>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              mutations.removeFile.mutate(type.id, {
+                onSuccess: () => toast.success(t('saved'), { id: 'document-type-file' }),
+              })
+            }
+          >
             {t('documentTypes.removeFile')}
           </Button>
         </div>

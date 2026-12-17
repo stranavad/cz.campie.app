@@ -4,6 +4,7 @@ import type { Answers, FormDefinition } from '@repo/schema/form-engine';
 
 import { Button } from '@/components/ui/button';
 import { RegistrationField } from '@/core/registration-form';
+import { useUnsavedEntry } from '@/core/unsaved';
 import { PriceChangePreview } from '@/features/participants/components/editing/price-change-preview';
 import {
   useAnswersEditor,
@@ -15,15 +16,31 @@ interface AnswersEditorProps {
   registrationId: string;
   definition: FormDefinition;
   target: AnswersEditorTarget;
+  label?: string;
   initial: Answers;
   // Whether health data may be answered here, which takes Health write.
   withHealth: boolean;
 }
 
 // Answers to a form's fields of one scope (or a new Participant), with live price-impact preview before saving.
-export function AnswersEditor(props: AnswersEditorProps) {
+// Edit scopes save through the floating UnsavedDock; adding a Participant keeps an inline submit button.
+export function AnswersEditor({ label, ...props }: AnswersEditorProps) {
   const { t } = useTranslation('participants');
   const editor = useAnswersEditor(props);
+  const entryId =
+    props.target.kind === 'participant'
+      ? `answers-${props.registrationId}-${props.target.participantId}`
+      : `answers-${props.registrationId}-${props.target.kind}`;
+
+  useUnsavedEntry({
+    id: entryId,
+    label,
+    isDirty: !editor.isAdd && editor.hasChanges,
+    isSaving: editor.isSaving,
+    canSave: editor.canSave,
+    onSave: editor.save,
+    onDiscard: editor.discard,
+  });
 
   return (
     <div className="flex flex-col gap-4">
@@ -50,9 +67,11 @@ export function AnswersEditor(props: AnswersEditorProps) {
           {editor.generalError}
         </p>
       )}
-      <Button type="button" size="sm" className="self-start" disabled={!editor.canSave} onClick={editor.save}>
-        {t('edit.save')}
-      </Button>
+      {editor.isAdd ? (
+        <Button type="button" size="sm" className="self-start" disabled={!editor.canSave} onClick={editor.save}>
+          {t('edit.save')}
+        </Button>
+      ) : null}
     </div>
   );
 }

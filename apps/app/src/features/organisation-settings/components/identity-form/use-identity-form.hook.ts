@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import type { OrganisationSettings } from '@repo/schema/organisations';
 
@@ -8,28 +9,30 @@ import {
   identityFormSchema,
   identityFormValues,
 } from '@/features/organisation-settings/components/identity-form/identity-form.schema';
+import { toast } from '@/lib/toast';
 
 export function useIdentityForm(organisationId: string, settings: OrganisationSettings) {
+  const { t } = useTranslation('organisationSettings');
   const update = useUpdateOrganisationSettingsMutation(organisationId);
-  const [status, setStatus] = useState<'saved' | 'failed' | null>(null);
+  const [failed, setFailed] = useState(false);
 
   const form = useAppForm({
     defaultValues: identityFormValues(settings),
     validators: { onChange: identityFormSchema },
     onSubmit: async ({ value, formApi }) => {
-      setStatus(null);
+      setFailed(false);
 
       try {
         // parse() applies the schema's trimming before sending.
         const saved = await update.mutateAsync(identityFormSchema.parse(value));
 
         formApi.reset(identityFormValues(saved));
-        setStatus('saved');
+        toast.success(t('saved'), { id: 'org-identity' });
       } catch {
-        setStatus('failed');
+        setFailed(true);
       }
     },
   });
 
-  return { form, status };
+  return { form, failed };
 }

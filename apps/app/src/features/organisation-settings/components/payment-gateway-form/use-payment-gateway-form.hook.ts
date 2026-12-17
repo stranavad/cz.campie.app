@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { setPaymentGatewayKeysBodySchema, type PaymentGatewayConnectionTestResult } from '@repo/schema/organisations';
 
@@ -10,15 +11,17 @@ import {
   useSetPaymentGatewayKeysMutation,
   useTestPaymentGatewayConnectionMutation,
 } from '@/features/organisation-settings/api/organisation-settings.queries';
+import { toast } from '@/lib/toast';
 
 // The Comgate keys: the secret is typed in and sent, never shown back, so the form always starts empty.
 export function usePaymentGatewayForm(organisationId: string) {
+  const { t } = useTranslation('organisationSettings');
   const current = usePaymentGatewayQuery(organisationId);
   const save = useSetPaymentGatewayKeysMutation(organisationId);
   const remove = useRemovePaymentGatewayKeysMutation(organisationId);
   const testConnectionMutation = useTestPaymentGatewayConnectionMutation(organisationId);
   const testPaymentMutation = useCreatePaymentGatewayTestPaymentMutation(organisationId);
-  const [status, setStatus] = useState<'saved' | 'removed' | 'failed' | null>(null);
+  const [failed, setFailed] = useState(false);
   const [isAskingRemoval, setAskingRemoval] = useState(false);
   const [connectionTest, setConnectionTest] = useState<PaymentGatewayConnectionTestResult | null>(null);
   const [testPaymentUrl, setTestPaymentUrl] = useState<string | null>(null);
@@ -34,15 +37,15 @@ export function usePaymentGatewayForm(organisationId: string) {
     defaultValues: { merchantId: '', secret: '' },
     validators: { onChange: setPaymentGatewayKeysBodySchema },
     onSubmit: async ({ value, formApi }) => {
-      setStatus(null);
+      setFailed(false);
       clearVerification();
 
       try {
         await save.mutateAsync(setPaymentGatewayKeysBodySchema.parse(value));
         formApi.reset();
-        setStatus('saved');
+        toast.success(t('paymentGateway.saved'), { id: 'org-payment-gateway' });
       } catch {
-        setStatus('failed');
+        setFailed(true);
       }
     },
   });
@@ -75,7 +78,7 @@ export function usePaymentGatewayForm(organisationId: string) {
 
   return {
     form,
-    status,
+    failed,
     merchantId: current.data?.merchantId ?? null,
     returnUrl: current.data?.returnUrl ?? null,
     webhookUrl: current.data?.webhookUrl ?? null,
@@ -91,16 +94,16 @@ export function usePaymentGatewayForm(organisationId: string) {
     isCreatingTestPayment: testPaymentMutation.isPending,
     startTestPayment,
     removeKeys: () => {
-      setStatus(null);
+      setFailed(false);
       clearVerification();
       remove.mutate(undefined, {
         onSuccess: () => {
           setAskingRemoval(false);
-          setStatus('removed');
+          toast.success(t('paymentGateway.removed'), { id: 'org-payment-gateway' });
         },
         onError: () => {
           setAskingRemoval(false);
-          setStatus('failed');
+          setFailed(true);
         },
       });
     },

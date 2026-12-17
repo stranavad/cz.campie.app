@@ -14,10 +14,18 @@ interface IdentityFormProps {
 // The legal identity and contacts that generated documents carry.
 export function IdentityForm({ organisationId, settings }: IdentityFormProps) {
   const { t } = useTranslation('organisationSettings');
-  const { form, status } = useIdentityForm(organisationId, settings);
+  const { form, failed } = useIdentityForm(organisationId, settings);
 
   return (
-    <SettingsSection title={t('identity.title')} description={t('identity.intro')}>
+    <SettingsSection
+      title={t('identity.title')}
+      description={t('identity.intro')}
+      badge={
+        <form.AppForm>
+          <form.UnsavedBadge />
+        </form.AppForm>
+      }
+    >
       <form
         noValidate
         className="flex flex-col gap-5"
@@ -56,10 +64,9 @@ export function IdentityForm({ organisationId, settings }: IdentityFormProps) {
             {(field) => <field.TextField label={t('identity.billingEmail')} type="email" />}
           </form.AppField>
         </div>
-        {status === 'saved' ? <FormMessage tone="success">{t('saved')}</FormMessage> : null}
-        {status === 'failed' ? <FormMessage tone="danger">{t('failure')}</FormMessage> : null}
+        {failed ? <FormMessage tone="danger">{t('failure')}</FormMessage> : null}
         <form.AppForm>
-          <form.SubmitButton className="self-start">{t('save')}</form.SubmitButton>
+          <form.UnsavedBar id="org-identity" label={t('identity.title')} />
         </form.AppForm>
       </form>
     </SettingsSection>

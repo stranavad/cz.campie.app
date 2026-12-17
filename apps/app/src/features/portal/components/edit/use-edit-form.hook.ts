@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import type { GuardianEdit } from '@repo/schema/portal';
 
@@ -9,6 +10,7 @@ import {
 } from '@/features/portal/api/portal.queries';
 import { editFailureOf, type EditFailure } from '@/features/portal/components/edit/edit-failure';
 import { useNewFields } from '@/features/portal/components/edit/use-new-fields.hook';
+import { toast } from '@/lib/toast';
 
 type Guardian = GuardianEdit['guardians'][number];
 
@@ -38,6 +40,7 @@ const draftOf = (guardian: Guardian): GuardianDraft => ({
  * @param edit what the guardian may change on it
  */
 export function useEditForm(registrationId: string, edit: GuardianEdit) {
+  const { t } = useTranslation('portal');
   const contact = useUpdateGuardianContactMutation(registrationId);
   const emailChange = useRequestEmailChangeMutation(registrationId);
   const answers = useAnswerNewFieldsMutation(registrationId);
@@ -46,7 +49,6 @@ export function useEditForm(registrationId: string, edit: GuardianEdit) {
   const [drafts, setDrafts] = useState<Partial<Record<number, GuardianDraft>>>({});
   const [failures, setFailures] = useState<Partial<Record<FailureAt, EditFailure>>>({});
   const [isSaving, setIsSaving] = useState(false);
-  const [isSaved, setIsSaved] = useState(false);
 
   const guardians = edit.guardians.map((guardian) => {
     const stored = draftOf(guardian);
@@ -73,31 +75,22 @@ export function useEditForm(registrationId: string, edit: GuardianEdit) {
   };
 
   return {
-    // Answering a new question clears the last save's confirmation, as typing does.
-    fields: {
-      ...fields,
-      answerRegistration: (...args: Parameters<typeof fields.answerRegistration>) => {
-        setIsSaved(false);
-        fields.answerRegistration(...args);
-      },
-      answerParticipant: (...args: Parameters<typeof fields.answerParticipant>) => {
-        setIsSaved(false);
-        fields.answerParticipant(...args);
-      },
-    },
+    fields,
     guardians,
     failureAt: (at: FailureAt) => failures[at] ?? null,
     hasChanges,
     isSaving,
-    isSaved,
     hasFailed: Object.keys(failures).length > 0,
     change: (position: number, draft: GuardianDraft) => {
-      setIsSaved(false);
       setDrafts({ ...drafts, [position]: draft });
+    },
+    discard: () => {
+      setDrafts({});
+      setFailures({});
+      fields.reset();
     },
     save: async () => {
       setIsSaving(true);
-      setIsSaved(false);
 
       const results = await Promise.all([
         ...guardians.flatMap(({ guardian: { position }, draft, contactChanged, emailChanged }) => [
@@ -122,7 +115,12 @@ export function useEditForm(registrationId: string, edit: GuardianEdit) {
       const failed = Object.fromEntries(results.filter((result) => result !== null));
 
       setFailures(failed);
-      setIsSaved(Object.keys(failed).length === 0);
+
+      if (Object.keys(failed).length === 0) {
+        setDrafts({});
+        toast.success(t('edit.saved'), { id: `portal-edit-${registrationId}` });
+      }
+
       setIsSaving(false);
     },
   };

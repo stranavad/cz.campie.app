@@ -6,6 +6,7 @@ import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { useUnsavedEntry } from '@/core/unsaved';
 import { ConsentEditorFields } from '@/features/camps/components/consents-section/consent-editor-fields';
 import { ConsentPreview } from '@/features/camps/components/consents-section/consent-preview';
 import {
@@ -40,6 +41,18 @@ export function ConsentEditor({
   const editor = useConsentEditor(organisationId, campId, consentId, initial, onSaved);
   const [isPreviewShown, setPreviewShown] = useState(false);
   const { draft } = editor;
+  const isEditing = consentId !== null;
+
+  useUnsavedEntry({
+    id: `consent-${campId}-${consentId ?? 'new'}`,
+    label: draft.title === '' ? t('consents.new') : draft.title,
+    saveLabel: t('consents.publish', { version: nextVersion }),
+    isDirty: canWrite && isEditing && editor.isDirty,
+    isSaving: editor.isSaving,
+    canSave: editor.canSave,
+    onSave: editor.save,
+    onDiscard: editor.discard,
+  });
 
   return (
     <Card>
@@ -49,11 +62,6 @@ export function ConsentEditor({
       </CardHeader>
       <ConsentEditorFields editor={editor} canWrite={canWrite} />
       {canWrite ? <Alert variant="warning">{t('consents.versionNote')}</Alert> : null}
-      {editor.saved ? (
-        <output className="block">
-          <Alert variant="success">{t('consents.saved')}</Alert>
-        </output>
-      ) : null}
       {editor.saveFailed ? (
         <Alert variant="danger" role="alert">
           {t('consents.saveFailed')}
@@ -74,9 +82,9 @@ export function ConsentEditor({
           <EyeIcon aria-hidden="true" />
           {t('consents.preview')}
         </Button>
-        {canWrite ? (
+        {canWrite && !isEditing ? (
           <Button type="button" disabled={!editor.canSave} onClick={editor.save}>
-            {consentId === null ? t('consents.create') : t('consents.publish', { version: nextVersion })}
+            {t('consents.create')}
           </Button>
         ) : null}
       </CardFooter>

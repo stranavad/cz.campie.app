@@ -27,6 +27,7 @@ interface HealthRecordFormProps {
 // attachments, explicit draft save vs complete, conflict recovery and unsaved-changes leave guard.
 export function HealthRecordForm({ registrationId, record, copyableSiblings, onReload }: HealthRecordFormProps) {
   const { t } = useTranslation('portal');
+  const { t: tCommon } = useTranslation();
   const form = useHealthRecordForm(registrationId, record, onReload);
   const groups = groupHealthFields(record.definition);
   const showInsurerOther = form.answers.insurer === 'other';
@@ -158,39 +159,54 @@ export function HealthRecordForm({ registrationId, record, copyableSiblings, onR
         <StatusMessage tone={form.statusMessage.tone}>{form.statusMessage.text}</StatusMessage>
       )}
 
-      <StickyActionBar className="flex-wrap justify-end">
-        {record.status === 'filled' ? (
-          <Button
-            type="button"
-            variant="brand"
-            disabled={form.busy}
-            onClick={form.saveDraft}
-            className="w-full sm:w-auto"
-          >
-            {form.savingDraft ? t('healthRecord.actions.savingDraft') : t('healthRecord.actions.saveChanges')}
-          </Button>
-        ) : (
-          <>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={form.busy}
-              onClick={form.saveDraft}
-              className="flex-1 sm:flex-none"
+      <StickyActionBar className="flex-wrap justify-between shadow-float sm:bottom-3">
+        {form.dirty ? (
+          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+            <span
+              aria-hidden="true"
+              className="flex size-5 shrink-0 items-center justify-center rounded-full bg-warning"
             >
-              {form.savingDraft ? t('healthRecord.actions.savingDraft') : t('healthRecord.actions.saveDraft')}
-            </Button>
+              <span className="size-2 rounded-full bg-warning-foreground" />
+            </span>
+            <span>{tCommon('unsaved.title')}</span>
+          </div>
+        ) : (
+          <span />
+        )}
+        <div className="flex flex-1 flex-wrap justify-end gap-2 sm:flex-none">
+          {record.status === 'filled' ? (
             <Button
               type="button"
               variant="brand"
-              disabled={form.busy}
-              onClick={form.complete}
-              className="flex-1 sm:flex-none"
+              disabled={form.busy || !form.dirty}
+              onClick={form.saveDraft}
+              className="w-full sm:w-auto"
             >
-              {form.completing ? t('healthRecord.actions.completing') : t('healthRecord.actions.complete')}
+              {form.savingDraft ? t('healthRecord.actions.savingDraft') : t('healthRecord.actions.saveChanges')}
             </Button>
-          </>
-        )}
+          ) : (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={form.busy}
+                onClick={form.saveDraft}
+                className="flex-1 sm:flex-none"
+              >
+                {form.savingDraft ? t('healthRecord.actions.savingDraft') : t('healthRecord.actions.saveDraft')}
+              </Button>
+              <Button
+                type="button"
+                variant="brand"
+                disabled={form.busy}
+                onClick={form.complete}
+                className="flex-1 sm:flex-none"
+              >
+                {form.completing ? t('healthRecord.actions.completing') : t('healthRecord.actions.complete')}
+              </Button>
+            </>
+          )}
+        </div>
       </StickyActionBar>
 
       <Dialog open={form.blocker.status === 'blocked'} onOpenChange={(open) => !open && form.blocker.reset?.()}>

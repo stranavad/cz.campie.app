@@ -5,6 +5,7 @@ import { Alert, AlertContent, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useCampQuery, useUpdateCampMutation } from '@/features/camps/api/camps.queries';
 import type { SectionCampModule } from '@/features/camps/components/camp-settings/camp-settings-section.constant';
+import { toast } from '@/lib/toast';
 
 interface ModuleDisabledBannerProps {
   organisationId: string;
@@ -45,7 +46,12 @@ export function ModuleDisabledBanner({ organisationId, campId, module, canWrite 
           type="button"
           size="sm"
           disabled={update.isPending}
-          onClick={() => update.mutate({ modules: { [module]: true } })}
+          onClick={() =>
+            update.mutate(
+              { modules: { [module]: true } },
+              { onSuccess: () => toast.success(t('saved'), { id: 'camp-modules' }) },
+            )
+          }
         >
           {t(update.isPending ? 'moduleBanner.enabling' : 'moduleBanner.enable')}
         </Button>

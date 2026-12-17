@@ -1,10 +1,12 @@
 import type { UseMutationResult } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { FILE_ERROR_CODES, type FileErrorCode } from '@repo/schema/files';
 import { MAX_LOGO_BYTES } from '@repo/schema/organisations';
 
 import { HttpError } from '@/lib/api';
+import { toast } from '@/lib/toast';
 
 export type LogoFailure = FileErrorCode | 'unexpected';
 
@@ -14,6 +16,7 @@ export interface LogoMutations {
 }
 
 export function useLogoField({ setLogo, removeLogo }: LogoMutations) {
+  const { t } = useTranslation();
   const [failure, setFailure] = useState<LogoFailure | null>(null);
 
   const fail = (error: unknown) => {
@@ -32,12 +35,18 @@ export function useLogoField({ setLogo, removeLogo }: LogoMutations) {
       return;
     }
 
-    setLogo.mutate(file, { onError: fail });
+    setLogo.mutate(file, {
+      onSuccess: () => toast.success(t('toast.saved'), { id: 'logo-saved' }),
+      onError: fail,
+    });
   };
 
   const remove = () => {
     setFailure(null);
-    removeLogo.mutate(undefined, { onError: fail });
+    removeLogo.mutate(undefined, {
+      onSuccess: () => toast.success(t('toast.saved'), { id: 'logo-saved' }),
+      onError: fail,
+    });
   };
 
   return { upload, remove, failure, isBusy: setLogo.isPending || removeLogo.isPending };

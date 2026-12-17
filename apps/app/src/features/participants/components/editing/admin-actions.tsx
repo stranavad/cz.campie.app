@@ -58,22 +58,22 @@ export function AdminActions({ organisationId, detail, canWriteHealth }: AdminAc
             key={`registration-${JSON.stringify(registrationInitial)}`}
             {...shared}
             target={{ kind: 'registration' }}
+            label={t('edit.registrationAnswers')}
             initial={registrationInitial}
           />
         </EditorTile>
       ) : null}
       {detail.participants.map((participant) => {
         const initial = participantInitialOf(participant);
+        const participantName = t('name', { first: participant.firstName, last: participant.lastName });
 
         return (
-          <EditorTile
-            key={participant.id}
-            title={t('name', { first: participant.firstName, last: participant.lastName })}
-          >
+          <EditorTile key={participant.id} title={participantName}>
             <AnswersEditor
               key={`${participant.id}-${JSON.stringify(initial)}`}
               {...shared}
               target={{ kind: 'participant', participantId: participant.id }}
+              label={participantName}
               initial={initial}
             />
           </EditorTile>

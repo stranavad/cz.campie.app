@@ -69,6 +69,10 @@ export function useNewFields(edit: GuardianEdit) {
           at === index ? { ...other, answers: { ...other.answers, [key]: value } } : other,
         ),
       ),
+    reset: () => {
+      setRegistration(edit.registrationAnswers);
+      setParticipants(edit.participants.map(({ id, answers }) => ({ participantId: id, answers })));
+    },
     changes,
   };
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import type { CustomField, CustomFieldType, StandardFieldState } from '@repo/schema/form-engine';
 import {
@@ -12,21 +13,15 @@ import {
 import { useDiscardHealthFormDraftMutation, useSaveHealthFormMutation } from '@/features/camps/api/camps.queries';
 import { asHealth, newCustomField } from '@/features/camps/components/registration-form-section/custom-field.helper';
 import { HttpError } from '@/lib/api';
+import { toast } from '@/lib/toast';
 
 export type HealthBuilderStatus =
-  | 'saved'
-  | 'published'
-  | 'discarded'
-  | 'invalid'
-  | 'invalid_days'
-  | 'health_form_field_changed'
-  | 'health_form_definition_invalid'
-  | 'failed'
-  | null;
+  'invalid' | 'invalid_days' | 'health_form_field_changed' | 'health_form_definition_invalid' | 'failed' | null;
 
 const REFUSALS = ['health_form_field_changed', 'health_form_definition_invalid'] as const;
 
 export function useHealthFormBuilder(organisationId: string, campId: string, form: HealthForm) {
+  const { t } = useTranslation('camps');
   const save = useSaveHealthFormMutation(organisationId, campId);
   const discard = useDiscardHealthFormDraftMutation(organisationId, campId);
   // Null while untouched here so a background refetch reflects immediately without copying API data into state.
@@ -74,7 +69,7 @@ export function useHealthFormBuilder(organisationId: string, campId: string, for
         {
           onSuccess: () => {
             setConfirmingPublish(false);
-            setStatus('published');
+            toast.success(t('healthForm.status.published'), { id: `health-form-${campId}` });
           },
           onError: (error) => {
             const code = error instanceof HttpError ? error.code : undefined;
@@ -114,7 +109,9 @@ export function useHealthFormBuilder(organisationId: string, campId: string, for
           setEditedDefinition(null);
           setEditedCompleteByDaysInput(null);
           setConfirmingPublish(false);
-          setStatus(publish ? 'published' : 'saved');
+          toast.success(t(publish ? 'healthForm.status.published' : 'healthForm.status.saved'), {
+            id: `health-form-${campId}`,
+          });
         },
         onError: (error) => {
           const code = error instanceof HttpError ? error.code : undefined;
@@ -141,6 +138,7 @@ export function useHealthFormBuilder(organisationId: string, campId: string, for
     completeByDaysInput,
     setCompleteByDaysInput,
     status,
+    isEdited,
     hasChanges: isEdited || form.draftChanged,
     hasDefinitionChanges,
     isSaving: save.isPending || discard.isPending,
@@ -217,7 +215,7 @@ export function useHealthFormBuilder(organisationId: string, campId: string, for
             setEditedDefinition(null);
             setEditedCompleteByDaysInput(null);
             setSelectedId(null);
-            setStatus('discarded');
+            toast.success(t('healthForm.status.discarded'), { id: `health-form-${campId}` });
           },
           onError: () => setStatus('failed'),
         },

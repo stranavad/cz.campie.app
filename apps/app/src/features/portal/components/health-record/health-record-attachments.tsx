@@ -25,6 +25,7 @@ import {
 } from '@/features/portal/components/health-record/health-record.constant';
 import { failureCodeOf, formatFileSize } from '@/features/portal/components/health-record/health-record.helper';
 import { StatusMessage } from '@/features/portal/components/shared/status-message';
+import { toast } from '@/lib/toast';
 
 interface HealthRecordAttachmentsProps {
   registrationId: string;
@@ -43,6 +44,7 @@ export function HealthRecordAttachments({
   readOnly,
 }: HealthRecordAttachmentsProps) {
   const { t } = useTranslation('portal');
+  const { t: tCommon } = useTranslation();
   const labelId = useId();
   const hintId = useId();
   const [label, setLabel] = useState('');
@@ -68,6 +70,7 @@ export function HealthRecordAttachments({
         body: label.trim() === '' ? {} : { label: label.trim() },
       });
       setLabel('');
+      toast.success(tCommon('toast.saved'), { id: 'portal-health-attachments' });
     } catch (error) {
       setErrorText(t(`healthRecord.failure.${failureCodeOf(error)}`));
     }
@@ -89,6 +92,7 @@ export function HealthRecordAttachments({
 
     try {
       await removeMutation.mutateAsync({ registrationId, participantId, attachmentId });
+      toast.success(tCommon('toast.saved'), { id: 'portal-health-attachments' });
     } catch (error) {
       setErrorText(t(`healthRecord.failure.${failureCodeOf(error)}`));
     }

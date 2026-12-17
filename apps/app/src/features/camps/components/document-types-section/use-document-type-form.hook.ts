@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import {
   documentTypeBodySchema,
@@ -9,11 +10,13 @@ import {
 
 import { useTurnusyQuery } from '@/core/camp-list';
 import { useDocumentTypeMutations } from '@/features/camps/api/camps.queries';
+import { toast } from '@/lib/toast';
 
 const DEFAULT_OPEN_DAYS = 2;
 
 // One Document type being written: its fields, the body they make, and the changes that save it.
 export function useDocumentTypeForm(organisationId: string, campId: string, type: DocumentType | null) {
+  const { t } = useTranslation('camps');
   const turnusy = useTurnusyQuery(organisationId, campId);
   const mutations = useDocumentTypeMutations(organisationId, campId);
   const [kind, setKind] = useState(type?.kind ?? 'requirement');
@@ -99,12 +102,25 @@ export function useDocumentTypeForm(organisationId: string, campId: string, type
     canSave: body.success && !mutations.save.isPending,
     save: (onDone: () => void) => {
       if (body.success) {
-        mutations.save.mutate({ id: type?.id ?? null, body: body.data }, { onSuccess: onDone });
+        mutations.save.mutate(
+          { id: type?.id ?? null, body: body.data },
+          {
+            onSuccess: () => {
+              toast.success(t('saved'), { id: 'document-type' });
+              onDone();
+            },
+          },
+        );
       }
     },
     remove: (onDone: () => void) => {
       if (type !== null) {
-        mutations.remove.mutate(type.id, { onSuccess: onDone });
+        mutations.remove.mutate(type.id, {
+          onSuccess: () => {
+            toast.success(t('saved'), { id: 'document-type' });
+            onDone();
+          },
+        });
       }
     },
     isConfirmingRemoval,

@@ -33,6 +33,7 @@ import {
   healthFailureKeyOf,
   statusKeyOf,
 } from '@/features/health/helpers/health-triage.helper';
+import { toast } from '@/lib/toast';
 
 interface HealthRecordSectionProps {
   organisationId: string;
@@ -53,7 +54,6 @@ export function HealthRecordSection({ organisationId, detail, canWrite }: Health
   const [attachmentLabel, setAttachmentLabel] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
   const [reopenError, setReopenError] = useState<string | null>(null);
-  const [savedBanner, setSavedBanner] = useState(false);
   const labelInputId = useId();
 
   const participantId = detail.participant.id;
@@ -83,10 +83,10 @@ export function HealthRecordSection({ organisationId, detail, canWrite }: Health
     }
 
     setActionError(null);
-    setSavedBanner(false);
 
     try {
       await onPaperMutation.mutateAsync({ version: record.version });
+      toast.success(t('record.editor.saved'), { id: 'health-record' });
     } catch (error) {
       setActionError(t(`record.failure.${healthFailureKeyOf(error)}`));
     }
@@ -102,6 +102,7 @@ export function HealthRecordSection({ organisationId, detail, canWrite }: Health
     try {
       await reopenMutation.mutateAsync({ version: record.version, note });
       setReopenOpen(false);
+      toast.success(tCommon('toast.saved'), { id: 'health-record' });
     } catch (error) {
       setReopenError(t(`record.failure.${healthFailureKeyOf(error)}`));
     }
@@ -116,6 +117,7 @@ export function HealthRecordSection({ organisationId, detail, canWrite }: Health
         body: attachmentLabel.trim() === '' ? {} : { label: attachmentLabel.trim() },
       });
       setAttachmentLabel('');
+      toast.success(tCommon('toast.saved'), { id: 'health-attachments' });
     } catch (error) {
       setActionError(t(`record.failure.${healthFailureKeyOf(error)}`));
     }
@@ -126,6 +128,7 @@ export function HealthRecordSection({ organisationId, detail, canWrite }: Health
 
     try {
       await attachmentMutations.remove.mutateAsync(attachmentId);
+      toast.success(tCommon('toast.saved'), { id: 'health-attachments' });
     } catch (error) {
       setActionError(t(`record.failure.${healthFailureKeyOf(error)}`));
     }
@@ -195,7 +198,6 @@ export function HealthRecordSection({ organisationId, detail, canWrite }: Health
               size="sm"
               onClick={() => {
                 setActionError(null);
-                setSavedBanner(false);
                 setEditing(true);
               }}
             >
@@ -238,12 +240,6 @@ export function HealthRecordSection({ organisationId, detail, canWrite }: Health
         </Alert>
       )}
 
-      {savedBanner ? (
-        <Alert variant="success">
-          <output>{t('record.editor.saved')}</output>
-        </Alert>
-      ) : null}
-
       {record !== null && record.source === 'paper' ? <Alert variant="info">{t('record.paperNotice')}</Alert> : null}
 
       {canWrite && record !== null && detail.turnusStarted ? (
@@ -258,7 +254,7 @@ export function HealthRecordSection({ organisationId, detail, canWrite }: Health
           onSave={async (input) => {
             await saveMutation.mutateAsync(input);
             setEditing(false);
-            setSavedBanner(true);
+            toast.success(t('record.editor.saved'), { id: 'health-record' });
           }}
         />
       ) : record === null ? null : (

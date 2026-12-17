@@ -20,9 +20,11 @@ import {
   readOddilErrorCode,
   reorderIds,
 } from '@/features/oddily/helpers/oddily.helper';
+import { toast } from '@/lib/toast';
 
 export function useOddilyPage() {
   const { t } = useTranslation('oddily');
+  const { t: tCommon } = useTranslation();
   const { isSignedOut, isLoading: isMembershipLoading, membership } = useCurrentMembership();
   const { turnusId, turnusy, isPending: isTurnusPending } = useSelectedTurnus();
 
@@ -97,11 +99,14 @@ export function useOddilyPage() {
     setDragOverColumnKey(null);
   };
 
+  const notifySaved = () => toast.success(tCommon('toast.saved'), { id: 'oddily' });
+
   const handleAssignVedouci = (vedouciId: string, oddilId: string | null) => {
     setActionError(null);
     assignVedouciMutation.mutate(
       { vedouciId, body: { oddilId } },
       {
+        onSuccess: notifySaved,
         onError: (error) => {
           setActionError(translateError(error));
         },
@@ -120,6 +125,7 @@ export function useOddilyPage() {
     assignMutation.mutate(
       { participantId, body: { oddilId, includeFriends: false } },
       {
+        onSuccess: notifySaved,
         onError: (error) => {
           setActionError(translateError(error));
         },
@@ -132,6 +138,7 @@ export function useOddilyPage() {
     reorderMutation.mutate(
       { oddilIds: nextIds },
       {
+        onSuccess: notifySaved,
         onError: (error) => {
           setActionError(translateError(error));
         },
@@ -183,6 +190,7 @@ export function useOddilyPage() {
       {
         onSuccess: () => {
           setCreateOpen(false);
+          notifySaved();
         },
         onError: (error) => {
           setDialogError(translateError(error));
@@ -202,6 +210,7 @@ export function useOddilyPage() {
       {
         onSuccess: () => {
           setRenameTarget(null);
+          notifySaved();
         },
         onError: (error) => {
           setDialogError(translateError(error));
@@ -219,6 +228,7 @@ export function useOddilyPage() {
     deleteMutation.mutate(deleteTarget.id, {
       onSuccess: () => {
         setDeleteTarget(null);
+        notifySaved();
       },
       onError: (error) => {
         setDialogError(translateError(error));

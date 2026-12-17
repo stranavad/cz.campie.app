@@ -26,6 +26,7 @@ import {
   readSaveError,
 } from '@/features/participants/components/editing/answers-editor.helper';
 import { useDebouncedValue } from '@/lib/hooks/use-debounced-value.hook';
+import { toast } from '@/lib/toast';
 
 export type AnswersEditorTarget =
   { kind: 'registration' } | { kind: 'participant'; participantId: string } | { kind: 'addParticipant' };
@@ -137,8 +138,10 @@ export function useAnswersEditor(config: AnswersEditorConfig) {
       return;
     }
 
+    const onSuccess = () => toast.success(tCommon('toast.saved'), { id: `answers-${registrationId}` });
+
     if (target.kind === 'addParticipant') {
-      addMutation.mutate({ answers: changed, expectedLines }, { onError: onSaveError });
+      addMutation.mutate({ answers: changed, expectedLines }, { onSuccess, onError: onSaveError });
 
       return;
     }
@@ -156,7 +159,12 @@ export function useAnswersEditor(config: AnswersEditorConfig) {
             expectedLines,
           };
 
-    editMutation.mutate(body, { onError: onSaveError });
+    editMutation.mutate(body, { onSuccess, onError: onSaveError });
+  };
+
+  const discard = () => {
+    setAnswers(initial);
+    activeMutation.reset();
   };
 
   const canSave = !isSaving && !isPreviewSettling && !isPreviewError && expectedLines !== null && (isAdd || hasChanges);
@@ -165,6 +173,9 @@ export function useAnswersEditor(config: AnswersEditorConfig) {
     fields,
     answers,
     setAnswer,
+    isAdd,
+    hasChanges,
+    isSaving,
     preview: preview !== null && preview.lines.length > 0 ? preview : null,
     isPreviewStale: preview !== null && preview.lines.length > 0 && isPreviewSettling,
     isPreviewError,
@@ -173,5 +184,6 @@ export function useAnswersEditor(config: AnswersEditorConfig) {
     generalError,
     canSave,
     save,
+    discard,
   };
 }

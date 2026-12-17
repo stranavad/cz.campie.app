@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { AdminGeneratedDocumentButton } from '@/core/pdf-jobs';
 import { useHealthDocumentReviewMutations } from '@/features/health/api/health.queries';
 import { HttpError } from '@/lib/api';
+import { toast } from '@/lib/toast';
 
 interface HealthDocumentsSectionProps {
   organisationId: string;
@@ -39,6 +40,7 @@ export function HealthDocumentsSection({
   canGenerateDocuments,
 }: HealthDocumentsSectionProps) {
   const { t } = useTranslation('health');
+  const { t: tCommon } = useTranslation();
   const mutations = useHealthDocumentReviewMutations(organisationId, turnusId, participantId);
   const [returningUploadId, setReturningUploadId] = useState<string | null>(null);
   const [returnNote, setReturnNote] = useState('');
@@ -70,6 +72,7 @@ export function HealthDocumentsSection({
 
     try {
       await mutations.approve.mutateAsync(uploadId);
+      toast.success(tCommon('toast.saved'), { id: 'health-documents' });
     } catch (error) {
       showError(error);
     }
@@ -86,6 +89,7 @@ export function HealthDocumentsSection({
       await mutations.returnUpload.mutateAsync({ uploadId, note: returnNote.trim() });
       setReturningUploadId(null);
       setReturnNote('');
+      toast.success(tCommon('toast.saved'), { id: 'health-documents' });
     } catch (error) {
       showError(error);
     }
@@ -96,6 +100,7 @@ export function HealthDocumentsSection({
 
     try {
       await mutations.markOnPaper.mutateAsync({ registrationId, participantId, documentTypeId });
+      toast.success(tCommon('toast.saved'), { id: 'health-documents' });
     } catch (error) {
       showError(error);
     }
@@ -109,6 +114,7 @@ export function HealthDocumentsSection({
         params: { registrationId, participantId, documentTypeId },
         file,
       });
+      toast.success(tCommon('toast.saved'), { id: 'health-documents' });
     } catch (error) {
       showError(error);
     }

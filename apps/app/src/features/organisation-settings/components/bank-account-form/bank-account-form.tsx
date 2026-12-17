@@ -13,7 +13,7 @@ interface BankAccountFormProps {
 // The account guardians pay to by transfer and QR code; the variable symbol comes with each Registration.
 export function BankAccountForm({ organisationId, settings }: BankAccountFormProps) {
   const { t } = useTranslation('organisationSettings');
-  const { form, status } = useBankAccountForm(organisationId, settings);
+  const { form, failed } = useBankAccountForm(organisationId, settings);
 
   return (
     <form
@@ -42,10 +42,13 @@ export function BankAccountForm({ organisationId, settings }: BankAccountFormPro
           <span className="text-[13px] text-muted-foreground">{t('payments.variableSymbolHint')}</span>
         </div>
       </div>
-      {status === 'saved' ? <FormMessage tone="success">{t('saved')}</FormMessage> : null}
-      {status === 'failed' ? <FormMessage tone="danger">{t('failure')}</FormMessage> : null}
+      {failed ? <FormMessage tone="danger">{t('failure')}</FormMessage> : null}
       <form.AppForm>
-        <form.SubmitButton className="self-start">{t('payments.saveBankAccount')}</form.SubmitButton>
+        <form.UnsavedBar
+          id="org-bank-account"
+          label={t('payments.bankAccount')}
+          saveLabel={t('payments.saveBankAccount')}
+        />
       </form.AppForm>
     </form>
   );

@@ -3,8 +3,9 @@ import { z } from 'zod';
 
 import { campFieldsSchema, type Camp, type UpdateCampBody } from '@repo/schema/camps';
 
-// The Camp's identity, description, contact, modules and lock date, saved together from the first tab; the Sibling
-// discount and the team's addresses are saved from their own tabs. An empty lock date is none.
+// The Camp's identity, description, contact and lock date, saved together from the first tab; module
+// switches auto-save on toggle, the Sibling discount is on the discounts tab, and the team's addresses on
+// the e-mails tab. An empty lock date is none.
 const campBasicsSchema = campFieldsSchema.pick({
   name: true,
   slug: true,
@@ -13,10 +14,7 @@ const campBasicsSchema = campFieldsSchema.pick({
   contactName: true,
   contactEmail: true,
   contactPhone: true,
-  modules: true,
   contactEditLockDate: true,
-  guardianRegistrationConfirmationEnabled: true,
-  campLettersShareLinksEnabled: true,
 });
 
 export const campFormSchema = campBasicsSchema.extend({ contactEditLockDate: z.string() });
@@ -48,10 +46,7 @@ export function campFormValues(camp: Camp): CampFormValues {
     contactName: camp.contactName ?? '',
     contactEmail: camp.contactEmail ?? '',
     contactPhone: camp.contactPhone ?? '',
-    modules: camp.modules,
     contactEditLockDate: camp.contactEditLockDate ?? '',
-    guardianRegistrationConfirmationEnabled: camp.guardianRegistrationConfirmationEnabled,
-    campLettersShareLinksEnabled: camp.campLettersShareLinksEnabled,
   };
 }
 
@@ -64,20 +59,7 @@ const CAMP_FORM_BLANK: CampFormValues = {
   contactName: '',
   contactEmail: '',
   contactPhone: '',
-  modules: {
-    consents: false,
-    documents: false,
-    generatedDocuments: false,
-    healthRecord: false,
-    campHealthLog: false,
-    oddily: false,
-    vedouci: false,
-    invoiceRequests: false,
-    campLetters: false,
-  },
   contactEditLockDate: '',
-  guardianRegistrationConfirmationEnabled: true,
-  campLettersShareLinksEnabled: true,
 };
 
 export const campFormOptions = formOptions({

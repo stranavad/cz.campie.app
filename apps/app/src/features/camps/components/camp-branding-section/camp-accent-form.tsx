@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next';
 import type { CampBranding, Turnus } from '@repo/schema/camps';
 
 import { SettingSwitch } from '@/components/setting-switch';
+import { Alert } from '@/components/ui/alert';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { AccentCheck, AccentPicker } from '@/core/branding';
 import { BrandPreview } from '@/features/camps/components/camp-branding-section/brand-preview';
 import { useCampAccentForm } from '@/features/camps/components/camp-branding-section/use-camp-accent-form.hook';
-import { SaveStatus } from '@/features/camps/components/save-status';
 
 interface CampAccentFormProps {
   organisationId: string;
@@ -33,14 +33,19 @@ export function CampAccentForm({
   logo,
 }: CampAccentFormProps) {
   const { t } = useTranslation('camps');
-  const { form, status, previewColourOf, pick } = useCampAccentForm(organisationId, campId, branding);
+  const { form, failed, previewColourOf, pick } = useCampAccentForm(organisationId, campId, branding);
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-5">
       <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
         <Card>
           <div className="flex flex-col gap-1">
-            <CardTitle>{t('branding.colourTitle')}</CardTitle>
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle>{t('branding.colourTitle')}</CardTitle>
+              <form.AppForm>
+                <form.UnsavedBadge />
+              </form.AppForm>
+            </div>
             <CardDescription>{t('branding.intro')}</CardDescription>
           </div>
           <form
@@ -81,13 +86,15 @@ export function CampAccentForm({
                 }
               </form.Subscribe>
             </fieldset>
+            {failed ? (
+              <Alert variant="danger" role="alert">
+                {t('failure')}
+              </Alert>
+            ) : null}
             {canWrite ? (
-              <div className="flex flex-wrap items-center gap-3">
-                <form.AppForm>
-                  <form.SubmitButton>{t('save')}</form.SubmitButton>
-                </form.AppForm>
-                <SaveStatus status={status} />
-              </div>
+              <form.AppForm>
+                <form.UnsavedBar id={`camp-branding-${campId}`} label={t('branding.colourTitle')} />
+              </form.AppForm>
             ) : null}
           </form>
         </Card>

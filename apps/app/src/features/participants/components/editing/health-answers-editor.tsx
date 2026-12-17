@@ -12,9 +12,9 @@ import {
 } from '@repo/schema/form-engine';
 import type { EditAnswersBody, RegistrationDetail } from '@repo/schema/registrations';
 
-import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RegistrationField } from '@/core/registration-form';
+import { useUnsavedEntry } from '@/core/unsaved';
 import { useEditHealthAnswersMutation } from '@/features/participants/api/participants.queries';
 import {
   changedAnswers,
@@ -23,10 +23,13 @@ import {
   readSaveError,
 } from '@/features/participants/components/editing/answers-editor.helper';
 import { EditorTile } from '@/features/participants/components/editing/editor-tile';
+import { toast } from '@/lib/toast';
 
 interface ScopeHealthEditorProps {
   organisationId: string;
   registrationId: string;
+  entryId: string;
+  label: string;
   definition: FormDefinition;
   scope: FieldScope;
   initial: Answers;
@@ -42,7 +45,23 @@ function ScopeHealthEditor(props: ScopeHealthEditorProps) {
     (field) => fieldSensitivity(field) === 'health',
   );
   const changed = changedAnswers(fields, answers, props.initial);
+  const hasChanges = Object.keys(changed).length > 0;
   const saveError = readSaveError(editHealth.error);
+
+  useUnsavedEntry({
+    id: props.entryId,
+    label: props.label,
+    isDirty: fields.length > 0 && hasChanges,
+    isSaving: editHealth.isPending,
+    onSave: () =>
+      editHealth.mutate(props.toBody(changed), {
+        onSuccess: () => toast.success(tCommon('toast.saved'), { id: props.entryId }),
+      }),
+    onDiscard: () => {
+      setAnswers(props.initial);
+      editHealth.reset();
+    },
+  });
 
   if (fields.length === 0) {
     return null;
@@ -84,15 +103,6 @@ function ScopeHealthEditor(props: ScopeHealthEditorProps) {
           {t('edit.failed')}
         </p>
       ) : null}
-      <Button
-        type="button"
-        size="sm"
-        className="self-start"
-        disabled={Object.keys(changed).length === 0 || editHealth.isPending}
-        onClick={() => editHealth.mutate(props.toBody(changed))}
-      >
-        {t('edit.save')}
-      </Button>
     </div>
   );
 }
@@ -128,6 +138,8 @@ export function HealthAnswersEditor({ organisationId, detail }: HealthAnswersEdi
             key={JSON.stringify(registrationInitial)}
             organisationId={organisationId}
             registrationId={detail.id}
+            entryId={`health-answers-${detail.id}-registration`}
+            label={t('edit.registrationAnswers')}
             definition={detail.latestDefinition}
             scope="registration"
             initial={registrationInitial}
@@ -138,16 +150,16 @@ export function HealthAnswersEditor({ organisationId, detail }: HealthAnswersEdi
       {hasParticipantHealth
         ? detail.participants.map((participant) => {
             const initial = initialAnswersOf(participant.answers);
+            const participantName = t('name', { first: participant.firstName, last: participant.lastName });
 
             return (
-              <EditorTile
-                key={participant.id}
-                title={t('name', { first: participant.firstName, last: participant.lastName })}
-              >
+              <EditorTile key={participant.id} title={participantName}>
                 <ScopeHealthEditor
                   key={`${participant.id}-${JSON.stringify(initial)}`}
                   organisationId={organisationId}
                   registrationId={detail.id}
+                  entryId={`health-answers-${detail.id}-${participant.id}`}
+                  label={participantName}
                   definition={detail.latestDefinition}
                   scope="participant"
                   initial={initial}

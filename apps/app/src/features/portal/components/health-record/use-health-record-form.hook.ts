@@ -21,6 +21,7 @@ import {
   type MedicationDraft,
 } from '@/features/portal/components/health-record/health-record.helper';
 import { HttpError } from '@/lib/api';
+import { toast } from '@/lib/toast';
 
 interface FormSnapshot {
   readonly answers: Record<string, AnswerValue>;
@@ -263,6 +264,7 @@ export function useHealthRecordForm(
       setMedications(toMedicationDrafts(updated.medications));
       setRestoredFromStorage(false);
       bypassBlockerRef.current = true;
+      toast.success(tCommon('toast.saved'), { id: `portal-health-${record.participantId}` });
       void navigate({ to: '/organisation/portal' });
     } catch (error) {
       handleFailure(error);

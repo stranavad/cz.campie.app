@@ -8,6 +8,7 @@ import { OrganisationFooter } from '@/core/organisation-shell/components/organis
 import { OrganisationHeader } from '@/core/organisation-shell/components/organisation-header';
 import { ShellNotice } from '@/core/organisation-shell/components/shell-notice';
 import { useOrganisationShell } from '@/core/organisation-shell/hooks/use-organisation-shell.hook';
+import { UnsavedDock } from '@/core/unsaved';
 import { cn } from '@/lib/utils';
 
 interface OrganisationShellProps {
@@ -48,7 +49,10 @@ export function OrganisationShell({ portalAction }: OrganisationShellProps) {
         ) : shell.isUnknown ? (
           <ShellNotice kind="unknown" />
         ) : (
-          <Outlet />
+          <>
+            <Outlet />
+            <UnsavedDock variant="brand" />
+          </>
         )}
       </main>
       <OrganisationFooter name={shell.organisation?.displayName} contact={shell.footerContact} wide={shell.wide} />

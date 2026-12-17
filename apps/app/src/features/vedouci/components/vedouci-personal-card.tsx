@@ -6,13 +6,16 @@ import { updateVedouciBodySchema, type UpdateVedouciBody, type VedouciDetail } f
 
 import { DatePicker } from '@/components/date-picker/date-picker';
 import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { useUnsavedEntry } from '@/core/unsaved';
 import { useDeleteVedouciMutation, useUpdateVedouciMutation } from '@/features/vedouci/api/vedouci.queries';
 import { readVedouciErrorCode } from '@/features/vedouci/helpers/vedouci.helper';
+import { toast } from '@/lib/toast';
 
 interface VedouciPersonalCardProps {
   organisationId: string;
@@ -23,6 +26,7 @@ interface VedouciPersonalCardProps {
 
 export function VedouciPersonalCard({ organisationId, vedouci, canWrite, onDeleted }: VedouciPersonalCardProps) {
   const { t } = useTranslation('vedouci');
+  const { t: tCommon } = useTranslation();
   const updateMutation = useUpdateVedouciMutation(organisationId, vedouci.id);
   const deleteMutation = useDeleteVedouciMutation(organisationId);
 
@@ -35,11 +39,35 @@ export function VedouciPersonalCard({ organisationId, vedouci, canWrite, onDelet
   const [email, setEmail] = useState(vedouci.email ?? '');
   const [phone, setPhone] = useState(vedouci.phone ?? '');
   const [bankAccount, setBankAccount] = useState(vedouci.bankAccount ?? '');
-  const [statusMessage, setStatusMessage] = useState<{ kind: 'success' | 'danger'; text: string } | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
+  const isDirty =
+    firstName !== vedouci.firstName ||
+    lastName !== vedouci.lastName ||
+    role !== (vedouci.role ?? '') ||
+    birthDate !== (vedouci.birthDate ?? '') ||
+    birthNumber !== (vedouci.birthNumber ?? '') ||
+    address !== (vedouci.address ?? '') ||
+    email !== (vedouci.email ?? '') ||
+    phone !== (vedouci.phone ?? '') ||
+    bankAccount !== (vedouci.bankAccount ?? '');
+
+  const handleDiscard = () => {
+    setErrorMessage(null);
+    setFirstName(vedouci.firstName);
+    setLastName(vedouci.lastName);
+    setRole(vedouci.role ?? '');
+    setBirthDate(vedouci.birthDate ?? '');
+    setBirthNumber(vedouci.birthNumber ?? '');
+    setAddress(vedouci.address ?? '');
+    setEmail(vedouci.email ?? '');
+    setPhone(vedouci.phone ?? '');
+    setBankAccount(vedouci.bankAccount ?? '');
+  };
+
   const handleSubmit = () => {
-    setStatusMessage(null);
+    setErrorMessage(null);
 
     const parsed = updateVedouciBodySchema.safeParse({
       firstName,
@@ -57,13 +85,13 @@ export function VedouciPersonalCard({ organisationId, vedouci, canWrite, onDelet
       const field = parsed.error.issues[0]?.path[0];
 
       if (field === 'firstName' || field === 'lastName') {
-        setStatusMessage({ kind: 'danger', text: t('personal.nameRequired') });
+        setErrorMessage(t('personal.nameRequired'));
       } else if (field === 'birthDate') {
-        setStatusMessage({ kind: 'danger', text: t('personal.invalidBirthDate') });
+        setErrorMessage(t('personal.invalidBirthDate'));
       } else if (field === 'email') {
-        setStatusMessage({ kind: 'danger', text: t('personal.invalidEmail') });
+        setErrorMessage(t('personal.invalidEmail'));
       } else {
-        setStatusMessage({ kind: 'danger', text: t('errors.unexpected') });
+        setErrorMessage(t('errors.unexpected'));
       }
 
       return;
@@ -72,17 +100,27 @@ export function VedouciPersonalCard({ organisationId, vedouci, canWrite, onDelet
     const body: UpdateVedouciBody = parsed.data;
     updateMutation.mutate(body, {
       onSuccess: () => {
-        setStatusMessage({ kind: 'success', text: t('personal.saved') });
+        toast.success(t('personal.saved'), { id: `vedouci-personal-${vedouci.id}` });
       },
       onError: (error) => {
         const code = readVedouciErrorCode(error);
-        setStatusMessage({ kind: 'danger', text: code === null ? t('errors.unexpected') : t(`errors.${code}`) });
+        setErrorMessage(code === null ? t('errors.unexpected') : t(`errors.${code}`));
       },
     });
   };
 
+  useUnsavedEntry({
+    id: `vedouci-personal-${vedouci.id}`,
+    label: t('personal.title'),
+    saveLabel: t('personal.save'),
+    isDirty: canWrite && isDirty,
+    isSaving: updateMutation.isPending,
+    onSave: handleSubmit,
+    onDiscard: handleDiscard,
+  });
+
   const handleConfirmDelete = () => {
-    setStatusMessage(null);
+    setErrorMessage(null);
     deleteMutation.mutate(vedouci.id, {
       onSuccess: () => {
         setDeleteOpen(false);
@@ -91,7 +129,7 @@ export function VedouciPersonalCard({ organisationId, vedouci, canWrite, onDelet
       onError: (error) => {
         setDeleteOpen(false);
         const code = readVedouciErrorCode(error);
-        setStatusMessage({ kind: 'danger', text: code === null ? t('errors.unexpected') : t(`errors.${code}`) });
+        setErrorMessage(code === null ? t('errors.unexpected') : t(`errors.${code}`));
       },
     });
   };
@@ -101,13 +139,16 @@ export function VedouciPersonalCard({ organisationId, vedouci, canWrite, onDelet
   return (
     <Card className="gap-4">
       <div>
-        <CardTitle>{t('personal.title')}</CardTitle>
+        <div className="flex flex-wrap items-center gap-2">
+          <CardTitle>{t('personal.title')}</CardTitle>
+          {canWrite && isDirty ? <Badge variant="warning">{tCommon('unsaved.badge')}</Badge> : null}
+        </div>
         <CardDescription>{t('personal.description')}</CardDescription>
       </div>
 
-      {statusMessage === null ? null : (
-        <Alert variant={statusMessage.kind} role={statusMessage.kind === 'danger' ? 'alert' : 'status'}>
-          {statusMessage.text}
+      {errorMessage === null ? null : (
+        <Alert variant="danger" role="alert">
+          {errorMessage}
         </Alert>
       )}
 
@@ -204,6 +245,7 @@ export function VedouciPersonalCard({ organisationId, vedouci, canWrite, onDelet
 
         {canWrite ? (
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
+            <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
             <Button
               type="button"
               variant="destructive"
@@ -212,9 +254,6 @@ export function VedouciPersonalCard({ organisationId, vedouci, canWrite, onDelet
             >
               <Trash2Icon aria-hidden="true" className="size-4" />
               {t('personal.delete')}
-            </Button>
-            <Button type="submit" disabled={updateMutation.isPending}>
-              {updateMutation.isPending ? t('personal.saving') : t('personal.save')}
             </Button>
           </div>
         ) : null}

@@ -14,7 +14,7 @@ interface BrandingFormProps {
 // The display name and accent colour of the public pages, emails and documents.
 export function BrandingForm({ organisationId, settings }: BrandingFormProps) {
   const { t } = useTranslation('organisationSettings');
-  const { form, status } = useBrandingForm(organisationId, settings);
+  const { form, failed } = useBrandingForm(organisationId, settings);
 
   return (
     <form
@@ -36,10 +36,9 @@ export function BrandingForm({ organisationId, settings }: BrandingFormProps) {
           </div>
         )}
       </form.AppField>
-      {status === 'saved' ? <FormMessage tone="success">{t('saved')}</FormMessage> : null}
-      {status === 'failed' ? <FormMessage tone="danger">{t('failure')}</FormMessage> : null}
+      {failed ? <FormMessage tone="danger">{t('failure')}</FormMessage> : null}
       <form.AppForm>
-        <form.SubmitButton className="self-start">{t('save')}</form.SubmitButton>
+        <form.UnsavedBar id="org-branding" label={t('branding.title')} />
       </form.AppForm>
     </form>
   );

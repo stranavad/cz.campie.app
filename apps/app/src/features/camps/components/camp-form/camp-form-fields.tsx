@@ -2,12 +2,12 @@ import { useTranslation } from 'react-i18next';
 
 import type { Camp } from '@repo/schema/camps';
 
+import { Alert } from '@/components/ui/alert';
 import { CampContactCard } from '@/features/camps/components/camp-form/camp-contact-card';
 import { CampDetailsCard } from '@/features/camps/components/camp-form/camp-details-card';
 import { CampGuardiansCard } from '@/features/camps/components/camp-form/camp-guardians-card';
 import { CampModulesCard } from '@/features/camps/components/camp-form/camp-modules-card';
 import { useCampForm } from '@/features/camps/components/camp-form/use-camp-form.hook';
-import { SaveStatus } from '@/features/camps/components/save-status';
 
 interface CampFormFieldsProps {
   organisationId: string;
@@ -15,11 +15,11 @@ interface CampFormFieldsProps {
   canWrite: boolean;
 }
 
-// One form across the cards, saved together: the Camp's identity and contact beside its modules and lock
-// date. The Sibling discount is saved on the discounts tab, the team's addresses on the e-mails tab.
+// The Camp's identity, contact and lock date save via the floating UnsavedDock; module switches auto-save on
+// toggle. The Sibling discount is on the discounts tab, the team's addresses on the e-mails tab.
 export function CampFormFields({ organisationId, camp, canWrite }: CampFormFieldsProps) {
   const { t } = useTranslation('camps');
-  const { form, status, pagesAddress } = useCampForm(organisationId, camp);
+  const { form, failed, pagesAddress } = useCampForm(organisationId, camp);
 
   return (
     <form
@@ -30,6 +30,11 @@ export function CampFormFields({ organisationId, camp, canWrite }: CampFormField
         void form.handleSubmit();
       }}
     >
+      {failed ? (
+        <Alert variant="danger" role="alert">
+          {t('failure')}
+        </Alert>
+      ) : null}
       <div className="grid items-start gap-4 lg:grid-cols-5">
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-3">
           <CampDetailsCard
@@ -42,22 +47,14 @@ export function CampFormFields({ organisationId, camp, canWrite }: CampFormField
           <CampContactCard form={form} canWrite={canWrite} />
         </div>
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
-          <CampModulesCard
-            form={form}
-            campId={camp.id}
-            oddilyGenderWarning={camp.oddilyGenderWarning}
-            canWrite={canWrite}
-          />
+          <CampModulesCard organisationId={organisationId} camp={camp} canWrite={canWrite} />
           <CampGuardiansCard form={form} canWrite={canWrite} />
         </div>
       </div>
       {canWrite ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <form.AppForm>
-            <form.SubmitButton>{t('save')}</form.SubmitButton>
-          </form.AppForm>
-          <SaveStatus status={status} />
-        </div>
+        <form.AppForm>
+          <form.UnsavedBar id={`camp-basics-${camp.id}`} label={t('camp.title')} />
+        </form.AppForm>
       ) : null}
     </form>
   );

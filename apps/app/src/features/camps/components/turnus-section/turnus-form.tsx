@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import type { Turnus } from '@repo/schema/camps';
 
 import { SettingSwitch } from '@/components/setting-switch';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
 import { FieldLegend, FieldSet } from '@/components/ui/field';
-import { SaveStatus } from '@/features/camps/components/save-status';
 import { TURNUS_FORM_GROUPS } from '@/features/camps/components/turnus-section/turnus-form.constant';
 import { TurnusRemoval, type TurnusRemovalProps } from '@/features/camps/components/turnus-section/turnus-removal';
 import { useTurnusForm } from '@/features/camps/components/turnus-section/use-turnus-form.hook';
@@ -28,11 +28,19 @@ interface TurnusFormProps {
 
 export function TurnusForm({ organisationId, campId, turnusId, turnus, removal, onSaved, onCancel }: TurnusFormProps) {
   const { t } = useTranslation('camps');
-  const { form, status } = useTurnusForm(organisationId, campId, { turnusId, turnus }, onSaved);
+  const { form, failed } = useTurnusForm(organisationId, campId, { turnusId, turnus }, onSaved);
+  const isEditing = turnusId !== null;
 
   return (
     <Card aria-label={t('turnus.editor')}>
-      <CardTitle>{turnus?.name ?? t('turnus.new')}</CardTitle>
+      <div className="flex flex-wrap items-center gap-2">
+        <CardTitle>{turnus?.name ?? t('turnus.new')}</CardTitle>
+        {isEditing ? (
+          <form.AppForm>
+            <form.UnsavedBadge />
+          </form.AppForm>
+        ) : null}
+      </div>
       <form
         noValidate
         className="flex flex-col gap-6"
@@ -91,10 +99,24 @@ export function TurnusForm({ organisationId, campId, turnusId, turnus, removal, 
           // Prices are stored on each Registration when it is submitted; a change here never reprices one.
           <p className="rounded-2xl bg-muted px-3.5 py-3 text-sm text-muted-foreground">{t('turnus.priceNote')}</p>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
-          {removal === null ? <span /> : <TurnusRemoval {...removal} />}
-          <div className="flex flex-wrap items-center gap-3">
-            <SaveStatus status={status} />
+        {failed ? (
+          <Alert variant="danger" role="alert">
+            {t('failure')}
+          </Alert>
+        ) : null}
+        {isEditing ? (
+          <>
+            {removal === null ? null : (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
+                <TurnusRemoval {...removal} />
+              </div>
+            )}
+            <form.AppForm>
+              <form.UnsavedBar id={`turnus-${turnusId}`} label={turnus?.name ?? t('turnus.editor')} />
+            </form.AppForm>
+          </>
+        ) : (
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border-subtle pt-4">
             {onCancel === undefined ? null : (
               <Button type="button" variant="ghost" onClick={onCancel}>
                 {t('turnus.cancel')}
@@ -104,7 +126,7 @@ export function TurnusForm({ organisationId, campId, turnusId, turnus, removal, 
               <form.SubmitButton>{t('save')}</form.SubmitButton>
             </form.AppForm>
           </div>
-        </div>
+        )}
       </form>
     </Card>
   );

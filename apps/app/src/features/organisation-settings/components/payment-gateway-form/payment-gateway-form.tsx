@@ -95,13 +95,13 @@ export function PaymentGatewayForm({ organisationId }: { organisationId: string 
             )}
           </gateway.form.AppField>
         </div>
-        {gateway.status === 'saved' ? <FormMessage tone="success">{t('paymentGateway.saved')}</FormMessage> : null}
-        {gateway.status === 'removed' ? <FormMessage tone="success">{t('paymentGateway.removed')}</FormMessage> : null}
-        {gateway.status === 'failed' ? <FormMessage tone="danger">{t('failure')}</FormMessage> : null}
+        {gateway.failed ? <FormMessage tone="danger">{t('failure')}</FormMessage> : null}
         <gateway.form.AppForm>
-          <gateway.form.SubmitButton className="self-start">
-            {isConfigured ? t('paymentGateway.replace') : t('paymentGateway.save')}
-          </gateway.form.SubmitButton>
+          <gateway.form.UnsavedBar
+            id="org-payment-gateway"
+            label={t('paymentGateway.title')}
+            saveLabel={isConfigured ? t('paymentGateway.replace') : t('paymentGateway.save')}
+          />
         </gateway.form.AppForm>
       </form>
     </div>

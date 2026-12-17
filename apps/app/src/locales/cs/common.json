@@ -65,6 +65,7 @@
       "vedouci": "Vedoucí",
       "team": "Tým",
       "organisation": "Organizace",
+      "webhooks": "Webhooky",
       "auditLog": "Historie",
       "console": "Konzole",
       "registered_one": "{{count}} přihlášené dítě ve vybraném turnusu",
@@ -619,6 +620,31 @@
     "confirmations": {
       "registration_confirmation": "Potvrzení o přihlášení (PDF)",
       "attendance_confirmation": "Potvrzení o účasti (PDF)"
+    }
+  },
+  "toast": {
+    "region": "Oznámení",
+    "close": "Zavřít oznámení",
+    "saved": "Uloženo.",
+    "saveFailed": "Uložení se nepodařilo. Zkuste to prosím znovu."
+  },
+  "unsaved": {
+    "title": "Máte neuložené změny",
+    "titleCount_one": "Máte neuložené změny v {{count}} sekci",
+    "titleCount_few": "Máte neuložené změny ve {{count}} sekcích",
+    "titleCount_many": "Máte neuložené změny v {{count}} sekce",
+    "titleCount_other": "Máte neuložené změny v {{count}} sekcích",
+    "badge": "Neuloženo",
+    "save": "Uložit změny",
+    "saveAll": "Uložit vše",
+    "saving": "Ukládáme…",
+    "discard": "Zahodit",
+    "discardAll": "Zahodit vše",
+    "leaveDialog": {
+      "title": "Máte neuložené změny",
+      "description": "Pokud stránku opustíte bez uložení, o rozpracované úpravy přijdete.",
+      "stay": "Zůstat na stránce",
+      "leave": "Odejít bez uložení"
     }
   }
 }

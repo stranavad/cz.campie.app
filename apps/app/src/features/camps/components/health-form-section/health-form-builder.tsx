@@ -1,5 +1,6 @@
 import type { HealthForm } from '@repo/schema/health';
 
+import { useUnsavedEntry } from '@/core/unsaved';
 import { HealthBuiltInSectionsCard } from '@/features/camps/components/health-form-section/health-built-in-sections-card';
 import { HealthCustomFieldEditor } from '@/features/camps/components/health-form-section/health-custom-field-editor';
 import { HealthFormPreview } from '@/features/camps/components/health-form-section/health-form-preview';
@@ -22,25 +23,16 @@ export function HealthFormBuilder({ organisationId, campId, form, canWrite }: He
   const builder = useHealthFormBuilder(organisationId, campId, form);
   const { selected } = builder;
 
+  useUnsavedEntry({
+    id: `health-form-builder-${campId}`,
+    isDirty: canWrite && builder.isEdited,
+    isSaving: builder.isSaving,
+    hideBar: true,
+    onSave: builder.save,
+  });
+
   return (
     <div className="flex flex-col gap-4">
-      <HealthFormPublishBar
-        latest={form.latest}
-        impact={form.impact}
-        hasChanges={builder.hasChanges}
-        hasDefinitionChanges={builder.hasDefinitionChanges}
-        status={builder.status}
-        canWrite={canWrite}
-        isSaving={builder.isSaving}
-        isPreviewing={builder.isPreviewing}
-        isConfirmingPublish={builder.isConfirmingPublish}
-        onConfirmingPublishChange={builder.setConfirmingPublish}
-        onSave={builder.save}
-        onRequestPublish={builder.requestPublish}
-        onConfirmPublish={builder.confirmPublish}
-        onDiscard={builder.discard}
-        onTogglePreview={builder.togglePreview}
-      />
       {builder.isPreviewing ? <HealthFormPreview definition={builder.definition} /> : null}
       <div className="grid items-start gap-4 lg:grid-cols-5">
         <div className="flex min-w-0 flex-col gap-3 lg:col-span-3">
@@ -86,6 +78,24 @@ export function HealthFormBuilder({ organisationId, campId, form, canWrite }: He
           )}
         </div>
       </div>
+      <HealthFormPublishBar
+        latest={form.latest}
+        impact={form.impact}
+        isEdited={builder.isEdited}
+        hasChanges={builder.hasChanges}
+        hasDefinitionChanges={builder.hasDefinitionChanges}
+        status={builder.status}
+        canWrite={canWrite}
+        isSaving={builder.isSaving}
+        isPreviewing={builder.isPreviewing}
+        isConfirmingPublish={builder.isConfirmingPublish}
+        onConfirmingPublishChange={builder.setConfirmingPublish}
+        onSave={builder.save}
+        onRequestPublish={builder.requestPublish}
+        onConfirmPublish={builder.confirmPublish}
+        onDiscard={builder.discard}
+        onTogglePreview={builder.togglePreview}
+      />
     </div>
   );
 }

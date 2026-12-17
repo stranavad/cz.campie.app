@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
-import { CAMP_MODULES, type Camp } from '@repo/schema/camps';
+import type { Camp } from '@repo/schema/camps';
 
 import { config } from '@/config';
 import { useCurrentMembership } from '@/core/account';
@@ -8,56 +9,39 @@ import { useAppForm } from '@/core/form';
 import { useUpdateCampMutation } from '@/features/camps/api/camps.queries';
 import { campChangeOf, campFormOptions, campFormValues } from '@/features/camps/components/camp-form/camp-form.schema';
 import { HttpError } from '@/lib/api';
+import { toast } from '@/lib/toast';
 
 export function useCampForm(organisationId: string, camp: Camp) {
+  const { t } = useTranslation('camps');
   const { membership } = useCurrentMembership();
   const update = useUpdateCampMutation(organisationId, camp.id);
-  const [status, setStatus] = useState<'saved' | 'failed' | null>(null);
-  const previousModules = useRef(camp.modules);
+  const [failed, setFailed] = useState(false);
 
   const form = useAppForm({
     ...campFormOptions,
     defaultValues: campFormValues(camp),
     onSubmit: async ({ value, formApi }) => {
-      setStatus(null);
+      setFailed(false);
 
       try {
         const saved = await update.mutateAsync(campChangeOf(value));
 
-        previousModules.current = saved.modules;
         formApi.reset(campFormValues(saved));
-        setStatus('saved');
+        toast.success(t('saved'), { id: `camp-basics-${camp.id}` });
       } catch (error) {
         // A slug another Camp has or had is shown at the slug; the form keeps its values.
         if (error instanceof HttpError && error.code === 'camp_slug_taken') {
           formApi.setFieldMeta('slug', (meta) => ({ ...meta, errorMap: { ...meta.errorMap, onSubmit: error.code } }));
         } else {
-          setStatus('failed');
+          setFailed(true);
         }
       }
     },
   });
 
-  // Keep module switches in sync when another tab's activation banner enables a module while this tab stays mounted.
-  useEffect(() => {
-    const previous = previousModules.current;
-
-    if (previous === camp.modules) {
-      return;
-    }
-
-    for (const module of CAMP_MODULES) {
-      if (previous[module] !== camp.modules[module]) {
-        form.setFieldValue(`modules.${module}`, camp.modules[module]);
-      }
-    }
-
-    previousModules.current = camp.modules;
-  }, [camp.modules, form]);
-
   return {
     form,
-    status,
+    failed,
     // Where the Camp's page lives, up to its slug.
     pagesAddress: `${membership?.organisation.subdomain ?? ''}.${config.platformDomain}/`,
   };

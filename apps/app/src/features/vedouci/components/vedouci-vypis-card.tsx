@@ -17,7 +17,7 @@ import { FileButton } from '@/components/file-button';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
 import {
   useCarryoverVedouciVypisMutation,
@@ -34,6 +34,7 @@ import {
   readVedouciErrorCode,
   VEDOUCI_FILE_ACCEPT,
 } from '@/features/vedouci/helpers/vedouci.helper';
+import { toast } from '@/lib/toast';
 
 interface VypisTurnusRowProps {
   organisationId: string;
@@ -53,36 +54,56 @@ function VypisTurnusRow({ organisationId, vedouciId, assignment, carryoverSource
 
   const [status, setStatus] = useState<VypisStatus>(assignment.vypisStatus);
   const [issueDate, setIssueDate] = useState(assignment.vypisIssueDate ?? '');
-  const [feedback, setFeedback] = useState<{ kind: 'success' | 'danger'; text: string } | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const statusOptions = VYPIS_STATUSES.map((value) => ({ value, label: t(`vypisStatus.${value}`) }));
   const earliestValid = vypisEarliestValidIssueDate(assignment.turnusStartDate);
   const checkerName = formatCheckerName(assignment.vypisCheckedBy);
+  const toastId = `vedouci-vypis-${assignment.turnusId}`;
 
   const reportError = (error: unknown) => {
     const code = readVedouciErrorCode(error);
-    setFeedback({ kind: 'danger', text: code === null ? t('errors.unexpected') : t(`errors.${code}`) });
+    setErrorMessage(code === null ? t('errors.unexpected') : t(`errors.${code}`));
   };
 
-  const handleSave = () => {
-    setFeedback(null);
-
-    if (status === 'verified' && issueDate === '') {
-      setFeedback({ kind: 'danger', text: t('vypis.issueDateRequired') });
-
-      return;
-    }
+  const persistVypis = (nextStatus: VypisStatus, nextIssueDate: string) => {
+    setErrorMessage(null);
 
     updateMutation.mutate(
       {
         turnusId: assignment.turnusId,
-        body: { status, issueDate: status === 'verified' ? issueDate : null },
+        body: { status: nextStatus, issueDate: nextStatus === 'verified' ? nextIssueDate : null },
       },
       {
-        onSuccess: () => setFeedback({ kind: 'success', text: t('vypis.saved') }),
+        onSuccess: () => toast.success(t('vypis.saved'), { id: toastId }),
         onError: reportError,
       },
     );
+  };
+
+  const handleStatusChange = (next: VypisStatus | null) => {
+    if (next === null) {
+      return;
+    }
+
+    setStatus(next);
+    setErrorMessage(null);
+
+    if (next !== 'verified') {
+      setIssueDate('');
+      persistVypis(next, '');
+    } else if (issueDate !== '') {
+      persistVypis(next, issueDate);
+    }
+  };
+
+  const handleIssueDateChange = (next: string) => {
+    setIssueDate(next);
+    setErrorMessage(null);
+
+    if (status === 'verified' && next !== '') {
+      persistVypis('verified', next);
+    }
   };
 
   const handleCarryover = () => {
@@ -90,14 +111,14 @@ function VypisTurnusRow({ organisationId, vedouciId, assignment, carryoverSource
       return;
     }
 
-    setFeedback(null);
+    setErrorMessage(null);
     carryoverMutation.mutate(
       { turnusId: assignment.turnusId, body: { sourceTurnusId: carryoverSource.turnusId } },
       {
         onSuccess: (updated) => {
           setStatus(updated.vypisStatus);
           setIssueDate(updated.vypisIssueDate ?? '');
-          setFeedback({ kind: 'success', text: t('vypis.carryoverDone') });
+          toast.success(t('vypis.carryoverDone'), { id: toastId });
         },
         onError: reportError,
       },
@@ -105,26 +126,26 @@ function VypisTurnusRow({ organisationId, vedouciId, assignment, carryoverSource
   };
 
   const handleUploadScan = (file: File) => {
-    setFeedback(null);
+    setErrorMessage(null);
     uploadScanMutation.mutate(
       { turnusId: assignment.turnusId, file },
       {
-        onSuccess: () => setFeedback({ kind: 'success', text: t('vypis.scanUploaded') }),
+        onSuccess: () => toast.success(t('vypis.scanUploaded'), { id: toastId }),
         onError: reportError,
       },
     );
   };
 
   const handleDeleteScan = () => {
-    setFeedback(null);
+    setErrorMessage(null);
     deleteScanMutation.mutate(assignment.turnusId, {
-      onSuccess: () => setFeedback({ kind: 'success', text: t('vypis.scanDeleted') }),
+      onSuccess: () => toast.success(t('vypis.scanDeleted'), { id: toastId }),
       onError: reportError,
     });
   };
 
   const handleOpenScan = () => {
-    setFeedback(null);
+    setErrorMessage(null);
     openFileMutation.mutate(() => vedouciService.getVypisScanLink(organisationId, vedouciId, assignment.turnusId), {
       onError: reportError,
     });
@@ -156,9 +177,9 @@ function VypisTurnusRow({ organisationId, vedouciId, assignment, carryoverSource
         </p>
       ) : null}
 
-      {feedback === null ? null : (
-        <Alert variant={feedback.kind} role={feedback.kind === 'danger' ? 'alert' : 'status'}>
-          {feedback.text}
+      {errorMessage === null ? null : (
+        <Alert variant="danger" role="alert">
+          {errorMessage}
         </Alert>
       )}
 
@@ -191,17 +212,9 @@ function VypisTurnusRow({ organisationId, vedouciId, assignment, carryoverSource
           <Select
             id={`vypis-status-${assignment.turnusId}`}
             value={status}
-            onValueChange={(next) => {
-              if (next !== null) {
-                setStatus(next);
-
-                if (next !== 'verified') {
-                  setIssueDate('');
-                }
-              }
-            }}
+            onValueChange={handleStatusChange}
             options={statusOptions}
-            disabled={!canWrite}
+            disabled={!canWrite || updateMutation.isPending}
           />
         </Field>
 
@@ -211,21 +224,14 @@ function VypisTurnusRow({ organisationId, vedouciId, assignment, carryoverSource
             <DatePicker
               id={`vypis-date-${assignment.turnusId}`}
               value={issueDate}
-              onChange={setIssueDate}
-              disabled={!canWrite}
+              onChange={handleIssueDateChange}
+              disabled={!canWrite || updateMutation.isPending}
               clearable
             />
+            {issueDate === '' ? <FieldDescription>{t('vypis.issueDateRequired')}</FieldDescription> : null}
           </Field>
         ) : null}
       </div>
-
-      {canWrite ? (
-        <div className="flex justify-end">
-          <Button type="button" size="sm" onClick={handleSave} disabled={updateMutation.isPending}>
-            {updateMutation.isPending ? t('vypis.saving') : t('vypis.save')}
-          </Button>
-        </div>
-      ) : null}
 
       <div className="flex flex-col gap-2 border-t border-border-subtle pt-3">
         <p className="text-xs font-medium text-foreground">{t('vypis.scanTitle')}</p>

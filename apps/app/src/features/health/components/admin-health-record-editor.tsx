@@ -11,6 +11,7 @@ import {
 } from '@repo/schema/health';
 import { errorResponseSchema } from '@repo/schema/shared';
 
+import { StickyActionBar } from '@/components/sticky-action-bar';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -236,7 +237,7 @@ export function AdminHealthRecordEditor({ record, isSaving, onSave, onCancel }: 
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border-subtle pt-4">
+      <StickyActionBar className="flex-wrap justify-end gap-2 shadow-float sm:bottom-3">
         <Button type="button" variant="outline" disabled={isSaving} onClick={onCancel}>
           {t('record.actions.cancelEdit')}
         </Button>
@@ -254,7 +255,7 @@ export function AdminHealthRecordEditor({ record, isSaving, onSave, onCancel }: 
             </Button>
           </>
         )}
-      </div>
+      </StickyActionBar>
     </div>
   );
 }

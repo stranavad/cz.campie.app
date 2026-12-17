@@ -11,6 +11,7 @@ import {
 } from '@/features/participants/api/participants.queries';
 import { DocumentRequirement } from '@/features/participants/components/documents/document-requirement';
 import { InternalDocuments } from '@/features/participants/components/documents/internal-documents';
+import { toast } from '@/lib/toast';
 
 interface RegistrationDocumentsProps {
   organisationId: string;
@@ -31,13 +32,20 @@ export function RegistrationDocuments({
   canWriteHealth,
 }: RegistrationDocumentsProps) {
   const { t } = useTranslation('participants');
+  const { t: tCommon } = useTranslation();
   const documents = useRegistrationDocumentsQuery(organisationId, registrationId);
   const action = useDocumentReview(organisationId, registrationId, (run: () => Promise<unknown>) => run());
   const downloadUpload = useDownloadDocumentUploadMutation(organisationId);
   // A link to open by hand when the browser blocked the new tab.
   const [blocked, setBlocked] = useState<string | null>(null);
   // One action at a time for the whole card, each reading the documents again when it settles.
-  const run = (job: () => Promise<unknown>, onSuccess?: () => void) => action.mutate(job, { onSuccess });
+  const run = (job: () => Promise<unknown>, onSuccess?: () => void) =>
+    action.mutate(job, {
+      onSuccess: () => {
+        toast.success(tCommon('toast.saved'), { id: 'reg-documents' });
+        onSuccess?.();
+      },
+    });
   const openHealthUpload = (uploadId: string) => {
     const tab = window.open('', '_blank');
 

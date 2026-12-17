@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import type { Turnus } from '@repo/schema/camps';
 
@@ -9,6 +10,7 @@ import {
   turnusFormSchema,
   turnusFormValues,
 } from '@/features/camps/components/turnus-section/turnus-form.schema';
+import { toast } from '@/lib/toast';
 
 // The id is what the admin opened, not the list's copy: a Turnus removed meanwhile then fails to save
 // rather than being created anew.
@@ -18,26 +20,27 @@ export function useTurnusForm(
   { turnusId, turnus }: { turnusId: string | null; turnus: Turnus | null },
   onSaved: (turnusId: string) => void,
 ) {
+  const { t } = useTranslation('camps');
   const save = useSaveTurnusMutation(organisationId, campId);
-  const [status, setStatus] = useState<'saved' | 'failed' | null>(null);
+  const [failed, setFailed] = useState(false);
 
   const form = useAppForm({
     defaultValues: turnusFormValues(turnus),
     validators: { onChange: turnusFormSchema },
     onSubmit: async ({ value, formApi }) => {
-      setStatus(null);
+      setFailed(false);
 
       try {
         const saved = await save.mutateAsync({ turnusId, body: turnusBodyOf(value) });
 
         formApi.reset(turnusFormValues(saved));
-        setStatus('saved');
+        toast.success(t('saved'), { id: `turnus-${saved.id}` });
         onSaved(saved.id);
       } catch {
-        setStatus('failed');
+        setFailed(true);
       }
     },
   });
 
-  return { form, status };
+  return { form, failed };
 }

@@ -14,6 +14,7 @@ import {
   readOddilErrorCode,
   selectValueToOddilId,
 } from '@/features/oddily/helpers/oddily.helper';
+import { toast } from '@/lib/toast';
 
 interface UseParticipantDetailParams {
   organisationId: string;
@@ -33,6 +34,7 @@ export function useParticipantDetail({
   onClose,
 }: UseParticipantDetailParams) {
   const { t } = useTranslation('oddily');
+  const { t: tCommon } = useTranslation();
   const [friendIds, setFriendIds] = useState<string[]>(() => [...participant.friendIds]);
   const [friendSearch, setFriendSearch] = useState('');
   const [note, setNote] = useState(participant.note);
@@ -94,6 +96,7 @@ export function useParticipantDetail({
         body: { campFriendHandled: !participant.campFriendHandled },
       },
       {
+        onSuccess: () => toast.success(tCommon('toast.saved'), { id: 'oddily' }),
         onError: (error) => {
           setErrorMessage(translateError(error));
         },
@@ -135,6 +138,7 @@ export function useParticipantDetail({
           includeFriends: includeFriends && friendIds.length > 0,
         },
       });
+      toast.success(tCommon('toast.saved'), { id: 'oddily' });
     } catch (error) {
       setErrorMessage(translateError(error));
     } finally {
@@ -164,6 +168,7 @@ export function useParticipantDetail({
         });
       }
 
+      toast.success(tCommon('toast.saved'), { id: 'oddily' });
       onClose();
     } catch (error) {
       setErrorMessage(translateError(error));

@@ -20,6 +20,7 @@ import {
 } from '@/features/vedouci/api/vedouci.queries';
 import { vedouciService } from '@/features/vedouci/api/vedouci.service';
 import { formatFileSize, readVedouciErrorCode, VEDOUCI_FILE_ACCEPT } from '@/features/vedouci/helpers/vedouci.helper';
+import { toast } from '@/lib/toast';
 
 interface VedouciDocumentsCardProps {
   organisationId: string;
@@ -29,6 +30,7 @@ interface VedouciDocumentsCardProps {
 
 export function VedouciDocumentsCard({ organisationId, vedouci, canWrite }: VedouciDocumentsCardProps) {
   const { t } = useTranslation('vedouci');
+  const { t: tCommon } = useTranslation();
   const uploadMutation = useUploadVedouciDocumentMutation(organisationId, vedouci.id);
   const renameMutation = useRenameVedouciDocumentMutation(organisationId, vedouci.id);
   const deleteMutation = useDeleteVedouciDocumentMutation(organisationId, vedouci.id);
@@ -46,7 +48,10 @@ export function VedouciDocumentsCard({ organisationId, vedouci, canWrite }: Vedo
 
   const handleUpload = (file: File) => {
     setErrorMessage(null);
-    uploadMutation.mutate(file, { onError: reportError });
+    uploadMutation.mutate(file, {
+      onSuccess: () => toast.success(tCommon('toast.saved'), { id: 'vedouci-documents' }),
+      onError: reportError,
+    });
   };
 
   const handleOpen = (doc: VedouciDocument) => {
@@ -65,7 +70,10 @@ export function VedouciDocumentsCard({ organisationId, vedouci, canWrite }: Vedo
     renameMutation.mutate(
       { documentId: renameTarget.id, body: { name: renameValue.trim() } },
       {
-        onSuccess: () => setRenameTarget(null),
+        onSuccess: () => {
+          setRenameTarget(null);
+          toast.success(tCommon('toast.saved'), { id: 'vedouci-documents' });
+        },
         onError: reportError,
       },
     );
@@ -78,7 +86,10 @@ export function VedouciDocumentsCard({ organisationId, vedouci, canWrite }: Vedo
 
     setErrorMessage(null);
     deleteMutation.mutate(deleteTarget.id, {
-      onSuccess: () => setDeleteTarget(null),
+      onSuccess: () => {
+        setDeleteTarget(null);
+        toast.success(tCommon('toast.saved'), { id: 'vedouci-documents' });
+      },
       onError: (error) => {
         setDeleteTarget(null);
         reportError(error);

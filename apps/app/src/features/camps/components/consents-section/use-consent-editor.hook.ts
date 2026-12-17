@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import {
   consentContentSchema,
@@ -10,6 +11,7 @@ import {
 import type { FileLink } from '@repo/schema/files';
 
 import { useSaveConsentMutation, useUploadConsentFileMutation } from '@/features/camps/api/camps.queries';
+import { toast } from '@/lib/toast';
 import { uuidv7 } from '@/lib/utils';
 
 // What the editor holds: the content, its PDF with a link to read it.
@@ -19,6 +21,23 @@ export interface ConsentDraft {
   readonly items: readonly ConsentItem[];
   readonly withdrawable: boolean;
   readonly file: { readonly id: string; readonly link: FileLink } | null;
+}
+
+function draftEquals(a: ConsentDraft, b: ConsentDraft): boolean {
+  if (
+    a.title !== b.title ||
+    a.introduction !== b.introduction ||
+    a.withdrawable !== b.withdrawable ||
+    (a.file?.id ?? null) !== (b.file?.id ?? null) ||
+    a.items.length !== b.items.length
+  ) {
+    return false;
+  }
+
+  return a.items.every(
+    (item, index) =>
+      item.id === b.items[index]?.id && item.kind === b.items[index]?.kind && item.text === b.items[index]?.text,
+  );
 }
 
 /**
@@ -65,6 +84,7 @@ export function useConsentEditor(
   initial: ConsentDraft,
   onSaved: (consentId: string) => void,
 ) {
+  const { t } = useTranslation('camps');
   const [draft, setDraft] = useState(initial);
   const save = useSaveConsentMutation(organisationId, campId);
   const upload = useUploadConsentFileMutation(organisationId, campId);
@@ -75,11 +95,13 @@ export function useConsentEditor(
     withdrawable: draft.withdrawable,
     fileId: draft.file?.id ?? null,
   });
+  const isDirty = !draftEquals(draft, initial);
   const setItem = (index: number, item: ConsentItem) =>
     setDraft({ ...draft, items: draft.items.map((current, at) => (at === index ? item : current)) });
 
   return {
     draft,
+    isDirty,
     setTitle: (title: string) => setDraft({ ...draft, title }),
     setIntroduction: (introduction: string) => setDraft({ ...draft, introduction }),
     setWithdrawable: (withdrawable: boolean) => setDraft({ ...draft, withdrawable }),
@@ -92,15 +114,24 @@ export function useConsentEditor(
         onSuccess: ({ fileId, link }) => setDraft((current) => ({ ...current, file: { id: fileId, link } })),
       }),
     detach: () => setDraft({ ...draft, file: null }),
+    discard: () => setDraft(initial),
     isUploading: upload.isPending,
     uploadFailed: upload.isError,
+    isSaving: save.isPending,
     canSave: content.success && !save.isPending && !upload.isPending,
     save: () => {
       if (content.success) {
-        save.mutate({ consentId, content: content.data }, { onSuccess: (consent) => onSaved(consent.id) });
+        save.mutate(
+          { consentId, content: content.data },
+          {
+            onSuccess: (consent) => {
+              toast.success(t('consents.saved'), { id: `consent-${consent.id}` });
+              onSaved(consent.id);
+            },
+          },
+        );
       }
     },
     saveFailed: save.isError,
-    saved: save.isSuccess,
   };
 }

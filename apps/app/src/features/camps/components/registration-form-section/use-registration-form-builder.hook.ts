@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import {
   saveRegistrationFormDraftBodySchema,
@@ -21,11 +22,9 @@ import {
 import { newCustomField } from '@/features/camps/components/registration-form-section/custom-field.helper';
 import type { DeclarationsUpdate } from '@/features/camps/components/registration-form-section/use-declarations-editor.hook';
 import { HttpError } from '@/lib/api';
+import { toast } from '@/lib/toast';
 
 export type BuilderStatus =
-  | 'saved'
-  | 'published'
-  | 'discarded'
   | 'invalid'
   | 'invalid_max'
   | 'form_field_changed'
@@ -46,6 +45,7 @@ function storedDeclaration({ file, ...declaration }: ShownDeclaration): Declarat
 
 // The draft being edited, a copy of the saved one: the builder is one big form, saved as a whole.
 export function useRegistrationFormBuilder(organisationId: string, campId: string, form: RegistrationForm) {
+  const { t } = useTranslation('camps');
   const save = useSaveRegistrationFormMutation(organisationId, campId);
   const discard = useDiscardRegistrationFormDraftMutation(organisationId, campId);
   // Null while untouched here so a background refetch (such as switching healthRecord on) reflects immediately.
@@ -94,7 +94,9 @@ export function useRegistrationFormBuilder(organisationId: string, campId: strin
         onSuccess: () => {
           setEditedDefinition(null);
           setEdited(false);
-          setStatus(publish ? 'published' : 'saved');
+          toast.success(t(publish ? 'registrationForm.status.published' : 'registrationForm.status.saved'), {
+            id: `reg-form-${campId}`,
+          });
         },
         onError: (error) => {
           const code = error instanceof HttpError ? error.code : undefined;
@@ -127,6 +129,7 @@ export function useRegistrationFormBuilder(organisationId: string, campId: strin
     declarations,
     setDeclarations,
     status,
+    isEdited,
     // Anything guardians would not see yet: unsaved edits, or a saved draft unlike the published version.
     hasChanges: isEdited || form.draftChanged,
     isSaving: save.isPending || discard.isPending,
@@ -187,7 +190,7 @@ export function useRegistrationFormBuilder(organisationId: string, campId: strin
           setStoredDeclarations(saved.declarations);
           setEdited(false);
           setSelectedId(null);
-          setStatus('discarded');
+          toast.success(t('registrationForm.status.discarded'), { id: `reg-form-${campId}` });
         },
         onError: () => setStatus('failed'),
       });

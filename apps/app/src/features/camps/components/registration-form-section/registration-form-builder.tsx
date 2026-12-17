@@ -1,6 +1,7 @@
 import type { RegistrationForm } from '@repo/schema/camps';
 
 import { LockedCoreFieldsCard } from '@/core/registration-form';
+import { useUnsavedEntry } from '@/core/unsaved';
 import { CustomFieldEditor } from '@/features/camps/components/registration-form-section/custom-field-editor';
 import { CustomFieldsCard } from '@/features/camps/components/registration-form-section/custom-fields-card';
 import { DeclarationsEditor } from '@/features/camps/components/registration-form-section/declarations-editor';
@@ -18,25 +19,21 @@ interface RegistrationFormBuilderProps {
 }
 
 // The draft's fields grouped in cards on the left, the open question's editor on the right; saving and
-// publishing at the top, over the whole draft.
+// publishing stay pinned at the bottom across the whole draft.
 export function RegistrationFormBuilder({ organisationId, campId, form, canWrite }: RegistrationFormBuilderProps) {
   const builder = useRegistrationFormBuilder(organisationId, campId, form);
   const { selected } = builder;
 
+  useUnsavedEntry({
+    id: `reg-form-builder-${campId}`,
+    isDirty: canWrite && builder.isEdited,
+    isSaving: builder.isSaving,
+    hideBar: true,
+    onSave: builder.save,
+  });
+
   return (
     <div className="flex flex-col gap-4">
-      <PublishBar
-        latest={form.latest}
-        hasChanges={builder.hasChanges}
-        status={builder.status}
-        canWrite={canWrite}
-        isSaving={builder.isSaving}
-        isPreviewing={builder.isPreviewing}
-        onSave={builder.save}
-        onPublish={builder.publish}
-        onDiscard={builder.discard}
-        onTogglePreview={builder.togglePreview}
-      />
       {builder.isPreviewing ? (
         <FormPreview definition={builder.definition} declarations={builder.previewDeclarations} />
       ) : null}
@@ -86,6 +83,19 @@ export function RegistrationFormBuilder({ organisationId, campId, form, canWrite
           )}
         </div>
       </div>
+      <PublishBar
+        latest={form.latest}
+        isEdited={builder.isEdited}
+        hasChanges={builder.hasChanges}
+        status={builder.status}
+        canWrite={canWrite}
+        isSaving={builder.isSaving}
+        isPreviewing={builder.isPreviewing}
+        onSave={builder.save}
+        onPublish={builder.publish}
+        onDiscard={builder.discard}
+        onTogglePreview={builder.togglePreview}
+      />
     </div>
   );
 }

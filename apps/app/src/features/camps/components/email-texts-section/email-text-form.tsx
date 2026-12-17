@@ -11,16 +11,13 @@ import { EmailPlaceholders } from '@/features/camps/components/email-texts-secti
 import { EmailPreview } from '@/features/camps/components/email-texts-section/email-preview';
 import {
   useEmailTextForm,
-  type EmailTextStatus,
+  type EmailTextFailure,
 } from '@/features/camps/components/email-texts-section/use-email-text-form.hook';
 
-// What each status says, and whether as good news or as a failure.
-const STATUSES = {
-  saved: { text: 'saved', success: true },
-  testSent: { text: 'emails.testSent', success: true },
-  testThrottled: { text: 'emails.testThrottled', success: false },
-  failed: { text: 'failure', success: false },
-} as const satisfies Record<EmailTextStatus, { text: string; success: boolean }>;
+const FAILURES = {
+  testThrottled: 'emails.testThrottled',
+  failed: 'failure',
+} as const satisfies Record<EmailTextFailure, 'emails.testThrottled' | 'failure'>;
 
 interface EmailTextFormProps {
   organisationId: string;
@@ -37,7 +34,7 @@ export function EmailTextForm({ organisationId, campId, email, canWrite }: Email
     form,
     formRef,
     rememberFocus,
-    status,
+    failure,
     placeholders,
     preview,
     showPreview,
@@ -62,6 +59,9 @@ export function EmailTextForm({ organisationId, campId, email, canWrite }: Email
         <Badge variant={email.enabled ? (email.customised ? 'brand' : 'neutral') : 'warning'}>
           {email.enabled ? (email.customised ? t('emails.own') : t('emails.default')) : t('emails.off')}
         </Badge>
+        <form.AppForm>
+          <form.UnsavedBadge />
+        </form.AppForm>
         <Button type="button" variant="outline" size="sm" onClick={showPreview}>
           <EyeIcon aria-hidden="true" />
           {t('emails.preview')}
@@ -82,29 +82,28 @@ export function EmailTextForm({ organisationId, campId, email, canWrite }: Email
         )}
         <p className="text-[13px] text-muted-foreground">{t('emails.footerNote')}</p>
       </fieldset>
-      {status === null ? null : (
-        <Alert
-          variant={STATUSES[status].success ? 'success' : 'danger'}
-          role={STATUSES[status].success ? 'status' : 'alert'}
-        >
-          {t(STATUSES[status].text)}
+      {failure === null ? null : (
+        <Alert variant="danger" role="alert">
+          {t(FAILURES[failure])}
         </Alert>
       )}
       {canWrite ? (
-        <CardFooter className="flex-wrap justify-end">
-          <Button type="button" variant="outline" className="sm:mr-auto" disabled={isSendingTest} onClick={sendTest}>
-            <SendIcon aria-hidden="true" />
-            {t('emails.sendTest')}
-          </Button>
-          {email.customised ? (
-            <Button type="button" variant="ghost" onClick={reset}>
-              {t('emails.reset')}
+        <>
+          <CardFooter className="flex-wrap justify-between">
+            <Button type="button" variant="outline" disabled={isSendingTest} onClick={sendTest}>
+              <SendIcon aria-hidden="true" />
+              {t('emails.sendTest')}
             </Button>
-          ) : null}
+            {email.customised ? (
+              <Button type="button" variant="ghost" onClick={reset}>
+                {t('emails.reset')}
+              </Button>
+            ) : null}
+          </CardFooter>
           <form.AppForm>
-            <form.SubmitButton>{t('save')}</form.SubmitButton>
+            <form.UnsavedBar id={`email-${campId}-${email.type}`} label={t(`emails.types.${email.type}`)} />
           </form.AppForm>
-        </CardFooter>
+        </>
       ) : null}
       {preview === null ? null : <EmailPreview subject={preview.subject} html={preview.html} />}
     </form>

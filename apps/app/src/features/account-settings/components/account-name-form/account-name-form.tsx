@@ -11,7 +11,7 @@ interface AccountNameFormProps {
 // The admin's own name, as their team, invitations and the audit log show it.
 export function AccountNameForm({ firstName, lastName }: AccountNameFormProps) {
   const { t } = useTranslation();
-  const { form, failed, isSaved } = useAccountNameForm({ firstName, lastName });
+  const { form, failed } = useAccountNameForm({ firstName, lastName });
 
   return (
     <form
@@ -35,13 +35,12 @@ export function AccountNameForm({ firstName, lastName }: AccountNameFormProps) {
           {t('accountSettings.failure.unexpected')}
         </Alert>
       ) : null}
-      {isSaved ? (
-        <Alert variant="success">
-          <output className="block">{t('accountSettings.nameSaved')}</output>
-        </Alert>
-      ) : null}
       <form.AppForm>
-        <form.SubmitButton className="self-start">{t('accountSettings.saveName')}</form.SubmitButton>
+        <form.UnsavedBar
+          id="account-name"
+          label={t('accountSettings.name')}
+          saveLabel={t('accountSettings.saveName')}
+        />
       </form.AppForm>
     </form>
   );
