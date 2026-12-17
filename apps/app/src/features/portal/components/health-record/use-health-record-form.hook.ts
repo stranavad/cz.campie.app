@@ -1,5 +1,5 @@
-import { useBlocker } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useBlocker, useNavigate } from '@tanstack/react-router';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { AnswerValue } from '@repo/schema/form-engine';
@@ -59,8 +59,10 @@ export function useHealthRecordForm(
 ) {
   const { t } = useTranslation('portal');
   const { t: tCommon } = useTranslation();
+  const navigate = useNavigate();
   const saveMutation = useSaveHealthRecordMutation(registrationId);
   const completeMutation = useCompleteHealthRecordMutation(registrationId);
+  const bypassBlockerRef = useRef(false);
 
   const serverSnapshot: FormSnapshot = {
     answers: record.answers,
@@ -111,7 +113,7 @@ export function useHealthRecordForm(
 
   // Guard SPA navigation when dirty so Guardians never silently lose edits.
   const blocker = useBlocker({
-    shouldBlockFn: () => dirty,
+    shouldBlockFn: () => !bypassBlockerRef.current && dirty,
     withResolver: true,
     enableBeforeUnload: false,
   });
@@ -260,15 +262,8 @@ export function useHealthRecordForm(
       setAnswers(updated.answers);
       setMedications(toMedicationDrafts(updated.medications));
       setRestoredFromStorage(false);
-      setStatusMessage({
-        tone: 'success',
-        text:
-          intent === 'complete'
-            ? t('healthRecord.actions.completed')
-            : record.status === 'filled'
-              ? t('healthRecord.actions.savedChanges')
-              : t('healthRecord.actions.savedDraft'),
-      });
+      bypassBlockerRef.current = true;
+      void navigate({ to: '/organisation/portal' });
     } catch (error) {
       handleFailure(error);
     }
