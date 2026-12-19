@@ -1,4 +1,4 @@
-import { BanIcon, BugIcon, ChevronDownIcon, ChevronUpIcon, MapPinIcon } from 'lucide-react';
+import { BanIcon, BugIcon, ChevronDownIcon, ChevronUpIcon, HeartPulseIcon, MapPinIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -16,11 +16,19 @@ interface HealthTickCardProps {
   canWrite: boolean;
   onOpenBodyMap: (entry: ParticipantTickEntry) => void;
   onCancel: (entry: ParticipantTickEntry) => void;
+  onOpenHealthRecord?: () => void;
 }
 
 // One Tick row in the Camp health log timeline. Explicitly notes any earlier cancelled Tick numbers
 // (e.g. "Klíště #2 (č. 1 stornováno)") and renders soft-cancelled Ticks as collapsed muted rows.
-export function HealthTickCard({ entry, cancelledBefore, canWrite, onOpenBodyMap, onCancel }: HealthTickCardProps) {
+export function HealthTickCard({
+  entry,
+  cancelledBefore,
+  canWrite,
+  onOpenBodyMap,
+  onCancel,
+  onOpenHealthRecord,
+}: HealthTickCardProps) {
   const { t } = useTranslation('health');
   const [cancelledExpanded, setCancelledExpanded] = useState(false);
 
@@ -100,7 +108,17 @@ export function HealthTickCard({ entry, cancelledBefore, canWrite, onOpenBodyMap
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <BugIcon aria-hidden="true" className="size-4 shrink-0 text-destructive" />
             <h3 className="text-base font-bold break-words">
-              {entry.participantLastName} {entry.participantFirstName}
+              {onOpenHealthRecord === undefined ? (
+                `${entry.participantLastName} ${entry.participantFirstName}`
+              ) : (
+                <button
+                  type="button"
+                  onClick={onOpenHealthRecord}
+                  className="cursor-pointer text-left underline-offset-4 hover:text-brand-text hover:underline"
+                >
+                  {entry.participantLastName} {entry.participantFirstName}
+                </button>
+              )}
             </h3>
             {entry.oddil === null ? null : <Badge variant="neutral">{entry.oddil.name}</Badge>}
           </div>
@@ -129,6 +147,12 @@ export function HealthTickCard({ entry, cancelledBefore, canWrite, onOpenBodyMap
           <Button type="button" variant="ghost" size="sm" onClick={() => onCancel(entry)}>
             <BanIcon aria-hidden="true" className="size-3.5" />
             {t('log.actions.cancel')}
+          </Button>
+        ) : null}
+        {onOpenHealthRecord !== undefined ? (
+          <Button type="button" variant="ghost" size="sm" onClick={onOpenHealthRecord}>
+            <HeartPulseIcon aria-hidden="true" className="size-3.5" />
+            {t('log.actions.openHealthRecord')}
           </Button>
         ) : null}
       </div>

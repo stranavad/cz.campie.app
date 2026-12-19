@@ -37,6 +37,7 @@ interface TickComposerDialogProps {
   turnusId: string;
   participants: readonly TurnusHealthRecordItem[];
   initialParticipantId?: string | null;
+  onSaved?: () => void;
 }
 
 // Fast mobile-friendly Tick composer: Participant picker + pinned clinical safety header, tap-to-place
@@ -49,6 +50,7 @@ export function TickComposerDialog({
   turnusId,
   participants,
   initialParticipantId = null,
+  onSaved,
 }: TickComposerDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -61,6 +63,7 @@ export function TickComposerDialog({
             participants={participants}
             initialParticipantId={initialParticipantId}
             onClose={() => onOpenChange(false)}
+            onSaved={onSaved}
           />
         ) : null}
       </DialogContent>
@@ -74,6 +77,7 @@ interface TickComposerBodyProps {
   participants: readonly TurnusHealthRecordItem[];
   initialParticipantId: string | null;
   onClose: () => void;
+  onSaved?: () => void;
 }
 
 function TickComposerBody({
@@ -82,6 +86,7 @@ function TickComposerBody({
   participants,
   initialParticipantId,
   onClose,
+  onSaved,
 }: TickComposerBodyProps) {
   const { t } = useTranslation('health');
   const foundAtId = useId();
@@ -179,6 +184,7 @@ function TickComposerBody({
         return;
       }
 
+      onSaved?.();
       onClose();
     } catch (error) {
       setCanRetry(isTransientSaveError(error));

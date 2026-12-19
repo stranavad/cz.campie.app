@@ -208,10 +208,13 @@ describe('admin Health records (/platform/zdravotnik)', () => {
     const selected = await http().get('/api/selected-turnus').set(healthReader).expect(200);
     expect(selected.body.hasHealthFeatures).toBe(true);
     expect(selected.body.turnusy[0]?.hasHealthFeatures).toBe(true);
+    expect(selected.body.turnusy[0]?.hasHealthRecords).toBe(true);
+    expect(selected.body.turnusy[0]?.hasCampHealthLog).toBe(false);
 
     // Turnus clinical list works without registrations:read
     const listRes = await http().get(listPath()).set(healthReader).expect(200);
     expect(listRes.body.healthRecordEnabled).toBe(true);
+    expect(listRes.body.healthIncidentSharedEmailEnabled).toBe(false);
     expect(listRes.body.healthRecordPublished).toBe(true);
     expect(listRes.body.participants).toHaveLength(2);
 

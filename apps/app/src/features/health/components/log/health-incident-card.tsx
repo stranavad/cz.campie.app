@@ -4,6 +4,7 @@ import {
   ChevronUpIcon,
   EyeIcon,
   EyeOffIcon,
+  HeartPulseIcon,
   MailCheckIcon,
   PencilIcon,
   StethoscopeIcon,
@@ -26,11 +27,19 @@ interface HealthIncidentCardProps {
   canWrite: boolean;
   onCorrect: (entry: HealthIncidentEntry) => void;
   onCancel: (entry: HealthIncidentEntry) => void;
+  onOpenHealthRecord?: () => void;
 }
 
 // One Health incident row in the Camp health log timeline. Soft-cancelled incidents render as collapsed
 // muted rows when "Zobrazit stornované" is enabled.
-export function HealthIncidentCard({ organisationId, entry, canWrite, onCorrect, onCancel }: HealthIncidentCardProps) {
+export function HealthIncidentCard({
+  organisationId,
+  entry,
+  canWrite,
+  onCorrect,
+  onCancel,
+  onOpenHealthRecord,
+}: HealthIncidentCardProps) {
   const { t } = useTranslation('health');
   const [cancelledExpanded, setCancelledExpanded] = useState(false);
 
@@ -99,7 +108,17 @@ export function HealthIncidentCard({ organisationId, entry, canWrite, onCorrect,
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <StethoscopeIcon aria-hidden="true" className="size-4 shrink-0 text-brand-text" />
             <h3 className="text-base font-bold break-words">
-              {entry.participantLastName} {entry.participantFirstName}
+              {onOpenHealthRecord === undefined ? (
+                `${entry.participantLastName} ${entry.participantFirstName}`
+              ) : (
+                <button
+                  type="button"
+                  onClick={onOpenHealthRecord}
+                  className="cursor-pointer text-left underline-offset-4 hover:text-brand-text hover:underline"
+                >
+                  {entry.participantLastName} {entry.participantFirstName}
+                </button>
+              )}
             </h3>
             {entry.oddil === null ? null : <Badge variant="neutral">{entry.oddil.name}</Badge>}
           </div>
@@ -153,16 +172,26 @@ export function HealthIncidentCard({ organisationId, entry, canWrite, onCorrect,
         revisionCount={entry.revisionCount}
       />
 
-      {canWrite ? (
+      {canWrite || onOpenHealthRecord !== undefined ? (
         <div className="flex flex-wrap items-center gap-2 border-t border-border-subtle pt-3">
-          <Button type="button" variant="outline" size="sm" onClick={() => onCorrect(entry)}>
-            <PencilIcon aria-hidden="true" className="size-3.5" />
-            {t('log.actions.correct')}
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={() => onCancel(entry)}>
-            <BanIcon aria-hidden="true" className="size-3.5" />
-            {t('log.actions.cancel')}
-          </Button>
+          {canWrite ? (
+            <>
+              <Button type="button" variant="outline" size="sm" onClick={() => onCorrect(entry)}>
+                <PencilIcon aria-hidden="true" className="size-3.5" />
+                {t('log.actions.correct')}
+              </Button>
+              <Button type="button" variant="ghost" size="sm" onClick={() => onCancel(entry)}>
+                <BanIcon aria-hidden="true" className="size-3.5" />
+                {t('log.actions.cancel')}
+              </Button>
+            </>
+          ) : null}
+          {onOpenHealthRecord !== undefined ? (
+            <Button type="button" variant="ghost" size="sm" onClick={onOpenHealthRecord}>
+              <HeartPulseIcon aria-hidden="true" className="size-3.5" />
+              {t('log.actions.openHealthRecord')}
+            </Button>
+          ) : null}
         </div>
       ) : null}
     </Card>

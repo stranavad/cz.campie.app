@@ -39,6 +39,7 @@ interface HealthLogSectionProps {
   turnusId: string;
   participants: readonly TurnusHealthRecordItem[];
   canWrite: boolean;
+  onOpenHealthRecord?: (participantId: string) => void;
 }
 
 type CancelTarget =
@@ -54,7 +55,13 @@ interface MapDialogState {
 // Unified Zdravotnický deník tab inside /platform/zdravotnik: fast search by child or Oddíl, sticky
 // + Nový záznam & + Klíště actions (health: write), newest-first timeline merging Health incidents and
 // Ticks, and "Zobrazit stornované" toggle.
-export function HealthLogSection({ organisationId, turnusId, participants, canWrite }: HealthLogSectionProps) {
+export function HealthLogSection({
+  organisationId,
+  turnusId,
+  participants,
+  canWrite,
+  onOpenHealthRecord,
+}: HealthLogSectionProps) {
   const { t } = useTranslation('health');
   const [search, setSearch] = useState('');
   const [includeCancelled, setIncludeCancelled] = useState(false);
@@ -78,6 +85,7 @@ export function HealthLogSection({ organisationId, turnusId, participants, canWr
 
   const entries = logQuery.data?.entries ?? [];
   const visibleEntries = entries.filter((entry) => matchesLogEntrySearch(entry, search));
+  const registeredParticipantIds = new Set(participants.map((item) => item.participantId));
 
   const ticksByParticipant = new Map<string, ParticipantTickEntry[]>();
 
@@ -258,36 +266,45 @@ export function HealthLogSection({ organisationId, turnusId, participants, canWr
         <Card className="p-6 text-center text-sm text-muted-foreground">{t('log.noMatches')}</Card>
       ) : (
         <ol className="flex flex-col gap-3">
-          {visibleEntries.map((entry) => (
-            <li key={`${entry.kind}-${entry.id}`}>
-              {entry.kind === 'incident' ? (
-                <HealthIncidentCard
-                  organisationId={organisationId}
-                  entry={entry}
-                  canWrite={canWrite}
-                  onCorrect={openCorrectIncident}
-                  onCancel={(item) => openCancelDialog({ kind: 'incident', entry: item })}
-                />
-              ) : (
-                <HealthTickCard
-                  entry={entry}
-                  cancelledBefore={cancelledTickNumbersBefore(
-                    entry.sequenceNumber,
-                    ticksByParticipant.get(entry.participantId) ?? [entry],
-                  )}
-                  canWrite={canWrite}
-                  onOpenBodyMap={(item) =>
-                    setMapDialog({
-                      participantId: item.participantId,
-                      participantName: `${item.participantLastName} ${item.participantFirstName}`,
-                      initialSide: item.side,
-                    })
-                  }
-                  onCancel={(item) => openCancelDialog({ kind: 'tick', entry: item })}
-                />
-              )}
-            </li>
-          ))}
+          {visibleEntries.map((entry) => {
+            const openRecord =
+              onOpenHealthRecord !== undefined && registeredParticipantIds.has(entry.participantId)
+                ? () => onOpenHealthRecord(entry.participantId)
+                : undefined;
+
+            return (
+              <li key={`${entry.kind}-${entry.id}`}>
+                {entry.kind === 'incident' ? (
+                  <HealthIncidentCard
+                    organisationId={organisationId}
+                    entry={entry}
+                    canWrite={canWrite}
+                    onCorrect={openCorrectIncident}
+                    onCancel={(item) => openCancelDialog({ kind: 'incident', entry: item })}
+                    onOpenHealthRecord={openRecord}
+                  />
+                ) : (
+                  <HealthTickCard
+                    entry={entry}
+                    cancelledBefore={cancelledTickNumbersBefore(
+                      entry.sequenceNumber,
+                      ticksByParticipant.get(entry.participantId) ?? [entry],
+                    )}
+                    canWrite={canWrite}
+                    onOpenBodyMap={(item) =>
+                      setMapDialog({
+                        participantId: item.participantId,
+                        participantName: `${item.participantLastName} ${item.participantFirstName}`,
+                        initialSide: item.side,
+                      })
+                    }
+                    onCancel={(item) => openCancelDialog({ kind: 'tick', entry: item })}
+                    onOpenHealthRecord={openRecord}
+                  />
+                )}
+              </li>
+            );
+          })}
         </ol>
       )}
 

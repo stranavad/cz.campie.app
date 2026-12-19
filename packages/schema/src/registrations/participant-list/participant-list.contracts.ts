@@ -28,6 +28,8 @@ export const selectedTurnusSchema = z.object({
       name: z.string(),
       startDate: calendarDateSchema,
       hasHealthFeatures: z.boolean(),
+      hasHealthRecords: z.boolean(),
+      hasCampHealthLog: z.boolean(),
       hasOddily: z.boolean(),
       hasVedouci: z.boolean(),
       hasCampLetters: z.boolean(),

@@ -264,6 +264,11 @@ export class AdminHealthRecordService {
       records.length > 0 || registeredParticipants.some(({ encryptedAnswers }) => encryptedAnswers !== null);
     const cipher = needsCipher ? await this.encryption.cipher() : null;
 
+    const campHealthLogEnabled = camp.modules.includes('campHealthLog');
+    const healthIncidentSharedEmailEnabled = campHealthLogEnabled
+      ? await this.campEmails.isEnabled(camp.id, 'health_incident_shared')
+      : false;
+
     await this.audit.record(actor, {
       action: 'health_record.list_view',
       target: { type: 'turnus', id: turnus.id },
@@ -279,7 +284,8 @@ export class AdminHealthRecordService {
         endDate: turnus.endDate,
       },
       healthRecordEnabled: camp.modules.includes('healthRecord'),
-      campHealthLogEnabled: camp.modules.includes('campHealthLog'),
+      campHealthLogEnabled,
+      healthIncidentSharedEmailEnabled,
       healthRecordPublished: latestVersion !== null,
       completeByDate,
       turnusStarted,

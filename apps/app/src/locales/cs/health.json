@@ -223,7 +223,8 @@
       "newIncident": "+ Nový záznam",
       "newTick": "+ Klíště",
       "correct": "Opravit záznam",
-      "cancel": "Stornovat chybný záznam"
+      "cancel": "Stornovat chybný záznam",
+      "openHealthRecord": "Zdravotní list"
     },
     "badges": {
       "sharedWithGuardians": "Zobrazeno rodičům",
@@ -297,6 +298,7 @@
       "saving": "Ukládáme…",
       "saveCreate": "Uložit záznam",
       "saveCorrection": "Uložit opravu",
+      "saved": "Záznam byl uložen do zdravotnického deníku.",
       "validation": {
         "participantRequired": "Vyberte dítě, kterého se záznam týká.",
         "occurredAtInvalid": "Zadejte platné datum a čas události.",
@@ -365,6 +367,7 @@
       "noteLabel": "Poznámka (nepovinné)",
       "notePlaceholder": "např. Dezinfikováno Betadine, zarudnutí bez otoku...",
       "save": "Uložit klíště",
+      "saved": "Klíště bylo uloženo do zdravotnického deníku.",
       "mapDialogTitle": "Mapa klíšťat - {{name}}",
       "mapDialogDescription": "Klepnutím na číslo na siluetě nebo v seznamu níže zvýrazníte konkrétní klíště.",
       "closeMap": "Zavřít",

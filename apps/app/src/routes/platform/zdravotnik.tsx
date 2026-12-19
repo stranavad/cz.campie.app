@@ -20,7 +20,17 @@ export const Route = createFileRoute('/platform/zdravotnik')({
         initialTab={tab}
         onTabChange={(nextTab) => {
           void navigate({
-            search: (previous) => ({ ...previous, tab: nextTab }),
+            search: (previous) => ({
+              ...previous,
+              tab: nextTab,
+              participant: nextTab === 'denik' ? undefined : previous.participant,
+            }),
+            replace: true,
+          });
+        }}
+        onOpenParticipantRecord={(nextParticipantId) => {
+          void navigate({
+            search: (previous) => ({ ...previous, tab: 'listy', participant: nextParticipantId }),
             replace: true,
           });
         }}

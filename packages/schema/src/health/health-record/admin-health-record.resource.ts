@@ -72,6 +72,7 @@ export const turnusHealthRecordsSchema = z.object({
   }),
   healthRecordEnabled: z.boolean(),
   campHealthLogEnabled: z.boolean(),
+  healthIncidentSharedEmailEnabled: z.boolean(),
   healthRecordPublished: z.boolean(),
   completeByDate: calendarDateSchema.nullable(),
   turnusStarted: z.boolean(),

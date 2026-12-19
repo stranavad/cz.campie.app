@@ -1,5 +1,13 @@
 import { Link } from '@tanstack/react-router';
-import { AlertTriangleIcon, ClipboardListIcon, PhoneIcon, PillIcon, ShieldAlertIcon } from 'lucide-react';
+import {
+  AlertTriangleIcon,
+  BugIcon,
+  ClipboardListIcon,
+  ClipboardPlusIcon,
+  PhoneIcon,
+  PillIcon,
+  ShieldAlertIcon,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import type { AdminParticipantHealthRecordDetail } from '@repo/schema/health';
@@ -7,7 +15,7 @@ import { czechDate } from '@repo/schema/shared';
 
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { DescriptionItem, DescriptionList } from '@/components/ui/description-list';
 import {
@@ -20,12 +28,19 @@ import { cn } from '@/lib/utils';
 interface EmergencyHeaderCardProps {
   detail: AdminParticipantHealthRecordDetail;
   canReadRegistrations: boolean;
+  onNewIncident?: () => void;
+  onNewTick?: () => void;
 }
 
 // Emergency 155 header card on the clinical detail view: birthNumber, insurer, EpiPen alert (always shown
-// whenever hasEpipen === true even when cave text is empty), CAVE, allergies, regular meds, and one-tap tel:
-// Guardian phone buttons.
-export function EmergencyHeaderCard({ detail, canReadRegistrations }: EmergencyHeaderCardProps) {
+// whenever hasEpipen === true even when cave text is empty), CAVE, allergies, regular meds, one-tap tel:
+// Guardian phone buttons, and optional quick Camp health log actions for this Participant.
+export function EmergencyHeaderCard({
+  detail,
+  canReadRegistrations,
+  onNewIncident,
+  onNewTick,
+}: EmergencyHeaderCardProps) {
   const { t } = useTranslation('health');
   const { t: tCommon } = useTranslation();
   const { participant, record } = detail;
@@ -69,6 +84,18 @@ export function EmergencyHeaderCard({ detail, canReadRegistrations }: EmergencyH
               <AlertTriangleIcon aria-hidden="true" className="size-3.5" />
               {t('badges.cave')}
             </Badge>
+          ) : null}
+          {onNewIncident !== undefined ? (
+            <Button type="button" size="sm" onClick={onNewIncident}>
+              <ClipboardPlusIcon aria-hidden="true" className="size-4" />
+              {t('log.actions.newIncident')}
+            </Button>
+          ) : null}
+          {onNewTick !== undefined ? (
+            <Button type="button" variant="outline" size="sm" onClick={onNewTick}>
+              <BugIcon aria-hidden="true" className="size-4" />
+              {t('log.actions.newTick')}
+            </Button>
           ) : null}
           {canReadRegistrations ? (
             <Link

@@ -126,10 +126,10 @@ export class ParticipantListService {
     const turnusy = await this.turnusy.list();
     const allCamps = await this.camps.list();
     const campsWithHealthDocs = await this.documentTypes.listCampIdsWithHealth();
-    const campHasHealth = (camp: (typeof allCamps)[number]) =>
-      camp.modules.includes('healthRecord') ||
-      camp.modules.includes('campHealthLog') ||
-      campsWithHealthDocs.has(camp.id);
+    const campHasHealthRecords = (camp: (typeof allCamps)[number]) =>
+      camp.modules.includes('healthRecord') || campsWithHealthDocs.has(camp.id);
+    const campHasCampHealthLog = (camp: (typeof allCamps)[number]) => camp.modules.includes('campHealthLog');
+    const campHasHealth = (camp: (typeof allCamps)[number]) => campHasHealthRecords(camp) || campHasCampHealthLog(camp);
     const campHasOddily = (camp: (typeof allCamps)[number]) => camp.modules.includes('oddily');
     const campHasVedouci = (camp: (typeof allCamps)[number]) => camp.modules.includes('vedouci');
     const campHasCampLetters = (camp: (typeof allCamps)[number]) => camp.modules.includes('campLetters');
@@ -139,6 +139,8 @@ export class ParticipantListService {
         {
           name: camp.name,
           hasHealth: campHasHealth(camp),
+          hasHealthRecords: campHasHealthRecords(camp),
+          hasCampHealthLog: campHasCampHealthLog(camp),
           hasOddily: campHasOddily(camp),
           hasVedouci: campHasVedouci(camp),
           hasCampLetters: campHasCampLetters(camp),
@@ -173,6 +175,8 @@ export class ParticipantListService {
           campId,
           campName: info?.name ?? '',
           hasHealthFeatures: info?.hasHealth ?? false,
+          hasHealthRecords: info?.hasHealthRecords ?? false,
+          hasCampHealthLog: info?.hasCampHealthLog ?? false,
           hasOddily: info?.hasOddily ?? false,
           hasVedouci: info?.hasVedouci ?? false,
           hasCampLetters: info?.hasCampLetters ?? false,

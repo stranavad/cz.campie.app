@@ -22,7 +22,9 @@ import { EmergencyHeaderCard } from '@/features/health/components/emergency-head
 import { HealthDocumentsSection } from '@/features/health/components/health-documents-section';
 import { HealthRecordSection } from '@/features/health/components/health-record-section';
 import { HealthTriageList } from '@/features/health/components/health-triage-list';
+import { HealthIncidentComposerDialog } from '@/features/health/components/log/health-incident-composer-dialog';
 import { HealthLogSection } from '@/features/health/components/log/health-log-section';
+import { TickComposerDialog } from '@/features/health/components/log/tick-composer-dialog';
 import { TickDepartureSlipCard } from '@/features/health/components/tick-departure-slip-card';
 import {
   matchesParticipantSearch,
@@ -30,6 +32,7 @@ import {
   TRIAGE_FILTERS,
   type TriageFilter,
 } from '@/features/health/helpers/health-triage.helper';
+import { toast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 
 type WorkspaceTab = 'listy' | 'denik';
@@ -39,32 +42,56 @@ interface HealthWorkspacePageProps {
   initialTurnusId?: string;
   initialTab?: WorkspaceTab;
   onTabChange?: (tab: WorkspaceTab) => void;
+  onOpenParticipantRecord?: (participantId: string) => void;
 }
 
 // Dedicated clinical workspace at /platform/zdravotnik for admins with Health read/write (works without
 // Registrations or Camp settings permissions). Hosts Zdravotní listy and Zdravotnický deník tabs showing
-// only modules enabled on the Selected Turnus's Camp.
+// only modules enabled on the Selected Turnus's Camp, defaulting to Zdravotnický deník once the Turnus
+// has started unless a specific tab or Participant was deep-linked.
 export function HealthWorkspacePage({
   initialParticipantId,
   initialTurnusId,
   initialTab,
   onTabChange,
+  onOpenParticipantRecord,
 }: HealthWorkspacePageProps) {
   const { t } = useTranslation('health');
   const { isSignedOut, isLoading: isMembershipLoading, membership } = useCurrentMembership();
   const { turnusId: selectedTurnusId, turnusy, isPending: isTurnusPending } = useSelectedTurnus();
   const [selectedTab, setSelectedTab] = useState<WorkspaceTab | null>(initialTab ?? null);
+  const [syncedInitialTab, setSyncedInitialTab] = useState<WorkspaceTab | undefined>(initialTab);
   const [filter, setFilter] = useState<TriageFilter>('all');
   const [search, setSearch] = useState('');
   const [pickedParticipantId, setPickedParticipantId] = useState<string | null>(initialParticipantId ?? null);
+  const [syncedInitialParticipantId, setSyncedInitialParticipantId] = useState<string | undefined>(
+    initialParticipantId,
+  );
   const [turnusOverride, setTurnusOverride] = useState<string | null>(initialTurnusId ?? null);
   const [syncedSelectedTurnusId, setSyncedSelectedTurnusId] = useState<string | null>(selectedTurnusId);
+  const [quickIncidentParticipantId, setQuickIncidentParticipantId] = useState<string | null>(null);
+  const [quickTickParticipantId, setQuickTickParticipantId] = useState<string | null>(null);
 
-  // If the admin switches Selected Turnus in the sidebar after arriving via a deep link, follow the new selection.
+  // Follow explicit router search updates (e.g. clicking Zdravotník in the sidebar resets to the smart default).
+  if (initialTab !== syncedInitialTab) {
+    setSyncedInitialTab(initialTab);
+    setSelectedTab(initialTab ?? null);
+  }
+
+  if (initialParticipantId !== syncedInitialParticipantId) {
+    setSyncedInitialParticipantId(initialParticipantId);
+    setPickedParticipantId(initialParticipantId ?? null);
+  }
+
+  // If the admin switches Selected Turnus in the sidebar, follow the new selection and re-apply its default tab.
   if (selectedTurnusId !== syncedSelectedTurnusId) {
     setSyncedSelectedTurnusId(selectedTurnusId);
-    if (syncedSelectedTurnusId !== null && turnusOverride !== null) {
-      setTurnusOverride(null);
+    if (syncedSelectedTurnusId !== null) {
+      if (turnusOverride !== null) {
+        setTurnusOverride(null);
+      }
+      setPickedParticipantId(null);
+      setSelectedTab(null);
     }
   }
 
@@ -95,7 +122,34 @@ export function HealthWorkspacePage({
   const isSingleParticipant = participants.length === 1 && visibleParticipants.length === 1;
   const detailParticipantId = activeParticipantId ?? visibleParticipants[0]?.participantId ?? null;
 
-  const detailQuery = useAdminParticipantHealthRecordQuery(organisationId, detailParticipantId, canRead);
+  const hasRecordsTab =
+    listQuery.data === undefined
+      ? false
+      : listQuery.data.healthRecordEnabled || listQuery.data.healthDocumentTypes.length > 0;
+  const hasLogTab = listQuery.data?.campHealthLogEnabled === true;
+
+  // Before Turnus.startDate (or when deep-linked to a specific Participant), land on Zdravotní listy;
+  // once the Turnus has started, default to Zdravotnický deník so camp-time logging takes zero tab switches.
+  const defaultTab: WorkspaceTab =
+    hasLogTab && (!hasRecordsTab || (listQuery.data?.turnusStarted === true && activeParticipantId === null))
+      ? 'denik'
+      : 'listy';
+  const activeTab: WorkspaceTab | null =
+    listQuery.data === undefined
+      ? null
+      : hasRecordsTab && hasLogTab
+        ? (selectedTab ?? defaultTab)
+        : hasLogTab && !hasRecordsTab
+          ? 'denik'
+          : 'listy';
+
+  // Fetch the selected Participant's full Health record only while Zdravotní listy is active, avoiding
+  // unnecessary fetches and spurious clinical view audit entries when landing on Zdravotnický deník.
+  const detailQuery = useAdminParticipantHealthRecordQuery(
+    organisationId,
+    detailParticipantId,
+    canRead && activeTab === 'listy',
+  );
 
   if (isSignedOut) {
     return <LoginRedirect />;
@@ -118,23 +172,25 @@ export function HealthWorkspacePage({
     return <EmptyState icon={<HeartPulseIcon />} title={t('noTurnusy')} />;
   }
 
-  const hasRecordsTab =
-    listQuery.data === undefined
-      ? true
-      : listQuery.data.healthRecordEnabled || listQuery.data.healthDocumentTypes.length > 0;
-  const hasLogTab = listQuery.data?.campHealthLogEnabled === true;
-
-  const activeTab: WorkspaceTab =
-    hasRecordsTab && hasLogTab ? (selectedTab ?? 'listy') : hasLogTab && !hasRecordsTab ? 'denik' : 'listy';
-
   function handleSelectTab(nextTab: WorkspaceTab) {
     setSelectedTab(nextTab);
     onTabChange?.(nextTab);
   }
 
+  function handleOpenParticipantRecord(participantId: string) {
+    setFilter('all');
+    setSearch('');
+    setPickedParticipantId(participantId);
+    setSelectedTab('listy');
+    onOpenParticipantRecord?.(participantId);
+  }
+
   const filterCounts = Object.fromEntries(
     TRIAGE_FILTERS.map((key) => [key, participants.filter((item) => matchesTriageFilter(item, key)).length]),
   ) as Record<TriageFilter, number>;
+
+  const canQuickLogCurrentParticipant =
+    hasLogTab && canWrite && detailQuery.data !== undefined && detailQuery.data.participant.status === 'registered';
 
   const detailContent = detailQuery.isPending ? (
     <div className="flex flex-col gap-4">
@@ -147,7 +203,18 @@ export function HealthWorkspacePage({
     </Alert>
   ) : (
     <>
-      <EmergencyHeaderCard detail={detailQuery.data} canReadRegistrations={canReadRegistrations} />
+      <EmergencyHeaderCard
+        detail={detailQuery.data}
+        canReadRegistrations={canReadRegistrations}
+        onNewIncident={
+          canQuickLogCurrentParticipant
+            ? () => setQuickIncidentParticipantId(detailQuery.data.participant.id)
+            : undefined
+        }
+        onNewTick={
+          canQuickLogCurrentParticipant ? () => setQuickTickParticipantId(detailQuery.data.participant.id) : undefined
+        }
+      />
       <HealthRecordSection
         key={detailQuery.data.participant.id}
         organisationId={organisationId}
@@ -201,13 +268,26 @@ export function HealthWorkspacePage({
         </SegmentedControl>
       ) : null}
 
-      {activeTab === 'denik' ? (
+      {activeTab === null ? (
+        listQuery.isError ? (
+          <Alert variant="danger" role="alert">
+            {t('error')}
+          </Alert>
+        ) : (
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-11 w-72 rounded-full" />
+            <Skeleton className="h-24 w-full rounded-3xl" />
+            <Skeleton className="h-24 w-full rounded-3xl" />
+          </div>
+        )
+      ) : activeTab === 'denik' ? (
         <HealthLogSection
           key={effectiveTurnusId}
           organisationId={organisationId}
           turnusId={effectiveTurnusId}
           participants={participants}
           canWrite={canWrite}
+          onOpenHealthRecord={hasRecordsTab ? handleOpenParticipantRecord : undefined}
         />
       ) : (
         <>
@@ -319,6 +399,39 @@ export function HealthWorkspacePage({
           )}
         </>
       )}
+
+      {hasLogTab && canWrite ? (
+        <>
+          <HealthIncidentComposerDialog
+            open={quickIncidentParticipantId !== null}
+            onOpenChange={(nextOpen) => {
+              if (!nextOpen) {
+                setQuickIncidentParticipantId(null);
+              }
+            }}
+            organisationId={organisationId}
+            turnusId={effectiveTurnusId}
+            participants={participants}
+            editingIncident={null}
+            initialParticipantId={quickIncidentParticipantId}
+            healthIncidentSharedEmailEnabled={listQuery.data?.healthIncidentSharedEmailEnabled === true}
+            onSaved={() => toast.success(t('log.composer.saved'), { id: 'health-log-quick-incident' })}
+          />
+          <TickComposerDialog
+            open={quickTickParticipantId !== null}
+            onOpenChange={(nextOpen) => {
+              if (!nextOpen) {
+                setQuickTickParticipantId(null);
+              }
+            }}
+            organisationId={organisationId}
+            turnusId={effectiveTurnusId}
+            participants={participants}
+            initialParticipantId={quickTickParticipantId}
+            onSaved={() => toast.success(t('log.tick.saved'), { id: 'health-log-quick-tick' })}
+          />
+        </>
+      ) : null}
     </div>
   );
 }

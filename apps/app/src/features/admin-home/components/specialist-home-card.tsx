@@ -1,9 +1,10 @@
 import { Link } from '@tanstack/react-router';
-import { Columns3Icon, HeartPulseIcon, PrinterIcon, UserCheckIcon } from 'lucide-react';
+import { Columns3Icon, HeartPulseIcon, PrinterIcon, StethoscopeIcon, UserCheckIcon } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { SelectedTurnus } from '@repo/schema/registrations';
-import { czechDate } from '@repo/schema/shared';
+import { czechDate, pragueDateOf } from '@repo/schema/shared';
 
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -24,6 +25,7 @@ interface SpecialistHomeCardProps {
 // Selected Turnus and accessible areas without financial tiles or registration waiting lists.
 export function SpecialistHomeCard({ areas, turnus, isTurnusPending }: SpecialistHomeCardProps) {
   const { t } = useTranslation('adminHome');
+  const [today] = useState(() => pragueDateOf(new Date()));
   const { membership } = useCurrentMembership();
   const selectedTurnus = useSelectedTurnus();
   const { canOpenHealth, canOpenOddily, canOpenVedouci, canOpenPrintouts } = adminAreaAccess(
@@ -31,6 +33,9 @@ export function SpecialistHomeCard({ areas, turnus, isTurnusPending }: Specialis
     selectedTurnus,
   );
   const primaryArea = canOpenOddily ? 'oddily' : canOpenHealth ? 'health' : canOpenVedouci ? 'vedouci' : 'printouts';
+  const turnusStarted = turnus !== undefined && today >= turnus.startDate;
+  const hasBothHealthTabs = turnus !== undefined && turnus.hasHealthRecords && turnus.hasCampHealthLog;
+  const hasHealthLogOnly = turnus !== undefined && turnus.hasCampHealthLog && !turnus.hasHealthRecords;
 
   return (
     <Card>
@@ -52,13 +57,76 @@ export function SpecialistHomeCard({ areas, turnus, isTurnusPending }: Specialis
                 </Link>
               ) : null}
               {canOpenHealth ? (
-                <Link
-                  to="/platform/zdravotnik"
-                  className={buttonVariants({ variant: primaryArea === 'health' ? 'default' : 'outline', size: 'sm' })}
-                >
-                  <HeartPulseIcon aria-hidden="true" className="size-4" />
-                  {t('specialist.openHealth')}
-                </Link>
+                hasBothHealthTabs ? (
+                  turnusStarted ? (
+                    <>
+                      <Link
+                        to="/platform/zdravotnik"
+                        search={{ tab: 'denik' }}
+                        className={buttonVariants({
+                          variant: primaryArea === 'health' ? 'default' : 'outline',
+                          size: 'sm',
+                        })}
+                      >
+                        <StethoscopeIcon aria-hidden="true" className="size-4" />
+                        {t('specialist.openHealthLog')}
+                      </Link>
+                      <Link
+                        to="/platform/zdravotnik"
+                        search={{ tab: 'listy' }}
+                        className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                      >
+                        <HeartPulseIcon aria-hidden="true" className="size-4" />
+                        {t('specialist.healthRecords')}
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        to="/platform/zdravotnik"
+                        search={{ tab: 'listy' }}
+                        className={buttonVariants({
+                          variant: primaryArea === 'health' ? 'default' : 'outline',
+                          size: 'sm',
+                        })}
+                      >
+                        <HeartPulseIcon aria-hidden="true" className="size-4" />
+                        {t('specialist.openHealthRecords')}
+                      </Link>
+                      <Link
+                        to="/platform/zdravotnik"
+                        search={{ tab: 'denik' }}
+                        className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                      >
+                        <StethoscopeIcon aria-hidden="true" className="size-4" />
+                        {t('specialist.healthLog')}
+                      </Link>
+                    </>
+                  )
+                ) : hasHealthLogOnly ? (
+                  <Link
+                    to="/platform/zdravotnik"
+                    search={{ tab: 'denik' }}
+                    className={buttonVariants({
+                      variant: primaryArea === 'health' ? 'default' : 'outline',
+                      size: 'sm',
+                    })}
+                  >
+                    <StethoscopeIcon aria-hidden="true" className="size-4" />
+                    {t('specialist.openHealthLog')}
+                  </Link>
+                ) : (
+                  <Link
+                    to="/platform/zdravotnik"
+                    className={buttonVariants({
+                      variant: primaryArea === 'health' ? 'default' : 'outline',
+                      size: 'sm',
+                    })}
+                  >
+                    <HeartPulseIcon aria-hidden="true" className="size-4" />
+                    {t('specialist.openHealth')}
+                  </Link>
+                )
               ) : null}
               {canOpenVedouci ? (
                 <Link

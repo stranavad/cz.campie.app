@@ -32,6 +32,7 @@ interface HealthIncidentComposerDialogProps {
   editingIncident: HealthIncidentEntry | null;
   initialParticipantId?: string | null;
   healthIncidentSharedEmailEnabled: boolean;
+  onSaved?: () => void;
 }
 
 // 30-second mobile-friendly Health incident composer (create + append-only correction) with pinned
@@ -46,6 +47,7 @@ export function HealthIncidentComposerDialog({
   editingIncident,
   initialParticipantId = null,
   healthIncidentSharedEmailEnabled,
+  onSaved,
 }: HealthIncidentComposerDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -60,6 +62,7 @@ export function HealthIncidentComposerDialog({
             initialParticipantId={initialParticipantId}
             healthIncidentSharedEmailEnabled={healthIncidentSharedEmailEnabled}
             onClose={() => onOpenChange(false)}
+            onSaved={onSaved}
           />
         ) : null}
       </DialogContent>
@@ -75,6 +78,7 @@ interface HealthIncidentComposerBodyProps {
   initialParticipantId: string | null;
   healthIncidentSharedEmailEnabled: boolean;
   onClose: () => void;
+  onSaved?: () => void;
 }
 
 function HealthIncidentComposerBody({
@@ -85,6 +89,7 @@ function HealthIncidentComposerBody({
   initialParticipantId,
   healthIncidentSharedEmailEnabled,
   onClose,
+  onSaved,
 }: HealthIncidentComposerBodyProps) {
   const { t } = useTranslation('health');
   const occurredAtId = useId();
@@ -100,7 +105,10 @@ function HealthIncidentComposerBody({
     editingIncident,
     initialParticipantId,
     healthIncidentSharedEmailEnabled,
-    onSuccess: onClose,
+    onSuccess: () => {
+      onSaved?.();
+      onClose();
+    },
   });
 
   const isEditing = editingIncident !== null;
