@@ -1,5 +1,10 @@
+import type { IconName } from './icons.ts';
 import { pricing as pricingConfig } from './pricing.ts';
 import type { Cta, PageHero } from './types.ts';
+
+export interface SocialLink extends Cta {
+  icon: IconName;
+}
 
 // The site's identity and the parts every page shares: header, footer, the closing call to action and
 // the 404 page.
@@ -10,6 +15,10 @@ export const site = {
   locale: 'cs_CZ',
   email: 'info@campie.cz',
   repoUrl: 'https://github.com/stranavad/cz.campie.app',
+  socials: [
+    { icon: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/campie.cz/' },
+    { icon: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/people/Campie/61597493563024/' },
+  ] satisfies readonly SocialLink[],
   license: 'AGPL-3.0',
   licenseUrl: 'https://www.gnu.org/licenses/agpl-3.0.html',
   // The platform (signup, login, legal pages) per build: SITE_ENV=production links the live platform,
@@ -120,6 +129,7 @@ export const footer = {
   brand:
     'Systém pro dětské tábory - přihlášky, platby, zdraví, oddíly i táborová pošta. Průvodce a vzory zdarma pro všechny pořadatele.',
   contactLine: `${site.email} · ${site.operator.name}, IČO: ${site.operator.ico} · ${site.operator.address}`,
+  socials: site.socials,
   columns: {
     product: { title: site.name, links: [features, pricing, security, login, signup] },
     camps: { title: 'Pro tábory', links: [weby, contact] },

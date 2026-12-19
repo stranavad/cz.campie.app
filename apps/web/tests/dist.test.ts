@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { documents } from '../src/content/kit/documents/index.ts';
 import { guides } from '../src/content/kit/guides/index.ts';
 import { hub } from '../src/content/kit/hub.ts';
+import { site } from '../src/content/site.ts';
 import { citeLink } from '../src/lib/kit/facts.ts';
 
 // Reads the default (local) build in dist/, which turbo builds before the tests.
@@ -112,6 +113,7 @@ describe('the built site', () => {
     );
     const footerLinks = [
       'href="/#cenik"',
+      ...site.socials.map((item) => `href="${item.href}"`),
       ...guides.map((guide) => `href="/pruvodce/${guide.slug}"`),
       ...documents.map((item) => `href="/vzory/${item.slug}"`),
       'href="/pruvodce"',
@@ -215,6 +217,22 @@ describe('the built site', () => {
         }),
       }),
     ]);
+  });
+
+  it('publishes the social profiles on the contact page, in its Markdown twin and in Organization sameAs', () => {
+    const html = read('kontakt.html');
+    const md = read('kontakt.md');
+    for (const social of site.socials) {
+      expect(html).toContain(`href="${social.href}"`);
+      expect(md).toContain(social.href);
+    }
+    const data = JSON.parse(
+      head(read('index.html'), /<script type="application\/ld\+json">([\s\S]*?)<\/script>/) ?? '{}',
+    ) as {
+      '@graph': { '@type': string; sameAs?: string[] }[];
+    };
+    const org = data['@graph'].find((node) => node['@type'] === 'Organization');
+    expect(org?.sameAs).toEqual([site.repoUrl, ...site.socials.map((item) => item.href)]);
   });
 
   it('contains no em-dash and no placeholder left from the design', () => {

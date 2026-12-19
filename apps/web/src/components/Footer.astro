@@ -2,6 +2,7 @@
 import { footer } from '../content/site.ts';
 import { href } from '../lib/href.ts';
 import { footerNav } from '../lib/nav.ts';
+import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 
 const nav = footerNav();
@@ -18,6 +19,18 @@ const kitLink =
       <Logo />
       <span>{footer.brand}</span>
       <span class="text-[13px]">{footer.contactLine}</span>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        {footer.socials.map((item) => (
+          <a
+            href={item.href}
+            rel="me"
+            class="inline-flex min-h-8 items-center gap-1.5 text-[14px] text-ink no-underline underline-offset-4 hover:underline"
+          >
+            <Icon name={item.icon} size={16} stroke={1.8} class="text-muted" />
+            {item.label}
+          </a>
+        ))}
+      </div>
     </div>
     <nav aria-label={nav.product.title}>
       <p class={columnTitle}>{nav.product.title}</p>

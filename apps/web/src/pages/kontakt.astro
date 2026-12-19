@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 
 import { contactLimits, honeypotField } from '../../worker/contact.schema.ts';
 import photo from '../assets/dejv.jpg';
+import Icon from '../components/Icon.astro';
 import { contact } from '../content/contact.ts';
 import Base from '../layouts/Base.astro';
 import { toHtml } from '../lib/inline.ts';
@@ -23,11 +24,25 @@ const input =
           <h1 class="h-page max-w-[12ch]">{contact.hero.title}</h1>
           <p class="lead max-w-[56ch] text-muted">{contact.hero.lead}</p>
         </div>
-        <p class="m-0 text-xl font-bold">
-          <a href={`mailto:${contact.email}`} class="text-ink underline-offset-4">
-            {contact.email}
-          </a>
-        </p>
+        <div class="flex flex-col gap-3">
+          <p class="m-0 text-xl font-bold">
+            <a href={`mailto:${contact.email}`} class="text-ink underline-offset-4">
+              {contact.email}
+            </a>
+          </p>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+            {contact.socials.map((item) => (
+              <a
+                href={item.href}
+                rel="me"
+                class="inline-flex min-h-9 items-center gap-2 text-[15px] font-semibold text-ink no-underline underline-offset-4 hover:underline"
+              >
+                <Icon name={item.icon} size={18} stroke={1.8} class="text-muted" />
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </div>
         <div class="flex flex-wrap items-center gap-x-8 gap-y-7 border-t border-line1 pt-8">
           <figure class="mt-1.5 mr-0 mb-2 ml-1.5 w-[220px] flex-none -rotate-[1.5deg] rounded-md border border-line bg-card px-2.5 pt-2.5 shadow-[0_10px_24px_-14px] shadow-ink-fixed/35">
             <Image

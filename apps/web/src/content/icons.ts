@@ -32,6 +32,10 @@ export const icons = {
   undo: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4',
   phoneCheck:
     'M9.5 2.5h5A2.5 2.5 0 0 1 17 5v14a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 19V5a2.5 2.5 0 0 1 2.5-2.5zM9.5 12l2 2 3.5-4',
+  // Social profiles in the footer and on the contact page.
+  instagram:
+    'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM17.5 6.5h.01',
+  facebook: 'M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z',
 } as const;
 
 export type IconName = keyof typeof icons;

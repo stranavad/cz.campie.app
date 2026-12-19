@@ -33,7 +33,7 @@ function graph(key: IndexedPageKey) {
         affiliation: { '@type': 'Organization', name: site.origin.name, url: site.origin.url },
       },
       identifier: { '@type': 'PropertyValue', propertyID: 'IČO', value: site.operator.ico },
-      sameAs: [site.repoUrl],
+      sameAs: [site.repoUrl, ...site.socials.map((item) => item.href)],
     },
     {
       '@type': 'WebSite',

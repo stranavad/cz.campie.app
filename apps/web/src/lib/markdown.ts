@@ -112,6 +112,7 @@ function contactMarkdown(): string {
     `# ${contact.hero.title}`,
     contact.hero.lead,
     `E-mail: [${contact.email}](mailto:${contact.email})`,
+    contact.socials.map(link).join(' · '),
     `## ${contact.about.title}`,
     `${contact.about.name}, ${contact.about.ico}, ${contact.about.address}. ${contact.about.text}`,
   ]);
@@ -348,7 +349,7 @@ export function llmsTxt(): string {
     '## Stránky',
     indexedPageKeys.map((key) => `- [${llmsName(key)}](${markdownUrl(key)}): ${pages[key].description}`).join('\n'),
     '## Optional',
-    [...footer.legal, footer.origin].map((item) => `- ${link(item)}`).join('\n'),
+    [...footer.legal, footer.origin, ...site.socials].map((item) => `- ${link(item)}`).join('\n'),
   ]);
 }
 
