@@ -5,6 +5,7 @@ export interface Env {
   CONTACT_TO: string;
   CONTACT_FROM: string;
   CONTACT_LIMITER: RateLimiter;
+  UMAMI_IGNORE_IPS?: string;
 }
 
 // Cloudflare's Rate Limiting binding, the one method used.

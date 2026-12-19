@@ -4,17 +4,16 @@ import type { SiteEnv } from './site-env.ts';
 const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';
 
 // The only scripts are this site's own modules (src/scripts/ and the chunks they load), the speculation
-// rules, Turnstile on /kontakt and, in production, Umami, which also posts its events to its own origin.
+// rules, Turnstile on /kontakt and /weby-pro-tabory and, in production, Umami proxied same-origin under /m/*.
 // JSON-LD is a data block, which script-src does not govern. No worker-src: no worker is ever started.
-function contentSecurityPolicy(env: SiteEnv): string {
-  const analytics = env === 'production' ? ` ${site.umami.origin}` : '';
+function contentSecurityPolicy(): string {
   return [
     "default-src 'self'",
-    `script-src 'self' 'inline-speculation-rules' ${TURNSTILE_ORIGIN}${analytics}`,
+    `script-src 'self' 'inline-speculation-rules' ${TURNSTILE_ORIGIN}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",
-    `connect-src 'self'${analytics}`,
+    "connect-src 'self'",
     `frame-src ${TURNSTILE_ORIGIN}`,
     "frame-ancestors 'none'",
     "base-uri 'self'",
@@ -31,7 +30,7 @@ export function buildHeaders(env: SiteEnv): string {
     'X-Content-Type-Options: nosniff',
     'Referrer-Policy: strict-origin-when-cross-origin',
     'Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()',
-    `Content-Security-Policy: ${contentSecurityPolicy(env)}`,
+    `Content-Security-Policy: ${contentSecurityPolicy()}`,
     ...(env === 'production' ? [] : ['X-Robots-Tag: noindex, nofollow']),
   ];
   const rules: [string, string[]][] = [

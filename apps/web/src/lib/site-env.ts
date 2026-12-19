@@ -26,5 +26,13 @@ export const appUrl = siteEnv === 'production' ? site.appUrl.production : site.a
 export const turnstileSiteKey = siteEnv === 'local' ? TURNSTILE_TEST_SITE_KEY : site.turnstileSiteKey;
 
 // Only campie.cz is counted: the preview and local builds load no analytics.
+// Served same-origin through worker/umami.ts under /m/* so CSP stays strictly 'self'.
 export const umami =
-  siteEnv === 'production' ? { scriptUrl: `${site.umami.origin}/script.js`, websiteId: site.umami.websiteId } : null;
+  siteEnv === 'production'
+    ? {
+        scriptUrl: '/m/s.js',
+        hostUrl: '/m',
+        domains: new URL(site.url).hostname,
+        websiteId: site.umami.websiteId,
+      }
+    : null;

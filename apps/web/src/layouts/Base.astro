@@ -60,7 +60,16 @@ const frame = pageFrame(page);
     <meta name="twitter:card" content="summary_large_image" />
     {meta.jsonLd && <script type="application/ld+json" is:inline set:html={meta.jsonLd} />}
     <script type="speculationrules" is:inline set:html={speculationRules} />
-    {umami && <script is:inline defer src={umami.scriptUrl} data-website-id={umami.websiteId} />}
+    {umami && (
+      <script
+        is:inline
+        defer
+        src={umami.scriptUrl}
+        data-website-id={umami.websiteId}
+        data-host-url={umami.hostUrl}
+        data-domains={umami.domains}
+      />
+    )}
     <slot name="head" />
   </head>
   <body>

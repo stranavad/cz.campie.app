@@ -6,13 +6,14 @@ import { buildHeaders, buildRobots } from '../src/lib/headers.ts';
 const allPaths = (headers: string) => headers.split('\n/')[0] ?? '';
 
 describe('analytics per deployment', () => {
-  it('lets only production load and report to Umami', () => {
+  it('keeps CSP strictly same-origin for analytics with no third-party Umami origin exposed', () => {
     const csp = (env: 'production' | 'dev' | 'local') =>
       /Content-Security-Policy: (.*)/.exec(buildHeaders(env))?.[1] ?? '';
-    expect(csp('production')).toMatch(/script-src [^;]*https:\/\/umami\.h\.gandalfthegray\.dev/);
-    expect(csp('production')).toMatch(/connect-src [^;]*https:\/\/umami\.h\.gandalfthegray\.dev/);
-    expect(csp('dev')).not.toContain('umami');
-    expect(csp('local')).not.toContain('umami');
+    for (const env of ['production', 'dev', 'local'] as const) {
+      expect(csp(env)).toContain("script-src 'self'");
+      expect(csp(env)).toContain("connect-src 'self'");
+      expect(csp(env)).not.toContain('umami');
+    }
   });
 });
 
