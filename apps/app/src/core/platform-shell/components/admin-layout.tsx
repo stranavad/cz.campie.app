@@ -1,4 +1,4 @@
-import { Outlet } from '@tanstack/react-router';
+import { Outlet, useMatches } from '@tanstack/react-router';
 import { MenuIcon, XIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -17,6 +17,7 @@ import { useDrawer } from '@/core/platform-shell/components/use-drawer.hook';
 import { TurnusSwitcher } from '@/core/selected-turnus';
 import { TwoStepGate } from '@/core/two-step';
 import { UnsavedDock } from '@/core/unsaved';
+import { cn } from '@/lib/utils';
 
 // The admin interface: a fixed sidebar from a laptop's width up; on a phone a top bar whose menu opens the
 // same sidebar as a drawer. The drawer is a native modal <dialog>, so focus, Escape and the backdrop come
@@ -25,6 +26,9 @@ export function AdminLayout() {
   const { t } = useTranslation();
   const { membership } = useCurrentMembership();
   const { drawer, open, close } = useDrawer();
+  const isWideMain = useMatches({
+    select: (matches) => matches.some((match) => match.staticData.wideMain === true),
+  });
 
   return (
     <div
@@ -73,7 +77,12 @@ export function AdminLayout() {
       <div className="flex min-w-0 flex-1 flex-col lg:min-h-dvh">
         <SupportBanner />
         <EmailVerificationBanner />
-        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-7 px-4 pt-6 pb-14 sm:px-6 lg:gap-8 lg:px-10 lg:pt-8">
+        <main
+          className={cn(
+            'flex w-full flex-1 flex-col gap-7 px-4 pt-6 pb-14 sm:px-6 lg:gap-8 lg:pt-8',
+            isWideMain ? 'max-w-none lg:px-6' : 'mx-auto max-w-7xl lg:px-10',
+          )}
+        >
           <TwoStepGate>
             <Outlet />
           </TwoStepGate>

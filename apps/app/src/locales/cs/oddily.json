@@ -13,6 +13,11 @@
   "emptyOddilyReadOnly": "V tomto turnusu zatím není vytvořený žádný oddíl.",
   "participantName": "{{first}} {{last}}",
   "friendSummary": "Kamarádi: {{together}} z {{total}} dvojic spolu",
+  "viewMode": {
+    "label": "Zobrazení oddílů",
+    "grid": "Mřížka",
+    "board": "Sloupce"
+  },
   "notices": {
     "moduleDisabledTitle": "Modul Oddíly je u tohoto tábora vypnutý",
     "moduleDisabled": "Stávající rozdělení zůstává uložené a kdykoli ho můžete znovu zapnout v nastavení tábora.",

@@ -1,4 +1,4 @@
-import { UserPlusIcon, UsersIcon, XIcon } from 'lucide-react';
+import { PlusIcon, UserPlusIcon, XIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import type { Oddil, OddilTurnusVedouci } from '@repo/schema/oddily';
@@ -36,39 +36,32 @@ export function OddilVedouciBar({
   }
 
   return (
-    <div aria-label={t('vedouci.label')} className="flex flex-wrap items-center gap-1.5">
-      {oddil.vedouci.length === 0 ? (
-        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-          <UsersIcon aria-hidden="true" className="size-3.5" />
-          {t('vedouci.noneAssigned')}
-        </span>
-      ) : (
-        oddil.vedouci.map((person) => {
-          const fullName = t('participantName', { first: person.firstName, last: person.lastName });
+    <div aria-label={t('vedouci.label')} className="flex flex-wrap items-center gap-1">
+      {oddil.vedouci.map((person) => {
+        const fullName = t('participantName', { first: person.firstName, last: person.lastName });
 
-          return (
-            <span
-              key={person.id}
-              className="inline-flex max-w-full items-center gap-1 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-brand-text"
-            >
-              <span className="truncate">{fullName}</span>
-              {person.role !== null ? (
-                <span className="truncate text-[0.7rem] font-normal text-muted-foreground">{person.role}</span>
-              ) : null}
-              {canWrite ? (
-                <button
-                  type="button"
-                  aria-label={t('vedouci.remove', { name: fullName })}
-                  onClick={() => onAssignVedouci(person.id, null)}
-                  className="-mr-1 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-brand-text transition-colors hover:bg-card hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  <XIcon aria-hidden="true" className="size-3" />
-                </button>
-              ) : null}
-            </span>
-          );
-        })
-      )}
+        return (
+          <span
+            key={person.id}
+            className="inline-flex max-w-full items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand-text"
+          >
+            <span className="truncate">{fullName}</span>
+            {person.role !== null ? (
+              <span className="truncate text-[0.7rem] font-normal text-muted-foreground">{person.role}</span>
+            ) : null}
+            {canWrite ? (
+              <button
+                type="button"
+                aria-label={t('vedouci.remove', { name: fullName })}
+                onClick={() => onAssignVedouci(person.id, null)}
+                className="-mr-1 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-brand-text transition-colors hover:bg-card hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                <XIcon aria-hidden="true" className="size-3" />
+              </button>
+            ) : null}
+          </span>
+        );
+      })}
 
       {canWrite ? (
         <DropdownMenu>
@@ -77,12 +70,23 @@ export function OddilVedouciBar({
               <button
                 type="button"
                 aria-label={t('vedouci.add')}
-                className="inline-flex min-h-7 cursor-pointer items-center gap-1 rounded-full border border-dashed border-border px-2.5 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                title={t('vedouci.add')}
+                className={
+                  oddil.vedouci.length === 0
+                    ? 'inline-flex h-6 cursor-pointer items-center gap-1 rounded-full border border-dashed border-border px-2 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring'
+                    : 'inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full border border-dashed border-border text-muted-foreground transition-colors hover:border-foreground/30 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring'
+                }
               />
             }
           >
-            <UserPlusIcon aria-hidden="true" className="size-3.5" />
-            <span>{t('vedouci.add')}</span>
+            {oddil.vedouci.length === 0 ? (
+              <>
+                <UserPlusIcon aria-hidden="true" className="size-3.5" />
+                <span>{t('vedouci.add')}</span>
+              </>
+            ) : (
+              <PlusIcon aria-hidden="true" className="size-3.5" />
+            )}
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="max-h-64 overflow-y-auto">
             {candidates.length === 0 ? (

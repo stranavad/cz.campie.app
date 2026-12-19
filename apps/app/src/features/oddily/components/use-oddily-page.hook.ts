@@ -19,8 +19,11 @@ import {
   oddilIdToSelectValue,
   readOddilErrorCode,
   reorderIds,
+  UNASSIGNED_COLUMN_ID,
 } from '@/features/oddily/helpers/oddily.helper';
 import { toast } from '@/lib/toast';
+
+export type OddilyViewMode = 'grid' | 'board';
 
 export function useOddilyPage() {
   const { t } = useTranslation('oddily');
@@ -44,6 +47,7 @@ export function useOddilyPage() {
   const assignVedouciMutation = useAssignVedouciMutation(organisationId, turnusId ?? '');
 
   const [syncedTurnusId, setSyncedTurnusId] = useState<string | null>(turnusId);
+  const [viewMode, setViewMode] = useState<OddilyViewMode>('grid');
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [createOpen, setCreateOpen] = useState(false);
   const [renameTarget, setRenameTarget] = useState<Oddil | null>(null);
@@ -89,8 +93,17 @@ export function useOddilyPage() {
     return code === null ? t('errors.unexpected') : t(`errors.${code}`);
   };
 
+  const isUnassignedCollapsed = collapsed[UNASSIGNED_COLUMN_ID] ?? (index !== null && index.unassigned.length === 0);
+
   const toggleCollapse = (key: string) => {
-    setCollapsed((current) => ({ ...current, [key]: !current[key] }));
+    setCollapsed((current) => {
+      const currentValue =
+        key === UNASSIGNED_COLUMN_ID
+          ? (current[key] ?? (index !== null && index.unassigned.length === 0))
+          : current[key] === true;
+
+      return { ...current, [key]: !currentValue };
+    });
   };
 
   const clearDragState = () => {
@@ -251,7 +264,10 @@ export function useOddilyPage() {
     index,
     friendSummary,
     moveOptions,
+    viewMode,
+    setViewMode,
     collapsed,
+    isUnassignedCollapsed,
     toggleCollapse,
     createOpen,
     openCreate: () => {

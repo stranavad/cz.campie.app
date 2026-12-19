@@ -1,4 +1,4 @@
-import { Columns3Icon, LockIcon, PlusIcon } from 'lucide-react';
+import { Columns3Icon, LayoutGridIcon, LockIcon, PlusIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { czechDate } from '@repo/schema/shared';
@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/page-header';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { SegmentedControl, SegmentedControlItem } from '@/components/ui/segmented-control';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LoginRedirect } from '@/core/account';
 import { OddilyBoardContent } from '@/features/oddily/components/oddily-board-content';
@@ -25,9 +26,10 @@ export function OddilyPage() {
     return (
       <div className="flex flex-col gap-4">
         <Skeleton className="h-10 w-48" />
-        <div className="flex gap-4 overflow-hidden">
-          <Skeleton className="h-72 w-80 shrink-0 rounded-3xl" />
-          <Skeleton className="h-72 w-80 shrink-0 rounded-3xl" />
+        <div className="flex gap-3 overflow-hidden">
+          <Skeleton className="h-72 w-64 shrink-0 rounded-3xl" />
+          <Skeleton className="h-72 w-64 shrink-0 rounded-3xl" />
+          <Skeleton className="h-72 w-64 shrink-0 rounded-3xl" />
         </div>
       </div>
     );
@@ -65,6 +67,16 @@ export function OddilyPage() {
                   })}
                 </Badge>
               ) : null}
+              <SegmentedControl aria-label={t('viewMode.label')} className="hidden md:flex">
+                <SegmentedControlItem selected={page.viewMode === 'grid'} onClick={() => page.setViewMode('grid')}>
+                  <LayoutGridIcon aria-hidden="true" className="size-4" />
+                  {t('viewMode.grid')}
+                </SegmentedControlItem>
+                <SegmentedControlItem selected={page.viewMode === 'board'} onClick={() => page.setViewMode('board')}>
+                  <Columns3Icon aria-hidden="true" className="size-4" />
+                  {t('viewMode.board')}
+                </SegmentedControlItem>
+              </SegmentedControl>
               {page.canWrite ? (
                 <Button type="button" onClick={page.openCreate}>
                   <PlusIcon aria-hidden="true" className="size-4" />
@@ -83,9 +95,10 @@ export function OddilyPage() {
           description={t('notices.moduleDisabled')}
         />
       ) : page.boardQuery.isPending ? (
-        <div className="flex gap-4 overflow-hidden">
-          <Skeleton className="h-72 w-80 shrink-0 rounded-3xl" />
-          <Skeleton className="h-72 w-80 shrink-0 rounded-3xl" />
+        <div className="flex gap-3 overflow-hidden">
+          <Skeleton className="h-72 w-64 shrink-0 rounded-3xl" />
+          <Skeleton className="h-72 w-64 shrink-0 rounded-3xl" />
+          <Skeleton className="h-72 w-64 shrink-0 rounded-3xl" />
         </div>
       ) : page.boardQuery.isError || page.board === undefined || page.index === null ? (
         <Alert variant="danger" role="alert">

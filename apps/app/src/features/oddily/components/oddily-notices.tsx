@@ -21,8 +21,12 @@ export function OddilyNotices({
 }: OddilyNoticesProps) {
   const { t } = useTranslation('oddily');
 
+  if (genderFieldEnabled && hasHealthAccess && canWrite && actionError === null) {
+    return null;
+  }
+
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex max-w-4xl flex-col gap-2.5">
       {!genderFieldEnabled ? (
         <Alert variant="warning">
           <AlertTriangleIcon aria-hidden="true" />

@@ -35,49 +35,25 @@ export function OddilyBoardContent({ page, board, index, turnusId }: OddilyBoard
         onDismissError={page.dismissActionError}
       />
 
-      {/* Desktop & tablet (>= md): horizontal board with drag-and-drop plus 1-click move pickers. */}
-      <div className="-mx-1 -mt-1 hidden min-w-0 items-start gap-4 overflow-x-auto px-1 pt-1 pb-4 md:flex">
-        <OddilColumn
-          oddil={null}
-          index={-1}
-          totalOddily={board.oddily.length}
-          members={index.unassigned}
-          participantById={index.participantById}
-          siblingRegistrationIds={index.siblingRegistrationIds}
-          moveOptions={page.moveOptions}
-          canWrite={page.canWrite}
-          isCollapsed={page.collapsed[UNASSIGNED_COLUMN_ID] === true}
-          isDragTarget={page.dragOverColumnKey === UNASSIGNED_COLUMN_ID}
-          draggingParticipantId={page.draggingParticipantId}
-          draggingColumnId={page.draggingColumnId}
-          onToggleCollapse={() => page.toggleCollapse(UNASSIGNED_COLUMN_ID)}
-          onOpenDetail={page.openDetail}
-          onMoveParticipant={page.handleMoveParticipant}
-          onDragParticipantStart={page.onDragParticipantStart}
-          onDragColumnStart={page.onDragColumnStart}
-          onDragEnd={page.onDragEnd}
-          onDragOverColumn={page.onDragOverColumn}
-          onDragLeaveColumn={page.onDragLeaveColumn}
-          onDropParticipant={page.handleMoveParticipant}
-          onDropColumn={page.handleDropColumn}
-        />
-
-        {board.oddily.map((oddil, idx) => (
+      {/* Desktop & tablet (>= md): collapsible left Nezařazení pane beside a wrapping grid or horizontal board. */}
+      <div className="hidden min-w-0 items-start gap-3 md:flex">
+        <div className="sticky top-4 shrink-0 self-start">
           <OddilColumn
-            key={oddil.id}
-            oddil={oddil}
-            index={idx}
+            oddil={null}
+            index={-1}
             totalOddily={board.oddily.length}
-            members={index.membersByOddilId.get(oddil.id) ?? []}
+            members={index.unassigned}
             participantById={index.participantById}
             siblingRegistrationIds={index.siblingRegistrationIds}
             moveOptions={page.moveOptions}
             canWrite={page.canWrite}
-            isCollapsed={page.collapsed[oddil.id] === true}
-            isDragTarget={page.dragOverColumnKey === oddil.id}
+            collapseMode="rail"
+            maxBodyHeight
+            isCollapsed={page.isUnassignedCollapsed}
+            isDragTarget={page.dragOverColumnKey === UNASSIGNED_COLUMN_ID}
             draggingParticipantId={page.draggingParticipantId}
             draggingColumnId={page.draggingColumnId}
-            onToggleCollapse={() => page.toggleCollapse(oddil.id)}
+            onToggleCollapse={() => page.toggleCollapse(UNASSIGNED_COLUMN_ID)}
             onOpenDetail={page.openDetail}
             onMoveParticipant={page.handleMoveParticipant}
             onDragParticipantStart={page.onDragParticipantStart}
@@ -87,27 +63,115 @@ export function OddilyBoardContent({ page, board, index, turnusId }: OddilyBoard
             onDragLeaveColumn={page.onDragLeaveColumn}
             onDropParticipant={page.handleMoveParticipant}
             onDropColumn={page.handleDropColumn}
-            onRename={page.openRename}
-            onDelete={page.openDelete}
-            onShiftOrder={page.handleShiftOrder}
-            vedouciEnabled={board.vedouciEnabled}
-            turnusVedouci={board.turnusVedouci}
-            oddilNameById={oddilNameById}
-            onAssignVedouci={page.handleAssignVedouci}
           />
-        ))}
+        </div>
 
-        {board.oddily.length === 0 ? (
-          <Card className="flex min-h-40 w-80 shrink-0 flex-col items-center justify-center gap-3 p-6 text-center">
-            <p className="text-sm text-muted-foreground">{t(page.canWrite ? 'emptyOddily' : 'emptyOddilyReadOnly')}</p>
-            {page.canWrite ? (
-              <Button type="button" variant="outline" onClick={page.openCreate}>
-                <PlusIcon aria-hidden="true" className="size-4" />
-                {t('createOddil')}
-              </Button>
+        {page.viewMode === 'grid' ? (
+          <div className="grid min-w-0 flex-1 items-start gap-3 [grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr))]">
+            {board.oddily.map((oddil, idx) => (
+              <OddilColumn
+                key={oddil.id}
+                oddil={oddil}
+                index={idx}
+                totalOddily={board.oddily.length}
+                members={index.membersByOddilId.get(oddil.id) ?? []}
+                participantById={index.participantById}
+                siblingRegistrationIds={index.siblingRegistrationIds}
+                moveOptions={page.moveOptions}
+                canWrite={page.canWrite}
+                collapseMode="vertical"
+                fillWidth
+                isCollapsed={page.collapsed[oddil.id] === true}
+                isDragTarget={page.dragOverColumnKey === oddil.id}
+                draggingParticipantId={page.draggingParticipantId}
+                draggingColumnId={page.draggingColumnId}
+                onToggleCollapse={() => page.toggleCollapse(oddil.id)}
+                onOpenDetail={page.openDetail}
+                onMoveParticipant={page.handleMoveParticipant}
+                onDragParticipantStart={page.onDragParticipantStart}
+                onDragColumnStart={page.onDragColumnStart}
+                onDragEnd={page.onDragEnd}
+                onDragOverColumn={page.onDragOverColumn}
+                onDragLeaveColumn={page.onDragLeaveColumn}
+                onDropParticipant={page.handleMoveParticipant}
+                onDropColumn={page.handleDropColumn}
+                onRename={page.openRename}
+                onDelete={page.openDelete}
+                onShiftOrder={page.handleShiftOrder}
+                vedouciEnabled={board.vedouciEnabled}
+                turnusVedouci={board.turnusVedouci}
+                oddilNameById={oddilNameById}
+                onAssignVedouci={page.handleAssignVedouci}
+              />
+            ))}
+
+            {board.oddily.length === 0 ? (
+              <Card className="col-span-full flex min-h-40 max-w-sm flex-col items-center justify-center gap-3 p-6 text-center">
+                <p className="text-sm text-muted-foreground">
+                  {t(page.canWrite ? 'emptyOddily' : 'emptyOddilyReadOnly')}
+                </p>
+                {page.canWrite ? (
+                  <Button type="button" variant="outline" onClick={page.openCreate}>
+                    <PlusIcon aria-hidden="true" className="size-4" />
+                    {t('createOddil')}
+                  </Button>
+                ) : null}
+              </Card>
             ) : null}
-          </Card>
-        ) : null}
+          </div>
+        ) : (
+          <div className="-mx-1 -mt-1 flex min-w-0 flex-1 items-start gap-3 overflow-x-auto px-1 pt-1 pb-4">
+            {board.oddily.map((oddil, idx) => (
+              <OddilColumn
+                key={oddil.id}
+                oddil={oddil}
+                index={idx}
+                totalOddily={board.oddily.length}
+                members={index.membersByOddilId.get(oddil.id) ?? []}
+                participantById={index.participantById}
+                siblingRegistrationIds={index.siblingRegistrationIds}
+                moveOptions={page.moveOptions}
+                canWrite={page.canWrite}
+                collapseMode="rail"
+                isCollapsed={page.collapsed[oddil.id] === true}
+                isDragTarget={page.dragOverColumnKey === oddil.id}
+                draggingParticipantId={page.draggingParticipantId}
+                draggingColumnId={page.draggingColumnId}
+                onToggleCollapse={() => page.toggleCollapse(oddil.id)}
+                onOpenDetail={page.openDetail}
+                onMoveParticipant={page.handleMoveParticipant}
+                onDragParticipantStart={page.onDragParticipantStart}
+                onDragColumnStart={page.onDragColumnStart}
+                onDragEnd={page.onDragEnd}
+                onDragOverColumn={page.onDragOverColumn}
+                onDragLeaveColumn={page.onDragLeaveColumn}
+                onDropParticipant={page.handleMoveParticipant}
+                onDropColumn={page.handleDropColumn}
+                onRename={page.openRename}
+                onDelete={page.openDelete}
+                onShiftOrder={page.handleShiftOrder}
+                vedouciEnabled={board.vedouciEnabled}
+                turnusVedouci={board.turnusVedouci}
+                oddilNameById={oddilNameById}
+                onAssignVedouci={page.handleAssignVedouci}
+              />
+            ))}
+
+            {board.oddily.length === 0 ? (
+              <Card className="flex min-h-40 w-64 shrink-0 flex-col items-center justify-center gap-3 p-6 text-center">
+                <p className="text-sm text-muted-foreground">
+                  {t(page.canWrite ? 'emptyOddily' : 'emptyOddilyReadOnly')}
+                </p>
+                {page.canWrite ? (
+                  <Button type="button" variant="outline" onClick={page.openCreate}>
+                    <PlusIcon aria-hidden="true" className="size-4" />
+                    {t('createOddil')}
+                  </Button>
+                ) : null}
+              </Card>
+            ) : null}
+          </div>
+        )}
       </div>
 
       {/* Phones (< md): pickers-only stacked collapsible sections, zero drag-and-drop. */}
@@ -121,7 +185,7 @@ export function OddilyBoardContent({ page, board, index, turnusId }: OddilyBoard
           siblingRegistrationIds={index.siblingRegistrationIds}
           moveOptions={page.moveOptions}
           canWrite={page.canWrite}
-          isCollapsed={page.collapsed[UNASSIGNED_COLUMN_ID] === true}
+          isCollapsed={page.isUnassignedCollapsed}
           onToggleCollapse={() => page.toggleCollapse(UNASSIGNED_COLUMN_ID)}
           onOpenDetail={page.openDetail}
           onMoveParticipant={page.handleMoveParticipant}
