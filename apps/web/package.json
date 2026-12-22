@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && wrangler deploy --dry-run --env= --outdir node_modules/.tmp/worker",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 XDG_CONFIG_HOME=/tmp astro build && XDG_CONFIG_HOME=/tmp wrangler deploy --dry-run --env= --outdir node_modules/.tmp/worker",
     "preview": "wrangler dev",
     "deploy:production": "SITE_ENV=production astro build && wrangler deploy --env=",
     "deploy:dev": "SITE_ENV=dev astro build && wrangler deploy --env dev",

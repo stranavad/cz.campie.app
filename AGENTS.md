@@ -33,9 +33,9 @@ The workspaces are scaffolded by issue 02; until then their `AGENTS.md` describe
 
 ## Reference implementation: Tábor Domino
 
-Campie generalises Tábor Domino, a single-camp system by the same author. Its repository is at:
+Campie generalises Tábor Domino, a single-camp system by the same author. Its repository lives in the sibling directory:
 
-`/Users/davidstranava/programming/tabor-domino-monorepo`
+`../tabor-domino-monorepo` (e.g. `~/programming/tabor-domino-monorepo`)
 
 Every "Port from Domino" path in an issue is relative to that repository. Read it for domain knowledge and code to port. Never modify it from here, and never copy Domino-specific names, texts, legal identity or secrets into this repository. Where Domino and the spec disagree, the spec wins; the spec's "Further Notes" list the deliberate divergences. Ported code is adapted to this repository's guidelines and versions, not kept in Domino's shape.
 

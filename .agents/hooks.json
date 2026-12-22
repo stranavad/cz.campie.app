@@ -1,0 +1,16 @@
+{
+  "campie-safety-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "read_file|run_command|edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/agy-safety-guard.mjs",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
