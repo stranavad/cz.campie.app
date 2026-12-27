@@ -1,6 +1,7 @@
 ---
 import { footer } from '../content/site.ts';
 import { href } from '../lib/href.ts';
+import { toHtml } from '../lib/inline.ts';
 import { footerNav } from '../lib/nav.ts';
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
@@ -18,7 +19,10 @@ const kitLink =
     <div class="flex flex-col gap-3 text-[14px] leading-relaxed text-muted">
       <Logo />
       <span>{footer.brand}</span>
-      <span class="text-[13px]">{footer.contactLine}</span>
+      <span
+        class="text-[13px] [&_a]:text-muted [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-ink"
+        set:html={toHtml(footer.contactLine)}
+      />
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
         {footer.socials.map((item) => (
           <a

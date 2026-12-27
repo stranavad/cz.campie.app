@@ -29,6 +29,7 @@ export const site = {
   },
   operator: {
     name: 'David Stráňava',
+    url: 'https://stranava.cz/',
     ico: '21766941',
     address: 'Žitná 606/29, Nové Město, 110 00 Praha 1',
   },
@@ -128,7 +129,7 @@ export const footer = {
   navLabel: 'Patička',
   brand:
     'Systém pro dětské tábory - přihlášky, platby, zdraví, oddíly i táborová pošta. Průvodce a vzory zdarma pro všechny pořadatele.',
-  contactLine: `${site.email} · ${site.operator.name}, IČO: ${site.operator.ico} · ${site.operator.address}`,
+  contactLine: `${site.email} · [${site.operator.name}](${site.operator.url}), IČO: ${site.operator.ico} · ${site.operator.address}`,
   socials: site.socials,
   columns: {
     product: { title: site.name, links: [features, pricing, security, login, signup] },

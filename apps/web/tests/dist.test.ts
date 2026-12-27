@@ -114,6 +114,7 @@ describe('the built site', () => {
     const footerLinks = [
       'href="/#cenik"',
       ...site.socials.map((item) => `href="${item.href}"`),
+      `<a href="${site.operator.url}">${site.operator.name}</a>, IČO: ${site.operator.ico}`,
       ...guides.map((guide) => `href="/pruvodce/${guide.slug}"`),
       ...documents.map((item) => `href="/vzory/${item.slug}"`),
       'href="/pruvodce"',
@@ -233,6 +234,16 @@ describe('the built site', () => {
     };
     const org = data['@graph'].find((node) => node['@type'] === 'Organization');
     expect(org?.sameAs).toEqual([site.repoUrl, ...site.socials.map((item) => item.href)]);
+  });
+
+  it('links the operator to their own website as the founder in JSON-LD', () => {
+    const data = JSON.parse(
+      head(read('index.html'), /<script type="application\/ld\+json">([\s\S]*?)<\/script>/) ?? '{}',
+    ) as {
+      '@graph': { '@type': string; founder?: { name: string; url: string } }[];
+    };
+    const org = data['@graph'].find((node) => node['@type'] === 'Organization');
+    expect(org?.founder).toMatchObject({ name: site.operator.name, url: site.operator.url });
   });
 
   it('contains no em-dash and no placeholder left from the design', () => {

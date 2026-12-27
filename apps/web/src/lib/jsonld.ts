@@ -30,6 +30,7 @@ function graph(key: IndexedPageKey) {
       founder: {
         '@type': 'Person',
         name: site.operator.name,
+        url: site.operator.url,
         affiliation: { '@type': 'Organization', name: site.origin.name, url: site.origin.url },
       },
       identifier: { '@type': 'PropertyValue', propertyID: 'IČO', value: site.operator.ico },
