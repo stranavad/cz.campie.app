@@ -1,6 +1,14 @@
 {
   "title": "Založení organizace",
-  "intro": "Založte svou organizaci na {{productName}}. Jakmile ji provozovatel schválí, můžete zveřejnit přihlášky na své tábory.",
+  "intro": "Tábor začnete chystat hned po odeslání. Organizaci schválíme do 24 hodin a pak můžete otevřít přihlášky rodičům.",
+  "prepare": {
+    "title": "Než začnete",
+    "points": {
+      "details": "Připravte si IČO, sídlo a jméno statutárního zástupce, jak jsou v rejstříku.",
+      "authority": "Formulář odesílá člověk, který smí za organizaci jednat. Součástí jsou obchodní podmínky a smlouva o zpracování osobních údajů.",
+      "card": "Platební kartu nechceme."
+    }
+  },
   "dataPage": "Než organizaci založíte, přečtěte si, <a>kde a jak data ukládáme a kdo je zpracovává</a>.",
   "organisation": {
     "legend": "Organizace",
@@ -52,6 +60,7 @@
     "unexpected": "Organizaci se nepodařilo založit. Zkuste to prosím znovu."
   },
   "submit": "Odeslat ke schválení",
+  "submitHint": "Po odeslání vás rovnou provedeme nastavením tábora. Na schválení čekat nemusíte.",
   "pitch": {
     "title": "Přihlášky na tábor bez papírů",
     "lead": "Rodiče přihlásí děti online, zaplatí přes QR kód a podepíšou souhlasy v telefonu. Vy máte vše na jednom místě.",
