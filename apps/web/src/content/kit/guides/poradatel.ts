@@ -10,37 +10,50 @@ export const poradatel = {
     'Ohlášení zotavovací akce hygieně měsíc předem, rozbor vody, instruktáž vedoucích, dokumentace a jak dlouho ji uchovat. Přehled povinností pořadatele s odkazy na zákon.',
   lead: 'Co musí zařídit ten, kdo děti na tábor přijímá. Seřazeno podle toho, kdy to přijde na řadu.',
   summary: 'Ohlášení hygieně, voda, instruktáž, dokumentace a lhůty.',
+  brief: [
+    {
+      smallToo: true,
+      text: 'Ověřte místo. Na akci v lese potřebujete **souhlas vlastníka lesa** a oznámení 30 dnů předem.',
+      section: 'misto',
+    },
+    { smallToo: true, text: 'Zajistěte dost pitné vody i na vaření, mytí a čištění zubů.', section: 'voda' },
+    { text: 'Nemáte vodu z vodovodu? Nechte udělat **krácený rozbor**, ne starší než 3 měsíce.', section: 'voda' },
+    {
+      smallToo: true,
+      text: 'Od vedoucích, kuchařů a dalších lidí na táboře si vyžádejte **výpis pro práci s dětmi**. Výjimku mají pedagogové a zdravotníci z povolání.',
+      section: 'lide',
+    },
+    { text: 'Zajistěte zdravotníka a instruktáž pro všechny, kdo na táboře působí.', section: 'lide' },
+    { text: 'Zotavovací akci ohlaste krajské hygienické stanici **měsíc předem**.', section: 'ohlaseni' },
+    { text: 'Deník, seznam účastníků, prohlášení a výpisy z posudků uchovejte **6 měsíců**.', section: 'dokumentace' },
+  ],
   sections: [
     {
-      id: 'ohlaseni',
-      title: 'Ohlášení hygieně',
+      id: 'misto',
+      title: 'Místo konání',
       facts: [
         {
-          text: 'Zotavovací akci ohlásíte krajské hygienické stanici **jeden měsíc před zahájením**.',
+          text: 'Tábor nesmí stát tam, kde lze čekat znečištění ovzduší nebo hluk nad hygienické limity, a k pozemku musí vést přístupová cesta.',
           basis: 'law',
-          cites: [par('z258', '8', '3')],
-          quote:
-            'Pořádající osoba nebo škola, která vysílá děti na školu v přírodě na dobu delší než 5 dnů, je povinna jeden měsíc před zahájením zotavovací akce nebo školy v přírodě ohlásit příslušnému orgánu ochrany veřejného zdraví',
+          cites: [par('v106', '2')],
         },
         {
-          text: 'V ohlášení uvedete termín a místo (adresu nebo katastrální území a zeměpisné souřadnice), počet dětí v každém běhu s daty začátku a konce, způsob zabezpečení pitnou vodou, způsob stravování a jméno a telefon odpovědné osoby přítomné na každém běhu.',
+          text: 'V lese je zakázáno tábořit mimo vyhrazená místa a rozdělávat oheň, a to i do 50 metrů od okraje lesa. Výjimku může povolit vlastník lesa.',
           basis: 'law',
-          cites: [par('z258', '8', '3')],
+          cites: [par('z289', '20', '1', 'k'), par('z289', '20', '2'), par('z289', '20', '4')],
+          smallToo: true,
         },
         {
-          text: 'Ohlásit lze písemně, datovou schránkou nebo přes veřejný webový registr na `eregpublicsecure.uzis.cz/Registr/SZD`.',
-          basis: 'authority',
-          cites: [at('mzdRekreace'), at('portalOhlaseni')],
+          text: 'Organizovanou akci v lese oznámíte nejméně 30 dnů předem obecnímu úřadu obce s rozšířenou působností a potřebujete k ní písemný souhlas vlastníka lesa.',
+          basis: 'law',
+          cites: [par('z289', '20', '5')],
+          smallToo: true,
         },
         {
-          text: 'Formulář ohlášení najdete na webu své krajské hygienické stanice. Příslušná je stanice podle místa konání tábora.',
-          basis: 'authority',
-          cites: [at('portalOhlaseni')],
-        },
-        {
-          text: 'Termín si dejte do kalendáře s rezervou: měsíc se počítá od začátku prvního běhu a pozdní ohlášení je přestupek.',
-          basis: 'advice',
-          cites: [par('z258', '8', '3'), par('z258', '92d', '3', 'a')],
+          text: 'Stanový tábor do 60 dětí do 15 let nepotřebuje povolení k vypouštění odpadních vod z kuchyně a hygieny, pokud učiní opatření, aby neohrozil jakost povrchových a podzemních vod.',
+          basis: 'law',
+          cites: [par('z254', '8', '3', 'h')],
+          smallToo: true,
         },
       ],
     },
@@ -78,7 +91,14 @@ export const poradatel = {
       title: 'Lidé na táboře',
       facts: [
         {
-          text: 'Na táboře smí působit jen lidé, kteří splňují zákonné podmínky: zdravotní způsobilost dozoru a zdravotníka, znalosti hygieny u stravování a od roku 2027 čistý záznam pro práci s dětmi.',
+          text: 'Od každého, kdo na akci působí, převezmete **výpis z rejstříku trestů pro práci s dětmi**, ne starší než 3 měsíce. Nepředávají ho jen pedagogičtí a zdravotničtí pracovníci. Platí to i na malé akci.',
+          basis: 'law',
+          cites: [par('z258from2027', '10', '4'), par('z258from2027', '12')],
+          since: '2027-01-01',
+          smallToo: true,
+        },
+        {
+          text: 'Na táboře smí působit jen lidé, kteří splňují zákonné podmínky: zdravotní způsobilost dozoru a zdravotníka, znalosti hygieny u stravování a od roku 2027 i to, že nemají záznam v evidenci pro práci s dětmi.',
           basis: 'law',
           cites: [par('z258', '11', '1', 'b'), par('z258from2027', '10')],
         },
@@ -100,6 +120,39 @@ export const poradatel = {
       ],
     },
     {
+      id: 'ohlaseni',
+      title: 'Ohlášení hygieně',
+      facts: [
+        {
+          text: 'Zotavovací akci ohlásíte krajské hygienické stanici **jeden měsíc před zahájením**.',
+          basis: 'law',
+          cites: [par('z258', '8', '3')],
+          quote:
+            'Pořádající osoba nebo škola, která vysílá děti na školu v přírodě na dobu delší než 5 dnů, je povinna jeden měsíc před zahájením zotavovací akce nebo školy v přírodě ohlásit příslušnému orgánu ochrany veřejného zdraví',
+        },
+        {
+          text: 'V ohlášení uvedete termín a místo (adresu nebo katastrální území a zeměpisné souřadnice), počet dětí v každém běhu s daty začátku a konce, způsob zabezpečení pitnou vodou, způsob stravování a jméno a telefon odpovědné osoby přítomné na každém běhu.',
+          basis: 'law',
+          cites: [par('z258', '8', '3')],
+        },
+        {
+          text: 'Ohlásit lze písemně, datovou schránkou nebo přes [veřejný webový registr](https://eregpublicsecure.uzis.cz/Registr/SZD).',
+          basis: 'authority',
+          cites: [at('mzdRekreace'), at('portalOhlaseni')],
+        },
+        {
+          text: 'Formulář ohlášení najdete na webu své krajské hygienické stanice. Příslušná je stanice podle místa konání tábora.',
+          basis: 'authority',
+          cites: [at('portalOhlaseni')],
+        },
+        {
+          text: 'Termín si dejte do kalendáře s rezervou: měsíc se počítá od začátku prvního běhu a pozdní ohlášení je přestupek.',
+          basis: 'advice',
+          cites: [par('z258', '8', '3'), par('z258', '92d', '3', 'a')],
+        },
+      ],
+    },
+    {
       id: 'dokumentace',
       title: 'Dokumentace a jak dlouho ji uchovat',
       facts: [
@@ -116,7 +169,7 @@ export const poradatel = {
           cites: [par('z258', '11', '1', 'c'), par('z258', '11', '1', 'b')],
         },
         {
-          text: 'Osobu, která má dítě v péči, informujete o zdravotních potížích, které dítě na táboře prodělalo, a o případném kontaktu s infekcí. Formu zákon neurčuje.',
+          text: 'Rodiče nebo jinou osobu, která má dítě v péči, informujete o zdravotních potížích, které dítě na táboře prodělalo, a o případném kontaktu s infekcí. Formu zákon neurčuje.',
           basis: 'law',
           cites: [par('z258', '11', '1', 'f')],
         },
@@ -124,35 +177,6 @@ export const poradatel = {
           text: 'Účetní doklady uchováváte 5 let, účetní závěrku 10 let. To se týká i dokladů o platbách za tábor.',
           basis: 'law',
           cites: [par('z563', '31', '2')],
-          smallToo: true,
-        },
-      ],
-    },
-    {
-      id: 'misto',
-      title: 'Místo konání',
-      facts: [
-        {
-          text: 'Tábor nesmí stát tam, kde lze čekat znečištění ovzduší nebo hluk nad hygienické limity, a k pozemku musí vést přístupová cesta.',
-          basis: 'law',
-          cites: [par('v106', '2')],
-        },
-        {
-          text: 'V lese je zakázáno tábořit mimo vyhrazená místa a rozdělávat oheň, a to i do 50 metrů od okraje lesa. Výjimku může povolit vlastník lesa.',
-          basis: 'law',
-          cites: [par('z289', '20', '1', 'k'), par('z289', '20', '2'), par('z289', '20', '4')],
-          smallToo: true,
-        },
-        {
-          text: 'Organizovanou akci v lese oznámíte nejméně 30 dnů předem obecnímu úřadu obce s rozšířenou působností a potřebujete k ní písemný souhlas vlastníka lesa.',
-          basis: 'law',
-          cites: [par('z289', '20', '5')],
-          smallToo: true,
-        },
-        {
-          text: 'Stanový tábor do 60 dětí do 15 let nepotřebuje povolení k vypouštění odpadních vod z kuchyně a hygieny, pokud učiní opatření, aby neohrozil jakost povrchových a podzemních vod.',
-          basis: 'law',
-          cites: [par('z254', '8', '3', 'h')],
           smallToo: true,
         },
       ],

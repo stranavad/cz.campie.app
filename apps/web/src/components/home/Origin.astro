@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+
+import dejv from '../../assets/dejv-portrait.jpg';
+import { home } from '../../content/home.ts';
+import { href } from '../../lib/href.ts';
+import { toHtml } from '../../lib/inline.ts';
+
+const { origin } = home;
+---
+
+<section id={origin.id} class="section-air border-y border-line bg-card text-ink">
+  <div class="wrap flex flex-wrap items-center gap-x-14 gap-y-7">
+    <Image
+      src={dejv}
+      alt={origin.photoAlt}
+      widths={[200, 400]}
+      sizes="200px"
+      class="block size-[clamp(120px,16cqw,200px)] flex-none rounded-full bg-chip object-cover"
+    />
+    <div class="flex min-w-0 flex-[1_1_420px] flex-col items-start gap-4">
+      <span class="eyebrow">{origin.eyebrow}</span>
+      <h2 class="h-section max-w-[18ch]">{origin.title}</h2>
+      <p class="lead m-0 max-w-[60ch] text-muted [&_a]:text-ink [&_a]:underline" set:html={toHtml(origin.text)} />
+      <p class="m-0 max-w-[60ch] text-[clamp(17px,1.5cqw,19px)] font-semibold">{origin.offer}</p>
+      <a href={href(origin.cta.href)} class="btn btn-ghost">
+        {origin.cta.label}
+      </a>
+    </div>
+  </div>
+</section>

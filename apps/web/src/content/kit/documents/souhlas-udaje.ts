@@ -39,9 +39,21 @@ export const souhlasUdaje = {
       },
     },
     {
-      id: 'web-a-socialni-site',
-      title: 'Fotografie a videa na webu a sociálních sítích pořadatele',
-      text: 'Účel: propagace činnosti pořadatele.\nKde: webové stránky pořadatele a jeho profily na sociálních sítích.\nDoba: nejdéle tři roky od pořízení.',
+      id: 'web',
+      title: 'Fotografie a videa na webu pořadatele',
+      text: 'Účel: propagace činnosti pořadatele.\nKde: webové stránky pořadatele.\nDoba: nejdéle tři roky od pořízení.',
+      kind: 'choice',
+      defaultOn: true,
+      why: {
+        text: 'Web vidí každý, proto ho nespojujte s uzavřenou galerií ani se sociálními sítěmi. Rodič tak může říct ano jen tomu, co mu nevadí.',
+        basis: 'advice',
+        cites: [at('uoouSkolstvi'), par('oz', '85')],
+      },
+    },
+    {
+      id: 'socialni-site',
+      title: 'Fotografie a videa na sociálních sítích pořadatele',
+      text: 'Účel: propagace činnosti pořadatele.\nKde: profily pořadatele na sociálních sítích.\nDoba: nejdéle tři roky od pořízení.',
       kind: 'choice',
       defaultOn: true,
       why: {

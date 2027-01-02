@@ -1,5 +1,6 @@
 ---
 import { home } from '../../content/home.ts';
+import ArrowLink from '../ArrowLink.astro';
 import YearStep from '../illustrations/YearStep.astro';
 
 const { year } = home;
@@ -13,8 +14,8 @@ const { year } = home;
     </div>
     <ol class="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-6 p-0">
       {year.steps.map((step, index) => (
-        <li class="flex min-h-[220px] min-w-0 items-center gap-5 rounded-2xl border border-line bg-paper p-7">
-          <div class="flex min-w-0 flex-1 flex-col gap-2 self-start">
+        <li class="flex min-w-0 flex-col justify-between gap-5 rounded-2xl border border-line bg-paper p-6 lg:min-h-[220px] lg:p-7">
+          <div class="flex min-w-0 flex-col gap-2">
             <span class="flex items-center gap-2 font-mono text-[12.5px] font-semibold text-muted uppercase">
               <span class="flex size-7 flex-none items-center justify-center rounded-full bg-fire text-ink-fixed">
                 {index + 1}
@@ -37,5 +38,6 @@ const { year } = home;
         </li>
       ))}
     </ol>
+    <ArrowLink cta={year.all} class="self-start text-ink" />
   </div>
 </section>

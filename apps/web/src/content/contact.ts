@@ -6,8 +6,8 @@ import type { Cta, PageHero } from './types.ts';
 export const contact = {
   hero: {
     eyebrow: 'Kontakt',
-    title: 'Napište nám',
-    lead: 'Chcete Campie vyzkoušet, nebo se na něco zeptat? Napište mi. Přihlášku vám rád nastavím sám: pošlete mi tu současnou (Word, PDF, Google formulář) a do 48 hodin ji máte v Campie.',
+    title: 'Napište mi',
+    lead: 'Vaši přihlášku do 48 hodin nastavím za vás. Stačí napsat, na e-mailu se pak domluvíme, jak mi pošlete tu současnou: Word, PDF nebo Google formulář. Odpovím i na cokoli dalšího.',
   } satisfies PageHero,
   email: site.email,
   socials: site.socials,
@@ -30,8 +30,8 @@ export const contact = {
     trap: 'Tohle pole nechte prázdné',
     submit: 'Odeslat zprávu',
     privacy:
-      'Údaje z formuláře použijeme jen k odpovědi na vaši zprávu. Podrobnosti jsou v [Zásadách ochrany osobních údajů](app:/ochrana-udaju).',
-    noscript: `Formulář potřebuje zapnutý JavaScript kvůli ochraně proti spamu. Napište nám rovnou na ${site.email}.`,
+      'Údaje z formuláře použiji jen k odpovědi na vaši zprávu. Podrobnosti jsou v [Zásadách ochrany osobních údajů](app:/ochrana-udaju).',
+    noscript: `Formulář potřebuje zapnutý JavaScript kvůli ochraně proti spamu. Napište mi rovnou na ${site.email}.`,
   },
 } as const;
 

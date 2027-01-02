@@ -1,0 +1,41 @@
+---
+// The payments of a Turnus on a phone, where the admin list does not fit: three counts and three
+// Registrations with their state. Demo values, the same children as in the admin screens.
+interface Props {
+  label: string;
+}
+
+const counts = [
+  { value: '24', text: 'Zaplaceno' },
+  { value: '8', text: 'Částečně' },
+  { value: '3', text: 'Po splatnosti' },
+];
+const rows = [
+  { name: 'Eliška Dvořáková', paid: '6 900 Kč', state: 'Zaplaceno', tone: 'bg-app-ok text-app-ok-fg' },
+  { name: 'Anna Nováková', paid: '2 000 z 6 900 Kč', state: 'Částečně', tone: 'bg-app-warn text-app-warn-fg' },
+  { name: 'Matěj Svoboda', paid: '0 z 6 900 Kč', state: 'Po splatnosti', tone: 'bg-app-bad text-app-bad-fg' },
+];
+---
+
+<div role="img" aria-label={Astro.props.label} class="card flex w-full max-w-[420px] flex-col gap-3.5 p-5 lg:hidden">
+  <strong class="text-[16px]">1. turnus · platby</strong>
+  <div class="grid grid-cols-3 gap-2">
+    {counts.map((count) => (
+      <span class="flex flex-col rounded-xl bg-chip px-3 py-2.5">
+        <span class="font-display text-[24px] leading-tight font-extrabold">{count.value}</span>
+        <span class="text-[13px] text-muted">{count.text}</span>
+      </span>
+    ))}
+  </div>
+  {rows.map((row) => (
+    <span class="flex items-center justify-between gap-3 border-t border-line pt-3">
+      <span class="flex min-w-0 flex-col">
+        <b class="text-[15px]">{row.name}</b>
+        <span class="text-[13.5px] text-muted">{row.paid}</span>
+      </span>
+      <span class:list={['inline-flex h-7 flex-none items-center rounded-full px-2.5 text-[13px] font-bold', row.tone]}>
+        {row.state}
+      </span>
+    </span>
+  ))}
+</div>

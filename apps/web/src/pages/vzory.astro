@@ -20,31 +20,36 @@ const page = documentsIndexPage();
     </header>
 
     <section aria-label={page.hero.eyebrow} class="wrap pb-[clamp(44px,5cqw,64px)]">
-      <ul class="m-0 grid list-none gap-4 p-0 md:grid-cols-2">
+      <ul class="m-0 grid list-none gap-4 p-0 md:grid-cols-2 xl:grid-cols-3">
         {page.cards.map((card) => (
           <li class="card flex flex-col gap-3.5 rounded-2xl p-[clamp(18px,2cqw,24px)] transition-[border-color,box-shadow] duration-150 hover:border-line2 hover:shadow-md">
             <a href={card.href} tabindex="-1" aria-hidden="true" class="block max-sm:hidden">
               <SheetDrawing slug={card.slug} size="lg" />
             </a>
-            <Tag label={card.tag} tone={card.tagTone} />
+            <Tag label={card.tag} />
             <h2 class="h-card text-[clamp(21px,1.9cqw,26px)] leading-[1.15] tracking-[-0.02em] text-balance">
               <a href={card.href} class="text-ink no-underline hover:underline hover:underline-offset-4">
                 {card.title}
               </a>
             </h2>
-            <p class="m-0 flex-1 text-[15.5px] leading-relaxed text-muted">{card.summary}</p>
-            <div class="mt-1 flex flex-wrap gap-2.5">
-              <a href={card.customise.href} class="btn h-11 gap-2 px-5 text-[14.5px]">
-                {card.customise.label}
-                <Icon name="arrow" size={16} />
-              </a>
+            <p class="m-0 flex-1 text-[16px] leading-[1.5] text-muted">{card.summary}</p>
+            <div class="mt-1 grid grid-cols-2 gap-2">
               <a
                 href={card.blank.href}
                 download={card.blank.download}
+                aria-label={`${card.blank.label}: ${card.title}`}
                 {...card.blank.event}
-                class="btn btn-ghost h-11 px-5 text-[14.5px]"
+                class="btn h-11 justify-center gap-2 px-2 text-[14.5px] whitespace-nowrap"
               >
+                <Icon name="download" size={17} stroke={2.4} />
                 {card.blank.label}
+              </a>
+              <a
+                href={card.customise.href}
+                aria-label={`${card.customise.label}: ${card.title}`}
+                class="btn btn-ghost h-11 justify-center px-2 text-[14.5px] whitespace-nowrap"
+              >
+                {card.customise.label}
               </a>
             </div>
           </li>

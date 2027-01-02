@@ -1,6 +1,6 @@
 ---
-// A template as the design's template card: a drawn sheet, the name and what kind of template it is (an
-// official form is outlined). The whole card is the link.
+// A template as the design's template card: a drawn sheet, the name and who needs it. The whole card is the
+// link.
 import type { TemplateCardView } from '../../lib/kit/links.ts';
 import SheetDrawing from './SheetDrawing.astro';
 import Tag from './Tag.astro';
@@ -26,6 +26,6 @@ const { card, heading: Heading, surface = 'card' } = Astro.props;
     {card.title}
   </Heading>
   <span class="mt-auto">
-    <Tag label={card.tag} tone={card.tagTone} />
+    <Tag label={card.tag} />
   </span>
 </a>

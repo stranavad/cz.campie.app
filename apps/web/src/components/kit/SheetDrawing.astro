@@ -1,5 +1,5 @@
 ---
-// A quiet miniature preview of each template's document, with low-opacity text so the four documents
+// A quiet miniature preview of each template's document, with low-opacity text so the documents
 // are immediately distinguishable without stealing attention. Paper-coloured in both themes.
 import type { DocumentSlug } from '../../content/kit/types.ts';
 
@@ -87,6 +87,20 @@ const { slug = 'prohlaseni-o-bezinfekcnosti', size = 'sm' } = Astro.props;
           </span>
         </span>
       </span>
+      <span class="mt-auto ml-auto border-t border-sheet-rule/40 pt-0.5 text-[7.5px] text-sheet-muted/50 group-data-[size=lg]/sheet:text-[8.5px]">
+        Podpis zákonného zástupce
+      </span>
+    </>
+  ) : slug === 'prihlaska-na-tabor' ? (
+    <>
+      <b class="font-semibold tracking-[0.02em] text-sheet-ink/60 uppercase">Přihláška na tábor</b>
+      <span class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[7.5px] group-data-[size=lg]/sheet:gap-y-2.5 group-data-[size=lg]/sheet:text-[9px]">
+        <span class="border-b border-sheet-rule/30 pb-0.5">Jméno dítěte</span>
+        <span class="border-b border-sheet-rule/30 pb-0.5">Datum narození</span>
+        <span class="border-b border-sheet-rule/30 pb-0.5">Zákonný zástupce</span>
+        <span class="border-b border-sheet-rule/30 pb-0.5">Telefon</span>
+      </span>
+      <span>Dítě smí vyzvednout:</span>
       <span class="mt-auto ml-auto border-t border-sheet-rule/40 pt-0.5 text-[7.5px] text-sheet-muted/50 group-data-[size=lg]/sheet:text-[8.5px]">
         Podpis zákonného zástupce
       </span>

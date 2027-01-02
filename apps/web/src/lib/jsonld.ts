@@ -66,14 +66,14 @@ function graph(key: IndexedPageKey) {
           },
           {
             '@type': 'Offer',
-            name: `Za přihlášku nad ${pricing.freeParticipants} dětí`,
+            name: `Za každé dítě nad ${pricing.freeParticipants} za sezónu`,
             price: pricing.pricePerParticipant,
             priceCurrency: pricing.currency,
             priceSpecification: {
               '@type': 'UnitPriceSpecification',
               price: pricing.pricePerParticipant,
               priceCurrency: pricing.currency,
-              unitText: 'přihláška',
+              unitText: 'dítě a sezóna',
             },
           },
         ],

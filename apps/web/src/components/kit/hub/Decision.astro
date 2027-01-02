@@ -1,6 +1,6 @@
 ---
 // Step 1 "Jaká akce to je?": the two kinds of event side by side, each with its rule and source, an
-// example, what follows from it and how many rules bind it; then the two notes and the whole guide.
+// example, what follows from it and what that means for the reader; then the two notes and the whole guide.
 import { kitLabels } from '../../../content/kit/hub.ts';
 import type { HubPage } from '../../../lib/kit/pages.ts';
 import ArrowLink from '../../ArrowLink.astro';
@@ -56,16 +56,15 @@ const label = 'font-mono text-[12.5px] font-semibold tracking-[0.06em] text-mute
             <p class:list={[label, 'm-0']}>{decision.pointsTitle}</p>
             <ul class="m-0 flex list-none flex-col gap-2 p-0">
               {column.points.map((point) => (
-                <li class="relative pl-5 text-[15px] leading-[1.5] text-muted before:absolute before:top-[0.6em] before:left-[2px] before:size-[6px] before:rounded-full before:border-[1.5px] before:border-ink group-data-strong/col:before:bg-ink">
+                <li class="relative pl-5 text-[16px] leading-[1.5] text-muted before:absolute before:top-[0.6em] before:left-[2px] before:size-[6px] before:rounded-full before:border-[1.5px] before:border-ink group-data-strong/col:before:bg-ink">
                   {point}
                 </li>
               ))}
             </ul>
           </div>
 
-          <p class="m-0 mt-auto border-t border-line pt-4 text-[14.5px] leading-[1.6] text-muted">
-            <b class="mr-1 font-mono text-[17px] text-ink">{column.count.number}</b>
-            {column.count.text}
+          <p class="m-0 mt-auto border-t border-line pt-4 text-[15.5px] leading-[1.6] text-ink">
+            {column.summary}
             {column.tag && <Tag label={column.tag} />}
           </p>
         </article>

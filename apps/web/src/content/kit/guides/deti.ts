@@ -10,6 +10,16 @@ export const deti = {
     'Posudek o zdravotní způsobilosti dítěte platí dva roky, prohlášení o bezinfekčnosti nesmí být starší než jeden den. Co přesně zákon žádá, kdo co podepisuje a co s dokumenty po táboře.',
   lead: 'Na zotavovací akci smíte přijmout jen dítě, které splňuje čtyři podmínky. Dvě potvrzuje lékař, dvě rodič.',
   summary: 'Posudek od lékaře, očkování a prohlášení o bezinfekčnosti.',
+  brief: [
+    {
+      text: 'Na zotavovací akci potřebuje dítě **posudek od lékaře** a **prohlášení o bezinfekčnosti** od rodiče.',
+      section: 'ctyri-podminky',
+    },
+    { text: 'Posudek platí **2 roky** od vystavení, pokud se zdraví dítěte nezměnilo.', section: 'posudek' },
+    { text: 'Bezinfekčnost rodič podepisuje **v den odjezdu nebo den předem**.', section: 'bezinfekcnost' },
+    { text: 'Babička ji podepsat může, ale jen s písemným zmocněním od rodiče.', section: 'bezinfekcnost' },
+    { text: 'U převzetí papírů má být zdravotník.', section: 'prevzeti' },
+  ],
   sections: [
     {
       id: 'ctyri-podminky',
@@ -60,6 +70,11 @@ export const deti = {
           since: '2026-01-01',
           change:
             'Posudek o zdravotní způsobilosti dítěte má nový vzor. Formuláře z dřívějších let vyhlášce neodpovídají.',
+        },
+        {
+          text: 'Platný posudek na starším formuláři kvůli tomu neodmítejte. Dva roky počítá zákon od data vystavení.',
+          basis: 'advice',
+          cites: [par('z258', '9', '3')],
         },
         {
           text: 'Posudek po skončení tábora vracíte rodičům. Junák svým vedoucím doporučuje brát si od rodičů rovnou kopii a originál nechat doma.',

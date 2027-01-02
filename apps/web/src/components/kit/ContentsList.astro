@@ -40,7 +40,9 @@ const { title, items, allGuides } = Astro.props;
               href={item.href}
               class="flex min-h-10 items-baseline gap-3 rounded-lg px-2 py-2 text-[15px] leading-snug text-ink no-underline hover:bg-chip"
             >
-              <span class="font-mono text-[12px] font-semibold text-muted">{item.number}</span>
+              <span data-rule-count class="font-mono text-[12px] font-semibold text-muted">
+                {item.number}
+              </span>
               {item.label}
             </a>
           </li>
@@ -57,11 +59,15 @@ const { title, items, allGuides } = Astro.props;
               href={item.href}
               class="group/entry -ml-px grid grid-cols-[24px_minmax(0,1fr)] gap-x-1 border-l-2 border-transparent py-1.5 pr-2 pl-3.5 text-ink no-underline transition-colors hover:border-ink"
             >
-              <span class="pt-[2px] font-mono text-[11.5px] font-semibold text-muted">{item.number}</span>
-              <span class="text-[14.5px] leading-snug font-medium group-hover/entry:text-ink group-hover/entry:underline group-hover/entry:underline-offset-4">
+              <span data-rule-count class="pt-[2px] font-mono text-[11.5px] font-semibold text-muted">
+                {item.number}
+              </span>
+              <span class="col-start-2 text-[14.5px] leading-snug font-medium group-hover/entry:text-ink group-hover/entry:underline group-hover/entry:underline-offset-4">
                 {item.label}
               </span>
-              <span class="col-start-2 font-mono text-[11.5px] text-muted">{item.count}</span>
+              <span data-rule-count class="col-start-2 font-mono text-[12px] text-muted">
+                {item.count}
+              </span>
             </a>
           </li>
         ))}

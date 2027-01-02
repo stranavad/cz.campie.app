@@ -1,23 +1,78 @@
 import type { Inline, PageHero } from '../types.ts';
 import { at, par } from './cite.ts';
-import type { Basis, Fact, GuideGroup, IsoDate, SourceKind, TimelineStep } from './types.ts';
+import type { Basis, Fact, GuideGroup, IsoDate, Situation, SourceKind, TimelineStep } from './types.ts';
 
-// /pruvodce: the starter kit's front page. What kind of event, what to do when, the guides, the
-// templates and what changed.
+// /pruvodce: the starter kit's front page. What the visitor is dealing with, which rules apply to them,
+// what to do when, all guides, the templates and what changed.
 export const hub = {
   hero: {
     eyebrow: 'Průvodce pořadatele',
-    title: 'Dětský tábor podle zákona, bez hledání v paragrafech',
-    lead: 'Co zařídit, kdy a podle kterého předpisu. Zdarma a bez registrace.',
+    title: 'Co na dětském táboře právě řešíte?',
+    lead: 'Vyberte situaci a dostanete krátkou odpověď s odkazem na zákon. Zdarma a bez registrace.',
   } satisfies PageHero,
-  // The chip above the h1: the year's news in one short sentence, linking the page's changes. The tag is
-  // `kitLabels.newTag`.
-  news: 'Vedoucí nově dokládají výpis z rejstříku pro práci s dětmi',
-  // The hero's three ways into the page. The templates' line follows their count.
-  entries: {
-    kind: { title: 'Jaká akce to je?', text: 'Od toho se odvíjí všechno ostatní' },
-    when: { title: 'Kdy co zařídit', text: 'Termíny podle dne odjezdu' },
-    documents: { title: 'Vzory dokumentů', text: 'ke stažení zdarma' },
+  // The hero's ways in, in the words an organiser would use, each straight to the page that answers.
+  situations: [
+    {
+      title: 'Papíry od rodičů',
+      text: 'Bezinfekčnost, posudek, souhlasy, přihláška. V PDF.',
+      icon: 'sheet',
+      link: { href: '/vzory' },
+    },
+    {
+      title: 'Výpis pro vedoucí',
+      text: 'Takzvaný dětský certifikát: kdo ho potřebuje a kde ho získá.',
+      icon: 'shield',
+      link: { guide: 'vypis-z-rejstriku-trestu-pro-praci-s-detmi' },
+      isNew: true,
+    },
+    {
+      title: 'Ohlášení hygieně',
+      text: 'Kdo ho podává, komu a co v něm musí být.',
+      icon: 'clip',
+      link: { guide: 'povinnosti-poradatele', section: 'ohlaseni' },
+    },
+    {
+      title: 'Zdravotník a lékárnička',
+      text: 'Kdo jím smí být a seznam, co mít s sebou.',
+      icon: 'cross',
+      link: { guide: 'zdravotnik-a-lekarnicka' },
+    },
+    {
+      title: 'Úraz, škoda, pojištění',
+      text: 'Kdo odpovídá, když se něco stane.',
+      icon: 'umbrella',
+      link: { guide: 'odpovednost-a-pojisteni' },
+    },
+    {
+      title: 'Rodič odhlašuje dítě',
+      text: 'Storno podmínky a kolik peněz vrátit.',
+      icon: 'return',
+      link: { guide: 'storno-a-odhlaseni-ditete' },
+    },
+    {
+      title: 'Fotky dětí a GDPR',
+      text: 'Kdy potřebujete souhlas a kdy ne.',
+      icon: 'lock',
+      link: { guide: 'osobni-udaje-a-fotografie' },
+    },
+    {
+      title: 'Vaření a kuchyně',
+      text: 'Kdo smí vařit, co na jídelníček a jak mýt nádobí.',
+      icon: 'pot',
+      link: { guide: 'stravovani' },
+    },
+  ] satisfies Situation[],
+  // Under the situations: the way to `decision`.
+  size: {
+    title: 'Jedete s méně než 30 dětmi, nebo nejvýš na 5 dnů?',
+    text: 'Pak se vás týká jen malá část povinností.',
+    action: 'Zjistit, co pro nás platí',
+  },
+  // Beside it: the way to the timeline, for who does not know where to start.
+  start: {
+    title: 'Nevíte, kde začít?',
+    text: 'Projděte si seznam po termínech, od zimy po úklid po táboře.',
+    action: 'Kdy co zařídit',
   },
   seoTitle: 'Jak uspořádat dětský tábor podle zákona (2027)',
   description:
@@ -28,8 +83,8 @@ export const hub = {
   // `rule` reads "first join second", the join quieter. `count` follows the number of rules: {guides} the
   // number of guides, {total} all rules. The small column's count ends with the "I menší akce" tag.
   decision: {
-    eyebrow: 'Krok 1',
-    title: 'Jaká akce to je?',
+    eyebrow: 'Velikost tábora',
+    title: 'Co platí pro váš tábor?',
     lead: 'Od toho se odvíjí všechno ostatní. Rozhodují dvě čísla: kolik dětí do 15 let pojede a kolik dnů tábor trvá.',
     pointsTitle: 'Co z toho plyne',
     columns: [
@@ -41,13 +96,14 @@ export const hub = {
         cites: [par('z258', '8', '1')],
         examplesLabel: 'Příklad',
         examples: ['Letní tábor pro 40 dětí na 14 dní.'],
-        count: 've všech {guides} průvodcích, psaných pro zotavovací akci',
+        summary:
+          'Průvodci jsou psaní právě pro vás. Jen pravidla pro zájezd se týkají pouze toho, kdo táborem podniká.',
         points: [
           'Ohlášení hygieně měsíc předem',
           'Posudek a prohlášení o bezinfekčnosti u každého dítěte',
           'Zdravotník dosažitelný 24 hodin denně',
           'Lékárnička, zdravotnický deník, instruktáž',
-          'Hygienické požadavky vyhlášky v plném rozsahu',
+          'Všechna pravidla pro ubytování, vodu, kuchyň a režim dne',
         ],
       },
       {
@@ -58,7 +114,8 @@ export const hub = {
         cites: [par('z258', '12')],
         examplesLabel: 'Příklady',
         examples: ['Oddílová výprava 15 dětí na 3 dny.', 'Tábor pro 25 dětí na 10 dní.'],
-        count: 'z celkových {total} platí i pro vás. V průvodcích mají štítek',
+        summary:
+          'Hygieně nic hlásit nemusíte. Posudky, bezinfekčnost ani zdravotníka po vás zákon nechce. Vaše pravidla mají v průvodcích štítek',
         points: [
           'Hygienicky nezávadné zařízení',
           'Pitná voda jako na zotavovací akci',
@@ -87,7 +144,7 @@ export const hub = {
   },
 
   timeline: {
-    eyebrow: 'Krok 2',
+    eyebrow: 'Termíny',
     title: 'Kdy co zařídit',
     lead: 'Pro zotavovací akci. Menší akce si z toho vezme, co se jí týká.',
     // The date field. Without JavaScript it is not shown and the timeline reads without dates.
@@ -126,10 +183,15 @@ export const hub = {
             basis: 'law',
             cites: [at('gdpr', 'čl. 13')],
           },
+          {
+            text: 'Napište storno podmínky a ukažte je rodičům dřív, než přihlášku odešlou.',
+            basis: 'advice',
+            cites: [par('oz', '2001'), par('oz', '1751', '1')],
+          },
         ],
         links: {
-          guides: ['ubytovani-a-hygiena', 'zdravotnik-a-lekarnicka', 'osobni-udaje-a-fotografie'],
-          documents: [],
+          guides: ['ubytovani-a-hygiena', 'zdravotnik-a-lekarnicka', 'storno-a-odhlaseni-ditete'],
+          documents: ['prihlaska-na-tabor'],
         },
       },
       {
@@ -254,8 +316,8 @@ export const hub = {
   },
 
   guides: {
-    eyebrow: 'Průvodci',
-    title: 'Každé téma do hloubky',
+    eyebrow: 'Všechna témata',
+    title: 'Všichni průvodci',
     // The guides in the groups the hub, the menu and the footer show them in. `chips` are a guide's
     // key numbers, each a statement the guide itself makes with its source; `menu` is a shorter name
     // for the menu where the guide's `nav` is too long.
@@ -267,7 +329,7 @@ export const hub = {
           {
             slug: 'zotavovaci-akce-nebo-jina-podobna-akce',
             icon: 'sign',
-            menu: 'Zotavovací akce, nebo jiná',
+            menu: 'Co platí pro váš tábor',
             card: 'Kdy je tábor zotavovací akcí a co hrozí, když to spletete.',
             chips: ['30+ dětí', 'déle než 5 dnů'],
           },
@@ -299,12 +361,12 @@ export const hub = {
             slug: 'vedouci-a-hlavni-vedouci',
             icon: 'people',
             card: 'Co musí splnit vedoucí a co v zákoně nenajdete.',
-            chips: [],
+            chips: ['věk zákon neurčuje', 'až 3 týdny volna'],
           },
           {
             slug: 'vypis-z-rejstriku-trestu-pro-praci-s-detmi',
             icon: 'shield',
-            menu: 'Výpis z rejstříku',
+            menu: 'Výpis pro práci s dětmi',
             card: 'Nová povinnost pro všechny, kdo na táboře pracují s dětmi.',
             chips: ['od 1. 1. 2027', 'max. 3 měsíce starý'],
             isNew: true,
@@ -343,13 +405,26 @@ export const hub = {
       },
       {
         number: '04',
-        title: 'Papíry a data',
+        title: 'Rodiče, peníze a odpovědnost',
         guides: [
           {
             slug: 'osobni-udaje-a-fotografie',
             icon: 'lock',
             card: 'Co smíte sbírat, jak dlouho a kdy potřebujete souhlas.',
-            chips: ['nejvíc výkladů úřadů'],
+            chips: ['fotky na sítě se souhlasem'],
+          },
+          {
+            slug: 'storno-a-odhlaseni-ditete',
+            icon: 'return',
+            card: 'Kdy vracet peníze a co napsat do storno podmínek.',
+            chips: ['14 dnů na tábor neplatí'],
+          },
+          {
+            slug: 'odpovednost-a-pojisteni',
+            icon: 'umbrella',
+            menu: 'Odpovědnost a pojištění',
+            card: 'Kdo platí za úraz nebo rozbité okno a jaké pojištění dává smysl.',
+            chips: ['„neručíme“ neplatí'],
           },
         ],
       },
@@ -365,13 +440,13 @@ export const hub = {
 
   changes: {
     eyebrow: 'Co se změnilo',
-    title: 'Proč loňské vzory už neplatí',
+    title: 'Co se změnilo pro roky 2026 a 2027',
     // The first change of the newest date, as the large card.
     headline: 'Zpráva roku',
     plural: ['změna', 'změny', 'změn'],
     // The older changes are folded: "Zobrazit 10 změn".
     show: 'Zobrazit',
-    lead: 'Pravidla pro tábory se v posledních dvou letech změnila víc než za předchozích deset. Vzory z minulých let proto často neplatí.',
+    lead: 'Od roku 2026 platí nový vzor posudku a změněná vyhláška, od roku 2027 povinný výpis pro práci s dětmi. Vzory z let před rokem 2026 proto už nepoužívejte.',
     // Facts with `since` on or after this date are listed, newest first.
     from: '2026-01-01' satisfies IsoDate,
     headings: {
@@ -384,7 +459,7 @@ export const hub = {
       note: 'zatím neplatí',
       facts: [
         {
-          text: 'Vládní návrh novely zákona o ochraně veřejného zdraví (sněmovní tisk 274) by mezi osoby způsobilé dělat zdravotníka doplnil farmaceuta, praktickou sestru a dětskou sestru. Navržená účinnost je 1. 1. 2027, sněmovna ho zatím neschválila.',
+          text: 'Vládní návrh novely zákona o ochraně veřejného zdraví (sněmovní tisk 274) by mezi osoby způsobilé dělat zdravotníka doplnil farmaceuta, praktickou sestru a dětskou sestru. Původně měl platit od 1. 1. 2027, sněmovna ho ale zatím neschválila. Dnes se jím řídit nemusíte.',
           basis: 'authority',
           cites: [at('pspTisk274')],
         },
@@ -404,10 +479,10 @@ export const hub = {
 // The words the kit's pages are built from.
 export const kitLabels = {
   basis: {
-    law: 'Zákon',
-    authority: 'Výklad úřadu',
-    practice: 'Doporučení organizace',
-    advice: 'Naše doporučení',
+    law: 'Říká zákon',
+    authority: 'Vykládá úřad',
+    practice: 'Radí organizace',
+    advice: 'Radí Campie',
   } satisfies Record<Basis, string>,
   basisLegend: {
     law: 'Stanoví to právní předpis. Odkaz vede na konkrétní paragraf.',
@@ -425,16 +500,25 @@ export const kitLabels = {
   // Before the citations of our own advice: they name the rule it builds on.
   adviceBasedOn: 'vychází z',
   legendMore: 'Co značky znamenají',
+  // Above the rules: a guide none of whose rules binds a smaller event, and one where all of them do.
+  smallNone: {
+    text: 'Tahle pravidla platí pro **zotavovací akce**: 30 a více dětí do 15 let na víc než 5 dnů. Menší nebo kratší akci je předpis přímo neukládá. Za bezpečí dětí ale odpovídáte stejně, proto se jich držte, kde to jde.',
+    link: {
+      label: 'Co platí pro menší akce',
+      href: '/pruvodce/zotavovaci-akce-nebo-jina-podobna-akce#jina-podobna-akce',
+    },
+  },
+  smallAll: 'Všechna pravidla na této stránce platí **i pro menší akce**.',
+  brief: 'Ve zkratce',
+  briefMore: 'Podrobně:',
   // The season the kit is checked for. A Fact in force from `newFrom` is tagged `newTag`.
   season: 'Sezóna 2027',
   newTag: 'Novinka 2027',
   newFrom: '2027-01-01' satisfies IsoDate,
   // Czech plural forms: one, two to four, five and more.
   rulesPlural: ['pravidlo', 'pravidla', 'pravidel'],
-  templatesPlural: ['vzor', 'vzory', 'vzorů'],
-  smallCount: 'platí i pro menší akce',
-  smallFilter: 'Jen pravidla pro menší akce',
-  smallFilterHint: 'Skryje pravidla, která platí jen pro zotavovací akci.',
+  smallFilter: 'Máme méně než 30 dětí, nebo jedeme nejvýš na 5 dnů',
+  smallFilterHint: 'Nechá jen pravidla, která platí i pro vás.',
   previousGuide: 'Předchozí průvodce',
   nextGuide: 'Další průvodce',
   guidesInOrder: 'Průvodci v pořadí',
@@ -460,5 +544,4 @@ export const kitLabels = {
   breadcrumbDocuments: 'Vzory',
   readGuide: 'Číst průvodce',
   openDocument: 'Otevřít vzor',
-  documentKind: { form: 'Obsah podle vyhlášky', generator: 'Upravíte na svůj tábor' },
 } as const;

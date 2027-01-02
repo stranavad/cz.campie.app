@@ -6,14 +6,18 @@ interface Props {
 
 const answers = [
   ['Ošetření dítěte', 'Ano'],
-  ['Fotky pro kroniku', 'Ano'],
-  ['Fotky na web', 'Ne'],
+  ['Fotky na web', 'Ano'],
+  ['Fotky na sociální sítě', 'Ne'],
 ];
 ---
 
-<div role="img" aria-label={Astro.props.label} class="card flex w-[250px] max-w-full flex-col gap-2 p-5 text-sm">
+<div
+  role="img"
+  aria-label={Astro.props.label}
+  class="card flex w-[250px] max-w-full phone:w-full flex-col gap-2 p-5 text-sm"
+>
   <span class="text-xs font-bold tracking-[0.06em] text-muted uppercase">Podepsaný souhlas · PDF</span>
-  <strong class="text-base leading-[1.25]">Souhlas se zpracováním údajů a s focením</strong>
+  <strong class="text-base leading-[1.25]">Souhlas s focením a ošetřením</strong>
   {answers.map(([question, answer]) => (
     <span class="flex justify-between gap-3 border-t border-line1 pt-2">
       <span>{question}</span>

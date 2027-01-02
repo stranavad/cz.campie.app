@@ -4,14 +4,16 @@ import { templateBySlug } from '../src/content/kit/documents/index.ts';
 import { guides } from '../src/content/kit/guides/index.ts';
 import { hub } from '../src/content/kit/hub.ts';
 import { sources } from '../src/content/kit/sources.ts';
+import type { Guide } from '../src/content/kit/types.ts';
 import { czechDay, distance, parseDay, shiftDay } from '../src/lib/kit/deadlines.ts';
 import { blankDocument, buildDocument, presetChoices } from '../src/lib/kit/document.ts';
 import { citedSources, citeLink } from '../src/lib/kit/facts.ts';
-import { hubPage, kitChanges } from '../src/lib/kit/pages.ts';
+import { guidePage, kitChanges } from '../src/lib/kit/pages.ts';
 import { parseStored } from '../src/lib/kit/settings.ts';
 import { assignPages, chooseLayout } from '../src/lib/kit/sheet.ts';
 
-const allFacts = guides.flatMap((guide) => guide.sections.flatMap((section) => section.facts));
+const factsOf = (guide: Guide) => guide.sections.flatMap((section) => section.facts);
+const allFacts = guides.flatMap(factsOf);
 
 describe('the starter kit', () => {
   it('links a citation to its paragraph only where the source has anchors', () => {
@@ -45,10 +47,16 @@ describe('the starter kit', () => {
     expect(listed.filter((change) => !change.origins[0]?.href.startsWith('/pruvodce/'))).toEqual([]);
   });
 
-  it("counts the hub's rules from the Facts: all of them, and those that bind a smaller event too", () => {
-    const [full, small] = hubPage().decision.columns;
-    expect(full?.count.number).toBe(String(allFacts.length));
-    expect(small?.count.number).toBe(String(allFacts.filter((fact) => fact.smallToo === true).length));
+  it('offers the small-event filter only where it hides some rules, and keeps no short answer without a rule for it', () => {
+    for (const guide of guides) {
+      const page = guidePage(guide.slug);
+      const small = factsOf(guide).filter((fact) => fact.smallToo === true).length;
+      expect(page.filter === null).toBe(small === 0 || small === factsOf(guide).length);
+      expect(page.smallNote === null).toBe(page.filter !== null);
+      expect(page.filter === null || page.brief.lines.some((line) => line.small)).toBe(true);
+      const hidden = page.sections.filter((section) => !section.hasSmall).map((section) => `#${section.id}`);
+      expect(page.brief.lines.filter((line) => line.small && hidden.includes(line.link.href))).toEqual([]);
+    }
   });
 
   it("dates the timeline's steps from the camp's first day, a month back to the month's last day at most", () => {

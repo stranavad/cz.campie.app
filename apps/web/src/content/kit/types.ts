@@ -73,13 +73,25 @@ export type GuideSlug =
   | 'stravovani'
   | 'rezim-dne-a-koupani'
   | 'osobni-udaje-a-fotografie'
-  | 'komercni-tabor-a-zajezd';
+  | 'komercni-tabor-a-zajezd'
+  | 'storno-a-odhlaseni-ditete'
+  | 'odpovednost-a-pojisteni';
 
 export type DocumentSlug =
+  | 'prihlaska-na-tabor'
   | 'prohlaseni-o-bezinfekcnosti'
   | 'posudek-o-zdravotni-zpusobilosti-ditete'
   | 'souhlas-se-zpracovanim-osobnich-udaju'
   | 'souhlasy-rodicu-na-tabor';
+
+// A line of "Ve zkratce", the short answer at the top of a guide. It adds nothing new: it repeats in plain
+// words what the Facts of its section state, and links there for the source.
+export interface BriefLine {
+  text: Inline;
+  section: string;
+  // Also holds for a smaller event, so the small-event filter keeps it.
+  smallToo?: true;
+}
 
 export interface Guide {
   slug: GuideSlug;
@@ -93,6 +105,7 @@ export interface Guide {
   lead: Inline;
   // One line for the hub's card.
   summary: string;
+  brief: readonly [BriefLine, ...BriefLine[]];
   sections: readonly GuideSection[];
   related: { guides: readonly GuideSlug[]; documents: readonly DocumentSlug[] };
   // The day the page was last checked against its sources.
@@ -126,7 +139,19 @@ export type GuideIcon =
   | 'sun'
   | 'lock'
   | 'calendar'
-  | 'sheet';
+  | 'sheet'
+  | 'return'
+  | 'umbrella';
+
+// One of the hub's entry cards: what the visitor is dealing with, and the page (or its section) that
+// answers it.
+export interface Situation {
+  title: string;
+  text: string;
+  icon: GuideIcon;
+  link: { guide: GuideSlug; section?: string } | { href: string };
+  isNew?: true;
+}
 
 // A group of guides, as the hub, the menu and the footer list them.
 export interface GuideGroup {

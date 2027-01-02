@@ -35,7 +35,7 @@ const doc = (blocks: readonly string[]) => `${blocks.join('\n\n')}\n`;
 const closing = [`## ${ctaBand.title}`, ctaBand.text, `${link(ctaBand.primary)} · ${link(ctaBand.secondary)}`];
 
 function homeMarkdown(): string {
-  const { hero, pains, year, parents, money, consents, brand, team, roadmap, pricing, testimonials, dataSafety } = home;
+  const { hero, pains, year, parents, money, consents, brand, team, pricing, origin, dataSafety } = home;
   return doc([
     `# ${hero.titleLines.join(' ')}`,
     hero.lead,
@@ -45,6 +45,7 @@ function homeMarkdown(): string {
     pains.closing,
     `## ${year.title}`,
     ...year.steps.flatMap((step, index) => [`### ${index + 1}. ${step.season}: ${step.title}`, step.text]),
+    link(year.all),
     `## ${parents.title}`,
     parents.note,
     parents.aside,
@@ -58,24 +59,17 @@ function homeMarkdown(): string {
     `## ${team.title}`,
     team.lead,
     list(team.roles.map((role) => `**${role.role}:** ${role.summary}`)),
-    `## ${roadmap.title}`,
-    roadmap.lead,
-    ...roadmap.items.flatMap((item) => [`### ${item.when}: ${item.title}`, item.text]),
-    link(roadmap.allLink),
-    `### ${roadmap.missing.title}`,
-    `${roadmap.missing.text} ${link(roadmap.missing.cta)}`,
+    `## ${home.freeKit.title}`,
+    `${home.freeKit.lead} ${link(home.freeKit.all)}`,
     `## ${pricing.title}`,
     pricing.lead,
-    ...pricing.tiers.flatMap((tier) => [
-      `### ${tier.name} - ${tier.unit === null ? tier.price : `${tier.price} ${tier.unit}`}`,
-      tier.text,
-    ]),
+    ...pricing.tiers.flatMap((tier) => [`### ${tier.name} - ${tier.price} ${tier.unit}`, tier.text]),
     `**${pricing.examples.label}:** ${pricing.examples.items.map((item) => `${item.children} = ${item.price}`).join(' · ')}`,
-    pricing.note,
+    list(pricing.notes),
     `${link(pricing.primary)} · ${link(pricing.secondary)}`,
-    `## ${testimonials.title}`,
-    toMarkdown(testimonials.lead),
-    ...testimonials.items.map((item) => `> „${item.quote}“\n>\n> ${item.name}, ${toMarkdown(item.role)}`),
+    `## ${origin.title}`,
+    toMarkdown(origin.text),
+    `${origin.offer} ${link(origin.cta)}`,
     `## ${dataSafety.title}`,
     list(dataSafety.points),
     link(dataSafety.link),
@@ -145,6 +139,13 @@ function guideMarkdown(slug: GuideSlug): string {
     `# ${page.title}`,
     toMarkdown(guide.lead),
     page.verified,
+    `## ${page.brief.title}`,
+    list(page.brief.lines.map((line) => line.text)),
+    ...(page.smallNote === null
+      ? []
+      : [
+          `${toMarkdown(page.smallNote.text)}${page.smallNote.link === null ? '' : ` ${absolute(page.smallNote.link)}`}`,
+        ]),
     ...legendMarkdown,
     ...guide.sections.flatMap((section) => [
       `## ${section.title}`,
@@ -175,8 +176,8 @@ function hubMarkdown(): string {
     list(items.map((card) => `${absolute({ label: card.title, href: card.href })}: ${card.summary}`));
   return doc([
     `# ${page.hero.title}`,
-    `${page.news.tag}: ${page.news.text}.`,
     page.hero.lead,
+    list(page.situations.map((item) => `${absolute({ label: item.title, href: item.href })}: ${item.text}`)),
     `## ${decision.title}`,
     decision.lead,
     ...decision.columns.flatMap((column) => [
@@ -184,7 +185,7 @@ function hubMarkdown(): string {
       `${toMarkdown(column.ruleText)} (${column.cites.map(absolute).join(', ')})`,
       `${column.examplesLabel}: ${column.examples.join(' ')}`,
       list(column.points),
-      `${column.count.number} ${column.count.text}${column.tag === null ? '' : ` "${column.tag}"`}`,
+      `${column.summary}${column.tag === null ? '' : ` "${column.tag}"`}`,
     ]),
     ...decision.notes.map(
       (note) =>
@@ -259,6 +260,7 @@ function documentMarkdown(slug: DocumentSlug): string {
   return doc([
     `# ${page.title}`,
     page.lead,
+    factMarkdown(page.need),
     page.verified,
     `${absolute({ label: page.blank.label, href: page.blank.href })}`,
     `## ${page.previewTitle}: ${printed.title}`,

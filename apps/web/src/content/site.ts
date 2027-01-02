@@ -54,7 +54,11 @@ export const site = {
   },
 } as const;
 
-const signup: Cta = { label: 'Vyzkoušet zdarma', href: 'app:/registrace-organizace' };
+// Where signup leads, and what the organiser needs for it, said beside the button.
+export const signup: Cta = { label: 'Založit organizaci', href: 'app:/registrace-organizace' };
+export const signupNote =
+  'Připravte si IČO, sídlo a jméno statutárního zástupce. Při registraci přijmete i smlouvu o zpracování údajů. Tábor začnete chystat hned, přihlášky rodičům otevřete, až organizaci ověříme a schválíme.';
+
 const login: Cta = { label: 'Přihlásit se', href: 'app:/prihlaseni' };
 const contact: Cta = { label: 'Kontakt', href: '/kontakt' };
 const features: Cta = { label: 'Co umí', href: '/co-umi' };
@@ -84,7 +88,7 @@ export const header = {
     weby: { label: 'Chci návrhy zdarma', href: '#formular' },
   } satisfies Record<SitePart, Cta>,
   // The phone's drawer: the four links, the search, then the two actions.
-  drawerSignup: { label: 'Vyzkoušet Campie zdarma', href: signup.href },
+  drawerSignup: signup,
   theme: {
     toDark: 'Přepnout na tmavý režim',
     toLight: 'Přepnout na světlý režim',
@@ -106,21 +110,15 @@ export const breadcrumbs = {
   home: site.name,
 } as const;
 
-// "Kdo za Průvodcem stojí": the block above the footer of every kit page, connecting visitors to Campie
-// and Weby pro tábory.
+// "Kdo za Průvodcem stojí": the block above the footer of every kit page, connecting visitors to
+// Campie.
 export const kitAbout = {
   label: 'Kdo za Průvodcem stojí',
   eyebrow: 'Od tvůrců Průvodce',
   campie: {
-    title: 'Přihlášky, platby, zdraví i oddíly na jednom místě',
-    text: `Campie je systém pro dětské tábory od lidí, kteří tábory sami vedou - od přihlášek přes zdravotní list a oddíly až po táborovou poštu. Do ${pricingConfig.freeParticipants} dětí zdarma.`,
-    primary: signup,
-    secondary: whatIsCampie,
-  },
-  weby: {
-    title: 'Potřebujete nový web pro svůj tábor?',
-    text: 'Pošlete nám adresu stávajícího webu a do 5 dnů dostanete tři návrhy zdarma, bez závazku.',
-    action: { label: 'Chci návrhy webu zdarma', href: weby.href } satisfies Cta,
+    title: 'Přihlášky na tábor bez papírů a Excelu',
+    text: `Průvodce píše David, hlavní vedoucí dětského tábora a autor Campie. Rodiče v Campie vyplní přihlášku, zaplatí a podepíšou souhlasy. Vy vidíte, komu co chybí. Do ${pricingConfig.freeParticipants} dětí zdarma.`,
+    primary: whatIsCampie,
   },
 } as const;
 
@@ -155,9 +153,9 @@ export const footer = {
 // "Letos to zkuste bez tabulek": the band that closes the home page and Co umí.
 export const ctaBand = {
   title: 'Letos to zkuste bez tabulek',
-  text: 'Založte si tábor, nastavte přihlášku a podívejte se, jak ji uvidí rodiče. Zveřejníte až budete chtít.',
-  primary: { label: 'Založit tábor zdarma', href: 'app:/registrace-organizace' },
-  secondary: { label: 'Napsat nám', href: '/kontakt' },
+  text: signupNote,
+  primary: signup,
+  secondary: { label: 'Chci přihlášku nastavit', href: '/kontakt' },
 } as const;
 
 export const notFound = {

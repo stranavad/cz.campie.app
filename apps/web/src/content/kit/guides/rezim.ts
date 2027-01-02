@@ -10,6 +10,12 @@ export const rezim = {
     'Kolik hodin spánku musí mít děti na táboře, kdy má být odpočinkový den a za jakých podmínek se smějí koupat. Požadavky vyhlášky č. 106/2001 Sb. na režim dne.',
   lead: 'Program si píšete sami. Vyhláška do něj mluví jen na pár místech, zato konkrétně.',
   summary: 'Spánek, odpočinkový den, fyzická zátěž a dohled u vody.',
+  brief: [
+    { text: 'Na spánek nechte **9 hodin dětem do 10 let** a 8 hodin starším. I po noční hře.', section: 'rezim-dne' },
+    { text: 'Po dvou dnech soustavné zátěže na začátku tábora je třetí den odpočinkový.', section: 'zatez' },
+    { text: 'Koupat se smí **jen pod dohledem** člověka, který umí zachránit tonoucího.', section: 'koupani' },
+    { text: 'Do vody nejdřív hodinu po hlavním jídle.', section: 'koupani' },
+  ],
   sections: [
     {
       id: 'rezim-dne',

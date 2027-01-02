@@ -1,0 +1,40 @@
+---
+// "Ve zkratce": the short answer at the top of a guide, on the forest ground. Each line leads to the
+// section below that states it with its source.
+interface Props {
+  brief: {
+    title: string;
+    more: string;
+    lines: readonly { html: string; small: boolean; link: { label: string; href: string } }[];
+  };
+}
+
+const { brief } = Astro.props;
+---
+
+<section
+  aria-labelledby="ve-zkratce"
+  class="on-forest max-w-[860px] rounded-2xl bg-forest px-[clamp(18px,2.4cqw,30px)] py-[clamp(18px,2.2cqw,26px)] text-cream"
+>
+  <h2 id="ve-zkratce" class="h-card text-[21px] leading-[1.15]">
+    {brief.title}
+  </h2>
+  <ul class="m-0 mt-2 flex list-none flex-col p-0">
+    {brief.lines.map((line) => (
+      <li
+        data-rule
+        data-small={line.small ? '' : undefined}
+        class="flex flex-col gap-0.5 border-t border-cream/20 py-3 first:border-t-0 last:pb-0"
+      >
+        <span class="text-[17px] leading-[1.45]" set:html={line.html} />
+        <a
+          href={line.link.href}
+          class="inline-flex min-h-7 items-center self-start text-[14px] text-cream/80 underline decoration-cream/40 underline-offset-[3px] hover:text-cream hover:decoration-current"
+        >
+          <span class="sr-only">{brief.more} </span>
+          {line.link.label} ↓
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

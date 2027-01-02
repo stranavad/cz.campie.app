@@ -28,7 +28,7 @@ const recent = [
 ];
 const stats = [
   { label: 'Zaplaceno celé', value: '24' },
-  { label: 'Vybráno', value: '186 400 Kč' },
+  { label: 'Vybráno', value: '186 400\u00a0Kč' },
   { label: 'Po splatnosti', value: '3' },
 ];
 ---
@@ -82,7 +82,7 @@ const stats = [
         {stats.map((stat) => (
           <div class="flex flex-col rounded-[20px] bg-app-surface px-[18px] py-4">
             <span class="text-[13px] text-app-muted">{stat.label}</span>
-            <span class="font-display text-[30px] leading-[1.2] font-bold">{stat.value}</span>
+            <span class="font-display text-[26px] leading-[1.2] font-bold whitespace-nowrap">{stat.value}</span>
           </div>
         ))}
       </div>

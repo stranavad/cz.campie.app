@@ -1,13 +1,13 @@
-import { documentList } from '../../content/kit/document-list.ts';
+import { documentBySlug, documentList } from '../../content/kit/document-list.ts';
 import { documentLabels, documents, documentsIndex, templateBySlug } from '../../content/kit/documents/index.ts';
 import { guideBySlug, guides } from '../../content/kit/guides/index.ts';
 import { hub, kitLabels } from '../../content/kit/hub.ts';
 import { guideIcons } from '../../content/kit/icons.ts';
-import type { DocumentSlug, Fact, GuideSlug, IsoDate, TimelineStep } from '../../content/kit/types.ts';
+import type { DocumentSlug, Fact, GuideSlug, IsoDate, Situation, TimelineStep } from '../../content/kit/types.ts';
 import { pages } from '../../content/seo.ts';
 import { downloadEvent } from '../analytics.ts';
 import { toHtml } from '../inline.ts';
-import { fill, type DeadlineLabels } from './deadlines.ts';
+import { type DeadlineLabels } from './deadlines.ts';
 import { blankDocument } from './document.ts';
 import {
   citedSources,
@@ -39,7 +39,7 @@ export function guideStaticPaths() {
   return guides.map((guide) => ({ params: { slug: guide.slug }, props: { slug: guide.slug } }));
 }
 
-// A guide's page: the verification line, the counts, the contents, the sections as claim rows, the
+// A guide's page: the verification line, the short answer, the contents, the sections as claim rows, the
 // templates and guides it links, its sources, and the previous and next guide in the hub's order.
 export function guidePage(slug: GuideSlug) {
   const guide = guideBySlug[slug];
@@ -62,6 +62,7 @@ export function guidePage(slug: GuideSlug) {
     (sum, section) => sum + section.facts.filter((fact) => fact.smallToo !== null).length,
     0,
   );
+  const partly = small > 0 && small < total;
   const position = guideEntries.findIndex((entry) => entry.slug === slug);
   const neighbour = (index: number, side: 'previous' | 'next') => {
     const entry = guideEntries[index];
@@ -75,12 +76,31 @@ export function guidePage(slug: GuideSlug) {
     lead: toHtml(guide.lead),
     verified: `${kitLabels.verified} ${czechDate(guide.verified)} · ${kitLabels.legalState}`,
     verification: verification(guide.verified),
-    counts: {
-      total: czechCount(total, kitLabels.rulesPlural),
-      small: small > 0 ? `${small} ${kitLabels.smallCount}` : null,
+    // "Ve zkratce": each line leads to the section whose Facts state it.
+    brief: {
+      title: kitLabels.brief,
+      more: kitLabels.briefMore,
+      lines: guide.brief.map((line) => {
+        const section = guide.sections.find((item) => item.id === line.section);
+        if (section === undefined) {
+          throw new Error(`The short answer of ${slug} names no section ${line.section}`);
+        }
+        return {
+          text: line.text,
+          html: toHtml(line.text),
+          link: { label: section.title, href: `#${section.id}` },
+          small: line.smallToo === true,
+        };
+      }),
     },
     // The filter is offered when it leaves some rows and hides some.
-    filter: small > 0 && small < total ? { label: kitLabels.smallFilter, hint: kitLabels.smallFilterHint } : null,
+    filter: partly ? { label: kitLabels.smallFilter, hint: kitLabels.smallFilterHint } : null,
+    // Said once instead of the filter: no rule of the guide binds a smaller event, or all of them do.
+    smallNote: partly
+      ? null
+      : small === 0
+        ? { text: kitLabels.smallNone.text, html: toHtml(kitLabels.smallNone.text), link: kitLabels.smallNone.link }
+        : { text: kitLabels.smallAll, html: toHtml(kitLabels.smallAll), link: null },
     contentsTitle: kitLabels.contents,
     contents: sections.map((section) => ({
       number: section.number,
@@ -100,7 +120,14 @@ export function guidePage(slug: GuideSlug) {
         })),
       })),
     },
-    sections,
+    // Where every rule holds for a smaller event, the note above says so and the rows leave the tag out.
+    sections:
+      small === total
+        ? sections.map((section) => ({
+            ...section,
+            facts: section.facts.map((fact) => ({ ...fact, smallToo: null })),
+          }))
+        : sections,
     relatedGuides: guide.related.guides.map(guideCardView),
     relatedDocuments: guide.related.documents.map(templateCardView),
     sources: citedSources(guide.sections.flatMap((section) => section.facts)),
@@ -163,22 +190,35 @@ export function kitChanges(): ChangeGroup[] {
   }));
 }
 
+function situationHref(link: Situation['link']): string {
+  if ('href' in link) {
+    return link.href;
+  }
+  const { section } = link;
+  if (section === undefined) {
+    return guideHref(link.guide);
+  }
+  if (!guideBySlug[link.guide].sections.some((item) => item.id === section)) {
+    throw new Error(`The guide ${link.guide} has no section ${section}`);
+  }
+  return `${guideHref(link.guide)}#${section}`;
+}
+
+// An entry card of the hub's hero.
+function situationView(situation: Situation) {
+  return {
+    title: situation.title,
+    text: situation.text,
+    icon: guideIcons[situation.icon],
+    href: situationHref(situation.link),
+    newTag: situation.isNew === true ? kitLabels.newTag : null,
+  };
+}
+
 export type HubPage = ReturnType<typeof hubPage>;
 
 const links = (cards: { title: string; href: string }[]): CiteLink[] =>
   cards.map((card) => ({ label: card.title, href: card.href }));
-
-// Every rule of the guides, and those that also bind a smaller event: the counts of the hub's step 1.
-function ruleCounts() {
-  const facts = guides.flatMap((guide) => guide.sections.flatMap((section) => section.facts));
-  return { total: facts.length, small: facts.filter((fact) => fact.smallToo === true).length };
-}
-
-// "187" and "pravidel ve všech 11 průvodcích ...": the number set large, the rest after it.
-function ruleCount(count: number, rest: string, values: Record<string, number>) {
-  const [number = '', ...word] = czechCount(count, kitLabels.rulesPlural).split(' ');
-  return { number, text: `${word.join(' ')} ${fill(rest, values)}` };
-}
 
 const guideRules = (slug: GuideSlug) =>
   czechCount(
@@ -186,40 +226,30 @@ const guideRules = (slug: GuideSlug) =>
     kitLabels.rulesPlural,
   );
 
-// /pruvodce: the hero with the year's news chip and the three entry cards, step 1 (which kind of event),
-// step 2 (the timeline with the deadline calculator), the guides in their groups, the templates and what
-// changed.
+// /pruvodce: the hero with the situations, which kind of event it is, the timeline with the deadline
+// calculator, the guides in their groups, the templates and what changed.
 export function hubPage() {
-  const { decision, timeline, changes, entries } = hub;
-  const counts = ruleCounts();
+  const { decision, timeline, changes } = hub;
   const businessGuide = guideBySlug[decision.notes.business.guide];
   const changeGroups = kitChanges();
   const [latest, ...older] = changeGroups;
   const changeCount = (count: number) => czechCount(count, changes.plural);
   return {
-    news: { tag: kitLabels.newTag, text: hub.news, href: '#novinky' },
     hero: hub.hero,
     verification: verification(pages.kit.lastModified),
     jumpNav: {
       label: kitLabels.jumpNav,
       items: [
+        { label: decision.eyebrow, href: '#akce' },
+        { label: timeline.eyebrow, href: '#kdy' },
         { label: hub.guides.eyebrow, href: '#pruvodci' },
         { label: hub.documents.eyebrow, href: '#vzory' },
-        { label: decision.title, href: '#akce' },
-        { label: timeline.title, href: '#kdy' },
         { label: changes.eyebrow, href: '#novinky' },
       ],
     },
-    entries: [
-      { ...entries.kind, icon: guideIcons.sign, href: '#akce' },
-      { ...entries.when, icon: guideIcons.calendar, href: '#kdy' },
-      {
-        title: entries.documents.title,
-        text: `${czechCount(documentList.length, kitLabels.templatesPlural)} ${entries.documents.text}`,
-        icon: guideIcons.sheet,
-        href: '#vzory',
-      },
-    ],
+    situations: hub.situations.map(situationView),
+    size: { ...hub.size, href: '#akce' },
+    start: { ...hub.start, href: '#kdy' },
     decision: {
       eyebrow: decision.eyebrow,
       title: decision.title,
@@ -241,11 +271,8 @@ export function hubPage() {
         examplesLabel: column.examplesLabel,
         examples: column.examples,
         points: column.points,
-        count:
-          index === 0
-            ? ruleCount(counts.total, column.count, { guides: guideEntries.length })
-            : ruleCount(counts.small, column.count, { total: counts.total }),
-        // The smaller event's count ends with the tag its rules carry.
+        summary: column.summary,
+        // The smaller event's summary ends with the tag its rules carry.
         tag: index === 0 ? null : kitLabels.smallToo,
       })),
       notes: [
@@ -367,7 +394,7 @@ export function documentsIndexPage() {
       customise:
         item.kind === 'form'
           ? { label: documentsIndex.open, href: documentHref(item.slug) }
-          : { label: documentLabels.customise, href: `${documentHref(item.slug)}#${CONFIGURATOR_ID}` },
+          : { label: documentsIndex.customise, href: `${documentHref(item.slug)}#${CONFIGURATOR_ID}` },
     })),
     guidesSection: {
       title: documentsIndex.guidesTitle,
@@ -424,6 +451,7 @@ export function documentPage(slug: DocumentSlug) {
     ...sections.flatMap((section) => section.raw),
     ...template.explain.facts,
     ...template.items.map((item) => item.why),
+    documentBySlug[slug].need.fact,
   ];
   return {
     up: { label: documentsIndex.nav, href: pages.documents.path },
@@ -431,7 +459,9 @@ export function documentPage(slug: DocumentSlug) {
     lead: template.lead,
     verified: `${kitLabels.verified} ${czechDate(template.verified)} · ${kitLabels.legalState}`,
     verification: verification(template.verified),
+    need: factView(documentBySlug[slug].need.fact),
     answer: factView(answerFact(slug)),
+    bridge: documentLabels.bridge,
     blank: {
       label: documentLabels.downloadBlank,
       href: documentPdfHref(slug),
@@ -452,6 +482,7 @@ export function documentPage(slug: DocumentSlug) {
       eyebrow: documentLabels.lawEyebrow,
       title: template.explain.title,
       sections: sections.map(({ raw: _raw, ...section }) => section),
+      more: documentLabels.explainMore,
       facts: template.explain.facts.map(factView),
     },
     items:
@@ -477,7 +508,7 @@ export function documentPage(slug: DocumentSlug) {
         title: documentLabels.relatedGuides,
         cards: template.related.guides.map((guide) => {
           const card = guideCardView(guide);
-          return { title: card.title, href: card.href, meta: `${card.summary.replace(/\.$/, '')} · ${card.count}` };
+          return { title: card.title, href: card.href, meta: card.summary };
         }),
       },
       documents: {

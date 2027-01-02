@@ -1,68 +1,85 @@
 ---
-// The hub's top, right under the breadcrumbs: the year's news as a chip linking the changes, the h1, the
-// lead, the verification line and three entry cards into the page (one column on phones).
+// The hub's top, right under the breadcrumbs: the question, the situations as cards straight to the page
+// that answers, the ways to the timeline and for a smaller event, and the verification line.
 import type { HubPage } from '../../../lib/kit/pages.ts';
+import Icon from '../../Icon.astro';
+import Tag from '../Tag.astro';
 import Verification from '../Verification.astro';
 
 interface Props {
-  page: Pick<HubPage, 'news' | 'hero' | 'verification' | 'entries'>;
+  page: Pick<HubPage, 'hero' | 'verification' | 'situations' | 'size' | 'start'>;
 }
 
-const { news, hero, verification, entries } = Astro.props.page;
+const { hero, verification, situations, size, start } = Astro.props.page;
 ---
 
 <section class="pt-6 pb-14 @max-[900px]:pt-4 @max-[900px]:pb-10">
   <div class="wrap">
-    <a
-      href={news.href}
-      class="group inline-flex items-center gap-2.5 rounded-full border border-line bg-card px-3.5 py-1.5 text-[14px] text-muted no-underline transition-colors hover:border-line2 hover:text-ink @max-[900px]:flex @max-[900px]:flex-col @max-[900px]:items-start @max-[900px]:gap-1 @max-[900px]:rounded-2xl @max-[900px]:px-4 @max-[900px]:py-2.5"
-    >
-      <span class="inline-flex items-center gap-2 font-mono text-[11.5px] font-semibold tracking-[0.04em] whitespace-nowrap text-forest-ink uppercase">
-        <span aria-hidden="true" class="size-1.5 rounded-full bg-fire"></span>
-        {news.tag}
-      </span>
-      <span aria-hidden="true" class="text-line2 @max-[900px]:hidden">
-        ·
-      </span>
-      <span class="font-medium text-ink group-hover:underline group-hover:underline-offset-4">{news.text}</span>
-      <span aria-hidden="true" class="text-muted transition-transform group-hover:translate-x-0.5 @max-[900px]:hidden">
-        →
-      </span>
-    </a>
-    <h1 class="h-card mt-6 mb-4 max-w-[18ch] text-[clamp(32px,4.2cqw,52px)] leading-[1.06] tracking-[-0.03em] text-balance">
+    <h1 class="h-card mb-3 max-w-[20ch] text-[clamp(32px,4.2cqw,52px)] leading-[1.06] tracking-[-0.03em] text-balance">
       {hero.title}
     </h1>
-    <p class="m-0 max-w-[58ch] text-[18px] leading-relaxed text-muted @max-[900px]:text-[16.5px]">{hero.lead}</p>
-    <Verification verification={verification} season={false} class="mt-4" />
-    <ul class="m-0 mt-9 grid max-w-[960px] list-none grid-cols-3 gap-4 p-0 @max-[900px]:mt-7 @max-[900px]:grid-cols-1">
-      {entries.map((entry) => (
+    <p class="m-0 max-w-[58ch] text-[18px] leading-relaxed text-pretty text-muted @max-[900px]:text-[16.5px]">
+      {hero.lead}
+    </p>
+    <ul class="m-0 mt-8 grid list-none grid-cols-4 gap-4 p-0 @max-[1100px]:grid-cols-2 @max-[900px]:mt-6 @max-[900px]:gap-2.5 @max-[640px]:grid-cols-1">
+      {situations.map((situation) => (
         <li>
           <a
-            href={entry.href}
-            class="card group grid h-full grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_auto] items-center gap-x-3.5 gap-y-0.5 rounded-2xl px-4 py-3.5 text-ink no-underline transition-[border-color,box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:border-line2 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            href={situation.href}
+            class="card group flex h-full flex-col gap-3 rounded-2xl px-5 py-5 text-ink no-underline transition-[border-color,box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:border-line2 hover:shadow-md @max-[640px]:flex-row @max-[640px]:items-center @max-[640px]:px-4 @max-[640px]:py-3.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
           >
-            <span
-              aria-hidden="true"
-              class="row-span-2 flex size-10 items-center justify-center rounded-xl bg-forest-soft text-forest-ink"
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.9"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+            <span class="flex items-center justify-between gap-2">
+              <span
+                aria-hidden="true"
+                class="flex size-10 flex-none items-center justify-center rounded-xl bg-forest-soft text-forest-ink"
               >
-                <path d={entry.icon}></path>
-              </svg>
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d={situation.icon}></path>
+                </svg>
+              </span>
+              {situation.newTag && (
+                <span class="@max-[640px]:hidden">
+                  <Tag label={situation.newTag} tone="new" />
+                </span>
+              )}
             </span>
-            <b class="text-[16px] leading-[1.2] group-hover:underline group-hover:underline-offset-4">{entry.title}</b>
-            <span class="text-[13.5px] leading-[1.3] text-muted">{entry.text}</span>
+            <span class="flex min-w-0 flex-1 flex-col gap-1">
+              <b class="text-[18px] leading-[1.2] group-hover:underline group-hover:underline-offset-4">
+                {situation.title}
+              </b>
+              <span class="text-[15px] leading-[1.4] text-muted">{situation.text}</span>
+            </span>
+            <Icon name="arrow" size={18} class="hidden flex-none text-muted @max-[640px]:block" />
           </a>
         </li>
       ))}
     </ul>
+    <div class="mt-4 grid grid-cols-2 gap-4 @max-[900px]:mt-2.5 @max-[900px]:grid-cols-1 @max-[900px]:gap-2.5">
+      {[start, size].map((way) => (
+        <a
+          href={way.href}
+          class="on-forest group flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 rounded-2xl bg-forest px-6 py-5 text-cream no-underline @max-[640px]:px-5"
+        >
+          <span class="flex min-w-0 flex-[1_1_260px] flex-col gap-0.5">
+            <b class="text-[18px] leading-[1.25] text-balance">{way.title}</b>
+            <span class="text-[15.5px] leading-[1.4] text-cream/85">{way.text}</span>
+          </span>
+          <span class="inline-flex items-center gap-2 font-semibold underline decoration-cream/40 underline-offset-4 group-hover:decoration-current">
+            {way.action}
+            <Icon name="down" size={16} />
+          </span>
+        </a>
+      ))}
+    </div>
+    <Verification verification={verification} season={false} class="mt-5" />
   </div>
 </section>

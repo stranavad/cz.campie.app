@@ -6,7 +6,7 @@ export type FeatureGroupKind = 'setup' | 'parents' | 'season' | 'camp' | 'after'
 export const features = {
   hero: {
     eyebrow: 'Co umí',
-    title: 'Od první přihlášky po čistý stůl po sezóně',
+    title: 'Od první přihlášky po úklid po sezóně',
     lead: 'Všechno, co Campie umí dnes - od nastavení tábora a plateb přes zdravotní list, oddíly a táborovou poštu až po úklid dat po turnusu.',
   } satisfies PageHero,
 
@@ -35,7 +35,7 @@ export const features = {
         },
         {
           title: 'Přihláška podle vás',
-          text: 'Začnete z hotové přihlášky. Rodné číslo, pojišťovnu, tričko, dopravu nebo kamaráda vypnete, necháte nepovinné, nebo povinné. **Přidáte vlastní otázky.** Změny během sezóny se nedotknou přihlášek, které už přišly.',
+          text: 'Začnete z hotové přihlášky. Pojišťovnu, tričko, dopravu, kamaráda nebo rodné číslo vypnete, necháte nepovinné, nebo povinné. **Přidáte vlastní otázky.** Změny během sezóny se nedotknou přihlášek, které už přišly.',
         },
         {
           title: 'Ceny, slevy a fakturace firmě',
@@ -139,7 +139,7 @@ export const features = {
         },
         {
           title: 'Evidence vedoucích a výpis 2027',
-          text: 'Seznam vedoucích oddělený od přihlašovacích účtů, přiřazení na turnusy a oddíly, šifrované dokumenty a kontrola platnosti **výpisu z rejstříku trestů pro práci s dětmi (2027)** včetně přenosu mezi turnusy a exportu pro KHS.',
+          text: 'Seznam vedoucích oddělený od přihlašovacích účtů, přiřazení na turnusy a oddíly, šifrované dokumenty a kontrola platnosti **výpisu z rejstříku trestů pro práci s dětmi (2027)**. Stačí zapsat datum vydání, sken ukládat nemusíte. Včetně přenosu mezi turnusy a exportu pro KHS.',
         },
         {
           title: 'Táborová pošta',
@@ -147,7 +147,7 @@ export const features = {
         },
         {
           title: 'Tiskové sestavy jedním kliknutím',
-          text: 'Nástupní listina podle nástupních míst, přehled nesouhlasů (kdo se nesmí fotit), přehled a karty oddílů, zdravotní přehled pro zdravotníka i šetrný výpis pro vedoucí, rozpis léků, zdravotnický deník, lístek o klíšťatech i bezinfekčnost vedoucích.',
+          text: 'Nástupní listina podle nástupních míst, přehled nesouhlasů (kdo se nesmí fotit), přehled a karty oddílů, zdravotní přehled pro zdravotníka i zkrácený přehled pro vedoucí, rozpis léků, zdravotnický deník, lístek o klíšťatech i bezinfekčnost vedoucích.',
         },
       ],
     },
@@ -165,7 +165,7 @@ export const features = {
         },
         {
           title: 'Úklid dat po turnusu podle zákona',
-          text: 'Táborovou poštu a skeny výpisů vedoucích uklidíte hned po turnusu. U zdravotních údajů a dokumentů hlídá Campie 6měsíční zákonnou lhůtu a po jejím uplynutí vám pošle připomínku, abyste je smazali jedním krokem při zachování plateb a účetnictví.',
+          text: 'Táborovou poštu a případné skeny výpisů vedoucích uklidíte hned po turnusu. U zdravotních údajů a dokumentů hlídá Campie 6měsíční zákonnou lhůtu a po jejím uplynutí vám pošle připomínku, abyste je smazali jedním krokem při zachování plateb a účetnictví.',
         },
         {
           title: 'Úplný export celé organizace',

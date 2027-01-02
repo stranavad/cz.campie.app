@@ -423,7 +423,7 @@
   text-transform: uppercase;
   letter-spacing: -0.02em;
   font-size: clamp(44px, 7.6cqw, 108px);
-  line-height: 0.92;
+  line-height: 1;
 }
 
 @utility h-section {
@@ -638,6 +638,16 @@
  * stay in the HTML.
  */
 [data-kit-filter]:has([data-small-filter]:checked) :is([data-rule], [data-rule-group]):not([data-small]) {
+  display: none;
+}
+
+/* What is focused in the configurator scrolls clear of its sticky download bar. */
+html:has([data-cfg]) {
+  scroll-padding-bottom: 104px;
+}
+
+/* The sections' numbers and counts are of the whole guide, so they do not show beside a filtered list. */
+[data-kit-filter]:has([data-small-filter]:checked) [data-rule-count] {
   display: none;
 }
 

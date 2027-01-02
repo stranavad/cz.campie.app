@@ -8,8 +8,20 @@ export const zajezd = {
   seoTitle: 'Je dětský tábor zájezd? Kdy potřebujete koncesi CK (2027)',
   description:
     'Pobytový tábor pořádaný podnikatelsky může být zájezdem podle zákona č. 159/1999 Sb. Kdy to platí, koho se to netýká a jakou živnost na pořádání táborů potřebujete.',
-  lead: 'Spolků se to netýká. Firmy a živnostníci, kteří prodávají pobytové tábory, by tuhle stránku měli dočíst.',
+  lead: 'Kdo táborem nepodniká, toho se to netýká. Kdo tábory prodává, ať firma, živnostník nebo spolek, měl by tuhle stránku dočíst.',
   summary: 'Past pro firmy a živnostníky: pobytový tábor jako zájezd.',
+  brief: [
+    {
+      text: 'Kdo tábor **nepořádá podnikatelsky**, typicky spolek, toho se zákon o zájezdech netýká.',
+      section: 'koho-se-to-netyka',
+    },
+    {
+      text: 'Firma, která prodává **pobyt s programem**, může potřebovat koncesi cestovní kanceláře. I bez dopravy.',
+      section: 'kdy-je-tabor-zajezd',
+    },
+    { text: 'Příměstský tábor bez noclehu zájezdem zpravidla není.', section: 'koho-se-to-netyka' },
+    { text: 'Na program a dohled stačí volná živnost.', section: 'zivnost' },
+  ],
   sections: [
     {
       id: 'kdy-je-tabor-zajezd',
@@ -40,17 +52,29 @@ export const zajezd = {
       title: 'Koho se to netýká',
       facts: [
         {
-          text: 'Zákon se nevztahuje na služby, jejichž nabízení a prodej **není činností vykonávanou podnikatelským způsobem**. To je případ spolků a dalších neziskových pořadatelů.',
+          text: 'Zákon se nevztahuje na služby, jejichž nabízení a prodej **není činností vykonávanou podnikatelským způsobem**.',
           basis: 'law',
           cites: [par('z159', '1', '2')],
           quote: 'jejichž nabízení, prodej nebo zprostředkování není činností vykonávanou podnikatelským způsobem',
           smallToo: true,
         },
         {
-          text: 'Nevztahuje se ani na akce kratší než 24 hodin bez noclehu. **Příměstský tábor** tedy zájezdem není.',
+          text: 'Typicky jde o spolky a další neziskové pořadatele. Nerozhoduje ale právní forma, rozhoduje to, jestli tábory nabízíte podnikatelsky.',
+          basis: 'advice',
+          cites: [par('z159', '1', '2')],
+          smallToo: true,
+        },
+        {
+          text: 'Nevztahuje se ani na akce kratší než 24 hodin bez noclehu.',
           basis: 'law',
           cites: [par('z159', '1', '2')],
           quote: 'na dobu kratší než 24 hodin, jestliže nezahrnují nocleh',
+          smallToo: true,
+        },
+        {
+          text: '**Příměstský tábor**, odkud děti chodí spát domů, proto zájezdem zpravidla nebude.',
+          basis: 'advice',
+          cites: [par('z159', '1', '2')],
           smallToo: true,
         },
       ],
@@ -77,7 +101,7 @@ export const zajezd = {
     },
   ],
   related: {
-    guides: ['zotavovaci-akce-nebo-jina-podobna-akce', 'povinnosti-poradatele'],
+    guides: ['storno-a-odhlaseni-ditete', 'zotavovaci-akce-nebo-jina-podobna-akce', 'povinnosti-poradatele'],
     documents: [],
   },
   verified: '2026-11-19',

@@ -264,10 +264,10 @@ function ItemCard(props: {
             role="switch"
             aria-checked={item.on}
             aria-labelledby={`${id}-nazev`}
-            class="group mt-0.5 flex h-[24px] w-10 flex-none cursor-pointer rounded-full border-0 bg-toggle p-[3px] aria-checked:bg-forest"
+            class="group mt-0.5 flex h-[24px] w-10 flex-none cursor-pointer rounded-full border-0 bg-toggle p-[3px] aria-checked:bg-forest-ink"
             onClick={() => props.onToggle(!item.on)}
           >
-            <span class="size-[18px] rounded-full bg-card shadow-xs transition-transform group-aria-checked:translate-x-4 motion-reduce:transition-none" />
+            <span class="size-[18px] rounded-full bg-muted shadow-xs transition-transform group-aria-checked:bg-card group-aria-checked:translate-x-4 motion-reduce:transition-none" />
           </button>
         )}
         <div class="flex min-w-0 flex-1 flex-col gap-2">
@@ -642,7 +642,7 @@ export function ConfiguratorForm(props: { template: DocumentTemplate; places: Co
           <span class="text-[14px] text-muted">{labels.optional}</span>
         </div>
         <p class="m-0 -mt-1.5 text-[14px] text-muted">{labels.organiserHint}</p>
-        <div class="flex items-center gap-3.5 rounded-[14px] border-[1.5px] border-dashed border-line2 p-2.5">
+        <div class="flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-[14px] border-[1.5px] border-dashed border-line2 p-2.5">
           <div class="flex size-14 flex-none items-center justify-center overflow-hidden rounded-xl bg-chip text-muted">
             {organiser.logo === null ? (
               <Icon name="image" size={24} stroke={2} />
@@ -650,7 +650,7 @@ export function ConfiguratorForm(props: { template: DocumentTemplate; places: Co
               <img src={organiser.logo} alt="" class="size-full bg-sheet object-contain p-1" />
             )}
           </div>
-          <div class="min-w-0 flex-1 text-[14px] text-muted">
+          <div class="min-w-0 flex-[1_1_150px] text-[14px] text-muted">
             <strong class="block truncate text-[15px] text-ink">
               {organiser.logo === null ? labels.logo : (logoName ?? labels.logoSet)}
             </strong>
@@ -923,14 +923,6 @@ export function ConfiguratorForm(props: { template: DocumentTemplate; places: Co
       )}
 
       <div class="sticky bottom-3 z-[5] flex flex-col gap-2.5 rounded-2xl border border-line2 bg-card/95 px-5 py-4 text-ink shadow-lg backdrop-blur-md phone:px-4">
-        <button
-          type="button"
-          class="absolute right-0 bottom-full mb-3 flex min-h-12 cursor-pointer items-center gap-2 rounded-full border-0 bg-ink py-0 pr-4 pl-2.5 font-sans font-bold text-paper shadow-[0_8px_20px_-8px_var(--color-night)] xl:hidden"
-          onClick={() => showTab('preview')}
-        >
-          <span aria-hidden="true" class="h-9 w-7 rounded-[3px] border border-line2 bg-sheet" />
-          {labels.showPreview}
-        </button>
         {status === 'failed' && (
           <p
             role="alert"
@@ -968,7 +960,10 @@ export function ConfiguratorForm(props: { template: DocumentTemplate; places: Co
               </>
             )}
           </button>
-          <small aria-live="polite" class="flex-1 basis-48 text-[13.5px] text-muted">
+          <small
+            aria-live="polite"
+            class={`flex-1 basis-48 text-[13.5px] text-muted ${status === 'generating' ? '' : 'phone:sr-only'}`}
+          >
             {status === 'generating' ? labels.generatingHint : `${pagesWord(pages)} ${documentLabels.a4}`}
           </small>
         </div>

@@ -13,7 +13,7 @@ const { kind, label } = Astro.props;
 <div
   role="img"
   aria-label={label}
-  class="hidden h-[164px] w-[148px] flex-none flex-col items-center justify-center gap-2 rounded-[22px] bg-chip p-3.5 text-ink lg:flex"
+  class="hidden h-[164px] w-full flex-none flex-col items-center justify-center gap-2 rounded-[18px] bg-chip px-[calc(50%-74px)] py-3.5 text-ink lg:flex"
 >
   {kind === 'open' && (
     <>

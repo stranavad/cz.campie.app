@@ -1,4 +1,5 @@
 ---
+import ArrowLink from '../../components/ArrowLink.astro';
 import Icon from '../../components/Icon.astro';
 import BasisBadge from '../../components/kit/BasisBadge.astro';
 import CiteLinks from '../../components/kit/CiteLinks.astro';
@@ -59,27 +60,18 @@ const preview = await documentPreview(slug);
       </div>
 
       <div class="mt-6 flex flex-wrap items-start gap-x-8 gap-y-4">
-        <div class="flex max-w-[680px] flex-col gap-1.5 border-l-2 border-forest-ink/35 pl-4">
-          <p
-            class="m-0 text-[15.5px] leading-[1.5] text-ink [&_a]:underline [&_a]:underline-offset-4"
-            set:html={page.answer.html}
-          />
-          <p class="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[12px] leading-[1.45] text-muted">
-            <BasisBadge basis={page.answer.basis} label={page.answer.basisLabel} mark={page.answer.mark} />
-            {page.answer.cites.map((cite) => (
-              <span>
-                ·{' '}
-                <a
-                  href={cite.href}
-                  rel="noopener"
-                  class="text-muted underline decoration-line2 underline-offset-[3px] hover:text-ink"
-                >
-                  {cite.label}
-                </a>
-              </span>
-            ))}
-          </p>
-        </div>
+        {[page.need, page.answer].map((fact) => (
+          <div class="flex max-w-[620px] flex-[1_1_320px] flex-col gap-1.5 border-l-2 border-forest-ink/35 pl-4">
+            <p
+              class="m-0 text-[16px] leading-[1.5] text-ink [&_a]:underline [&_a]:underline-offset-4"
+              set:html={fact.html}
+            />
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <BasisBadge basis={fact.basis} label={fact.basisLabel} mark={fact.mark} />
+              <CiteLinks cites={fact.cites} prefix={fact.citesPrefix} inline />
+            </div>
+          </div>
+        ))}
 
         {page.formWhy && (
           <div class="flex max-w-[460px] flex-col gap-1 border-l-2 border-line2 pl-4">
@@ -135,6 +127,10 @@ const preview = await documentPreview(slug);
           </div>
         </div>
       </div>
+      <p class="m-0 mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 rounded-2xl border border-line bg-card px-5 py-4 text-[16px] leading-[1.5] text-muted">
+        <span class="max-w-[62ch]">{page.bridge.text}</span>
+        <ArrowLink cta={page.bridge.link} class="text-ink" />
+      </p>
     </section>
   </div>
 
@@ -169,41 +165,48 @@ const preview = await documentPreview(slug);
               <Claims facts={section.facts} surface="plain" />
             </section>
           ))}
-          {page.explain.facts.length > 0 && <Claims facts={page.explain.facts} surface="plain" />}
+          {page.explain.facts.length > 0 && (
+            <section aria-labelledby="dalsi-pravidla" class="flex flex-col gap-3">
+              <h3 id="dalsi-pravidla" class="m-0 text-[21px] leading-snug font-bold">
+                {page.explain.more}
+              </h3>
+              <Claims facts={page.explain.facts} surface="plain" />
+            </section>
+          )}
         </div>
 
         {page.items && (
-          <section aria-labelledby="body" class="flex flex-col gap-4">
-            <div class="flex flex-col gap-2.5">
-              <span class="font-mono text-[12.5px] font-semibold tracking-[0.06em] text-muted uppercase">
-                {page.items.eyebrow}
-              </span>
-              <h2 id="body" class="h-card text-[40px] leading-[1.05] tracking-[-0.03em] text-balance phone:text-[30px]">
+          <details class="group rounded-2xl border border-line bg-paper">
+            <summary class="flex min-h-14 cursor-pointer items-center justify-between gap-4 px-5 py-3.5">
+              <h2 id="body" class="m-0 text-[19px] leading-snug font-bold">
                 {page.items.title}
               </h2>
+              <Icon name="chevron" size={18} class="flex-none transition-transform group-open:rotate-180" />
+            </summary>
+            <div class="border-t border-line px-5 pt-4 pb-1">
               <p class="m-0 max-w-[70ch] text-[16px] text-muted">{page.items.lead}</p>
+              <ul class="m-0 flex list-none flex-col p-0">
+                {page.items.list.map((item) => (
+                  <li
+                    id={`bod-${item.id}`}
+                    class="grid gap-x-6 gap-y-1.5 border-t border-line py-4 first:border-t-0 md:grid-cols-[minmax(0,1fr)_220px]"
+                  >
+                    <div class="flex min-w-0 flex-col gap-1">
+                      <h3 class="m-0 flex flex-wrap items-center gap-2 text-[17px] leading-snug font-bold">
+                        {item.title}
+                        <Tag label={item.defaultOn} />
+                      </h3>
+                      <p class="m-0 text-[16px] text-muted [&_strong]:text-ink" set:html={item.why.html} />
+                    </div>
+                    <div class="flex flex-col items-start gap-1.5 md:pt-[3px]">
+                      <BasisBadge basis={item.why.basis} label={item.why.basisLabel} mark={item.why.mark} />
+                      <CiteLinks cites={item.why.cites} prefix={item.why.citesPrefix} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul class="m-0 flex list-none flex-col p-0">
-              {page.items.list.map((item) => (
-                <li
-                  id={`bod-${item.id}`}
-                  class="grid gap-x-6 gap-y-1.5 border-t border-line py-4 first:border-t-0 md:grid-cols-[minmax(0,1fr)_220px]"
-                >
-                  <div class="flex min-w-0 flex-col gap-1">
-                    <h3 class="m-0 flex flex-wrap items-center gap-2 text-[17px] leading-snug font-bold">
-                      {item.title}
-                      <Tag label={item.defaultOn} />
-                    </h3>
-                    <p class="m-0 text-[16px] text-muted [&_strong]:text-ink" set:html={item.why.html} />
-                  </div>
-                  <div class="flex flex-col items-start gap-1.5 md:pt-[3px]">
-                    <BasisBadge basis={item.why.basis} label={item.why.basisLabel} mark={item.why.mark} />
-                    <CiteLinks cites={item.why.cites} prefix={item.why.citesPrefix} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
+          </details>
         )}
 
         <p

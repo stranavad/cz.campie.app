@@ -2,12 +2,13 @@ import type { PageHero } from '../../types.ts';
 import type { DocumentSlug } from '../types.ts';
 import { bezinfekcnost } from './bezinfekcnost.ts';
 import { posudek } from './posudek.ts';
+import { prihlaska } from './prihlaska.ts';
 import { souhlasUdaje } from './souhlas-udaje.ts';
 import { souhlasyPobyt } from './souhlasy-pobyt.ts';
 import type { DocumentTemplate } from './types.ts';
 
 // The templates in the order /vzory lists them.
-export const documents: readonly DocumentTemplate[] = [bezinfekcnost, posudek, souhlasUdaje, souhlasyPobyt];
+export const documents: readonly DocumentTemplate[] = [bezinfekcnost, posudek, souhlasUdaje, souhlasyPobyt, prihlaska];
 
 export const templateBySlug = Object.fromEntries(documents.map((item) => [item.slug, item])) as Record<
   DocumentSlug,
@@ -19,16 +20,17 @@ export const documentsIndex = {
   hero: {
     eyebrow: 'Vzory dokumentů',
     title: 'Vzory dokumentů na dětský tábor',
-    lead: 'Aktuální pro sezónu 2027. Stáhněte prázdný vzor, nebo si ho upravte: logo, údaje pořadatele a jen ty body, které potřebujete. Zdarma, bez registrace, nic neodesíláme.',
+    lead: 'Aktuální pro sezónu 2027, zdarma a bez registrace. Stáhněte prázdné PDF, nebo si vzor nejdřív upravte s logem a údaji svého tábora.',
   } satisfies PageHero,
   seoTitle: 'Vzory dokumentů na dětský tábor 2027 zdarma',
   description:
-    'Vzory dokumentů pro pořadatele dětských táborů zdarma: prohlášení o bezinfekčnosti, posudek o zdravotní způsobilosti, souhlas s fotografováním a souhlasy rodičů. PDF ke stažení i s hlavičkou vašeho tábora.',
+    'Vzory na dětský tábor zdarma v PDF: prohlášení o bezinfekčnosti, posudek, přihláška, souhlas s fotografováním a souhlasy rodičů. U každého uvidíte, jestli ho potřebujete.',
   nav: 'Vzory',
   guides: { label: 'Průvodce pořadatele: co kdy zařídit', href: '/pruvodce' },
-  // The large cards' actions; a template's second action is documentLabels.customise.
-  downloadBlank: 'Stáhnout prázdné PDF',
-  open: 'Zobrazit vzor',
+  // The cards' actions: the download first, then the template's page.
+  downloadBlank: 'Stáhnout PDF',
+  customise: 'Upravit s logem',
+  open: 'Prohlédnout',
   guidesTitle: 'Průvodci, ze kterých vzory vycházejí',
   guidesLead:
     'Každý bod vzoru stojí na pravidle z některého průvodce. Tam najdete, proč ve vzoru je a podle kterého paragrafu.',
@@ -72,9 +74,15 @@ export const documentLabels = {
     title: 'Proč ho nabízíme bez úprav',
     text: 'Vyhláška určuje, co má posudek obsahovat, ne jak má vypadat. Platný je tedy i jinak upravený formulář se stejným obsahem. Náš je bez hlavičky tábora: posudek vyplňuje lékař, platí dva roky a dítě ho může použít i na jiné akci.',
   },
+  // Under the document: what Campie takes over from the paper, said once and quietly.
+  bridge: {
+    text: 'Vzor si klidně vytiskněte. Až nebudete chtít hlídat, kdo z rodičů ho ještě nedodal, Campie to ohlídá za vás.',
+    link: { label: 'Podívat se, jak to vidí rodič', href: '/#rodice' },
+  },
   lawEyebrow: 'Co k tomu říká zákon',
   // The page's list of the template's items, each with what it rests on.
   itemsEyebrow: 'Proč jsou ve vzoru tyto body',
+  explainMore: 'Další pravidla k tomuto dokumentu',
   itemsWhy: 'Co který bod dělá',
   itemsWhyLead: 'Body zapnuté ve výchozím stavu jsou v prázdném vzoru. Ostatní si zapnete v úpravě vzoru.',
   defaultOn: 'Ve výchozím stavu zapnuto',
@@ -182,6 +190,6 @@ export const documentLabels = {
   },
   afterDownload: {
     title: 'A příští rok bez papírů?',
-    cta: { label: 'Vyzkoušet Campie zdarma', href: 'app:/registrace-organizace' },
+    cta: { label: 'Podívat se na Campie', href: '/' },
   },
 } as const;

@@ -1,6 +1,5 @@
 ---
-// The guides in their four groups on the card-coloured band: the group's number and name beside its
-// cards, which leave out their one line. A group of four is a 2x2 grid, the others three in a row.
+// The guides in their four groups: the group's number and name above its cards. A group of four is a 2x2 grid, the others three in a row.
 import type { HubPage } from '../../../lib/kit/pages.ts';
 import GuideCard from '../GuideCard.astro';
 import SectionHead from './SectionHead.astro';
@@ -32,7 +31,7 @@ const { guides } = Astro.props;
           >
             {group.cards.map((card) => (
               <li>
-                <GuideCard card={card} heading="h4" surface="card" summary={false} />
+                <GuideCard card={card} heading="h4" surface="card" />
               </li>
             ))}
           </ul>

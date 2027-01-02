@@ -12,6 +12,7 @@
 // statement says what the paragraph says: that is read by a person or a model, source beside Fact.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
+import { documentList } from '../src/content/kit/document-list.ts';
 import { documents } from '../src/content/kit/documents/index.ts';
 import { guides } from '../src/content/kit/guides/index.ts';
 import { hub } from '../src/content/kit/hub.ts';
@@ -34,6 +35,7 @@ const facts: Located[] = [
   ),
   ...hub.timeline.steps.flatMap((step) => step.facts.map((fact) => ({ where: `hub: ${step.when}`, fact }))),
   ...hub.changes.pending.facts.map((fact) => ({ where: 'hub: pending', fact })),
+  ...documentList.map((item) => ({ where: `${item.slug}: need`, fact: item.need.fact })),
   ...documents.flatMap((template) => [
     ...template.explain.facts.map((fact) => ({ where: `${template.slug}: explain`, fact })),
     ...template.items.map((item) => ({ where: `${template.slug}: ${item.id}`, fact: item.why })),

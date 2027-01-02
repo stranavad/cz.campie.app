@@ -4,7 +4,6 @@ import { hub, kitLabels } from '../../content/kit/hub.ts';
 import { guideIcons } from '../../content/kit/icons.ts';
 import type { DocumentSlug, GuideGroup, GuideSlug } from '../../content/kit/types.ts';
 import { guideKey, pages } from '../../content/seo.ts';
-import { czechCount } from './facts.ts';
 
 // Links between the kit's pages: the guides from the page registry, the templates under /vzory.
 
@@ -24,7 +23,7 @@ export function documentPdfHref(slug: DocumentSlug): string {
 export interface KitCard {
   title: string;
   summary: string;
-  // What the card leads to: a guide, or what kind of template.
+  // Who needs the template; none on a guide.
   tag: string | null;
   href: string;
   action: string;
@@ -40,7 +39,7 @@ export function documentCard(slug: DocumentSlug): KitCard {
   return {
     title: item.nav,
     summary: item.summary,
-    tag: kitLabels.documentKind[item.kind],
+    tag: item.need.tag,
     href: documentHref(slug),
     action: kitLabels.openDocument,
   };
@@ -57,8 +56,8 @@ const guideEntryBySlug = Object.fromEntries(guideEntries.map((entry) => [entry.s
   GuideEntry
 >;
 
-// A guide as the design's guide card: its drawing, a "Novinka 2027" tag, the name, one line, the key
-// numbers and how many rules and templates it holds.
+// A guide as the design's guide card: its drawing, a "Novinka 2027" tag, the name, one line and the key
+// numbers.
 export interface GuideCardView {
   title: string;
   summary: string;
@@ -66,14 +65,11 @@ export interface GuideCardView {
   icon: string;
   newTag: string | null;
   chips: readonly string[];
-  count: string;
 }
 
 export function guideCardView(slug: GuideSlug): GuideCardView {
   const guide = guideBySlug[slug];
   const entry = guideEntryBySlug[slug];
-  const rules = guide.sections.reduce((sum, section) => sum + section.facts.length, 0);
-  const templates = guide.related.documents.length;
   return {
     title: guide.nav,
     summary: entry.card,
@@ -81,23 +77,18 @@ export function guideCardView(slug: GuideSlug): GuideCardView {
     icon: guideIcons[entry.icon],
     newTag: entry.isNew === true ? kitLabels.newTag : null,
     chips: entry.chips,
-    count: [
-      czechCount(rules, kitLabels.rulesPlural),
-      ...(templates > 0 ? [czechCount(templates, kitLabels.templatesPlural)] : []),
-    ].join(' · '),
   };
 }
 
-// A template as the design's template card: a drawn sheet, the name and what kind of template it is.
+// A template as the design's template card: a drawn sheet, the name and who needs it.
 export interface TemplateCardView {
   slug: DocumentSlug;
   title: string;
   summary: string;
   href: string;
   kind: 'form' | 'generator';
+  // Who needs it, in a few words.
   tag: string;
-  // An official form's tag is outlined.
-  tagTone: 'plain' | 'outline';
 }
 
 export function templateCardView(slug: DocumentSlug): TemplateCardView {
@@ -108,7 +99,6 @@ export function templateCardView(slug: DocumentSlug): TemplateCardView {
     summary: item.summary,
     href: documentHref(slug),
     kind: item.kind,
-    tag: kitLabels.documentKind[item.kind],
-    tagTone: item.kind === 'form' ? 'outline' : 'plain',
+    tag: item.need.tag,
   };
 }

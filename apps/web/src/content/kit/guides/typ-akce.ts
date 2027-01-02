@@ -10,6 +10,23 @@ export const typAkce = {
     'Kdy je dětský tábor zotavovací akcí podle zákona č. 258/2000 Sb., co platí pro menší a kratší akce a jaké pokuty hrozí. Každý údaj s odkazem na paragraf.',
   lead: 'Od odpovědi se odvíjí skoro všechno ostatní: ohlášení hygieně, posudky, zdravotník i lékárnička. Rozhodují dvě čísla, počet dětí a počet dnů.',
   summary: 'Počet dětí a dnů rozhoduje, které povinnosti se vás týkají.',
+  brief: [
+    {
+      text: '**30 a víc dětí do 15 let a zároveň víc než 5 dnů**: zotavovací akce, platí všechny povinnosti.',
+      section: 'zotavovaci-akce',
+    },
+    {
+      smallToo: true,
+      text: 'Méně dětí, nebo nejvýš 5 dnů: jiná podobná akce. Zajistěte nezávadné zařízení, pitnou vodu, způsobilé lidi a **od roku 2027 i výpisy pro práci s dětmi**.',
+      section: 'jina-podobna-akce',
+    },
+    {
+      smallToo: true,
+      text: 'Menší akci hygieně hlásit nemusíte. Posudky, bezinfekčnost ani zdravotníka po vás zákon nechce.',
+      section: 'jina-podobna-akce',
+    },
+    { smallToo: true, text: 'Za porušení hrozí většinou pokuta **do 30 000 Kč**.', section: 'kontroly-a-pokuty' },
+  ],
   sections: [
     {
       id: 'zotavovaci-akce',
@@ -110,6 +127,11 @@ export const typAkce = {
           text: 'Stejná horní hranice platí za porušení hygienických požadavků na ubytování, vodu, stravování nebo režim dne a za přijetí nezpůsobilého dozoru, zdravotníka nebo kuchaře.',
           basis: 'law',
           cites: [par('z258', '92d', '4'), par('z258', '92d', '5'), par('z258', '92d', '8')],
+        },
+        {
+          text: 'Na menší akci hrozí pokuta do 30 000 Kč za závadný stav zařízení, nezajištěnou pitnou vodu a za přijetí nezpůsobilého dozoru, zdravotníka nebo kuchaře.',
+          basis: 'law',
+          cites: [par('z258', '92d', '4'), par('z258', '92d', '6'), par('z258', '92d', '8')],
           smallToo: true,
         },
         {

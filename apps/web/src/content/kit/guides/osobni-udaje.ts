@@ -10,6 +10,25 @@ export const osobniUdaje = {
     'Na přihlášku souhlas se zpracováním osobních údajů nepotřebujete, na fotky na sociálních sítích ano. Právní základy, zdravotní údaje, rodné číslo a lhůty uchování pro pořadatele táborů.',
   lead: 'Nejčastější chyba není chybějící souhlas. Je to souhlas tam, kde nemá co dělat.',
   summary: 'Kdy souhlas ano a kdy ne, fotky, rodná čísla a lhůty.',
+  brief: [
+    {
+      smallToo: true,
+      text: 'Na běžné údaje z přihlášky, posudek ani bezinfekčnost **souhlas se zpracováním údajů nechtějte**.',
+      section: 'pravni-zaklady',
+    },
+    {
+      smallToo: true,
+      text: 'Rodičům ale vždy řekněte, k čemu jejich údaje potřebujete a jak dlouho je necháte.',
+      section: 'informace',
+    },
+    { smallToo: true, text: 'Rodné číslo v přihlášce nevyžadujte.', section: 'rodne-cislo' },
+    {
+      smallToo: true,
+      text: 'Na fotky dětí na **sociálních sítích** počítejte se souhlasem rodičů.',
+      section: 'fotografie',
+    },
+    { text: 'Zdravotnický deník a prohlášení držte 6 měsíců, účetní doklady 5 let.', section: 'lhuty' },
+  ],
   sections: [
     {
       id: 'pravni-zaklady',

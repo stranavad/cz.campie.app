@@ -15,7 +15,7 @@ const { cites, prefix = null, inline = false } = Astro.props;
 
 <p
   data-inline={inline ? '' : undefined}
-  class="m-0 font-mono text-[12.5px] leading-[1.45] text-muted data-inline:flex data-inline:flex-wrap data-inline:gap-x-3 data-inline:gap-y-0.5"
+  class="m-0 font-mono text-[13px] leading-[1.45] text-muted data-inline:flex data-inline:flex-wrap data-inline:gap-x-3 data-inline:gap-y-0.5"
 >
   {prefix && <span class="block">{prefix}</span>}
   {cites.map((cite) => (

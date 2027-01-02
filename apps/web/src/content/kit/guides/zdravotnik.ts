@@ -10,6 +10,19 @@ export const zdravotnik = {
     'Kdo může dělat zdravotníka na táboře, co obnáší kurz zdravotníka zotavovacích akcí, co musí být v lékárničce podle vyhlášky od roku 2026 a jak vést zdravotnický deník.',
   lead: 'Zdravotník je jediná role, které zákon předepisuje kvalifikaci. A jediná, která musí být po ruce ve dne v noci.',
   summary: 'Kvalifikace, povinnosti, obsah lékárničky a dokumentace.',
+  brief: [
+    {
+      text: 'Zdravotníkem může být lékař, všeobecná sestra, záchranář a další povolání **vyjmenovaná v zákoně**, absolvent 40hodinového kurzu, nebo medik po třetím ročníku.',
+      section: 'kdo',
+    },
+    { text: 'Musí být dosažitelný **24 hodin denně** po celý tábor.', section: 'povinnosti' },
+    { text: 'Vede zdravotnický deník. Ten po táboře 6 měsíců uchováte.', section: 'dokumentace' },
+    {
+      text: 'Minimální obsah lékárničky určuje vyhláška. Od roku 2026 v ní musí být izotermická fólie.',
+      section: 'lekarnicka',
+    },
+    { smallToo: true, text: 'Máte zdravotníka i na menší akci? Musí být sám zdravotně způsobilý.', section: 'kdo' },
+  ],
   sections: [
     {
       id: 'kdo',
@@ -41,9 +54,15 @@ export const zdravotnik = {
           cites: [at('v400', 'čl. II'), par('z258', '11', '1', 'a')],
         },
         {
-          text: 'Zdravotník musí být sám zdravotně způsobilý. Pokud není zdravotnickým pracovníkem, předá pořadateli posudek jako ostatní.',
+          text: 'Zdravotník musí být sám zdravotně způsobilý. Platí to i na menší akci, pokud na ní zdravotníka máte.',
           basis: 'law',
-          cites: [par('z258', '10', '1'), par('z258', '10', '2')],
+          cites: [par('z258', '10', '1'), par('z258', '12')],
+          smallToo: true,
+        },
+        {
+          text: 'Na zotavovací akci předá pořadateli posudek jako ostatní, pokud není zdravotnickým pracovníkem.',
+          basis: 'law',
+          cites: [par('z258', '10', '2')],
         },
       ],
     },

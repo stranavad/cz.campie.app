@@ -1,6 +1,7 @@
 ---
 import { home } from '../../content/home.ts';
 import CheckList from '../CheckList.astro';
+import PaymentsCard from '../illustrations/PaymentsCard.astro';
 import ScreenFrame from '../illustrations/ScreenFrame.astro';
 import AdminRegistrations from '../screens/AdminRegistrations.astro';
 
@@ -16,8 +17,9 @@ const { money } = home;
       </div>
       <CheckList items={money.items} />
     </div>
+    <PaymentsCard label={money.cardLabel} />
     <ScreenFrame kind="window" label={money.screenLabel} class="hidden h-[450px] w-[640px] rounded-2xl lg:block">
-      <div class="origin-top-left scale-50">
+      <div class="origin-top-left -translate-x-[154px] scale-[0.62]">
         <AdminRegistrations />
       </div>
     </ScreenFrame>

@@ -10,6 +10,15 @@ export const stravovani = {
     'Pět jídel denně, teplý nápoj k snídani, kdo smí vařit a jestli potřebuje zdravotní průkaz. Hygienické požadavky na táborovou kuchyni podle vyhlášky č. 106/2001 Sb. po novele 2026.',
   lead: 'Zdravotní průkaz už kuchař nepotřebuje a seznam zakázaných potravin z vyhlášky zmizel. Odpovědnost za to, co se uvaří, zůstala.',
   summary: 'Kdo smí vařit, co musí být na jídelníčku a jak má vypadat kuchyně.',
+  brief: [
+    { smallToo: true, text: 'Zdravotní průkaz už kuchař nepotřebuje, **znalosti hygieny ano**.', section: 'lide' },
+    { text: 'Pět jídel denně, k snídani teplý nápoj a aspoň jedno hlavní jídlo teplé.', section: 'jidelnicek' },
+    {
+      text: 'Seznam zakázaných potravin už neexistuje. Co neuchladíte, hned po nákupu **tepelně zpracujte** nebo vydejte.',
+      section: 'potraviny',
+    },
+    { text: 'Poslední oplach nádobí, i ešusů, musí být pod **tekoucí pitnou vodou**.', section: 'kuchyne' },
+  ],
   sections: [
     {
       id: 'lide',

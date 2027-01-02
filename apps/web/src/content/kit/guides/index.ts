@@ -1,8 +1,10 @@
 import type { Guide, GuideSlug } from '../types.ts';
 import { deti } from './deti.ts';
+import { odpovednost } from './odpovednost.ts';
 import { osobniUdaje } from './osobni-udaje.ts';
 import { poradatel } from './poradatel.ts';
 import { rezim } from './rezim.ts';
+import { storno } from './storno.ts';
 import { stravovani } from './stravovani.ts';
 import { typAkce } from './typ-akce.ts';
 import { ubytovani } from './ubytovani.ts';
@@ -23,6 +25,8 @@ export const guides: readonly Guide[] = [
   stravovani,
   rezim,
   osobniUdaje,
+  storno,
+  odpovednost,
   zajezd,
 ];
 

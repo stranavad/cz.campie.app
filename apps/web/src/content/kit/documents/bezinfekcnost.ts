@@ -7,7 +7,7 @@ export const bezinfekcnost = {
   description:
     'Vzor prohlášení o bezinfekčnosti dítěte podle § 9 zákona č. 258/2000 Sb. Ke stažení v PDF, nebo s logem a údaji vašeho tábora. Co v něm musí být a jak staré smí být.',
   pageTitle: 'Prohlášení o bezinfekčnosti',
-  lead: 'Písemné prohlášení rodičů, bez kterého dítě na zotavovací akci přijmout nesmíte. Stáhněte prázdný vzor, nebo si ho upravte na svůj tábor.',
+  lead: 'Rodič jím potvrdí, že dítě není nemocné a nebylo v kontaktu s infekcí. Stáhněte prázdné PDF, nebo si vzor upravte na svůj tábor.',
   title: 'Prohlášení o bezinfekčnosti',
   subtitle: 'Písemné prohlášení podle § 9 odst. 3 zákona č. 258/2000 Sb., o ochraně veřejného zdraví',
   kind: 'template',

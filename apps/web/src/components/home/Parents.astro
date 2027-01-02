@@ -17,9 +17,14 @@ const { parents } = home;
         {parents.aside}
       </p>
     </div>
-    <ol class="m-0 flex min-w-0 flex-[3_1_660px] list-none flex-wrap gap-5 p-0">
+    <p class="m-0 -mb-5 w-full text-[14.5px] font-medium text-muted md:hidden">{parents.swipeHint}</p>
+    <ol
+      tabindex="0"
+      aria-label={parents.stepsLabel}
+      class="m-0 -mx-5 flex max-w-[calc(100%+40px)] min-w-0 flex-[3_1_660px] snap-x scroll-px-5 list-none gap-5 overflow-x-auto px-5 pb-3 md:mx-0 md:max-w-none md:overflow-visible md:p-0"
+    >
       {parents.steps.map((step, index) => (
-        <li class="flex min-w-0 flex-[1_1_216px] flex-col items-start gap-3.5">
+        <li class="flex w-[236px] flex-none snap-start md:w-auto md:min-w-0 md:flex-[1_1_216px] flex-col items-start gap-3.5">
           <ParentPhone step={index} label={step.label} />
           <span class="flex items-start gap-3">
             <span class="flex size-8 flex-none items-center justify-center rounded-full bg-fire text-[15px] font-bold text-ink-fixed">

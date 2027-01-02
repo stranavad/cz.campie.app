@@ -1,5 +1,5 @@
 ---
-// The four templates as cards with the drawn sheet and their kind, and the link to all of them.
+// The templates as cards with the drawn sheet and who needs each, and the link to all of them.
 import type { HubPage } from '../../../lib/kit/pages.ts';
 import ArrowLink from '../../ArrowLink.astro';
 import TemplateCard from '../TemplateCard.astro';
@@ -22,7 +22,7 @@ const { documents } = Astro.props;
       <SectionHead id="vzory" eyebrow={documents.eyebrow} title={documents.title} />
       <ArrowLink cta={documents.all} class="text-ink" />
     </div>
-    <ul class="m-0 grid list-none grid-cols-4 gap-5 p-0 max-lg:grid-cols-2 @max-[600px]:grid-cols-1">
+    <ul class="m-0 grid list-none grid-cols-5 gap-4 p-0 max-lg:grid-cols-2 @max-[600px]:grid-cols-1">
       {documents.cards.map((card) => (
         <li>
           <TemplateCard card={card} heading="h3" surface="paper" />

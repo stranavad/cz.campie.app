@@ -2,8 +2,8 @@
 // A guardian signing a Consent on the phone (the platform's consent page in the guardian portal), the top
 // 390 x 760 px of it. Demo values.
 const items = [
-  { text: 'Fotografie dítěte na webu a sociálních sítích tábora', yes: true },
-  { text: 'Zasílání novinek o dalších akcích', yes: false },
+  { text: 'Fotografie dítěte na webu tábora', yes: true },
+  { text: 'Fotografie na sociálních sítích', yes: false },
 ];
 const radio = 'flex h-[46px] items-center gap-2.5 rounded-[14px] border border-app-input-border px-3';
 const dot = 'size-[18px] flex-none rounded-full border-2';
@@ -39,7 +39,7 @@ const dot = 'size-[18px] flex-none rounded-full border-2';
 
   <div class="mx-4 mt-4 flex flex-col gap-3.5 rounded-[28px] border border-app-border bg-app-surface px-[18px] py-5">
     <span class="flex items-center justify-between gap-2">
-      <span class="font-display text-[22px] leading-[1.15] font-bold">Souhlas se zpracováním údajů</span>
+      <span class="font-display text-[22px] leading-[1.15] font-bold">Souhlas s focením a ošetřením</span>
       <span class="inline-flex h-[26px] items-center rounded-full bg-app-warn px-2.5 text-xs font-bold whitespace-nowrap text-app-warn-fg">
         Nová verze
       </span>
@@ -82,8 +82,7 @@ const dot = 'size-[18px] flex-none rounded-full border-2';
         </svg>
       </span>
       <span>
-        <strong>Souhlasím se zpracováním osobních údajů</strong> dítěte pro účely tábora.
-        <span class="text-app-muted">(nutné)</span>
+        Seznámil(a) jsem se s <strong>informací o zpracování osobních údajů</strong>.
       </span>
     </span>
     <span class="grid grid-cols-[3fr_2fr] gap-2">

@@ -10,11 +10,25 @@ export const ubytovani = {
     'Co vyhláška č. 106/2001 Sb. žádá po ubytování v budově i ve stanech, po umývárnách a záchodech a po úklidu. Včetně změn od 1. 1. 2026, kdy zmizely pevné počty umyvadel a sprch.',
   lead: 'Od roku 2026 vyhláška ustoupila od počítání umyvadel a sprch. Zůstal požadavek, který se špatně měří a dobře pozná: soukromí a čisto.',
   summary: 'Plocha na dítě, stany, umývárny, záchody, lůžka a úklid.',
+  brief: [
+    { text: 'V budově počítejte **2,5 m² na dítě**, patrová postel je až od 7 let.', section: 'ubytovani' },
+    { text: 'Chlapci a dívky spí odděleně, společně jen se souhlasem rodičů.', section: 'ubytovani' },
+    { text: 'Pevné počty umyvadel a záchodů už neplatí. Děti ale musí mít soukromí.', section: 'hygiena' },
+    { text: 'Teplá sprcha nebo koupel aspoň **jednou týdně**.', section: 'hygiena' },
+    { text: 'Uklízí se denně. Záchody děti uklízet nesmějí.', section: 'uklid' },
+    { smallToo: true, text: 'I na menší akci zajistěte **hygienicky nezávadné zařízení**.', section: 'ubytovani' },
+  ],
   sections: [
     {
       id: 'ubytovani',
       title: 'Budovy a stany',
       facts: [
+        {
+          text: 'I na menší akci musíte zajistit **hygienicky nezávadný stav zařízení**. Podrobná pravidla níže ukládá vyhláška jen zotavovacím akcím.',
+          basis: 'law',
+          cites: [par('z258', '12'), par('v106', '1')],
+          smallToo: true,
+        },
         {
           text: 'Zotavovací akce se pořádají ve stavbách nebo ve stanech. Prostory ve stavbách musí být suché, s přirozeným větráním a osvětlením, a na jedno ubytované dítě musí připadat **nejméně 2,5 m²**.',
           basis: 'law',

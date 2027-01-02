@@ -20,16 +20,22 @@ const demoBadgeClass =
       <br />
       <span class="text-fire">{hero.titleLines[1]}</span>
     </h1>
-    <p class="m-0 max-w-[48ch] text-[clamp(17.5px,1.5cqw,20px)] text-muted">{hero.lead}</p>
+    <p class="m-0 max-w-[48ch] text-balance text-[clamp(17.5px,1.5cqw,20px)] text-muted">{hero.lead}</p>
     <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5">
       <a href={href(hero.primary.href)} class="btn" {...linkEvent(hero.primary.href, 'hero')}>
         {hero.primary.label}
       </a>
       <ArrowLink cta={hero.secondary} class="text-ink" />
     </div>
+    <p class="m-0 text-[16px] text-muted">
+      {hero.offer.text}{' '}
+      <a href={href(hero.offer.link.href)} class="font-semibold text-ink underline underline-offset-4">
+        {hero.offer.link.label}
+      </a>
+    </p>
     <div class="relative mt-[clamp(24px,3.2cqw,44px)] flex w-full justify-center">
       <div class="relative hidden lg:block">
-        <span aria-hidden="true" class:list={[demoBadgeClass, 'absolute top-3 right-3 z-10']}>
+        <span aria-hidden="true" class:list={[demoBadgeClass, 'absolute -top-3 right-8 z-10']}>
           {hero.demoBadge}
         </span>
         <ScreenFrame

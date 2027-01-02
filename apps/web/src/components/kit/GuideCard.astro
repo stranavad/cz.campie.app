@@ -1,7 +1,6 @@
 ---
-// A guide as the design's guide card: its drawing and a "Novinka 2027" tag, the name, one line (left out
-// on the hub), the key numbers and, at the foot, how many rules and templates it holds. The whole card is
-// the link.
+// A guide as the design's guide card: its drawing and a "Novinka 2027" tag, the name, one line and the key
+// numbers. The whole card is the link.
 import type { GuideCardView } from '../../lib/kit/links.ts';
 import Tag from './Tag.astro';
 
@@ -10,11 +9,9 @@ interface Props {
   heading: 'h2' | 'h3' | 'h4';
   // The card's own ground: `card` on the paper ground, `paper` on a card-coloured section.
   surface?: 'card' | 'paper';
-  // The hub's cards leave the one line out.
-  summary?: boolean;
 }
 
-const { card, heading: Heading, surface = 'card', summary = true } = Astro.props;
+const { card, heading: Heading, surface = 'card' } = Astro.props;
 ---
 
 <a
@@ -43,20 +40,14 @@ const { card, heading: Heading, surface = 'card', summary = true } = Astro.props
   <Heading class="h-card mt-0.5 text-[19px] leading-[1.2] tracking-[-0.02em] text-balance group-hover:underline group-hover:underline-offset-4">
     {card.title}
   </Heading>
-  {summary && <span class="text-[14.5px] leading-[1.45] text-muted">{card.summary}</span>}
+  <span class="text-[15px] leading-[1.45] text-muted">{card.summary}</span>
   {card.chips.length > 0 && (
-    <span class="flex flex-wrap gap-1.5">
+    <span class="mt-auto flex flex-wrap gap-1.5 pt-1">
       {card.chips.map((chip) => (
-        <span class="inline-flex min-h-6 items-center rounded-md bg-chip/80 px-2 py-0.5 font-mono text-[11.5px] leading-[1.3] font-medium text-muted">
+        <span class="inline-flex min-h-6 items-center rounded-md bg-chip/80 px-2 py-0.5 font-mono text-[12.5px] leading-[1.3] font-medium text-muted">
           {chip}
         </span>
       ))}
     </span>
   )}
-  <span class="mt-auto flex items-center justify-between border-t border-line pt-2.5 text-[13px] font-medium text-muted">
-    <span>{card.count}</span>
-    <span aria-hidden="true" class="text-[16px] text-ink transition-transform group-hover:translate-x-1">
-      →
-    </span>
-  </span>
 </a>

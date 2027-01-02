@@ -26,11 +26,11 @@ const sitePages = {
   home: {
     path: '/',
     slug: 'index',
-    title: 'Campie - online přihlášky na dětský tábor',
-    description: `Systém pro dětské tábory: přihlášky, platby QR i kartou, souhlasy, zdravotní list, oddíly i táborová pošta. Zdarma do ${pricing.freeParticipants} dětí, pak ${formatCzk(pricing.pricePerParticipant)} za přihlášku.`,
-    og: { eyebrow: 'Přihlášky na tábor', title: home.hero.titleLines.join(' ') },
+    title: 'Přihlášky na tábor online, bez papírů a Excelu - Campie',
+    description: `Rodiče v mobilu vyplní přihlášku, zaplatí a podepíšou souhlasy. Vy vidíte, komu co chybí. Prvních ${pricing.freeParticipants} dětí zdarma, každé další ${formatCzk(pricing.pricePerParticipant)} za sezónu.`,
+    og: { eyebrow: 'Přihlášky na tábor', title: home.hero.titleLines.join(' ').replaceAll('\u00a0', ' ') },
     breadcrumb: null,
-    lastModified: '2026-12-17',
+    lastModified: '2027-01-02',
   },
   features: {
     path: '/co-umi',
@@ -50,7 +50,7 @@ const sitePages = {
       'Kde jsou data dětí, kdo je vidí a jak je chráníme. Oddělené tábory, šifrované zdravotní listy, deník, pošta i dokumenty, úklid po turnusu, ZIP archiv a otevřený kód.',
     og: { eyebrow: security.hero.eyebrow, title: security.hero.title },
     breadcrumb: security.hero.eyebrow,
-    lastModified: '2026-12-17',
+    lastModified: '2027-01-02',
   },
   contact: {
     path: '/kontakt',
@@ -60,7 +60,7 @@ const sitePages = {
       'Chcete Campie vyzkoušet, nebo se na něco zeptat? Napište na info@campie.cz - současnou přihlášku vám do 48 hodin nastavíme v Campie.',
     og: { eyebrow: contact.hero.eyebrow, title: contact.hero.title },
     breadcrumb: contact.hero.eyebrow,
-    lastModified: '2026-12-17',
+    lastModified: '2027-01-02',
   },
   weby: {
     path: '/weby-pro-tabory',

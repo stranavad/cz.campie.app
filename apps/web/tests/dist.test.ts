@@ -214,7 +214,7 @@ describe('the built site', () => {
           '@type': 'UnitPriceSpecification',
           price: 29,
           priceCurrency: 'CZK',
-          unitText: 'přihláška',
+          unitText: 'dítě a sezóna',
         }),
       }),
     ]);

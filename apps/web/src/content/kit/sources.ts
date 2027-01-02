@@ -219,6 +219,13 @@ export const sources = {
     url: 'https://uoou.gov.cz/profesional/qa-otazky-a-odpovedi/rodna-cisla',
   },
 
+  portalVypis: {
+    kind: 'authority',
+    title: 'Portál veřejné správy: Výpis z rejstříku trestů',
+    short: 'Portál veřejné správy',
+    url: 'https://portal.gov.cz/sluzby-vs/vypis-z-rejstriku-trestu-S8893',
+  },
+
   junakTabory: {
     kind: 'practice',
     title: 'Junák - český skaut: Tábory, příručka pro vedoucí',
@@ -230,6 +237,30 @@ export const sources = {
     title: 'Česká rada dětí a mládeže: Ochrana osobních údajů a zveřejňování fotografií z činnosti',
     short: 'Česká rada dětí a mládeže',
     url: 'https://poradna.crdm.cz/gdpr/informace-k-ochrane-osobnich-udaju-ve-vztahu-ke-zverejnovani-fotografii-z-cinnosti-detskych',
+  },
+  crdmCertifikat: {
+    kind: 'practice',
+    title: 'Česká rada dětí a mládeže: Dětský certifikát, jak se připravit na leden',
+    short: 'Česká rada dětí a mládeže',
+    url: 'https://poradna.crdm.cz/tabory/detsky-certifikat-jak-se-pripravit-na-leden-4737',
+  },
+  crdmStorno: {
+    kind: 'practice',
+    title: 'Poradna České rady dětí a mládeže: Storno poplatek při zrušení účasti dítěte na táboře',
+    short: 'Poradna České rady dětí a mládeže',
+    url: 'https://poradna.crdm.cz/index.php/tabory/storno-poplatek-pri-zruseni-ucasti-ditete-na-tabore-2888',
+  },
+  crdmPojisteni: {
+    kind: 'practice',
+    title: 'Poradna České rady dětí a mládeže: Pojištění při pořádání dětského tábora',
+    short: 'Poradna České rady dětí a mládeže',
+    url: 'https://poradna.crdm.cz/letni-tabory/pojisteni-1094',
+  },
+  crdmUraz: {
+    kind: 'practice',
+    title: 'Poradna České rady dětí a mládeže: Úraz dítěte na táboře',
+    short: 'Poradna České rady dětí a mládeže',
+    url: 'https://poradna.crdm.cz/letni-tabory/uraz-ditete-na-tabore-1827',
   },
   pionyrGdpr: {
     kind: 'practice',

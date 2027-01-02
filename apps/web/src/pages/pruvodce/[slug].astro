@@ -1,5 +1,7 @@
 ---
+import ArrowLink from '../../components/ArrowLink.astro';
 import Icon from '../../components/Icon.astro';
+import Brief from '../../components/kit/Brief.astro';
 import Claims from '../../components/kit/Claims.astro';
 import ContentsList from '../../components/kit/ContentsList.astro';
 import GuideCard from '../../components/kit/GuideCard.astro';
@@ -25,18 +27,30 @@ const page = guidePage(slug);
 <Base page={guideKey(slug)} wide>
   <div data-kit-filter class="bg-paper text-ink">
     <header class="wrap flex flex-col gap-3 pt-3 pb-[clamp(24px,2.8cqw,36px)]">
-      <Verification verification={page.verification} />
       <h1 class="h-card max-w-[24ch] text-[clamp(30px,3.8cqw,48px)] leading-[1.06] text-balance">{page.title}</h1>
       <p class="lead max-w-[62ch] text-muted [&_a]:text-ink [&_a]:underline" set:html={page.lead} />
-      <p class="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-[13px] text-muted">
-        <strong class="text-[14.5px] font-semibold text-ink">{page.counts.total}</strong>
-        {page.counts.small && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span>{page.counts.small}</span>
-          </>
+      <div class="mt-1 flex max-w-[860px] flex-col">
+        {page.filter && (
+          <label class="card inline-flex min-h-12 cursor-pointer items-center gap-3 self-start rounded-2xl px-4 py-2.5">
+            <input type="checkbox" data-small-filter class="peer sr-only" />
+            <span
+              aria-hidden="true"
+              class="relative h-6 w-10 flex-none rounded-full bg-toggle transition-colors peer-checked:bg-forest-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-fire after:absolute after:top-[3px] after:left-[3px] after:size-[18px] after:rounded-full after:bg-muted after:transition-transform peer-checked:after:bg-card peer-checked:after:translate-x-4"
+            ></span>
+            <span class="flex flex-col">
+              <span class="text-[15px] font-semibold">{page.filter.label}</span>
+              <span class="text-[14px] leading-snug text-muted">{page.filter.hint}</span>
+            </span>
+          </label>
         )}
-      </p>
+        {page.smallNote && (
+          <p class="m-0 flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-2xl border border-line bg-forest-soft px-4 py-3 text-[15.5px] leading-[1.5] text-ink">
+            <span class="min-w-0 flex-[1_1_360px]" set:html={page.smallNote.html} />
+            {page.smallNote.link && <ArrowLink cta={page.smallNote.link} class="text-forest-ink" />}
+          </p>
+        )}
+      </div>
+      <Brief brief={page.brief} />
     </header>
 
     <div class="wrap grid gap-x-12 gap-y-6 border-t border-line pt-[clamp(20px,2.4cqw,32px)] pb-[clamp(48px,5cqw,72px)] lg:grid-cols-[260px_minmax(0,1fr)]">
@@ -44,19 +58,6 @@ const page = guidePage(slug);
 
       <div class="flex min-w-0 flex-col gap-[clamp(36px,4cqw,52px)]">
         <div class="flex flex-col gap-3">
-          {page.filter && (
-            <label class="card inline-flex min-h-12 cursor-pointer items-center gap-3 self-start rounded-2xl px-4 py-2.5">
-              <input type="checkbox" data-small-filter class="peer sr-only" />
-              <span
-                aria-hidden="true"
-                class="relative h-6 w-10 flex-none rounded-full bg-toggle transition-colors peer-checked:bg-forest peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-fire after:absolute after:top-[3px] after:left-[3px] after:size-[18px] after:rounded-full after:bg-card after:transition-transform peer-checked:after:translate-x-4"
-              ></span>
-              <span class="flex flex-col">
-                <span class="text-[15px] font-semibold">{page.filter.label}</span>
-                <span class="text-[13px] leading-snug text-muted">{page.filter.hint}</span>
-              </span>
-            </label>
-          )}
           <Legend />
         </div>
 
@@ -69,7 +70,9 @@ const page = guidePage(slug);
           >
             <div class="flex flex-col gap-1.5">
               <span class="font-mono text-[12px] font-semibold tracking-[0.06em] text-muted uppercase">
-                {section.number} · {section.count}
+                <span data-rule-count>
+                  {section.number} · {section.count}
+                </span>
               </span>
               <h2 id={section.id} class="h-card text-[clamp(24px,2.4cqw,32px)] leading-[1.1] text-balance">
                 {section.title}
@@ -84,6 +87,7 @@ const page = guidePage(slug);
             <Claims facts={section.facts} />
           </section>
         ))}
+        <Verification verification={page.verification} />
 
         {page.relatedDocuments.length > 0 && (
           <section aria-labelledby="vzory" class="flex flex-col gap-4">
@@ -167,3 +171,7 @@ const page = guidePage(slug);
     </div>
   </div>
 </Base>
+
+<script>
+  import '../../scripts/small-filter.ts';
+</script>

@@ -15,5 +15,7 @@ export const guideIcons = {
   sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
   lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2',
   calendar: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4',
+  return: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
+  umbrella: 'M12 3v1M4 12a8 8 0 0 1 16 0zM12 12v6a2 2 0 0 0 4 0',
   sheet: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',
 } as const satisfies Record<GuideIcon, string>;
