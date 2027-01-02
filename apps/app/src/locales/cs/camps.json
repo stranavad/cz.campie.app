@@ -388,6 +388,7 @@
       "invalid_max": "Nejvíce dětí na přihlášce musí být 1 až 10.",
       "form_definition_invalid": "Koncept už neodpovídá nabídce standardních polí. Zkontrolujte je a uložte znovu.",
       "declaration_file_unknown": "Některé prohlášení odkazuje na PDF, které už není k dispozici. Nahrajte ho znovu.",
+      "privacy_notice_unavailable": "Text o zpracování osobních údajů od {{productName}} teď nejde použít. Přidejte vlastní odkaz nebo PDF.",
       "discarded": "Koncept je zahozený, upravujete znovu zveřejněnou verzi."
     },
     "discard": "Zahodit koncept",

@@ -60,6 +60,7 @@ export interface CampEmailMessage {
   readonly actionHref?: CampEmailProps['actionHref'];
   readonly payment?: CampEmailProps['payment'];
   readonly details?: CampEmailProps['details'];
+  readonly privacyNoticeHref?: CampEmailProps['privacyNoticeHref'];
   readonly attachments?: readonly string[];
   readonly rawAttachments?: EmailOptions['rawAttachments'];
   readonly inlineImages?: EmailOptions['inlineImages'];
@@ -286,6 +287,7 @@ export class CampEmailService {
         actionHref: message.actionHref,
         payment: message.payment,
         details: message.details,
+        privacyNoticeHref: message.privacyNoticeHref,
       },
       {
         to,

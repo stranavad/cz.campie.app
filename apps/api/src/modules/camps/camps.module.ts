@@ -17,6 +17,9 @@ import { TurnusCleanupReminderHandler } from './cleanup/turnus-cleanup-reminder.
 import { TurnusCleanupController } from './cleanup/turnus-cleanup.controller.ts';
 import { DiscountCodeController } from './discount-code/discount-code.controller.ts';
 import { DiscountCodeService } from './discount-code/services/discount-code.service.ts';
+import { PrivacyNoticeController } from './privacy-notice/privacy-notice.controller.ts';
+import { PublicPrivacyNoticeController } from './privacy-notice/public-privacy-notice.controller.ts';
+import { PrivacyNoticeService } from './privacy-notice/services/privacy-notice.service.ts';
 import { PublicRegistrationFormController } from './registration-form/public-registration-form.controller.ts';
 import { RegistrationFormController } from './registration-form/registration-form.controller.ts';
 import { PricePreviewService } from './registration-form/services/price-preview.service.ts';
@@ -37,6 +40,8 @@ import { TurnusController } from './turnus/turnus.controller.ts';
     DiscountCodeController,
     RegistrationFormController,
     PublicRegistrationFormController,
+    PrivacyNoticeController,
+    PublicPrivacyNoticeController,
     CampEmailController,
   ],
   providers: [
@@ -48,6 +53,7 @@ import { TurnusController } from './turnus/turnus.controller.ts';
     TurnusCleanupReminderHandler,
     DiscountCodeService,
     RegistrationFormService,
+    PrivacyNoticeService,
     PricePreviewService,
     CampEmailService,
     SendTestCampEmailHandler,
@@ -60,6 +66,7 @@ import { TurnusController } from './turnus/turnus.controller.ts';
     TurnusCleanupService,
     DiscountCodeService,
     RegistrationFormService,
+    PrivacyNoticeService,
     PricePreviewService,
     CampEmailService,
   ],

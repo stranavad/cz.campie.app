@@ -7,12 +7,17 @@ interface DeclarationCheckboxProps {
   declaration: ShownDeclaration;
   checked: boolean;
   onChange: (checked: boolean) => void;
+  // Where the platform's privacy notice is, for a declaration that uses it; previews have nowhere to lead.
+  privacyNoticeHref?: string;
 }
 
 // A declaration as guardians tick it, with its document to open first.
-export function DeclarationCheckbox({ declaration, checked, onChange }: DeclarationCheckboxProps) {
+export function DeclarationCheckbox({ declaration, checked, onChange, privacyNoticeHref }: DeclarationCheckboxProps) {
   const { t } = useTranslation();
-  const document = declaration.file?.link.url ?? declaration.url;
+  const document =
+    declaration.file?.link.url ??
+    declaration.url ??
+    (declaration.privacyNotice === undefined ? null : (privacyNoticeHref ?? null));
   const id = useId();
 
   return (

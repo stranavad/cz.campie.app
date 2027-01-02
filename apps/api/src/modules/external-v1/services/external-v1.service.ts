@@ -20,6 +20,7 @@ import {
 import type { ApiKeyScope } from '../../../core/access/request-scope.ts';
 import type { FileDownload } from '../../../core/files/file.service.ts';
 import { CampService } from '../../camps/camp/services/camp.service.ts';
+import { PrivacyNoticeService } from '../../camps/privacy-notice/services/privacy-notice.service.ts';
 import { PricePreviewService } from '../../camps/registration-form/services/price-preview.service.ts';
 import { RegistrationFormService } from '../../camps/registration-form/services/registration-form.service.ts';
 import { CardPaymentService } from '../../registrations/card-payment/services/card-payment.service.ts';
@@ -30,6 +31,7 @@ export class ExternalV1Service {
   constructor(
     private readonly camps: CampService,
     private readonly forms: RegistrationFormService,
+    private readonly privacyNotices: PrivacyNoticeService,
     private readonly prices: PricePreviewService,
     private readonly registrations: RegistrationService,
     private readonly cardPayments: CardPaymentService,
@@ -106,6 +108,7 @@ export class ExternalV1Service {
       maxParticipants: latest.maxParticipants,
       definition: latest.definition,
       declarations: latest.declarations,
+      privacyNoticeUrl: await this.privacyNotices.urlOf(latest.campId),
     });
   }
 

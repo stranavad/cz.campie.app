@@ -296,6 +296,19 @@ export function EmailText({ text, values }: { text: string; values: Readonly<Rec
 }
 
 /**
+ * A quiet link on a line of its own, below the email's main parts.
+ */
+export function EmailLink({ href, label }: { href: string; label: string }) {
+  return (
+    <p className={EMAIL_CLASS.muted} style={{ ...EMAIL_PARAGRAPH, fontSize: '14px', color: EMAIL_COLOURS.muted }}>
+      <a className={EMAIL_CLASS.muted} href={href} style={{ color: EMAIL_COLOURS.muted }}>
+        {label}
+      </a>
+    </p>
+  );
+}
+
+/**
  * The email's call to action: a full-width button with its link, fixed by the platform, and the link
  * written out below it for a client that does not show the button.
  */

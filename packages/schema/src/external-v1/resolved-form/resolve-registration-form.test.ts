@@ -106,6 +106,7 @@ describe('resolveExternalV1RegistrationForm', () => {
     };
 
     const form = resolveExternalV1RegistrationForm({
+      privacyNoticeUrl: 'https://tabor.example.com/letni-tabor/osobni-udaje',
       version: 3,
       publishedAt: '2026-12-01T10:00:00.000Z',
       maxParticipants: 4,

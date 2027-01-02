@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { EmailAction, EmailLayout, EmailText } from '../../../core/emails/email-layout.tsx';
+import { EmailAction, EmailLayout, EmailLink, EmailText } from '../../../core/emails/email-layout.tsx';
 import { defineEmail, type EmailTemplate } from '../../../core/emails/email.service.ts';
 
 export interface CampEmailProps {
@@ -13,6 +13,8 @@ export interface CampEmailProps {
   readonly payment?: ReactNode;
   // A platform-worded list below the text, such as what is still open per child.
   readonly details?: ReactNode;
+  // Where the guardian reads how their data are processed, while the Camp uses the platform's notice.
+  readonly privacyNoticeHref?: string;
 }
 
 // The button each stream's emails carry: a login link signs in.
@@ -27,12 +29,15 @@ function campEmail(stream: 'auth' | 'notification'): EmailTemplate<CampEmailProp
   return defineEmail<CampEmailProps>({
     stream,
     subject: ({ subject }) => subject,
-    render: ({ brand, subject, text, values, actionHref, payment, details }) => (
+    render: ({ brand, subject, text, values, actionHref, payment, details, privacyNoticeHref }) => (
       <EmailLayout brand={brand} title={subject} preview={subject}>
         <EmailText text={text} values={values} />
         {payment}
         {details}
         {actionHref === undefined ? null : <EmailAction href={actionHref} label={ACTION_LABELS[stream]} />}
+        {privacyNoticeHref === undefined ? null : (
+          <EmailLink href={privacyNoticeHref} label="Jak zpracováváme osobní údaje vaše a vašeho dítěte" />
+        )}
       </EmailLayout>
     ),
   });

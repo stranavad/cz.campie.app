@@ -200,7 +200,7 @@ export function resolveExternalV1FormFields(definition: FormDefinition): Externa
 
 /**
  * Resolve a published RegistrationFormVersion into the external API v1 wire format.
- * @param input version metadata, definition and declarations
+ * @param input version metadata, definition, declarations and the address of the Camp's privacy notice
  */
 export function resolveExternalV1RegistrationForm(input: {
   readonly version: number;
@@ -208,6 +208,7 @@ export function resolveExternalV1RegistrationForm(input: {
   readonly maxParticipants: number;
   readonly definition: FormDefinition;
   readonly declarations: readonly Declaration[];
+  readonly privacyNoticeUrl: string;
 }): ExternalV1RegistrationForm {
   return {
     version: input.version,
@@ -218,7 +219,7 @@ export function resolveExternalV1RegistrationForm(input: {
       id: declaration.id,
       text: declaration.text,
       mandatory: declaration.mandatory,
-      url: declaration.url,
+      url: declaration.privacyNotice === undefined ? declaration.url : input.privacyNoticeUrl,
       hasFile: declaration.fileId !== null,
     })),
   };

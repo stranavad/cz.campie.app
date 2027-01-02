@@ -40,6 +40,8 @@ export const guardianRegistrationSchema = z.object({
     invoiceRequests: z.boolean(),
     // Whether the Camp has Táborová pošta (Camp letters) enabled.
     campLetters: z.boolean(),
+    // The path of the platform's privacy notice, while the Camp's published form uses it.
+    privacyNoticePath: z.string().nullable(),
   }),
   turnus: z.object({
     id: z.uuid(),

@@ -4,9 +4,11 @@ import type { ShownDeclaration } from '@repo/schema/camps';
 
 import { Card, CardTitle } from '@/components/ui/card';
 import { FieldError } from '@/components/ui/field';
+import { privacyNoticePath } from '@/core/privacy-notice';
 import { DeclarationCheckbox } from '@/core/registration-form';
 
 interface DeclarationsSectionProps {
+  campSlug: string;
   declarations: readonly ShownDeclaration[];
   ticked: readonly string[];
   onTick: (id: string, checked: boolean) => void;
@@ -15,7 +17,7 @@ interface DeclarationsSectionProps {
 }
 
 // The declarations the guardian ticks, each with its document.
-export function DeclarationsSection({ declarations, ticked, onTick, isMissing }: DeclarationsSectionProps) {
+export function DeclarationsSection({ campSlug, declarations, ticked, onTick, isMissing }: DeclarationsSectionProps) {
   const { t } = useTranslation('registration');
 
   if (declarations.length === 0) {
@@ -30,6 +32,7 @@ export function DeclarationsSection({ declarations, ticked, onTick, isMissing }:
           <DeclarationCheckbox
             key={declaration.id}
             declaration={declaration}
+            privacyNoticeHref={privacyNoticePath(campSlug)}
             checked={ticked.includes(declaration.id)}
             onChange={(checked) => onTick(declaration.id, checked)}
           />

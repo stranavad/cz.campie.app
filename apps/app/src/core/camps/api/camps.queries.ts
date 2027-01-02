@@ -143,6 +143,16 @@ export const useRegistrationFormQuery = (organisationId: string, campId: string)
     refetchInterval: LINK_REFRESH_MS,
   });
 
+// Filled in from the Organisation's settings too, which another page changes, so it is refetched whenever
+// the editor opens.
+export const usePrivacyNoticeQuery = (organisationId: string, campId: string) =>
+  useQuery({
+    queryKey: campsKeys.privacyNotice(organisationId, campId),
+    queryFn: ({ signal }) => coreCampsService.getPrivacyNotice(organisationId, campId, signal),
+    enabled: organisationId !== '' && campId !== '',
+    refetchOnMount: 'always',
+  });
+
 // Saves the draft, and publishes it when asked, so what is published is what the builder shows. A
 // refused publish leaves the draft saved.
 export const useSaveRegistrationFormMutation = (organisationId: string, campId: string) => {

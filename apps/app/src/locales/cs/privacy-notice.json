@@ -1,0 +1,116 @@
+{
+  "title": "Jak zpracováváme osobní údaje",
+  "draft": "Pracovní návrh. Místa označená [doplní právník] čekají na doplnění, text zatím nepoužívejte pro skutečné rodiče.",
+  "openSlot": "[doplní právník]",
+  "version": "Verze {{version}}",
+  "notFound": "Tábor tuhle informaci na Campie nemá. Zeptejte se na ni pořadatele.",
+  "loadFailed": "Informaci se nepodařilo načíst. Zkuste to prosím znovu.",
+  "back": "Zpět na tábor",
+  "controller": {
+    "heading": "Kdo za údaje odpovídá",
+    "text": "Správcem osobních údajů je {{name}}, IČO {{ico}}, se sídlem {{address}}.",
+    "contact": "S dotazy a žádostmi se obraťte na:"
+  },
+  "purposes": {
+    "heading": "K čemu údaje potřebujeme a jak dlouho je necháme",
+    "data": "Jaké údaje",
+    "basis": "Proč smíme",
+    "retention": "Jak dlouho",
+    "application": {
+      "title": "Přihláška, příprava a průběh tábora",
+      "data": "Jméno a datum narození dítěte, jména a kontakty zástupců, odpovědi v přihlášce.",
+      "basis": "Smlouva o účasti na táboře, čl. 6 odst. 1 písm. b) GDPR.",
+      "retention": "3 roky od skončení tábora."
+    },
+    "secondGuardian": {
+      "title": "Kontakt na druhého zástupce",
+      "data": "Jméno, e-mail a telefon, pokud je v přihlášce vyplníte.",
+      "basis": "Náš oprávněný zájem domluvit se s oběma zástupci dítěte, čl. 6 odst. 1 písm. f) GDPR.",
+      "retention": "3 roky od skončení tábora."
+    },
+    "payments": {
+      "title": "Platby a účetnictví",
+      "data": "Plátce, částka, datum a účetní doklady.",
+      "basis": "Smlouva o účasti a zákon o účetnictví, čl. 6 odst. 1 písm. b) a c) GDPR.",
+      "retention": "Účetní doklady 5 let od konce účetního období."
+    },
+    "statutory": {
+      "title": "Dokumenty, které táboru ukládá zákon",
+      "data": "Podle druhu tábora seznam účastníků, posudek o zdravotní způsobilosti, prohlášení o bezinfekčnosti a zdravotnický deník.",
+      "basis": "§ 11 odst. 1 písm. e) zákona č. 258/2000 Sb., čl. 6 odst. 1 písm. c) a čl. 9 odst. 2 GDPR [doplní právník].",
+      "retention": "6 měsíců od skončení tábora."
+    },
+    "health": {
+      "title": "Bezpečí dítěte na táboře",
+      "data": "Alergie, léky, zdravotní omezení a další odpovědi o zdraví dítěte.",
+      "basis": "[doplní právník]",
+      "retention": "6 měsíců od skončení tábora."
+    },
+    "birthNumber": {
+      "title": "Potvrzení pro zdravotní pojišťovnu",
+      "data": "Rodné číslo dítěte, pokud ho vyplníte.",
+      "basis": "Váš souhlas, § 13c odst. 1 písm. d) zákona č. 133/2000 Sb. [doplní právník]",
+      "retention": "6 měsíců od skončení tábora."
+    },
+    "consents": {
+      "title": "To, k čemu nám dáte souhlas",
+      "data": "Například fotografie, videa a jméno dítěte ve výsledcích.",
+      "basis": "Váš souhlas, čl. 6 odst. 1 písm. a) GDPR.",
+      "retention": "Podle textu souhlasu, nejdéle do jeho odvolání."
+    },
+    "proof": {
+      "title": "Doložení souhlasů a řešení sporů",
+      "data": "Přihláška, prohlášení a souhlasy, čas a IP adresa odeslání, u podpisu i druh prohlížeče.",
+      "basis": "Náš oprávněný zájem doložit, na čem jsme se dohodli, a hájit své nároky, čl. 6 odst. 1 písm. f) GDPR.",
+      "retention": "3 roky od skončení tábora, při sporu do jeho konce."
+    }
+  },
+  "required": {
+    "heading": "Co je povinné",
+    "paragraphs": [
+      "Údaje označené v přihlášce jako povinné potřebujeme k uzavření smlouvy, bez nich dítě na tábor nepřijmeme. Ostatní pole vyplnit nemusíte.",
+      "Dokumenty, které vyžaduje zákon, musíte dodat před nástupem, jinak dítě nemůžeme převzít."
+    ]
+  },
+  "recipients": {
+    "heading": "Komu údaje předáváme",
+    "staff": "Vedoucím a zdravotníkovi tábora, každému jen to, co potřebuje.",
+    "platform": "Provozovateli platformy {{productName}}, přes kterou vedeme přihlášky, a jeho dodavatelům.",
+    "platformLink": "Kdo to je a kde jsou data uložená",
+    "cardPayments": "Platební bráně Comgate, když platíte kartou.",
+    "medical": "Lékaři, nemocnici nebo záchranné službě, když dítě potřebuje ošetření.",
+    "authorities": "Úřadům, například hygienické stanici při kontrole, když to ukládá zákon.",
+    "suppliers": "Účetním, dopravcům a dalším dodavatelům, které k pořádání tábora potřebujeme, jen v nezbytném rozsahu.",
+    "thirdCountries": "Údaje jsou uložené v Evropské unii. Někteří dodavatelé platformy {{productName}} sídlí ve Spojených státech a mohou k údajům přistoupit i odtud. Předání se opírá o rozhodnutí Evropské komise o odpovídající ochraně (rámec EU-USA), nebo o standardní smluvní doložky. Jejich kopii si u nás můžete vyžádat."
+  },
+  "rights": {
+    "heading": "Jaká máte práva",
+    "items": [
+      "Můžete chtít přístup k údajům, jejich opravu, výmaz, omezení zpracování a přenos k jinému správci. Některá práva mají zákonné výjimky, například účetní doklady před koncem lhůty smazat nesmíme.",
+      "Proti zpracování z oprávněného zájmu můžete vznést námitku.",
+      "Souhlas můžete kdykoli odvolat. Na to, co proběhlo před odvoláním, to nemá vliv."
+    ],
+    "complaint": "Můžete si stěžovat u Úřadu pro ochranu osobních údajů, Pplk. Sochora 27, 170 00 Praha 7.",
+    "complaintLink": "uoou.gov.cz"
+  },
+  "source": {
+    "heading": "Odkud údaje máme a kdo rozhoduje",
+    "paragraphs": [
+      "Údaje máme od toho, kdo vyplnil přihlášku. Pokud vás uvedl jako druhého zástupce, máme od něj i vaše jméno a kontakt.",
+      "Přihlašovací systém sám ověří, jestli je v termínu volné místo a jestli věk dítěte odpovídá podmínkám. Když přihlášku nepustí, ozvěte se nám a posoudíme to osobně. Profily dětí ani rodičů nevytváříme."
+    ]
+  },
+  "link": "Jak zpracováváme vaše osobní údaje",
+  "offer": {
+    "text": "Nemáte vlastní dokument? Můžete použít text od {{productName}}, doplní se do něj údaje vaší organizace.",
+    "open": "Přečíst a použít text",
+    "used": "Rodiče si přečtou text od {{productName}}.",
+    "read": "Přečíst text",
+    "stop": "Nepoužívat",
+    "dialogTitle": "Informace o zpracování osobních údajů",
+    "dialogNote": "Text je sestavený podle naposledy uložené přihlášky a zapnutých modulů. Za jeho správnost odpovídá vaše organizace. Máte-li pověřence pro ochranu osobních údajů nebo jiné lhůty, použijte vlastní dokument.",
+    "confirm": "Text odpovídá, použít ho",
+    "close": "Zavřít",
+    "afterConfirm": "Rodiče ho uvidí, až přihlášku zveřejníte."
+  }
+}

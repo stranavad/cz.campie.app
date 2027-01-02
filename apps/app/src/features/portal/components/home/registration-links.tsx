@@ -14,7 +14,7 @@ interface RegistrationLinksProps {
 // Where to go next for a Registration: its details, Consents and documents, each child's Přihláška, and the
 // camp's contact.
 export function RegistrationLinks({ registration }: RegistrationLinksProps) {
-  const { t } = useTranslation('portal');
+  const { t } = useTranslation(['portal', 'privacyNotice']);
   const params = { registrationId: registration.id };
   const prihlasky = registration.participants.filter((participant) => participant.prihlaska !== null);
 
@@ -66,6 +66,12 @@ export function RegistrationLinks({ registration }: RegistrationLinksProps) {
             <FileDownIcon aria-hidden="true" />
           </a>
         ),
+      )}
+      {registration.camp.privacyNoticePath === null ? null : (
+        <a href={registration.camp.privacyNoticePath} target="_blank" rel="noreferrer" className={rowClassName}>
+          {t('privacyNotice:link')}
+          <ChevronRightIcon aria-hidden="true" />
+        </a>
       )}
       <a href={`mailto:${registration.camp.contactEmail}`} className={rowClassName}>
         <span className="flex min-w-0 flex-col py-2 leading-snug">

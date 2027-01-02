@@ -398,7 +398,7 @@ One engine serves both the registration form and the Health record.
 - The Registration window opens and closes at a date and time in Europe/Prague (close exclusive, either side optional), checked by the server at submission; the public page counts down to the opening. A rejected submission keeps the form data.
 - Admin-created and admin-edited Registrations bypass window, capacity and age limits.
 - Submissions are protected against double submit.
-- Registration declarations are a per-Camp list, each mandatory or optional, each with optional link or uploaded PDF. Answers are stored with time and IP address; wording is preserved through the form version. No typed name, place or date.
+- Registration declarations are a per-Camp list, each mandatory or optional, each with optional link or uploaded PDF; the personal data declaration may instead use the platform's own notice, filled in from the Organisation's settings, once the Organisation confirms it. Answers are stored with time and IP address; wording is preserved through the form version. No typed name, place or date.
 
 ### Pricing
 

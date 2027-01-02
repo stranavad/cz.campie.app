@@ -16,6 +16,7 @@ import { InvoiceRequestRepository } from '../../../../repositories/registrations
 import type { RegistrationEntity } from '../../../../repositories/registrations/registration/registration.entity.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
 import { campContactOf } from '../../../camps/camp/camp-contact.ts';
+import { PrivacyNoticeService } from '../../../camps/privacy-notice/services/privacy-notice.service.ts';
 import { InvoiceRequestService } from '../../../registrations/invoice-request/services/invoice-request.service.ts';
 import { LedgerService } from '../../../registrations/ledger/services/ledger.service.ts';
 
@@ -36,6 +37,7 @@ export class GuardianRegistrationService {
     private readonly ledgers: LedgerService,
     private readonly invoiceRequests: InvoiceRequestRepository,
     private readonly invoices: InvoiceRequestService,
+    private readonly privacyNotices: PrivacyNoticeService,
     private readonly files: FileService,
     private readonly unitOfWork: UnitOfWork,
     config: ConfigService<Env, true>,
@@ -126,6 +128,7 @@ export class GuardianRegistrationService {
         campHealthLog: isLegalGuardian && camp.modules.includes('campHealthLog'),
         invoiceRequests: camp.modules.includes('invoiceRequests'),
         campLetters: camp.modules.includes('campLetters'),
+        privacyNoticePath: await this.privacyNotices.pathOf(camp),
       },
       turnus: {
         id: turnus.id,

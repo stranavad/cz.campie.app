@@ -41,8 +41,9 @@ export function SummaryStep({ page }: SummaryStepProps) {
           refusal={page.messageAt(['invoiceRequest', 'amount']) ?? page.messageAt(['invoiceRequest'])}
         />
       )}
-      {page.form === undefined ? null : (
+      {page.form === undefined || page.camp === undefined ? null : (
         <DeclarationsSection
+          campSlug={page.camp.slug}
           declarations={page.form.declarations}
           ticked={page.ticked}
           onTick={page.tick}

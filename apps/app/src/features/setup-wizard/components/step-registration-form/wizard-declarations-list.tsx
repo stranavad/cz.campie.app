@@ -10,9 +10,12 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { PrivacyNoticeControl } from '@/core/privacy-notice';
 import { cn } from '@/lib/utils';
 
 interface WizardDeclarationsListProps {
+  organisationId: string;
+  campId: string;
   declarations: readonly ShownDeclaration[];
   missingDocumentCount: number;
   canWrite: boolean;
@@ -26,6 +29,8 @@ interface WizardDeclarationsListProps {
 
 // Preset and custom declarations, visibly flagging any preset document declaration missing a URL or PDF.
 export function WizardDeclarationsList({
+  organisationId,
+  campId,
   declarations,
   missingDocumentCount,
   canWrite,
@@ -87,7 +92,14 @@ export function WizardDeclarationsList({
                 />
                 {t('step4.declarationMandatory')}
               </label>
-              {declaration.file === null ? (
+              <PrivacyNoticeControl
+                organisationId={organisationId}
+                campId={campId}
+                declaration={declaration}
+                canWrite={canWrite}
+                onChange={(next) => onReplace(index, next)}
+              />
+              {declaration.privacyNotice !== undefined ? null : declaration.file === null ? (
                 <Input
                   aria-label={t('step4.declarationUrl')}
                   placeholder={t('step4.declarationUrl')}
@@ -109,7 +121,7 @@ export function WizardDeclarationsList({
               )}
               {canWrite ? (
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {declaration.url === null && declaration.file === null ? (
+                  {declaration.url === null && declaration.file === null && declaration.privacyNotice === undefined ? (
                     <FileButton
                       label={t('step4.declarationUploadPdf')}
                       accept="application/pdf"

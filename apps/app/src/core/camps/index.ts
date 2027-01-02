@@ -8,6 +8,7 @@ export {
   useCompleteSetupWizardMutation,
   useEmailTextsQuery,
   usePreviewEmailTextMutation,
+  usePrivacyNoticeQuery,
   useRegistrationFormQuery,
   useRemoveCampPhotoMutation,
   useSaveRegistrationFormMutation,

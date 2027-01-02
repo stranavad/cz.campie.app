@@ -85,6 +85,8 @@ function StepRegistrationFormEditor({
       <WizardStandardFields definition={step.definition} canWrite={canWrite} onChange={step.setStandardField} />
 
       <WizardDeclarationsList
+        organisationId={organisationId}
+        campId={campId}
         declarations={step.declarations}
         missingDocumentCount={step.missingDocumentCount}
         canWrite={canWrite}

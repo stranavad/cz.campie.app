@@ -11,6 +11,7 @@ import { CampRepository } from '../../../../repositories/camps/camp/camp.reposit
 import { TurnusRepository } from '../../../../repositories/camps/turnus/turnus.repository.ts';
 import { RegistrationRepository } from '../../../../repositories/registrations/registration/registration.repository.ts';
 import { CampEmailService } from '../../../camps/camp-email/services/camp-email.service.ts';
+import { PrivacyNoticeService } from '../../../camps/privacy-notice/services/privacy-notice.service.ts';
 import { LedgerService } from '../../ledger/services/ledger.service.ts';
 import { sendConfirmationJob } from '../send-confirmation.job.ts';
 
@@ -23,6 +24,7 @@ export class ConfirmationService {
     private readonly turnusy: TurnusRepository,
     private readonly camps: CampRepository,
     private readonly campEmails: CampEmailService,
+    private readonly privacyNotices: PrivacyNoticeService,
     private readonly ledgers: LedgerService,
     private readonly jobs: JobQueue,
   ) {}
@@ -76,6 +78,9 @@ export class ConfirmationService {
       },
       to: [recipient.email],
       payment: createElement(PaymentBlock, { payment }),
+      privacyNoticeHref: (await this.privacyNotices.isUsed(camp.id))
+        ? await this.privacyNotices.urlOf(camp.id)
+        : undefined,
       attachments: participants.flatMap(({ prihlaskaFileId }) => (prihlaskaFileId === null ? [] : [prihlaskaFileId])),
       inlineImages,
     });

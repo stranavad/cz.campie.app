@@ -44,6 +44,8 @@ export function DeclarationsEditor({
           {declarations.map((declaration, index) => (
             <DeclarationItem
               key={declaration.id}
+              organisationId={organisationId}
+              campId={campId}
               declaration={declaration}
               canWrite={canWrite}
               link={linkOf(declaration)}

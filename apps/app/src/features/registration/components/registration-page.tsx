@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { PageSkeleton } from '@/components/page-skeleton';
 import { Alert } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PrivacyNoticeLink } from '@/core/privacy-notice';
 import { ChildrenStep } from '@/features/registration/components/children-step';
 import { GuardiansStep } from '@/features/registration/components/guardians-step';
 import { LeaveDialog } from '@/features/registration/components/leave-dialog';
@@ -67,6 +68,9 @@ export function RegistrationPage({ campSlug, turnusId, step }: RegistrationPageP
       <h1 tabIndex={-1} className="px-1 pt-2 text-title outline-none">
         {t(`steps.${name}.title`)}
       </h1>
+      {page.step === 1 && page.form.declarations.some(({ privacyNotice }) => privacyNotice !== undefined) ? (
+        <PrivacyNoticeLink campSlug={page.camp.slug} />
+      ) : null}
       {name === 'guardians' ? <GuardiansStep page={page} /> : null}
       {name === 'children' ? <ChildrenStep page={page} /> : null}
       {name === 'questions' ? (

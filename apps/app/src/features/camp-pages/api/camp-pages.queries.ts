@@ -9,6 +9,12 @@ export const usePublicCampsQuery = () =>
 export const usePublicCampQuery = (slug: string) =>
   useQuery({ queryKey: campPagesKeys.camp(slug), queryFn: ({ signal }) => campPagesService.camp(slug, signal) });
 
+export const usePublicPrivacyNoticeQuery = (slug: string) =>
+  useQuery({
+    queryKey: campPagesKeys.privacyNotice(slug),
+    queryFn: ({ signal }) => campPagesService.privacyNotice(slug, signal),
+  });
+
 // Availability changes as the window opens and places fill, so it is fetched again each minute.
 export const usePublicTurnusyQuery = (slug: string) =>
   useQuery({

@@ -9,6 +9,8 @@ export const campsKeys = {
     [...campsKeys.detail(organisationId, campId), 'email-texts'] as const,
   registrationForm: (organisationId: string, campId: string) =>
     [...campsKeys.detail(organisationId, campId), 'registration-form'] as const,
+  privacyNotice: (organisationId: string, campId: string) =>
+    [...campsKeys.detail(organisationId, campId), 'privacy-notice'] as const,
   healthForm: (organisationId: string, campId: string) =>
     [...campsKeys.detail(organisationId, campId), 'health-form'] as const,
   discountCodes: (organisationId: string, campId: string) =>

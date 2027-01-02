@@ -30,10 +30,16 @@ export type BuilderStatus =
   | 'form_field_changed'
   | 'form_definition_invalid'
   | 'declaration_file_unknown'
+  | 'privacy_notice_unavailable'
   | 'failed'
   | null;
 
-const REFUSALS = ['form_field_changed', 'form_definition_invalid', 'declaration_file_unknown'] as const;
+const REFUSALS = [
+  'form_field_changed',
+  'form_definition_invalid',
+  'declaration_file_unknown',
+  'privacy_notice_unavailable',
+] as const;
 
 /**
  * Turn a declaration as shown back into what the draft stores.

@@ -39,11 +39,13 @@ export type RegistrationForm = z.infer<typeof registrationFormSchema>;
 
 // Codes of a refused publish or draft: a custom field kept under its id with another type or scope than in
 // an earlier version, whose answers on existing Registrations would no longer fit it; a draft that no
-// longer holds together; a declaration's PDF that is not one of the Camp's uploads.
+// longer holds together; a declaration's PDF that is not one of the Camp's uploads; the platform's privacy
+// notice where its text is still a draft.
 export const REGISTRATION_FORM_ERROR_CODES = [
   'form_field_changed',
   'form_definition_invalid',
   'declaration_file_unknown',
+  'privacy_notice_unavailable',
 ] as const;
 
 export type RegistrationFormErrorCode = (typeof REGISTRATION_FORM_ERROR_CODES)[number];

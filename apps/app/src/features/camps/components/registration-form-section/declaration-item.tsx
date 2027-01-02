@@ -9,9 +9,12 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { PrivacyNoticeControl } from '@/core/privacy-notice';
 import { cn } from '@/lib/utils';
 
 interface DeclarationItemProps {
+  organisationId: string;
+  campId: string;
   declaration: ShownDeclaration;
   canWrite: boolean;
   // The PDF's current link.
@@ -23,7 +26,15 @@ interface DeclarationItemProps {
 }
 
 // One declaration: its text, whether it must be ticked, and a web page or PDF to read first.
-export function DeclarationItem({ declaration, canWrite, link, onChange, ...actions }: DeclarationItemProps) {
+export function DeclarationItem({
+  organisationId,
+  campId,
+  declaration,
+  canWrite,
+  link,
+  onChange,
+  ...actions
+}: DeclarationItemProps) {
   const { t } = useTranslation('camps');
   const isMissingDocument = declarationMissingDocument(declaration);
 
@@ -58,7 +69,14 @@ export function DeclarationItem({ declaration, canWrite, link, onChange, ...acti
         />
         {t('declarations.mandatory')}
       </label>
-      {declaration.file === null ? (
+      <PrivacyNoticeControl
+        organisationId={organisationId}
+        campId={campId}
+        declaration={declaration}
+        canWrite={canWrite}
+        onChange={onChange}
+      />
+      {declaration.privacyNotice !== undefined ? null : declaration.file === null ? (
         <Input
           aria-label={t('declarations.url')}
           placeholder={t('declarations.url')}
@@ -78,7 +96,7 @@ export function DeclarationItem({ declaration, canWrite, link, onChange, ...acti
       )}
       {canWrite ? (
         <div className="flex flex-wrap items-center gap-1">
-          {declaration.url === null && declaration.file === null ? (
+          {declaration.url === null && declaration.file === null && declaration.privacyNotice === undefined ? (
             <FileButton
               label={t('declarations.uploadFile')}
               accept="application/pdf"

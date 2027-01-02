@@ -4,6 +4,7 @@ import {
   getCampBrandingEndpoint,
   getCampEndpoint,
   getCampPhotoEndpoint,
+  getPrivacyNoticeEndpoint,
   getRegistrationFormEndpoint,
   previewCampEndpoint,
   publishRegistrationFormEndpoint,
@@ -52,6 +53,8 @@ export const coreCampsService = {
     apiClient.request(updateTurnusEndpoint, { organisationId, params: { turnusId }, body }),
   getRegistrationForm: (organisationId: string, campId: string, signal?: AbortSignal) =>
     apiClient.request(getRegistrationFormEndpoint, { organisationId, params: { campId }, signal }),
+  getPrivacyNotice: (organisationId: string, campId: string, signal?: AbortSignal) =>
+    apiClient.request(getPrivacyNoticeEndpoint, { organisationId, params: { campId }, signal }),
   saveRegistrationFormDraft: (organisationId: string, campId: string, body: SaveRegistrationFormDraftBody) =>
     apiClient.request(saveRegistrationFormDraftEndpoint, { organisationId, params: { campId }, body }),
   publishRegistrationForm: (organisationId: string, campId: string) =>

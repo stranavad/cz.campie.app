@@ -1,10 +1,13 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
 import {
   DEFAULT_MAX_PARTICIPANTS,
+  isDraftPrivacyNotice,
   PRESET_DECLARATION_IDS,
   REGISTRATION_FIELD_CATALOGUE,
   type Declaration,
+  type PrivacyNoticeVersion,
   type RegistrationForm,
   type RegistrationFormErrorCode,
   type RegistrationFormVersion,
@@ -16,6 +19,7 @@ import { diffVersions, formDefinitionSchema, type FormDefinition } from '@repo/s
 
 import type { Actor } from '../../../../core/audit/actor.ts';
 import { AuditService } from '../../../../core/audit/audit.service.ts';
+import type { Env } from '../../../../core/config/env.schema.ts';
 import type { FileUpload } from '../../../../core/files/file-upload.ts';
 import { FileService, type FileDownload } from '../../../../core/files/file.service.ts';
 import { Clock } from '../../../../core/ports/clock/clock.port.ts';
@@ -94,6 +98,7 @@ export class RegistrationFormService {
     private readonly files: FileService,
     private readonly audit: AuditService,
     private readonly clock: Clock,
+    private readonly config: ConfigService<Env, true>,
   ) {}
 
   /**
@@ -136,7 +141,7 @@ export class RegistrationFormService {
    * @param campId Camp id
    * @param body the draft, the most children per Registration and the declarations
    * @throws {BadRequestException} declaration_file_unknown when a declaration names a PDF not uploaded for
-   * the Camp's form
+   * the Camp's form; privacy_notice_unavailable when one takes a draft of the platform's notice in production
    */
   public async saveDraft(actor: Actor, campId: string, body: SaveRegistrationFormDraftBody): Promise<RegistrationForm> {
     await this.camps.getByIdOrThrow(campId);
@@ -146,6 +151,14 @@ export class RegistrationFormService {
 
     if (body.declarations.some(({ fileId }) => fileId !== null && !uploadedIds.includes(fileId))) {
       throw refused(BadRequestException, 'declaration_file_unknown');
+    }
+
+    if (
+      body.declarations.some(
+        ({ privacyNotice }) => privacyNotice !== undefined && !this.offersPrivacyNotice(privacyNotice),
+      )
+    ) {
+      throw refused(BadRequestException, 'privacy_notice_unavailable');
     }
 
     const before = (await this.forms.getDraft(campId)) ?? presetDraft(campId);
@@ -163,6 +176,22 @@ export class RegistrationFormService {
     });
 
     return after.toDto(await this.show(after.declarations), await this.forms.getLatestVersion(campId));
+  }
+
+  /**
+   * Tell whether Camps here may use a version of the platform's privacy notice: production takes no draft.
+   * @param version the notice's version
+   */
+  public offersPrivacyNotice(version: PrivacyNoticeVersion): boolean {
+    return !isDraftPrivacyNotice(version) || this.config.get('APP_ENV', { infer: true }) !== 'production';
+  }
+
+  /**
+   * Get the questions a Camp's saved draft asks, the preset ones when it never saved one.
+   * @param campId Camp id
+   */
+  public async getDraftDefinition(campId: string): Promise<FormDefinition> {
+    return ((await this.forms.getDraft(campId)) ?? presetDraft(campId)).draft;
   }
 
   /**

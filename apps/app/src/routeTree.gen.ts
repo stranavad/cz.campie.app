@@ -42,6 +42,7 @@ import { Route as PlatformZpracovatelskaSmlouvaRouteImport } from './routes/plat
 import { Route as PlatformZpravyRouteImport } from './routes/platform/zpravy'
 import { Route as UnknownSplatRouteImport } from './routes/unknown/$'
 import { Route as OrganisationCampSlugIndexRouteImport } from './routes/organisation/$campSlug/index'
+import { Route as OrganisationCampSlugOsobniUdajeRouteImport } from './routes/organisation/$campSlug/osobni-udaje'
 import { Route as OrganisationCampSlugPrihlaskaRouteImport } from './routes/organisation/$campSlug/prihlaska'
 import { Route as OrganisationPortalIndexRouteImport } from './routes/organisation/portal/index'
 import { Route as OrganisationPortalRegistrationIdRouteImport } from './routes/organisation/portal/$registrationId'
@@ -226,6 +227,12 @@ const OrganisationCampSlugIndexRoute =
     path: '/$campSlug/',
     getParentRoute: () => OrganisationRouteRoute,
   } as any)
+const OrganisationCampSlugOsobniUdajeRoute =
+  OrganisationCampSlugOsobniUdajeRouteImport.update({
+    id: '/$campSlug/osobni-udaje',
+    path: '/$campSlug/osobni-udaje',
+    getParentRoute: () => OrganisationRouteRoute,
+  } as any)
 const OrganisationCampSlugPrihlaskaRoute =
   OrganisationCampSlugPrihlaskaRouteImport.update({
     id: '/$campSlug/prihlaska',
@@ -345,6 +352,7 @@ export interface FileRoutesByFullPath {
   '/unknown/$': typeof UnknownSplatRoute
   '/organisation/': typeof OrganisationIndexRoute
   '/platform/': typeof PlatformIndexRoute
+  '/organisation/$campSlug/osobni-udaje': typeof OrganisationCampSlugOsobniUdajeRoute
   '/organisation/$campSlug/prihlaska': typeof OrganisationCampSlugPrihlaskaRoute
   '/organisation/portal/$registrationId': typeof OrganisationPortalRegistrationIdRoute
   '/organisation/portal/potvrzeni-emailu': typeof OrganisationPortalPotvrzeniEmailuRoute
@@ -393,6 +401,7 @@ export interface FileRoutesByTo {
   '/unknown/$': typeof UnknownSplatRoute
   '/organisation': typeof OrganisationIndexRoute
   '/platform': typeof PlatformIndexRoute
+  '/organisation/$campSlug/osobni-udaje': typeof OrganisationCampSlugOsobniUdajeRoute
   '/organisation/$campSlug/prihlaska': typeof OrganisationCampSlugPrihlaskaRoute
   '/organisation/portal/$registrationId': typeof OrganisationPortalRegistrationIdRoute
   '/organisation/portal/potvrzeni-emailu': typeof OrganisationPortalPotvrzeniEmailuRoute
@@ -444,6 +453,7 @@ export interface FileRoutesById {
   '/unknown/$': typeof UnknownSplatRoute
   '/organisation/': typeof OrganisationIndexRoute
   '/platform/': typeof PlatformIndexRoute
+  '/organisation/$campSlug/osobni-udaje': typeof OrganisationCampSlugOsobniUdajeRoute
   '/organisation/$campSlug/prihlaska': typeof OrganisationCampSlugPrihlaskaRoute
   '/organisation/portal/$registrationId': typeof OrganisationPortalRegistrationIdRoute
   '/organisation/portal/potvrzeni-emailu': typeof OrganisationPortalPotvrzeniEmailuRoute
@@ -496,6 +506,7 @@ export interface FileRouteTypes {
     | '/unknown/$'
     | '/organisation/'
     | '/platform/'
+    | '/organisation/$campSlug/osobni-udaje'
     | '/organisation/$campSlug/prihlaska'
     | '/organisation/portal/$registrationId'
     | '/organisation/portal/potvrzeni-emailu'
@@ -544,6 +555,7 @@ export interface FileRouteTypes {
     | '/unknown/$'
     | '/organisation'
     | '/platform'
+    | '/organisation/$campSlug/osobni-udaje'
     | '/organisation/$campSlug/prihlaska'
     | '/organisation/portal/$registrationId'
     | '/organisation/portal/potvrzeni-emailu'
@@ -594,6 +606,7 @@ export interface FileRouteTypes {
     | '/unknown/$'
     | '/organisation/'
     | '/platform/'
+    | '/organisation/$campSlug/osobni-udaje'
     | '/organisation/$campSlug/prihlaska'
     | '/organisation/portal/$registrationId'
     | '/organisation/portal/potvrzeni-emailu'
@@ -851,6 +864,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganisationCampSlugIndexRouteImport
       parentRoute: typeof OrganisationRouteRoute
     }
+    '/organisation/$campSlug/osobni-udaje': {
+      id: '/organisation/$campSlug/osobni-udaje'
+      path: '/$campSlug/osobni-udaje'
+      fullPath: '/organisation/$campSlug/osobni-udaje'
+      preLoaderRoute: typeof OrganisationCampSlugOsobniUdajeRouteImport
+      parentRoute: typeof OrganisationRouteRoute
+    }
     '/organisation/$campSlug/prihlaska': {
       id: '/organisation/$campSlug/prihlaska'
       path: '/$campSlug/prihlaska'
@@ -962,6 +982,7 @@ declare module '@tanstack/react-router' {
 interface OrganisationRouteRouteChildren {
   OrganisationPlatbaRoute: typeof OrganisationPlatbaRoute
   OrganisationIndexRoute: typeof OrganisationIndexRoute
+  OrganisationCampSlugOsobniUdajeRoute: typeof OrganisationCampSlugOsobniUdajeRoute
   OrganisationCampSlugPrihlaskaRoute: typeof OrganisationCampSlugPrihlaskaRoute
   OrganisationPortalRegistrationIdRoute: typeof OrganisationPortalRegistrationIdRoute
   OrganisationPortalPotvrzeniEmailuRoute: typeof OrganisationPortalPotvrzeniEmailuRoute
@@ -978,6 +999,7 @@ interface OrganisationRouteRouteChildren {
 const OrganisationRouteRouteChildren: OrganisationRouteRouteChildren = {
   OrganisationPlatbaRoute: OrganisationPlatbaRoute,
   OrganisationIndexRoute: OrganisationIndexRoute,
+  OrganisationCampSlugOsobniUdajeRoute: OrganisationCampSlugOsobniUdajeRoute,
   OrganisationCampSlugPrihlaskaRoute: OrganisationCampSlugPrihlaskaRoute,
   OrganisationPortalRegistrationIdRoute: OrganisationPortalRegistrationIdRoute,
   OrganisationPortalPotvrzeniEmailuRoute:
